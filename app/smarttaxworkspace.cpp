@@ -77,6 +77,7 @@
 #include <QSettings>
 #include <QCoreApplication>
 #include <QSplitter>
+#include <QStyleOptionButton>
 #include <QMessageBox>
 #include <QDialog>
 #include <QMenu>
@@ -1539,7 +1540,13 @@ void SmartTaxWorkspace::ShowCategories()
 void SmartTaxWorkspace::ScrollToTop()
 {
     QTimer::singleShot(0,this,[this](){
-        if(QScrollArea* scroll=qobject_cast<QScrollArea*>(parentWidget()?parentWidget()->parentWidget():nullptr))
+        if(m_capitalPanel && m_detail->isVisible() && CurrentScenario().id=="capital-assessment") {
+            for(QWidget* widget=parentWidget();widget;widget=widget->parentWidget())
+                if(auto scroll=qobject_cast<QScrollArea*>(widget)) {
+                    scroll->verticalScrollBar()->setValue(0);
+                    scroll->horizontalScrollBar()->setValue(0);
+                }
+        } else if(auto scroll=qobject_cast<QScrollArea*>(parentWidget()?parentWidget()->parentWidget():nullptr))
             scroll->verticalScrollBar()->setValue(0);
     });
 }
@@ -1946,6 +1953,18 @@ void SmartTaxWorkspace::OpenInvoiceUpliftMargin()
     if(!dialog.SelectedPercent().isEmpty())input->setText(dialog.SelectedPercent());
 }
 
+// Read the effective stylesheet's contents rectangle: maximized readability
+// scales the padding as well as the font, independently of the screen DPR.
+static int ActionTextWidth(QPushButton* button)
+{
+    button->ensurePolished();
+    QStyleOptionButton option;
+    option.initFrom(button);option.rect=QRect(0,0,1024,128);option.text=button->text();
+    const QRect content=button->style()->subElementRect(QStyle::SE_PushButtonContents,&option,button);
+    const int padding=option.rect.width()-content.width();
+    return qMax(button->sizeHint().width(),button->fontMetrics().width(button->text())+padding+4);
+}
+
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel)return;
@@ -2000,8 +2019,8 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_body->setMinimumHeight(0);m_body->setMaximumHeight(QWIDGETSIZE_MAX);
         m_body->widget(0)->setMinimumHeight(0);m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
         m_body->widget(1)->setMinimumHeight(0);m_body->widget(1)->setMaximumHeight(QWIDGETSIZE_MAX);
-        if(m_bodyLineLayout)m_bodyLineLayout->setAlignment(m_body,Qt::AlignTop);
-        m_bodyLead->hide();m_bodyTrail->hide();m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        if(m_bodyLineLayout)m_bodyLineLayout->setAlignment(m_body,Qt::Alignment());
+        m_bodyLead->hide();m_bodyTrail->hide();
         UpdateInternetLaborResultGeometry();return;
     }
     if(CurrentScenario().id=="people-planning") {
@@ -2081,11 +2100,31 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_body->widget(1)->setMinimumHeight(0);m_body->widget(1)->hide();
         m_body->setHandleWidth(0);m_body->setSizes({1,0});return;
     }
-    if(CurrentScenario().id=="company-closure") {
+    const QString scene=CurrentScenario().id;
+    if(scene=="company-closure" || scene=="equity-structure" || scene=="business-income" || scene=="corporate-income") {
+        const int normal=scene=="company-closure"?180:scene=="equity-structure"?120:150;
+        m_calculate->setFixedWidth(qMax(normal,ActionTextWidth(m_calculate)));
+        m_clearResult->setFixedWidth(qMax(normal,ActionTextWidth(m_clearResult)));
+    }
+    if(scene=="company-closure") {
+        m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         m_body->widget(0)->setMinimumHeight(0);m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
         m_body->widget(1)->hide();m_body->setHandleWidth(0);m_body->setSizes({1,0});return;
     }
     if(dualVat) {
+        // Keep both invoice sections reachable inside the available viewport.
+        const int margin=qBound(0,(m_detail->width()-820)/2,99);
+        m_bodyLead->setFixedWidth(margin);m_bodyTrail->setFixedWidth(margin);
+        const int scrollbarExtent=m_formScroll->style()->pixelMetric(QStyle::PM_ScrollBarExtent,nullptr,m_formScroll);
+        const int available=m_formScroll->contentsRect().width()-scrollbarExtent-4;
+        for(auto button:{m_calculate,m_dualCalculate}) {
+            if(!button)continue;
+            const int textWidth=ActionTextWidth(button);
+            button->setFixedWidth(qBound(textWidth,available,qMax(302,textWidth)));
+        }
+        m_clearResult->setFixedWidth(qMax(100,ActionTextWidth(m_clearResult)));
+        m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         m_body->widget(0)->setMinimumHeight(0);
         m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
         m_body->widget(1)->hide();
@@ -2113,6 +2152,11 @@ void SmartTaxWorkspace::UpdateBodyLayout()
     else if(multiSource) m_body->setSizes({320,1});
     else if(propertySale) m_body->setSizes({270,1});
     else if(records) m_body->setSizes({490,155});
+
+    const QString& id=scene;
+    if(id=="equity-structure")m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    if(id=="bonus" || id=="salary-bonus" || id=="allocation" || id=="business-income" || id=="corporate-income")
+        FitDocumentPageHeight();
 }
 
 void SmartTaxWorkspace::ClearFieldErrors()
@@ -2344,6 +2388,7 @@ void SmartTaxWorkspace::ChangeScenario()
     m_actionLead->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred);
     m_form->setAlignment(Qt::AlignTop);
     m_inputForm->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred);
+    m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     if(m_formScenarioId=="vat-sales" || m_formScenarioId=="vat-credit")
         m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
@@ -6490,10 +6535,15 @@ void SmartTaxWorkspace::UpdateInternetLaborResultGeometry()
     m_body->widget(1)->hide();m_inputTitle->hide();m_actionRowHost->hide();
     m_body->widget(0)->layout()->setContentsMargins(8,4,8,4);
     m_form->invalidate();m_form->activate();
-    m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    m_formScroll->setFixedHeight(m_inputForm->sizeHint().height()+4);
-    m_body->widget(0)->layout()->activate();
-    m_body->setFixedHeight(m_body->widget(0)->layout()->sizeHint().height());
+    // Let the visible input viewport own both scrollbars. A hidden form's
+    // initial size hint can be -1, so freezing that height clipped even a
+    // maximized window until its next resize.
+    m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    m_formScroll->setMinimumHeight(72);
+    m_formScroll->setMaximumHeight(QWIDGETSIZE_MAX);
+    m_body->setMinimumHeight(m_body->widget(0)->minimumSizeHint().height());
+    m_body->setMaximumHeight(QWIDGETSIZE_MAX);
     for(const char* name:{"internetLaborMonthlyResult","internetLaborAnnualResult"})
         if(auto browser=m_inputForm->findChild<QTextBrowser*>(QLatin1String(name))) {
             const QString html=browser->property("internetLaborOriginalHtml").toString();

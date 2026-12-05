@@ -159,6 +159,10 @@ Agent按已有授权完成上述改动、测试、提交及交接；用户只对
 
 模块验收通过不等于已合并；已合并不等于整合回归通过；整合回归通过不等于已发布。按任务原定验收范围关闭阶段，主线交付未完成时继续保留其待办。
 
+### 正式封包使用同一构建的缩放验收回执
+
+从 2.0.0.1205 起，为已编译的 Windows 正式 Qt 构建按下方操作区验收步骤重链探针。运行 `scripts/run-smart-tax-action-visibility.py` 时，同时传入 `--product <同一构建的 release/caishui-ui-shell.exe> --source-commit <40 位源码提交>`。将输出的 `dpi-release.json` 交给 `seal-managed --dpi-receipt <文件>`。封包时核对业务程序摘要、源码、两种缩放的本机和 4K 工况、11 个页面在五种窗口状态下的命中与字形及计算和清空效果。回执缺失、复用其他版本或任何必测窗口失效时，停止正式封包。
+
 ### 从 1201 持续升级到正式最新版
 
 正式包同时提供 v2 stable 完整 EXE 和 v3 stable 签名清单、回执及清单引用的全部对象。后台两套接口应指向同一正式版本。旧版 1125、1126 用 v2 发现并校验整包，正常退出时由更新助手安装。1201 及后续客户端读取 v3 最新清单，按本机文件差异下载，允许跨过中间版本。
@@ -176,3 +180,14 @@ Agent按已有授权完成上述改动、测试、提交及交接；用户只对
 - GitHub Issues／PR 保存需求、依赖、讨论、验收和评审状态；领域事实仍按 [领域文档规则](agents/domain.md)维护。
 
 不再另建重复的总记忆、聊天摘要或第二份任务台账，也不自动修改平台全局记忆。模块物理拆分另立任务，按 [代码概览](codebase-overview.md)核对调用方并先补行为测试。
+
+## 智能算税操作按钮的 Windows 发版检查
+
+使用候选的完整 Qt Release 对象目录。每次发版执行下面两条命令，保留每个缩放的 JSON 回执。将占位符换成本次 Qt、MinGW、构建及两个新证据目录；临时文件、使用者配置和回执均使用验收盘。门禁创建 Windows Qt 原生窗口，在独立测试桌面向测试窗口 HWND 的物理客户区坐标分发鼠标事件，并检查 Windows 系统窗口命中。4K 模拟组按需平移完整窗口来覆盖超出宿主显示器的物理坐标。启动时给显示策略传入受控的 144 或 288 DPI，核对 Qt 实际 DPR；不修改系统显示设置。
+
+```powershell
+python -B scripts/build-desktop-probe.py --build <候选Qt对象目录> --qt <Qt目录> --mingw <MinGW目录> --source tests/smart-tax-action-visibility.cpp --qt-test --output <测试程序目录>
+python -B scripts/run-smart-tax-action-visibility.py --executable <测试程序目录>/desktop-display-probe.exe --qt <Qt目录> --mingw <MinGW目录> --output <新回执目录>
+```
+
+出资方式评估及十个已发现风险的场景均需覆盖首开、最大化、还原、窄窗和短窗。确认按钮九点可达，实际大小渲染的字形与放宽绘制区域的字形一致，启用按钮按下时能够接收鼠标。出资方式评估还须在首屏实际完成计算和清空。任一项失败即保留回执并退回修复。

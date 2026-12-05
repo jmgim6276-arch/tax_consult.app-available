@@ -1,6 +1,6 @@
 #pragma once
 #include "externalhelpassets.h"
-#include <QMovie>
+#include "oncegifmovie.h"
 #include <QPainter>
 #include <QPushButton>
 #include <QStyleOptionFocusRect>
@@ -11,14 +11,14 @@ class OriginalReportButton : public QPushButton {
 public:
     OriginalReportButton(const QString& caption, const QString& id, QWidget* parent)
         : QPushButton(caption,parent), normalCaption(caption),
-          movie(ExternalHelpAssets::path(":/original-help/" + id + ".gif"),"gif",this) {
+          movie(ExternalHelpAssets::path(":/original-help/" + id + ".gif"),this) {
         movie.setObjectName("reportMovie_" + id);
         connect(&movie,&QMovie::frameChanged,this,[this](int) { update(); });
     }
 protected:
     void showEvent(QShowEvent* event) override {
         QPushButton::showEvent(event);
-        if (isEnabled()) movie.start();
+        if (isEnabled()) movie.playOrResume();
     }
     void hideEvent(QHideEvent* event) override {
         movie.setPaused(true);
@@ -27,7 +27,7 @@ protected:
     void changeEvent(QEvent* event) override {
         QPushButton::changeEvent(event);
         if (event->type() == QEvent::EnabledChange && isVisible()) {
-            if (isEnabled()) movie.start();
+            if (isEnabled()) movie.playOrResume();
             else movie.setPaused(true);
         }
     }
@@ -53,5 +53,5 @@ protected:
     }
 private:
     QString normalCaption;
-    QMovie movie;
+    OnceGifMovie movie;
 };

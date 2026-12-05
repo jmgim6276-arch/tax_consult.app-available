@@ -9,6 +9,8 @@
 #include <QRadioButton>
 #include <QRegularExpression>
 #include <QScrollBar>
+#include <QScrollArea>
+#include <QResizeEvent>
 #include <QStyle>
 #include <QTextBrowser>
 #include <QTextDocument>
@@ -28,8 +30,19 @@ public:
             "QLineEdit{background:#FFFFFF;color:#163A5F;border:1px solid #88AFE0;"
             "border-radius:4px;padding:4px 10px;font-size:15px;}"
             "QLineEdit[inputError=true]{border:1px solid #B4233F;}"
-            "QPushButton{min-height:0;padding:0 16px;font-size:15px;border-radius:4px;}"));
-        auto root=new QVBoxLayout(this);
+            "QPushButton{padding:0 16px;font-size:15px;border-radius:4px;}"));
+        auto page=new QVBoxLayout(this);
+        page->setContentsMargins(0,0,0,0);
+        page->setSpacing(2);
+        auto scroll=new QScrollArea(this);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidgetResizable(true);
+        scroll->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+        auto content=new QWidget(scroll);
+        scroll->setWidget(content);
+        page->addWidget(scroll,1);
+        m_formLayout=new QVBoxLayout(content);
+        auto root=m_formLayout;
         root->setContentsMargins(28,16,28,14);root->setSpacing(10);
         auto title=new QLabel(QStringLiteral("不同的个人实缴出资方式，测算需要缴纳的税费"),this);
         title->setObjectName("capitalAssessmentTitle");
@@ -62,14 +75,18 @@ public:
         amountRow->addWidget(amountLabel);amountRow->addWidget(m_amount);
         amountRow->addWidget(new QLabel(QStringLiteral("元"),this));amountRow->addStretch();
         root->addLayout(amountRow);
-        auto actions=new QHBoxLayout;actions->setSpacing(28);actions->addStretch();
+        m_actions=new QWidget(this);
+        auto actions=new QBoxLayout(QBoxLayout::LeftToRight,m_actions);
+        actions->setContentsMargins(0,2,0,2);actions->setSpacing(12);
+        actions->setAlignment(Qt::AlignCenter);
         m_calculate=new QPushButton(QStringLiteral("计 算"),this);
         m_calculate->setObjectName("capitalAssessmentCalculate");m_calculate->setFixedSize(145,36);
         m_calculate->setStyleSheet(QStringLiteral("background:#1768B3;color:#FFFFFF;border:1px solid #1768B3;"));
         m_clear=new QPushButton(QStringLiteral("清空结果"),this);
         m_clear->setObjectName("capitalAssessmentClear");m_clear->setFixedSize(145,36);
         m_clear->setStyleSheet(QStringLiteral("background:#FFFFFF;color:#164B82;border:1px solid #88AFE0;"));
-        actions->addWidget(m_calculate);actions->addWidget(m_clear);actions->addStretch();root->addLayout(actions);
+        actions->addWidget(m_calculate);actions->addWidget(m_clear);
+        root->addWidget(m_actions);
         m_result=new QTextBrowser(this);m_result->setObjectName("capitalAssessmentResult");
         m_result->setAccessibleName(QStringLiteral("出资方式完整计算结果"));
         m_result->setOpenLinks(false);m_result->setOpenExternalLinks(false);
@@ -93,7 +110,14 @@ public:
     QPushButton* ClearButton() const {return m_clear;}
     QPushButton* MaterialButton() const {return m_material;}
     void SetKind(int kind) {if(auto button=m_kinds->button(kind))button->setChecked(true);}
-    void SetBusy(bool busy) {m_calculate->setEnabled(!busy);}
+    void SetBusy(bool busy)
+    {
+        // Disabling a focused button advances focus to the next form field.
+        // Qt scrolls all enclosing views to follow it, hiding the action row.
+        if(busy && m_calculate->hasFocus())m_actions->setFocus(Qt::OtherFocusReason);
+        m_calculate->setEnabled(!busy);
+        if(!busy && m_actions->hasFocus())m_calculate->setFocus(Qt::OtherFocusReason);
+    }
     void ClearResult()
     {
         m_result->clear();m_result->setProperty("capitalOriginalHtml",QVariant());m_clear->setEnabled(false);
@@ -123,7 +147,28 @@ public:
             m_amount->setFocus();
         }
     }
+protected:
+    void resizeEvent(QResizeEvent* event) override
+    {
+        QWidget::resizeEvent(event);
+        // On a short screen the application itself can scroll. Keep actions above
+        // the form so reaching them never depends on the outer scrollbar.
+        auto page=static_cast<QVBoxLayout*>(layout());
+        auto row=static_cast<QBoxLayout*>(m_actions->layout());
+        const bool docked=page->indexOf(m_actions)>=0;
+        const QSize inner=m_formLayout->minimumSize();
+        const int inlineHeight=inner.height()+(docked?m_actions->sizeHint().height()+m_formLayout->spacing():0);
+        const bool compact=width()<inner.width() || height()<inlineHeight;
+        row->setDirection(compact && width()<m_calculate->width()+m_clear->width()+row->spacing()
+            ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight);
+        if(compact && !docked)
+            page->insertWidget(0,m_actions);
+        else if(!compact && docked)
+            m_formLayout->insertWidget(m_formLayout->indexOf(m_result),m_actions);
+    }
 private:
+    QVBoxLayout* m_formLayout;
+    QWidget* m_actions;
     QRadioButton* Choice(const QString& text,int id)
     {
         auto radio=new QRadioButton(text,this);radio->setObjectName("capitalAssessmentKind_"+QString::number(id));

@@ -1,6 +1,12 @@
 #include "integratedwordrenderer.h"
 #include "reportwordwriter.h"
 #include "wordrenderjob.h"
+#include "wordexporthandoff.h"
+#include "wordrendersource.h"
+#include <QTemporaryFile>
+#include <cstdio>
+#include <new>
+#include <cstring>
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
@@ -14,7 +20,6 @@
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QUrl>
-#include <QXmlStreamReader>
 #ifdef Q_OS_WIN
 #include <windows.h>
 #include <winver.h>
@@ -43,8 +48,9 @@ bool IntegratedWordRenderer::Browser(QString& path,QJsonObject& identity,QString
     if(path.isEmpty()){error=QStringLiteral("Word导出需要本机Microsoft Edge，当前未找到可用组件；可以继续生成HTML报告。");return false;}
 #ifdef Q_OS_WIN
     DWORD ignored=0;const DWORD size=GetFileVersionInfoSizeW(reinterpret_cast<LPCWSTR>(path.utf16()),&ignored);
+    if(!size||size>4*1024*1024){error=QStringLiteral("无法核验Word渲染组件身份。");return false;}
     QByteArray bytes(static_cast<int>(size),0);
-    if(!size||size>4*1024*1024||!GetFileVersionInfoW(reinterpret_cast<LPCWSTR>(path.utf16()),0,size,bytes.data())){error=QStringLiteral("无法核验Word渲染组件身份。");return false;}
+    if(!GetFileVersionInfoW(reinterpret_cast<LPCWSTR>(path.utf16()),0,size,bytes.data())){error=QStringLiteral("无法核验Word渲染组件身份。");return false;}
     VS_FIXEDFILEINFO* fixed=nullptr;UINT length=0;
     if(!VerQueryValueW(bytes.data(),L"\\",reinterpret_cast<void**>(&fixed),&length)||!fixed){error=QStringLiteral("Word渲染组件版本不可识别。");return false;}
     const int major=HIWORD(fixed->dwFileVersionMS);
@@ -69,44 +75,25 @@ bool IntegratedWordRenderer::Browser(QString& path,QJsonObject& identity,QString
     error=QStringLiteral("本Word渲染组件仅支持Windows。");return false;
 #endif
 }
-bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QString& error,const std::function<bool()>& active,QJsonObject* evidence,QJsonObject* collectedSnapshot,const QJsonArray* nativeAppendix){
-    package.clear();error.clear();if(evidence)*evidence={};
+namespace {
+using namespace WordExportDiagnostics;
+bool Convert(const QString& html,QByteArray* package,const QString& target,QString& error,
+             const std::function<bool()>& active,QJsonObject* evidence,QJsonObject* collectedSnapshot,
+             const QJsonArray* nativeAppendix,const std::function<void(Stage)>& stage,Error& failure,const QString& temporaryRoot){
+    if(package)package->clear();
+    error.clear();if(evidence)*evidence={};
     if(collectedSnapshot)*collectedSnapshot={};
     const QJsonArray sourceTables=nativeAppendix?*nativeAppendix:QJsonArray();
     if(!active||!active()){error=QStringLiteral("Word生成已取消或输入授权已失效。");return false;}
-    QString browser;QJsonObject identity;if(!Browser(browser,identity,error))return false;
+    QString browser;QJsonObject identity;if(!IntegratedWordRenderer::Browser(browser,identity,error)){failure=Browser;return false;}
     QFile resource(":/report-center/word.js"),visuals(":/report-center/word-visuals.js");
     if(!resource.open(QIODevice::ReadOnly)||!visuals.open(QIODevice::ReadOnly)){error=QStringLiteral("Word内容采集组件缺失。");return false;}
-    QTemporaryDir staging(QDir::tempPath()+"/caishui-word-XXXXXX");
-    if(!staging.isValid()||html.isEmpty()||html.toUtf8().size()>128*1024*1024){error=QStringLiteral("无法准备Word报告内容。");return false;}
-    QString document=html;
-    // The only frames supported by the report format are inline chapter srcdoc.
-    // CSP's file-origin 'self' is not a filesystem sandbox: reject URL frames
-    // before launching the renderer rather than relying on that interpretation.
-    QRegularExpression frames("<iframe\\b([^>]*)>",QRegularExpression::CaseInsensitiveOption);
-    auto frameMatches=frames.globalMatch(document);
-    while(frameMatches.hasNext()){
-        const QString attributes=frameMatches.next().captured(1);
-        QXmlStreamReader frame("<iframe "+attributes+"/>");
-        if(!frame.readNextStartElement()||!frame.attributes().hasAttribute("srcdoc")||frame.attributes().hasAttribute("src")){
-            error=QStringLiteral("Word输入包含外部框架资源，未启动转换。");return false;
-        }
-    }
-    if(nativeAppendix){
-        const QRegularExpression chapter("<section\\b(?=[^>]*\\bdata-report-key=['\"]appendix['\"])[^>]*>[\\s\\S]*?</section\\s*>",QRegularExpression::CaseInsensitiveOption);
-        const auto match=chapter.match(document);
-        if(!match.hasMatch()){error=QStringLiteral("Word附件章节缺失，未使用HTML转写替代。");return false;}
-        QString wrapper=match.captured(0);
-        wrapper.remove(QRegularExpression("<iframe\\b[^>]*>[\\s\\S]*?</iframe\\s*>",QRegularExpression::CaseInsensitiveOption));
-        document.replace(match.capturedStart(),match.capturedLength(),wrapper);
-    }
-    const QString policy=QStringLiteral("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src data: 'unsafe-inline' 'unsafe-eval'; style-src data: 'unsafe-inline'; img-src data:; font-src data:; frame-src 'self' data:; connect-src 'none'\">");
-    if(!document.contains("<head>")||!document.contains("</body>")){error=QStringLiteral("Word输入不是有效的综合报告。");return false;}
-    document.insert(document.indexOf("<head>")+6,policy);
-    document.insert(document.lastIndexOf("</body>"),"<script>"+QString::fromUtf8(visuals.readAll())+"</script><script>"+QString::fromUtf8(resource.readAll())+"</script>");
-    const QString source=staging.filePath("source.html");QFile file(source);
-    const QByteArray sourceBytes=document.toUtf8();
-    if(!file.open(QIODevice::WriteOnly)||file.write(sourceBytes)!=sourceBytes.size()){error=QStringLiteral("无法写入Word临时内容。");return false;}file.close();document.clear();
+    QTemporaryDir staging(QDir(temporaryRoot).filePath("caishui-word-XXXXXX"));
+    if(!staging.isValid()||html.isEmpty()||!WordExportHandoff::HtmlFits(html)){error=QStringLiteral("无法准备Word报告内容。");return false;}
+    const QString source=staging.filePath("source.html");
+    if(!PrepareSource(source,html,nativeAppendix!=nullptr,resource.readAll(),visuals.readAll(),error))return false;
+    if(stage)stage(Render);
+    failure=Conversion;
     const QString profile=staging.filePath("profile");
     QProcess process;process.setReadChannel(QProcess::StandardOutput);
     WordRenderJob job(process);if(!job.Prepare(error))return false;
@@ -114,22 +101,21 @@ bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QStri
         "--host-resolver-rules=MAP * ~NOTFOUND","--force-prefers-reduced-motion","--window-size=1280,900","--virtual-time-budget=20000","--user-data-dir="+profile,"--dump-dom",QUrl::fromLocalFile(source).toString()});
     if(!process.waitForStarted(5000)){error=QStringLiteral("无法启动Word渲染组件。");return false;}
     if(!job.AttachAndResume(error)){if(!job.Stop())staging.setAutoRemove(false);return false;}
-    QElapsedTimer timer;timer.start();QByteArray output;
+    QElapsedTimer timer;timer.start();
+    RenderOutput output;
     while(process.state()!=QProcess::NotRunning){
-        process.waitForFinished(100);output+=process.readAllStandardOutput();process.readAllStandardError();
-        if(!active()||timer.elapsed()>120000||output.size()>160*1024*1024){
+        process.waitForFinished(100);const bool bounded=output.Feed(process.readAllStandardOutput());process.readAllStandardError();
+        if(!active()||timer.elapsed()>120000||!bounded){
             if(!job.Stop())staging.setAutoRemove(false);
+            if(timer.elapsed()>120000)failure=Timeout;
             error=QStringLiteral("Word渲染已取消、超时或超过支持范围。");return false;
         }
     }
-    output+=process.readAllStandardOutput();
+    const bool bounded=output.Feed(process.readAllStandardOutput());
     if(!job.Stop()){staging.setAutoRemove(false);error=QStringLiteral("Word渲染任务尚未完成回收，未保存报告。");return false;}
-    if(process.exitStatus()!=QProcess::NormalExit||process.exitCode()!=0||output.size()>160*1024*1024){error=QStringLiteral("Word渲染组件运行失败。");return false;}
-    const QByteArray marker="<pre id=\"report-word-result\">";const int start=output.indexOf(marker),end=start<0?-1:output.indexOf("</pre>",start);
-    if(start<0||end<0){error=QStringLiteral("Word渲染未返回完整内容，请检查Edge版本或稍后重试。");return false;}
-    const QByteArray encoded=output.mid(start+marker.size(),end-start-marker.size());
-    if(encoded.size()>128*1024*1024||!QRegularExpression("^[A-Za-z0-9+/]*={0,2}$").match(QString::fromLatin1(encoded)).hasMatch()){error=QStringLiteral("Word渲染响应无效或超限。");return false;}
-    const QByteArray payload=QByteArray::fromBase64(encoded);output.clear();
+    if(process.exitStatus()!=QProcess::NormalExit||process.exitCode()!=0||!bounded){error=QStringLiteral("Word渲染组件运行失败。");return false;}
+    QByteArray payload;
+    if(!output.Decode(payload)){error=QStringLiteral("Word渲染未返回完整内容或响应无效。");return false;}
     QJsonParseError jsonError;const QJsonObject response=QJsonDocument::fromJson(payload,&jsonError).object();
     if(jsonError.error!=QJsonParseError::NoError||response.value("status").toString()!="ok"){
         error=response.value("message").toString(QStringLiteral("Word内容采集失败。"));return false;
@@ -150,10 +136,115 @@ bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QStri
         audit["nativeAppendixTables"]=tables;audit["nativeAppendixCells"]=cells;
         audit["tables"]=audit.value("tables").toInt()+tables;audit["cells"]=audit.value("cells").toInt()+cells;snapshot["audit"]=audit;
     }
-    if(!ReportWordWriter::Build(snapshot,package,error))return false;
-    if(!active()){package.clear();error=QStringLiteral("Word内容或授权已失效，未保存。");return false;}
+    if(stage)stage(Package);
+    failure=InvalidPackage;
+    const bool written=package ? ReportWordWriter::Build(snapshot,*package,error)
+                               : ReportWordWriter::WriteFile(snapshot,target,error);
+    if(!written)return false;
+    if(!active()){if(package)package->clear();error=QStringLiteral("Word内容或授权已失效，未保存。");return false;}
     if(collectedSnapshot)*collectedSnapshot=snapshot;
-    if(evidence)*evidence={{"browser",identity},{"htmlSha256",Digest(html.toUtf8())},{"snapshotSha256",Digest(QJsonDocument(snapshot).toJson(QJsonDocument::Compact))},
-        {"packageSha256",Digest(package)},{"audit",snapshot.value("audit")},{"milliseconds",static_cast<double>(timer.elapsed())}};
+    if(evidence&&package)*evidence={{"browser",identity},{"htmlSha256",Digest(html.toUtf8())},{"snapshotSha256",Digest(QJsonDocument(snapshot).toJson(QJsonDocument::Compact))},
+        {"packageSha256",Digest(*package)},{"audit",snapshot.value("audit")},{"milliseconds",static_cast<double>(timer.elapsed())}};
     return true;
+}
+}
+bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QString& error,const std::function<bool()>& active,QJsonObject* evidence,QJsonObject* collectedSnapshot,const QJsonArray* nativeAppendix) {
+    WordExportDiagnostics::Error code=WordExportDiagnostics::Conversion;
+    return Convert(html,&package,QString(),error,active,evidence,collectedSnapshot,nativeAppendix,{},code,QDir::tempPath());
+}
+
+bool IntegratedWordRenderer::IsWorker(int argc,char** argv) {
+    return argc==2 && std::strcmp(argv[1],"--word-export-worker")==0;
+}
+int IntegratedWordRenderer::RunWorker() {
+    namespace D=WordExportDiagnostics;
+#ifdef Q_OS_WIN
+    SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX|SEM_NOOPENFILEERRORBOX);
+#endif
+    try{
+        // No argument or environment switch can point the worker at original customer files.
+        QFile input;
+        if(!input.open(stdin,QIODevice::ReadOnly))return D::Input;
+        const auto received=input.readLine(128);
+        const auto token=QString::fromLatin1(received.trimmed());
+        if(!QRegularExpression("^caishui-export-[A-Za-z0-9]{6}$").match(token).hasMatch())return D::Input;
+        const QDir temp(QFileInfo(QDir::tempPath()).canonicalFilePath());
+        const QFileInfo jobDirectory(temp.filePath(token));
+        if(jobDirectory.canonicalFilePath()!=jobDirectory.absoluteFilePath()||!jobDirectory.isDir())return D::Input;
+        const QDir job(jobDirectory.absoluteFilePath());
+        QString html,error;QJsonArray appendix;bool hasAppendix=false;
+        if(!WordExportHandoff::Load(job,html,appendix,hasAppendix))return D::Input;
+        QFile::remove(job.filePath("input.u16"));
+        if(hasAppendix)QFile::remove(job.filePath("appendix.dat"));
+        auto progress=[](D::Stage stage){
+            std::fputc(stage==D::Package?'P':'R',stdout);std::fflush(stdout);
+        };
+        D::Error code=D::Input;
+        const bool ok=Convert(html,nullptr,job.filePath("ready.docx"),error,[]{return true;},nullptr,nullptr,
+                              hasAppendix?&appendix:nullptr,progress,code,job.absolutePath());
+        return ok?D::Ok:code;
+    }catch(const std::bad_alloc&){return D::Memory;}
+    catch(...){return D::Conversion;}
+}
+bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
+                                     const std::function<bool()>& active,const std::function<bool()>& mayCommit) {
+    namespace D=WordExportDiagnostics;
+    QElapsedTimer elapsed;elapsed.start();D::Stage stage=D::Prepare;
+    auto fail=[&](D::Error code){D::Record(stage,elapsed.elapsed(),code);return false;};
+    auto advance=[&](D::Stage next){if(next>stage){D::Record(stage,elapsed.restart(),D::Ok);stage=next;}};
+    try{
+        QTemporaryDir workspace(QDir::temp().filePath("caishui-export-XXXXXX"));
+        if(!workspace.isValid())return fail(D::Storage);
+        QDir job(workspace.path());
+        if(!WordExportHandoff::Save(job,html,appendix,active))return fail(active()?D::Storage:D::Cancelled);
+        QProcess worker;worker.setWorkingDirectory(QCoreApplication::applicationDirPath());
+        worker.setStandardErrorFile(QProcess::nullDevice());
+        WordRenderJob tree(worker);QString ignored;
+        if(!tree.Prepare(ignored))return fail(D::WorkerStart);
+        worker.start(QCoreApplication::applicationFilePath(),{"--word-export-worker"});
+        if(!worker.waitForStarted(5000)||!tree.AttachAndResume(ignored))return fail(D::WorkerStart);
+        QByteArray message=job.dirName().toLatin1()+'\n';
+        if(worker.write(message)!=message.size())return fail(D::WorkerStart);
+        worker.closeWriteChannel();
+        QElapsedTimer total;total.start();
+        do{
+            worker.waitForFinished(100);
+            for(char value:worker.readAllStandardOutput()){
+                if(value=='R')advance(D::Render);
+                if(value=='P')advance(D::Package);
+            }
+            if(!active())return fail(D::Cancelled);
+            if(total.elapsed()>300000)return fail(D::Timeout);
+        }while(worker.state()!=QProcess::NotRunning);
+        if(!tree.Stop()||worker.exitStatus()!=QProcess::NormalExit)return fail(D::WorkerExit);
+        if(worker.exitCode()!=D::Ok){
+            const int code=worker.exitCode();
+            return fail(code>D::Ok&&code<=D::OpenFailed?static_cast<D::Error>(code):D::WorkerExit);
+        }
+        advance(D::Publish);
+        QFile verified(job.filePath("ready.docx"));
+        QTemporaryDir pending(QFileInfo(destination).absoluteDir().filePath(".word-publish-XXXXXX"));
+        if(!pending.isValid())return fail(D::Storage);
+        QFile output(pending.filePath("report.part"));
+        if(!verified.open(QIODevice::ReadOnly)||verified.size()<=0)return fail(D::InvalidPackage);
+        if(!output.open(QIODevice::WriteOnly))return fail(D::Storage);
+        QByteArray buffer(256*1024,0);
+        while(!verified.atEnd()){
+            if(!active())return fail(D::Cancelled);
+            const qint64 n=verified.read(buffer.data(),buffer.size());
+            if(n<=0||output.write(buffer.constData(),n)!=n)return fail(D::Storage);
+        }
+        if(!output.flush())return fail(D::Storage);
+        output.close();
+        if(!mayCommit()||!active())return fail(D::Cancelled);
+#ifdef Q_OS_WIN
+        if(!MoveFileExW(reinterpret_cast<LPCWSTR>(output.fileName().utf16()),
+                        reinterpret_cast<LPCWSTR>(destination.utf16()),MOVEFILE_WRITE_THROUGH))return fail(D::Storage);
+#else
+        if(!output.rename(destination))return fail(D::Storage);
+#endif
+        D::Record(stage,elapsed.elapsed(),D::Ok);
+        return true;
+    }catch(const std::bad_alloc&){return fail(D::Memory);}
+    catch(...){return fail(D::Conversion);}
 }

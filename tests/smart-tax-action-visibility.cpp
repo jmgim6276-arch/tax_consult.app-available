@@ -1,0 +1,265 @@
+#include "adaptivewindow.h"
+#include "capitalassessmentpanel.h"
+#include "desktopdisplaypolicy.h"
+#include "mainwindow.h"
+#include "smarttaxworkspace.h"
+#include "updateclient.h"
+
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QListWidget>
+#include <QPainter>
+#include <QScrollArea>
+#include <QSettings>
+#include <QStyleOptionButton>
+#include <QtTest>
+#include <windows.h>
+
+namespace {
+class TestWindow : public MainWindow
+{
+public:
+    TestWindow(WorkAuthorization* auth,bool large) : MainWindow(nullptr,auth),virtualWorkArea(large) {}
+protected:
+    bool nativeEvent(const QByteArray& type,void* raw,long* result) override
+    {
+        const auto event=static_cast<MSG*>(raw);
+        if(virtualWorkArea && event->message==WM_GETMINMAXINFO) {
+            DefWindowProcW(event->hwnd,event->message,event->wParam,event->lParam);
+            auto info=reinterpret_cast<MINMAXINFO*>(event->lParam);
+            // Permit a real 4K client on the test desktop. A physical monitor's
+            // default maximum track size can otherwise clip the backing HWND.
+            info->ptMaxTrackSize=POINT{4096,2304};
+            info->ptMaxSize=info->ptMaxTrackSize;
+            *result=0;
+            return true;
+        }
+        return MainWindow::nativeEvent(type,raw,result);
+    }
+private:
+    bool virtualWorkArea;
+};
+
+bool fullyVisible(QPushButton* button, QWidget& window)
+{
+    const QRect box=button->rect().adjusted(3,3,-3,-3);
+    if(box.isEmpty())return false;
+    for(int x:{box.left(),box.center().x(),box.right()})
+        for(int y:{box.top(),box.center().y(),box.bottom()})
+            if(window.childAt(button->mapTo(&window,QPoint(x,y)))!=button)return false;
+    return true;
+}
+
+void reveal(QPushButton* button)
+{
+    for(QWidget* w=button->parentWidget();w;w=w->parentWidget()) {
+        auto scroll=qobject_cast<QScrollArea*>(w);
+        if(!scroll)continue;
+        const QPoint center=button->mapTo(scroll->viewport(),button->rect().center());
+        if(scroll->horizontalScrollBar()->isVisible())
+            scroll->horizontalScrollBar()->setValue(scroll->horizontalScrollBar()->value()+center.x()-scroll->viewport()->width()/2);
+        if(scroll->verticalScrollBar()->isVisible())
+            scroll->verticalScrollBar()->setValue(scroll->verticalScrollBar()->value()+center.y()-scroll->viewport()->height()/2);
+    }
+    QApplication::processEvents();
+}
+
+// Count actual glyph pixels by painting the same styled control with and
+// without its label. An enlarged control is the unclipped reference.
+int glyphPixels(QPushButton* button,QSize size)
+{
+    QImage blank(size,QImage::Format_ARGB32_Premultiplied);
+    blank.fill(Qt::transparent);
+    QImage labeled=blank.copy();
+    QStyleOptionButton opt;
+    opt.initFrom(button);opt.rect=QRect(QPoint(),size);opt.state|=QStyle::State_Raised;
+    for(QImage* image:{&blank,&labeled}) {
+        QPainter painter(image);painter.setFont(button->font());
+        if(image==&labeled)opt.text=button->text();
+        button->style()->drawControl(QStyle::CE_PushButton,&opt,&painter,button);
+    }
+    int count=0;
+    for(int y=0;y<size.height();++y)
+        for(int x=0;x<size.width();++x)
+            if(blank.pixel(x,y)!=labeled.pixel(x,y))++count;
+    return count;
+}
+
+QStringList actions(const QString& id)
+{
+    if(id=="internet-labor")return {"internetLaborClearIncome","internetLaborCalculateMonthly","internetLaborClearMonthly",
+        "internetLaborExport","internetLaborCalculateAnnual","internetLaborClearAnnual"};
+    if(id.startsWith("vat-"))return {"primaryButton","smartTaxClearResult","smartTaxDualCalculate","smartTaxDualClear"};
+    if(id=="capital-assessment")return {"capitalAssessmentCalculate","capitalAssessmentClear"};
+    return {"primaryButton","smartTaxClearResult"};
+}
+}
+
+int main(int argc,char** argv)
+{
+    if(argc!=3 && argc!=4)return 2;
+    const bool fourK=argc==4 && QByteArray(argv[3])=="--4k-workarea";
+    // The process owns this non-input desktop until exit. It needs no UAC
+    // and neither steals focus from the customer nor shares other apps' HWNDs.
+    const std::wstring deskName=(QStringLiteral("SmartTaxActionQA_")+QString::number(GetCurrentProcessId())).toStdWString();
+    HDESK desktop=CreateDesktopW(deskName.c_str(),nullptr,nullptr,0,GENERIC_ALL,nullptr);
+    if(!desktop || !SetThreadDesktop(desktop))return 10;
+    const int dpi=QByteArray(argv[1]).toInt();
+    if(dpi!=144 && dpi!=288)return 2;
+    auto monitor=NativeDisplayProbe::Read();
+    const auto host=NativeDisplayProbe::ToJson(monitor);
+    for(auto& screen:monitor.monitors)screen.effectiveDpi=dpi;
+    DesktopDisplayPolicy::Initialize(monitor);
+    QApplication app(argc,argv);
+    DesktopDisplayPolicy::AfterApplication();
+    if(!DesktopDisplayPolicy::Current().effectiveMapVerified ||
+       qAbs(app.primaryScreen()->devicePixelRatio()-dpi/96.0)>0.02)return 3;
+    QDir output(QString::fromLocal8Bit(argv[2]));
+    app.setOrganizationName("SmartTaxTest");
+    app.setApplicationName("ActionVisibility");
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,output.absoluteFilePath("settings"));
+    const qreal scale=dpi/96.0;
+    const QSize work(qRound(3840/scale),qRound(2080/scale));
+    AdaptiveWindow::Policy policy(&app,[&](QWidget* w){
+        return fourK?QRect(QPoint(),work):AdaptiveWindow::AvailableClient(w);
+    });
+    app.setStyle("Fusion");app.setFont(QFont(QStringLiteral("Microsoft YaHei UI"),10));
+    QFile sheet(":/styles/styles.qss");
+    if(!sheet.open(QIODevice::ReadOnly))return 4;
+    app.setStyleSheet(QString::fromUtf8(sheet.readAll()));
+
+    if(!QFile::exists(QDir(app.applicationDirPath()).filePath("assets/original-help/catalog.json")))return 9;
+    WorkAuthorization auth(false);
+    TestWindow window(&auth,fourK);
+    UpdateClient status(&window);
+
+    window.show();
+    auto menu=window.findChild<QListWidget*>("moduleList");
+    for(int i=0;i<menu->count();++i)
+        if(menu->item(i)->data(Qt::UserRole)=="smart-tax")menu->setCurrentRow(i);
+    auto space=window.findChild<SmartTaxWorkspace*>();
+    const QStringList scenarios={"capital-assessment","allocation","bonus","salary-bonus","business-income",
+        "company-closure","corporate-income","equity-structure","internet-labor","vat-credit","vat-sales"};
+    QJsonArray receipts;
+    bool passed=true;
+    QTest::qWait(100);
+    QSize preferred;
+    for(QString state:QStringList{"initial","maximized","restored","narrow","short"}) {
+        if(state=="initial") {
+            if(fourK)AdaptiveWindow::FitInto(&window,AdaptiveWindow::MainWindowPreferred(work),QRect(QPoint(),work));
+            else AdaptiveWindow::FitMainWindow(&window);
+        }
+        if(state=="maximized") {
+            preferred=window.size();
+            if(!fourK)window.showMaximized();
+            else {
+                // Keep a real HWND for routing mouse messages. Native maximize
+                // would clamp it to the physical display's smaller work area.
+                window.resize(work);
+                window.overrideWindowState(window.windowState()|Qt::WindowMaximized);
+                QWindowStateChangeEvent change(Qt::WindowNoState);
+                QApplication::sendEvent(&window,&change);
+            }
+        }
+        if(state=="restored") {
+            if(fourK)window.overrideWindowState(Qt::WindowNoState);
+            window.showNormal();
+            if(fourK)window.resize(preferred);
+        }
+        if(state=="narrow")window.resize(960,620);
+        if(state=="short")window.resize(700,360);
+        QTest::qWait(100);
+        if((state=="maximized")!=window.isMaximized())return 5;
+        if(fourK && state=="maximized" && window.size()!=work)return 11;
+        for(const QString& id:scenarios) {
+            space->ShowHome();
+            if(!space->OpenScenario(id))return 6;
+            QTest::qWait(90);
+            const bool capital=id=="capital-assessment";
+            if(capital) {
+                space->findChild<QLineEdit*>("capitalAssessmentValue")->setText("100000");
+                if(!window.grab().save(output.filePath("capital-"+state+".png")))return 12;
+            }
+            for(const QString& name:actions(id)) {
+                auto button=space->findChild<QPushButton*>(name);
+                if(!button || !button->isVisible())return 7;
+                if(!capital)reveal(button);
+                const bool visible=fullyVisible(button,window);
+                const int ink=glyphPixels(button,button->size());
+                const int whole=glyphPixels(button,button->size()+QSize(64,32));
+                const bool enabled=button->isEnabled();
+                bool pressed=false;
+                const QPoint point=button->mapTo(&window,button->rect().center());
+                const HWND hwnd=reinterpret_cast<HWND>(window.winId());
+                const qreal dpr=window.windowHandle()->devicePixelRatio();
+                const POINT client={qRound(point.x()*dpr),qRound(point.y()*dpr)};
+                POINT screen=client;
+                ClientToScreen(hwnd,&screen);
+                POINT pan={0,0};
+                if(fourK) {
+                    // A virtual 4K client can exceed the host monitor. Pan the
+                    // intact HWND so the selected point is physically on-screen.
+                    MONITORINFO monitorInfo={};
+                    monitorInfo.cbSize=sizeof(monitorInfo);
+                    if(!GetMonitorInfoW(MonitorFromWindow(hwnd,MONITOR_DEFAULTTONEAREST),&monitorInfo))return 13;
+                    const RECT workArea=monitorInfo.rcWork;
+                    if(!PtInRect(&workArea,screen)) {
+                        RECT frame;
+                        if(!GetWindowRect(hwnd,&frame))return 13;
+                        pan.x=(workArea.left+workArea.right)/2-screen.x;
+                        pan.y=(workArea.top+workArea.bottom)/2-screen.y;
+                        if(!SetWindowPos(hwnd,nullptr,frame.left+pan.x,frame.top+pan.y,0,0,
+                                SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE))return 13;
+                        screen=client;ClientToScreen(hwnd,&screen);
+                    }
+                }
+                const HWND top=WindowFromPoint(screen);
+                const bool onDesktop=top==hwnd || IsChild(hwnd,top);
+                RECT physicalRect;
+                GetClientRect(hwnd,&physicalRect);
+                if(visible && enabled) {
+                    // Send physical client coordinates to the test HWND. Windows Qt
+                    // routes these to the widget. The desktop cursor never moves.
+                    const LPARAM pos=MAKELPARAM(client.x,client.y);
+                    SendMessageW(hwnd,WM_LBUTTONDOWN,MK_LBUTTON,pos);
+                    QApplication::processEvents();
+                    pressed=button->isDown();
+                    const LPARAM release=capital?pos:MAKELPARAM(1,1);
+                    if(!capital)SendMessageW(hwnd,WM_MOUSEMOVE,MK_LBUTTON,release);
+                    SendMessageW(hwnd,WM_LBUTTONUP,0,release);
+                    QApplication::processEvents();
+                }
+                bool effect=true;
+                if(capital) {
+                    auto clear=space->findChild<QPushButton*>("capitalAssessmentClear");
+                    auto result=space->findChild<QTextBrowser*>("capitalAssessmentResult");
+                    if(name=="capitalAssessmentCalculate") {
+                        for(int i=0;i<300 && !clear->isEnabled();++i)QTest::qWait(10);
+                        effect=clear->isEnabled() && !result->toPlainText().isEmpty();
+                    } else effect=!clear->isEnabled() && result->toPlainText().isEmpty();
+                }
+                const bool ok=visible && onDesktop && ink>0 && ink==whole && (!enabled || pressed) && effect && (!capital || button->height()>=36);
+                passed &= ok;
+                QJsonArray clip;
+                if(!visible) {
+                    for(QWidget* w=button;w;w=w->parentWidget()) {
+                        auto pos=w->mapTo(&window,QPoint());
+                        clip.append(QString("%1:%2,%3 %4x%5").arg(w->objectName()).arg(pos.x()).arg(pos.y()).arg(w->width()).arg(w->height()));
+                        if(w==&window)break;
+                    }
+                    auto center=window.childAt(point);if(center)clip.append("hit:"+center->objectName());
+                }
+                receipts.append(QJsonObject{{"scenario",id},{"state",state},{"action",name},{"enabled",enabled},
+                    {"windowWidth",window.width()},{"windowHeight",window.height()},{"width",button->width()},{"height",button->height()},
+                    {"x",point.x()},{"y",point.y()},{"desktopWindowHit",onDesktop},{"panPhysicalX",int(pan.x)},{"panPhysicalY",int(pan.y)},{"screenX",int(screen.x)},{"screenY",int(screen.y)},{"nativeWidth",int(physicalRect.right)},{"nativeHeight",int(physicalRect.bottom)},{"physicalX",int(client.x)},{"physicalY",int(client.y)},{"visible",visible},{"glyphPixels",ink},{"referenceGlyphPixels",whole},
+                    {"mousePressed",pressed},{"effect",effect},{"clip",clip},{"passed",ok}});
+            }
+        }
+    }
+    QFile file(output.absoluteFilePath("action-visibility.json"));
+    if(file.exists() || !file.open(QIODevice::WriteOnly))return 8;
+    return file.write(QJsonDocument(QJsonObject{{"dpi",dpi},{"controlled4KWorkArea",fourK},{"host",host},{"passed",passed},{"observations",receipts}}).toJson())>0 && passed?0:1;
+}

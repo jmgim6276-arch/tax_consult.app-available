@@ -5,7 +5,7 @@
 #include <QFrame>
 #include <QFontMetrics>
 #include <QLabel>
-#include <QMovie>
+#include "oncegifmovie.h"
 #include <QPainter>
 #include <QPainterPath>
 #include <QResizeEvent>
@@ -25,12 +25,9 @@ public:
             QStringLiteral("#65B500"), QStringLiteral("#D4169A"), QStringLiteral("#FFFFFF"),
             QStringLiteral("#14CA08"), QStringLiteral("#F49B00"), QStringLiteral("#147AFF")};
         const QStringList ids = {"cwtj","cwtj","cwtj","cwtj","lrje","bfbgreen","bfbyellow","bfbblue"};
-        m_original = new QMovie(ExternalHelpAssets::path(":/original-help/" + ids.at(index) + ".gif"),"gif",this);
+        m_original = new OnceGifMovie(ExternalHelpAssets::path(":/original-help/" + ids.at(index) + ".gif"),this);
         m_original->setObjectName("financialMovie_" + ids.at(index));
-        connect(m_original,&QMovie::frameChanged,this,[this](int frame) {
-            if (m_index >= 5 && frame >= RatioFrame()) m_original->setPaused(true);
-            update();
-        });
+        connect(m_original,&QMovie::frameChanged,this,[this](int) { update(); });
         m_color = QColor(colors.at(index));
         const QStringList textColors = {QStringLiteral("#087ABD"), QStringLiteral("#8B7200"),
             QStringLiteral("#3D8600"), QStringLiteral("#C4148D"), QStringLiteral("#FFFFFF"),
@@ -78,7 +75,7 @@ public:
         m_progress = 0.0;
         m_value->setText(QStringLiteral("—"));
         m_unit->clear();
-        if (m_index >= 5 && m_original->isValid()) { m_original->stop(); m_original->jumpToFrame(0); }
+        if (m_index >= 5 && m_original->isValid()) m_original->replayTo(0);
         m_value->setToolTip(QString());
         setProperty("hasValue", false);
         setProperty("targetValue", QVariant());
@@ -100,16 +97,16 @@ public:
         m_animation.setStartValue(0.0);
         m_animation.setEndValue(1.0);
         m_animation.start();
-        if (isVisible() && m_index >= 5 && m_original->isValid()) {
-            m_original->stop();
-            m_original->start();
+        if (m_index >= 5 && m_original->isValid()) {
+            m_original->replayTo(RatioFrame());
+            if (!isVisible()) m_original->setPaused(true);
         }
     }
 
 protected:
     void showEvent(QShowEvent* event) override {
         QFrame::showEvent(event);
-        if (m_original->isValid() && (m_index < 5 || m_hasValue)) m_original->start();
+        if (m_original->isValid() && (m_index < 5 || m_hasValue)) m_original->playOrResume();
     }
     void hideEvent(QHideEvent* event) override {
         m_original->setPaused(true);
@@ -277,9 +274,9 @@ protected:
 private:
     int RatioFrame() const {
         // The source ring fills in the first 30 frames, then empties again.
-        return m_hasValue ? qRound(qBound(0.0,m_amount,100.0)*0.30) : 0;
+        return m_hasValue ? qRound(qBound(0.0,m_amount,100.0)*30.0/100.0) : 0;
     }
-    QMovie* m_original;
+    OnceGifMovie* m_original;
     int m_index;
     QString m_title;
     QColor m_color;

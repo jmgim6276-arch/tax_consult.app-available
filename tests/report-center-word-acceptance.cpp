@@ -103,10 +103,23 @@ private slots:
         if(customInput.isEmpty()){QCOMPARE(tableColumns[tableColumns.size()-3],11);QCOMPARE(tableColumns[tableColumns.size()-4],11);}
         QVERIFY(xml.contains(QStringLiteral("附件").toUtf8()));QVERIFY(xml.contains(QStringLiteral("经营优势与亮点").toUtf8()));
         QVERIFY(!report->findChild<QPushButton*>("integratedOpen"));
+        // Qt returns false when the local-file URL handler cannot accept the open.
+        // Exercise this branch on a verified saved file without changing Windows associations.
+        QDesktopServices::setUrlHandler("file",this,"missingReportHandler");
+        report->findChild<QPushButton*>("integratedGenerate")->click();
+        QCOMPARE(report->findChild<QLabel*>("integratedReportStatus")->text(),QStringLiteral("请重新尝试"));
+        QCOMPARE(opened.size(),2);
+        QDesktopServices::setUrlHandler("file",this,"capture");
+        report->findChild<QPushButton*>("integratedGenerate")->click();
+        QCOMPARE(opened.size(),3);QCOMPARE(opened.last().toLocalFile(),path);
         QSaveFile evidence(QDir(output).filePath("native-word-result.json"));QVERIFY(evidence.open(QIODevice::WriteOnly));
         evidence.write(QJsonDocument(QJsonObject{{"passed",true},{"source",QString::fromLocal8Bit(qgetenv("SYY_ACCEPTANCE_SOURCE"))},{"package",root},{"docx",path},{"financialInput",pdfInput?"pdf":"xlsx"},{"chapters",9},{"images",expectedImages},{"tables",xml.count("<w:tbl>")},{"uiStatus",status},{"screenshots",0},{"method","Same-source native MainWindow/ReportCenterPage; package inputs/runtime; actual Edge; image count checked against this export's frozen HTML"}}).toJson());QVERIFY(evidence.commit());
         QDesktopServices::unsetUrlHandler("file");
     }
 };
-QTEST_MAIN(WordAcceptance)
+int main(int argc,char** argv){
+    if(IntegratedWordRenderer::IsWorker(argc,argv)){QCoreApplication worker(argc,argv);return IntegratedWordRenderer::RunWorker();}
+    QApplication application(argc,argv);WordAcceptance test;
+    return QTest::qExec(&test,argc,argv);
+}
 #include "report-center-word-acceptance.moc"

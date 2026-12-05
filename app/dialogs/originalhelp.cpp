@@ -1,4 +1,5 @@
 #include "../footerreading.h"
+#include "../oncegifmovie.h"
 #include "externalhelpassets.h"
 #include "originalhelp.h"
 #include "../contentcatalog.h"
@@ -16,7 +17,6 @@
 #include <QtMath>
 #include <QSlider>
 #include <QScrollArea>
-#include <QMovie>
 #include <QPainter>
 #include <QPushButton>
 #include <QTimer>
@@ -80,12 +80,10 @@ public:
         if (row.value("resource").toString().endsWith(".png")) {
             still.load(path);
         } else {
-            movie = new QMovie(path, "gif", this);
+            movie = new OnceGifMovie(path, this);
             movie->setObjectName("originalHelpMovie");
-            frames = movie->frameCount();
-            if (movie->jumpToFrame(0)) {
-                connect(movie, &QMovie::frameChanged, this, [this](int) { update(); });
-            }
+            frames = movie->frames();
+            connect(movie, &QMovie::frameChanged, this, [this](int) { update(); });
         }
         for (const auto value : row.value("spots").toArray()) {
             const auto spot = value.toObject();
@@ -130,7 +128,7 @@ public:
             connect(movie,&QMovie::frameChanged,cornerReplay,[this](int frame) {
                 cornerReplay->setVisible(frame+1 == frames);
             });
-            connect(cornerReplay,&QPushButton::clicked,movie,[this] { movie->stop(); movie->start(); });
+            connect(cornerReplay,&QPushButton::clicked,movie,&OnceGifMovie::replay);
         }
         marks = row.value("marks").toArray();
         if (!marks.isEmpty()) {
@@ -142,7 +140,7 @@ public:
             steps->start(500);
         }
     }
-    QSize imageSize() const { return movie ? movie->currentPixmap().size() : still.size(); }
+    QSize imageSize() const { return movie ? movie->imageSize() : still.size(); }
     QSize minimumDocumentCanvas() const {
         const QSize original=imageSize();
         if (original.isEmpty()) return {};
@@ -160,12 +158,11 @@ public:
         return scale>0 ? QSize(qCeil(original.width()*scale),qCeil(original.height()*scale)) : QSize();
     }
     int frames = 0;
-    QMovie* movie = nullptr;
+    OnceGifMovie* movie = nullptr;
     void seekTo(int frame) {
         if (!movie || frame<0 || frame>=frames) return;
         if (frame < movie->currentFrameNumber()) {
-            movie->stop();
-            movie->start();
+            movie->replay();
         }
         movie->setPaused(true);
         while (movie->currentFrameNumber()<frame && movie->jumpToNextFrame()) {}
@@ -181,7 +178,7 @@ protected:
                       fraction.width()*img.width(), fraction.height()*img.height());
     }
     void resizeEvent(QResizeEvent*) override {
-        if (cornerReplay) {
+        if (cornerReplay && imageSize().width() > 0) {
             const int side = qBound(18,qRound(24.0*picture().width()/imageSize().width()),30);
             cornerReplay->setGeometry(picture().right()-side-2,picture().top()+2,side,side);
             cornerReplay->setIconSize(QSize(side,side));
@@ -406,19 +403,17 @@ void OriginalHelp::Open(const QString& id, QWidget* parent)
                 canvas->seekTo(seek->sliderPosition());
             });
             QObject::connect(pause,&QPushButton::clicked,movie,[movie] {
-                movie->setPaused(movie->state() == QMovie::Running);
+                if (movie->state() == QMovie::Running) movie->setPaused(true);
+                else movie->playOrResume();
             });
             QObject::connect(movie,&QMovie::stateChanged,pause,[pause](QMovie::MovieState state) {
                 pause->setText(state == QMovie::Running ? QStringLiteral("暂停") : QStringLiteral("继续"));
             });
-        }
-        const int lastFrame = canvas->frames-1;
-        if (row.contains("replay") || !row.value("spots").toArray().isEmpty()) {
-            QObject::connect(movie,&QMovie::frameChanged,movie,[movie,lastFrame](int frame) {
-                if (frame == lastFrame) movie->setPaused(true);
+            QObject::connect(movie,&QMovie::frameChanged,pause,[movie,pause](int) {
+                pause->setEnabled(!movie->atEnd());
             });
         }
-        movie->start();
+        movie->playOrResume();
     }
     layout->addWidget(actions);
     QObject::connect(actions,&QDialogButtonBox::rejected,dialog,&QDialog::reject);

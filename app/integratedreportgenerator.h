@@ -7,6 +7,7 @@
 #include "historicalreportblocks.h"
 #include "analysisreview.h"
 #include "integratedwordrenderer.h"
+#include "wordexporthandoff.h"
 #include <QCryptographicHash>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -528,22 +529,26 @@ public:
         exchange.html=QString::fromUtf8(exchangeTemplate.readAll());draft.sections<<exchange;
         if(!Active(request,draft,cancelled)||Fingerprint(draft.checkedFiles)!=draft.fingerprint){draft.error=QStringLiteral("输入文件或授权已改变，本次结果作废。");return draft;}
         IntegratedReportDocument::Build(draft,draft.error);
-        if (draft.document.toUtf8().size()>128*1024*1024) { draft.document.clear(); draft.error=QStringLiteral("综合报告超过128MB，请缩小明细范围后重试。"); }
+        if (!WordExportHandoff::HtmlFits(draft.document)) { draft.document.clear(); draft.error=QStringLiteral("综合报告超过128MB，请缩小明细范围后重试。"); }
         return draft;
     }
     static bool Publish(const IntegratedReportRequest& request, const IntegratedReportDraft& draft, const QString& destination,
                         const std::shared_ptr<std::atomic<bool>>& cancelled, QString& error, bool confirmed=false) {
-        if(!draft.confirmationReasons.isEmpty()&&!confirmed){error=QStringLiteral("尚未确认企业及资料期间，未保存报告。");return false;}
+        QElapsedTimer elapsed;elapsed.start();
+        auto log=[&](WordExportDiagnostics::Error code){if(request.format=="docx")WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,elapsed.elapsed(),code);};
+        if(!draft.confirmationReasons.isEmpty()&&!confirmed){log(WordExportDiagnostics::Input);error=QStringLiteral("尚未确认企业及资料期间，未保存报告。");return false;}
         if (!draft.error.isEmpty() || draft.document.isEmpty() || RequestToken(request)!=draft.inputToken || !Active(request,draft,cancelled) || Fingerprint(draft.checkedFiles)!=draft.fingerprint) {
-            error=QStringLiteral("结果、文件或授权已失效，未保存报告。"); return false;
+            log(WordExportDiagnostics::Input);error=QStringLiteral("结果、文件或授权已失效，未保存报告。"); return false;
         }
-        if (QFileInfo::exists(destination) || !QDir().mkpath(QFileInfo(destination).absolutePath())) { error=QStringLiteral("报告目标已存在或目录不可写。"); return false; }
+        if (QFileInfo::exists(destination) || !QDir().mkpath(QFileInfo(destination).absolutePath())) { log(WordExportDiagnostics::Storage);error=QStringLiteral("报告目标已存在或目录不可写。"); return false; }
         QByteArray bytes;
         if(request.format=="docx"){
             const QJsonArray* sourceTables=nullptr;for(const auto& section:draft.sections)if(section.id=="appendix")sourceTables=&section.nativeWordBlocks;
             bool hasSource=!request.attachments.isEmpty();for(const auto& path:request.financialFiles+request.invoiceFiles+request.purchaseFiles+request.salesFiles)hasSource=hasSource||!path.isEmpty();
-            if(hasSource&&!sourceTables){error=QStringLiteral("Word附件章节缺失，未保存不完整报告。");return false;}
-            if(!IntegratedWordRenderer::Build(draft.document,bytes,error,[&]{return Active(request,draft,cancelled);},nullptr,nullptr,sourceTables))return false;
+            if(hasSource&&!sourceTables){log(WordExportDiagnostics::Input);error=QStringLiteral("Word附件章节缺失，未保存不完整报告。");return false;}
+            const auto active=[&]{return Active(request,draft,cancelled);};
+            if(IntegratedWordRenderer::Publish(draft.document,sourceTables,destination,active,[&]{return active()&&Fingerprint(draft.checkedFiles)==draft.fingerprint;}))return true;
+            error=WordExportDiagnostics::RetryMessage();return false;
         }else if(request.format=="html")bytes=draft.document.toUtf8();
         else{error=QStringLiteral("不支持的报告格式。");return false;}
         if(!Active(request,draft,cancelled)||Fingerprint(draft.checkedFiles)!=draft.fingerprint){error=QStringLiteral("输入或授权已改变，未发布报告。");return false;}
