@@ -135,7 +135,7 @@ class WordRenderLocation {
     }
 #endif
 public:
-    explicit WordRenderLocation(const QString& temp = QDir::tempPath()) {
+    explicit WordRenderLocation(const QString& temp = QDir::tempPath(),bool create = true) {
 #ifdef Q_OS_WIN
         const auto env = QProcessEnvironment::systemEnvironment();
         const QString preferred = QDir::cleanPath(QDir::fromNativeSeparators(temp));
@@ -145,8 +145,8 @@ public:
         const bool needsFallback = selected.isEmpty();
         const QString local = QDir::fromNativeSeparators(env.value("LOCALAPPDATA"));
         const QString profile = QDir::fromNativeSeparators(env.value("USERPROFILE"));
-        const auto first = openPrivate(local, needsFallback, sid.data(), QStringLiteral("税参谋2.0-WordTemp"), localRoot);
-        const auto second = openPrivate(profile, needsFallback && first.isEmpty(), sid.data(), QStringLiteral(".税参谋2.0-WordTemp"), profileRoot);
+        const auto first = openPrivate(local, create && needsFallback, sid.data(), QStringLiteral("税参谋2.0-WordTemp"), localRoot);
+        const auto second = openPrivate(profile, create && needsFallback && first.isEmpty(), sid.data(), QStringLiteral(".税参谋2.0-WordTemp"), profileRoot);
         if (needsFallback) {
             selected = first.isEmpty() ? second : first;
             redirected = !selected.isEmpty();
@@ -156,6 +156,7 @@ public:
             if (!path.isEmpty() && path != selected) otherRoots << path;
         }
 #else
+        Q_UNUSED(create);
         selected = temp;
 #endif
     }
