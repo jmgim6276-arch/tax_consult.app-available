@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-12-05 · GIF 播完保留画面
+
+[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。模块检查点 `checkpoint/20261205-batch-gif`。基线和回退源码均为正式 1204 的 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。通用帮助、两类说明专窗、报告按钮和财务卡片共用一次播放规则。圆环按当次百分比停帧。保留原素材、重播按钮、模板热点与教程进度条。
+
+使用 Qt 5.9 对 [GIF 回归目标](../tests/gif-playback-test.pro) 执行 qmake 和编译。将候选包的 `program/assets` 放在测试程序旁，或用 [资源暂存脚本](../packaging/stage_help_assets.py) 从对应源码准备素材。运行测试程序逐份核对原图摘要、首帧、末帧、关闭重开和交互。模块验收记录位于 D 盘本轮证据目录的 `gif/verification.xml`。完整候选待三项整合，下一步在同一集成版本复跑并校验签发清单。
+
 ## 2026-12-04 · 2.0.0.1204「我的」页面更新
 
 [任务 #249](https://github.com/jmgim6276-arch/tax_consult.app-available/issues/249)。仅在主窗口「我的」中隐藏设备登记提示，登录页客服视图继续显示。基础提交 7b6c267f7102e9ee70d027c32c2ac52354580c5c。当前已发布基线及回退包为 stable-bridge-1201，源码 fde64bcd6d0a6ec1dc1b5563d85fdf0b32a2c7be。候选检查点为 checkpoint/20261204-my-device-hint，固定 1201 启动器与正式信任配置。下一步用该检查点构建 1204，验证两种视图、旧版完整包与受管增量更新并记录签发结果。
