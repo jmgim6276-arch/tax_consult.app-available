@@ -112,17 +112,27 @@ inline bool Recover(const QDir& job) {
     }
     const auto current=Identity(directory.value,true);
     if (current.isEmpty() || current!=directoryId) return true;
+    const QString partPath=stage.filePath("report.part");
+    bool retiredPart=false;
     {
-        FileHandle part(stage.filePath("report.part"),FILE_READ_ATTRIBUTES|DELETE,FILE_ATTRIBUTE_NORMAL);
+        FileHandle part(partPath,FILE_READ_ATTRIBUTES|DELETE,FILE_ATTRIBUTE_NORMAL);
         if (part.value==INVALID_HANDLE_VALUE) {
             if (part.error!=ERROR_FILE_NOT_FOUND) return false;
         } else {
             if (Identity(part.value,false)!=partId) return true;
             if (!Retire(part.value)) return false;
+            retiredPart=true;
         }
     }
     // Unknown sibling files are never removed, even in an owned directory.
-    return Retire(directory.value) || GetLastError()==ERROR_DIR_NOT_EMPTY;
+    if (Retire(directory.value)) return true;
+    if (GetLastError()!=ERROR_DIR_NOT_EMPTY) return false;
+    if (!retiredPart) return true;
+    // A scanner can share DELETE while still holding the part open. Its
+    // pending name keeps the directory nonempty until the scanner closes.
+    const auto nativePart=WordExportWindowsPath(partPath);
+    return GetFileAttributesW(reinterpret_cast<LPCWSTR>(nativePart.utf16()))==INVALID_FILE_ATTRIBUTES
+            && GetLastError()==ERROR_FILE_NOT_FOUND;
 }
 }
 #endif

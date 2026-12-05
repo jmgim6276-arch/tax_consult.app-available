@@ -499,7 +499,7 @@ private slots:
     }
     void stoppedPublisherRecovery_data() {
         QTest::addColumn<QString>("mode");
-        for(const char* name:{"ordinary","replaced-part","replaced-folder","extra-file","offline","locked"})
+        for(const char* name:{"ordinary","replaced-part","replaced-folder","extra-file","offline","locked","shared-delete"})
             QTest::newRow(name)<<QString::fromLatin1(name);
     }
     void stoppedPublisherRecovery() {
@@ -549,14 +549,15 @@ private slots:
         QFile extra(QDir(lost).filePath("unknown"));
         if(mode=="extra-file") { QVERIFY(extra.open(QIODevice::WriteOnly));extra.write("preserve");extra.close(); }
         HANDLE held=INVALID_HANDLE_VALUE;
-        if(mode=="locked"){
-            held=CreateFileW(reinterpret_cast<LPCWSTR>(WordExportWindowsPath(part).utf16()),GENERIC_READ,0,
+        if(mode=="locked" || mode=="shared-delete"){
+            const DWORD sharing=mode=="shared-delete"?FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE:0;
+            held=CreateFileW(reinterpret_cast<LPCWSTR>(WordExportWindowsPath(part).utf16()),GENERIC_READ,sharing,
                              nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
             QVERIFY(held!=INVALID_HANDLE_VALUE);
         }
         if(mode=="offline") QVERIFY(QDir().rename(ordinary,ordinary+".offline"));
         QVERIFY(recover());
-        if(mode=="offline"||mode=="locked"){
+        if(mode=="offline"||mode=="locked"||mode=="shared-delete"){
             const auto privateDirs=QDir(root.filePath("temp")).entryInfoList({"caishui-export-*"},QDir::Dirs);
             QCOMPARE(privateDirs.size(),2);
             for(const auto& entry:privateDirs) {
