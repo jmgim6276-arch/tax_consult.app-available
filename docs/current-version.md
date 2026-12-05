@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 1207 三次候选 · 低内存诊断与页面首绘
+
+实机只限制独立的 Word 导出进程时，主界面能继续生成 HTML，半成品也得到清理。二次候选曾将渲染期间的异常退出误记为浏览器故障，现已在 [PR #266](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/266) 区分受控的错误答复与意外退出。客服日志仅含阶段、耗时和枚举错误码。二次候选 dd3c6da97b2ae6de6ef96b353dbdad5fd6564951 在签发前退回。
+
+另外，[PR #267](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/267) 补充两个增值税页打开当下的完整按钮与文字校验，在受控缩放和不同窗口尺寸下验收。
+
+本次运行版本为 2.0.0.1207，更新标识为 stable-bridge-1207，固定源码见注解标签 checkpoint/20261206-desktop-1207-candidate-r3。完整构建与本机证据位于 D 盘 CaishuiDev/batch-1207-r3。完整安装和旧版升级使用 D 盘独立测试账户现场。公网前一版为 1204，正式切换及核对结果另行登记。
+
 ## 2026-12-06 · 增值税操作栏首开与大字显示
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。基线与回退为 `dd3c6da97b2ae6de6ef96b353dbdad5fd6564951`；模块标签 `checkpoint/20261206-vat-first-paint-1207`。正式程序包等 1207 第三轮固定和签后验收。R2 的两个增值税页首开仍有横向偏移，26px 文字在 282 视口可截断；一版布局调整在字体增高时又出现一帧重叠。紧凑空间改为左齐分行操作，长标签换行并为每行提供真实文字高度。两轮布局更新结束后才显示。Windows 四组 600 条常规检查，最高 300% 的 100 种增值税状态逐帧验证四个按钮，按下/释放门禁保留。原始失败、真实先开观察器和发版单测在 `D:\CaishuiDev\batch-1207-r3\evidence\vat-first`。下一步从 1207 新集成固定 SHA 复验整包及登录后的全部业务对象。
