@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-12-05 · 正式候选签发与整合验收
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169) · [源码 PR #255](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/255)。唯一候选为 `stable-bridge-1205`，运行源码 `071f573dfe7bafeb3cf00927f019536ddc92301e`，业务 EXE SHA-256 `179ca468febd6555a7522e03050764fe02abc059ace50b3bfc19a078002a6048`，清单 SHA-256 `61b29b6470742896856c01aab31d444edbc7e720953c49576ebd3c6708b4f027`，完整安装包 SHA-256 `0aa32cb588a77e0298876c65074387b31341ac25a1f0f868db1ac7346864c49b`，共 422,093,931 字节。沿用 1201 正式启动器和签名身份，构建为 Qt 5.9 Windows x86、business_engine 与 account_client、正式渠道配置。整包独立解开逐项校验，1201 与 1204 的隔离增量、回滚及 1125/1126 的旧接口整包兼容均通过。Windows 缩放验收 600 项，最终 GIF 回归 134 项，Word 进程生成 34 图 792 格样件。现场边界与交付件见 D 盘 `D:\CaishuiDev\batch-1205\1205候选验收报告.md`。后续开发包含完整点击门禁 [QA PR #256](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/256)，其测试专用提交为 6693bdfd88b3a5d493e86d507c558061f251f1a7。文档检查点 `checkpoint/20261205-desktop-1205-handoff`。公网仍为 1204。回退提交 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。下一步由用户决定是否将候选发布至正式渠道。
+
 ## 2026-12-05 · 1205 候选完整点击追加验收
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。测试检查点 `checkpoint/20261205-full-click-qa`，起点和回退为已签发候选源码 `071f573dfe7bafeb3cf00927f019536ddc92301e`。复用这次候选的完整 Qt Release 对象，Windows 四组门禁验证 460 次同坐标按下、释放与唯一 clicked，包括出资页 20 组真实计算/清空。十个横查页面保留真实控件和原生事件派发，拦截点击后的业务槽。下一步由协调人将本次测试回执登记到 1205 交付记录，并在未来封包中使用补强门禁。
