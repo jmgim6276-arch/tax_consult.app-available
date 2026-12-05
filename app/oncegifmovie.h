@@ -2,6 +2,7 @@
 
 #include <QImageReader>
 #include <QMovie>
+#include <QSignalBlocker>
 
 // Keep the decoder on the displayed frame. This also applies to a replacement
 // from the content catalog, regardless of its embedded GIF loop extension.
@@ -21,13 +22,22 @@ public:
         }
         m_end = qMax(0, m_frames - 1);
         connect(this, &QMovie::frameChanged, this, [this](int frame) {
-            if (frame >= m_end) setPaused(true);
+            if (frame < m_end) return;
+            setPaused(true);
+            if (frame > m_end) {
+                // QMovie also accepts seeks through a base pointer. Qt 5 GIFs
+                // allow a rewind to zero and sequential decoding without caching.
+                const QSignalBlocker suppressIntermediateFrames(this);
+                if (jumpToFrame(0)) {
+                    while (currentFrameNumber() < m_end && jumpToNextFrame()) {}
+                }
+            }
         });
     }
 
     QSize imageSize() const { return m_imageSize; }
     int frames() const { return m_frames; }
-    bool atEnd() const { return currentFrameNumber() == m_end; }
+    bool atEnd() const { return currentFrameNumber() >= m_end; }
 
     void playOrResume() {
         if (atEnd()) return;

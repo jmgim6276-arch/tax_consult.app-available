@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-12-05 · 1206 受限动图定位
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。模块基线 `b64a3c189399b9f968e8ee4ddfcff3ad8cf9ca12`，检查点 `checkpoint/20261205-gif-bounded-seek`。对百分比圆环通过 QMovie 基类发起越界定位后，播放器恢复实际目标图像并保持暂停。Qt 回归覆盖默认顺序解码、缓存模式远跳、重复恢复、重播，以及两个教学进度条通过窗口坐标回拖后继续。下一步由协调人把此提交纳入 1206 后，在该候选对象与签名资源上做完整集成复验。
+
 ## 2026-12-05 · 正式候选签发与整合验收
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169) · [源码 PR #255](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/255)。唯一候选为 `stable-bridge-1205`，运行源码 `071f573dfe7bafeb3cf00927f019536ddc92301e`，业务 EXE SHA-256 `179ca468febd6555a7522e03050764fe02abc059ace50b3bfc19a078002a6048`，清单 SHA-256 `61b29b6470742896856c01aab31d444edbc7e720953c49576ebd3c6708b4f027`，完整安装包 SHA-256 `0aa32cb588a77e0298876c65074387b31341ac25a1f0f868db1ac7346864c49b`，共 422,093,931 字节。沿用 1201 正式启动器和签名身份，构建为 Qt 5.9 Windows x86、business_engine 与 account_client、正式渠道配置。整包独立解开逐项校验，1201 与 1204 的隔离增量、回滚及 1125/1126 的旧接口整包兼容均通过。Windows 缩放验收 600 项，最终 GIF 回归 134 项，Word 进程生成 34 图 792 格样件。现场边界与交付件见 D 盘 `D:\CaishuiDev\batch-1205\1205候选验收报告.md`。后续开发包含完整点击门禁 [QA PR #256](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/256)，其测试专用提交为 6693bdfd88b3a5d493e86d507c558061f251f1a7。文档检查点 `checkpoint/20261205-desktop-1205-handoff`。公网仍为 1204。回退提交 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。下一步由用户决定是否将候选发布至正式渠道。
