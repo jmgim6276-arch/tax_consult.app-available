@@ -90,6 +90,25 @@ class WindowsActionGate(unittest.TestCase):
                                       first=copy.deepcopy(frame),next=copy.deepcopy(frame),
                                       settled=copy.deepcopy(frame),fullRectAndGlyph=True))
 
+    def test_when_both_glyph_reference_and_text_shrink_gate_still_rejects(self):
+        self.manifest["sequence"] = 1208
+        cases = self.record["cases"]
+        cases["96-host"] = copy.deepcopy(cases["144-host"])
+        cases["96-host"]["dpi"] = 96
+        for case in cases.values():
+            for item in case["vatResize"]:
+                pixels = 26 if item["state"].endswith("font-26") else 13
+                for stage in ("first", "next", "settled"):
+                    for control in item[stage]["controls"]:
+                        control["resolvedFontPixels"] = pixels
+        self.check()
+        rows = next(r for r in cases["288-host"]["vatResize"] if r["state"] == "open")
+        clear = next(c for c in rows["settled"]["controls"] if c["id"]=="smartTaxDualClear")
+        clear.update(resolvedFontPixels=4, fontHeight=5, glyphPixels=5, referenceGlyphPixels=5)
+        with self.assertRaisesRegex(ValueError, "too small"):self.check()
+        clear.update(resolvedFontPixels=13,fontHeight=16)
+        with self.assertRaisesRegex(ValueError, "across DPI"):self.check()
+
     def test_earlier_release_dpi_receipts_remain_valid(self):
         self.manifest["sequence"] = 1206
         for case in self.record["cases"].values():

@@ -20,7 +20,7 @@ if args.source_commit and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
 cases = {}
 output = args.output.resolve()
 output.mkdir(parents=True, exist_ok=False)
-for dpi, four_k in ((144, False), (288, False), (144, True), (288, True)):
+for dpi, four_k in ((96, False), (144, False), (288, False), (144, True), (288, True)):
     case = output / (str(dpi) + ("-4k" if four_k else "-host"))
     case.mkdir()
     env = os.environ.copy()

@@ -225,6 +225,34 @@ def check_vat_resize(case, name):
             raise ValueError("VAT window width transition was not exercised: " + name)
 
 
+def check_vat_readability(cases):
+    baseline = {}
+    for name in ("96-host", *ACTION_GATE_CASES):
+        if name not in cases:
+            raise ValueError("Missing VAT font DPI baseline: " + name)
+        for item in cases[name]["vatResize"]:
+            for frame in (*item.get("paintFrames", ()), item["first"], item["next"], item["settled"]):
+                for control in frame["controls"]:
+                    if control.get("resolvedFontPixels", 0) < 13 or control["fontHeight"] < 13:
+                        raise ValueError("VAT action text is too small: " + name + "/" + control["id"])
+            # Compare the same labels, viewport and requested text size across
+            # DPRs; settled text can resize legitimately in other window states.
+            if item["state"] not in ("open", "viewport-260-font-26"):
+                continue
+            controls = {c["id"]: c for c in item["settled"]["controls"]}
+            clear = controls["smartTaxClearResult"]
+            other = controls["smartTaxDualClear"]
+            if clear["resolvedFontPixels"] != other["resolvedFontPixels"]:
+                raise ValueError("VAT clear labels use different sizes: " + name)
+            for action, control in controls.items():
+                key = item["scenario"], item["state"], action
+                metrics = control["fontHeight"], control["glyphPixels"]
+                if name == "96-host":
+                    baseline[key] = metrics
+                elif key not in baseline or not all(0.75*a <= b <= 1.25*a for a, b in zip(baseline[key], metrics)):
+                    raise ValueError("VAT action text changed across DPI: " + name + "/" + action)
+
+
 def check_action_visibility(receipt, manifest):
     """Bind the desktop observations to the exact tested binary and source."""
     if receipt is None:
@@ -235,7 +263,11 @@ def check_action_visibility(receipt, manifest):
         raise ValueError("DPI gate was run against a different desktop build")
     states = {"initial", "maximized", "restored", "narrow", "short"}
     required = {(page, state, button) for page, buttons in ACTION_GATE_BUTTONS.items() for state in states for button in buttons}
-    for name in ACTION_GATE_CASES:
+    cases = ACTION_GATE_CASES
+    if manifest["sequence"] >= 1208:
+        check_vat_readability(data["cases"])
+        cases = ("96-host", *cases)
+    for name in cases:
         case = data["cases"][name]
         observations = case["observations"]
         if (case["passed"] is not True or case["controlled4KWorkArea"] != name.endswith("-4k")
