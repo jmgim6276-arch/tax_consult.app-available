@@ -7,6 +7,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QListWidget>
@@ -108,6 +109,7 @@ public:
     VatPaintObserver(QWidget& window, SmartTaxWorkspace& space, QScrollArea& form, const QString& page)
         : window(window), space(space), form(form), page(page) {}
     QJsonObject first, next;
+    QJsonArray paintFrames;
 
     QJsonObject dimensions() const {
         auto viewport=form.viewport();
@@ -167,9 +169,13 @@ public:
     }
 protected:
     bool eventFilter(QObject*,QEvent* event) override {
-        if(first.isEmpty() && event->type()==QEvent::Paint) {
-            first=dimensions();
-            QTimer::singleShot(0,this,[this] { next=dimensions(); });
+        if(event->type()==QEvent::Paint) {
+            const auto frame=dimensions();
+            paintFrames.append(frame);
+            if(first.isEmpty()) {
+                first=frame;
+                QTimer::singleShot(0,this,[this] { next=dimensions(); });
+            }
         }
         return false;
     }
@@ -179,6 +185,61 @@ private:
     QScrollArea& form;
     QString page;
 };
+
+// Dispatch native events until the requested paint callback and its queued turn
+// occur. Geometry, glyphs and hit results never participate in this wait.
+static bool waitForEvent(const std::function<bool()>& received)
+{
+    QElapsedTimer timeout;
+    timeout.start();
+    while(!received() && timeout.elapsed()<3000)QTest::qWait(10);
+    return received();
+}
+
+class ViewportPaintTurn : public QObject {
+public:
+    explicit ViewportPaintTurn(QWidget* viewport) : viewport(viewport) {
+        viewport->installEventFilter(this);
+    }
+    ~ViewportPaintTurn() override {viewport->removeEventFilter(this);}
+    bool complete() {
+        viewport->update();
+        return waitForEvent([this]{return dispatched;});
+    }
+protected:
+    bool eventFilter(QObject*,QEvent* event) override {
+        if(!painted && event->type()==QEvent::Paint) {
+            painted=true;
+            QTimer::singleShot(0,this,[this]{dispatched=true;});
+        }
+        return false;
+    }
+private:
+    QWidget* viewport;
+    bool painted=false,dispatched=false;
+};
+
+static QJsonObject revealedGeometry(QPushButton* button, MainWindow& window, QScrollArea& form)
+{
+    const auto topLeft=button->mapTo(form.viewport(),QPoint());
+    const auto box=button->rect();
+    QJsonArray misses;
+    for(int x:{box.left(),box.center().x(),box.right()})
+        for(int y:{box.top(),box.center().y(),box.bottom()}) {
+            const QPoint where=button->mapTo(&window,QPoint(x,y));
+            auto target=window.childAt(where);
+            if(target!=button)
+                misses.append(QJsonObject{{"x",where.x()},{"y",where.y()},
+                    {"hit",target?QString(target->metaObject()->className())+"/"+target->objectName():"no window"}});
+        }
+    const int ink=glyphPixels(button,button->size());
+    const int reference=glyphPixels(button,button->size()+QSize(300,100));
+    return {{"id",button->objectName()},{"left",topLeft.x()},{"top",topLeft.y()},
+        {"width",button->width()},{"height",button->height()},
+        {"scrollX",form.horizontalScrollBar()->value()},{"scrollY",form.verticalScrollBar()->value()},
+        {"misses",misses},{"glyphPixels",ink},{"referenceGlyphPixels",reference},
+        {"passed",misses.isEmpty() && ink>0 && ink==reference}};
+}
 
 QJsonArray verifyVatResize(MainWindow& window, SmartTaxWorkspace& space, bool& passed)
 {
@@ -196,23 +257,34 @@ QJsonArray verifyVatResize(MainWindow& window, SmartTaxWorkspace& space, bool& p
             form->viewport()->installEventFilter(&observer);
             change();
             form->viewport()->update();
-            QTest::qWait(100);
+            QElapsedTimer elapsed;
+            elapsed.start();
+            const bool received=waitForEvent([&]{return !observer.next.isEmpty();});
+            const int firstAndNextMs=int(elapsed.elapsed());
+            ViewportPaintTurn stable(form->viewport());
+            const bool stableReceived=stable.complete();
             form->viewport()->removeEventFilter(&observer);
             const auto settled=observer.dimensions();
-            bool ok=observer.first["passed"].toBool() && observer.next["passed"].toBool() && settled["passed"].toBool();
+            bool ok=received && stableReceived && observer.first["passed"].toBool() && observer.next["passed"].toBool() && settled["passed"].toBool();
+            for(const auto& frame:observer.paintFrames)ok &= frame.toObject()["passed"].toBool();
             if(target) ok &= settled["viewportWidth"].toInt()==target;
             if(font) for(const auto& control:settled["controls"].toArray())
                 ok &= control.toObject()["fontHeight"].toInt()>=font;
+            QJsonArray revealed;
             for(const auto& name:actions(page)) {
                 auto button=space.findChild<QPushButton*>(name);
                 if(!button){ok=false;continue;}
+                ViewportPaintTurn afterScroll(form->viewport());
                 reveal(button);
-                const auto painted=glyphPixels(button,button->size());
-                ok &= fullyVisible(button,window,0) && painted>0 &&
-                      painted==glyphPixels(button,button->size()+QSize(300,100));
+                const bool scrollPainted=afterScroll.complete();
+                auto actual=revealedGeometry(button,window,*form);
+                actual["scrollPainted"]=scrollPainted;
+                revealed.append(actual);
+                ok &= scrollPainted && actual["passed"].toBool();
             }
             cases.append(QJsonObject{{"scenario",page},{"state",state},{"first",observer.first},{"next",observer.next},
-                {"settled",settled},{"targetViewport",target},{"textSize",font},{"width",window.width()},
+                {"settled",settled},{"paintFrames",observer.paintFrames},{"revealed",revealed},{"firstAndNextMs",firstAndNextMs},{"stablePainted",stableReceived},
+                {"targetViewport",target},{"textSize",font},{"width",window.width()},
                 {"height",window.height()},{"fullRectAndGlyph",ok}});
             passed &= ok;
         };
