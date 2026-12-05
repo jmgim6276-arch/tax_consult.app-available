@@ -6,6 +6,7 @@
 #include "integratedwordrenderer.h"
 #include "wordexporthandoff.h"
 #include "wordexportworkspace.h"
+#include "wordrenderlocation.h"
 #include <QProcess>
 #include <cstdio>
 #ifdef Q_OS_WIN
@@ -27,6 +28,11 @@ class WordExportWorkerTest : public QObject {
                "<iframe srcdoc=\"&lt;html&gt;&lt;body&gt;&lt;p&gt;PRIVATE-AMOUNT&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;\"></iframe>"
                "</section></main><script>"+QString::fromUtf8(outline.readAll())+"</script></body></html>";
     }
+public:
+    bool publishFixture(const QString& path) const {
+        return IntegratedWordRenderer::Publish(html(),nullptr,path,[]{return true;},[]{return true;});
+    }
+private:
     QJsonObject lastLog() const {
         QFile log(QDir(privateRoot.path()).filePath(QStringLiteral("税参谋2.0/日志/Word导出/")
                         +QDate::currentDate().toString("yyyy-MM-dd")+".log"));
@@ -119,6 +125,81 @@ private slots:
         WordExportLease registration;
         QVERIFY(registration.acquire(QDir(reserved).filePath("late-registration.job"), true));
         registration.retire();
+    }
+    void deepWindowsTempUsesPrivateLocationAndKeepsOtherWindowsIndependent() {
+#ifndef Q_OS_WIN
+        QSKIP("Windows Edge profile path limit");
+#else
+        QTemporaryDir sandbox;
+        QVERIFY(sandbox.isValid());
+        QDir base(sandbox.path());
+        QVERIFY(base.mkdir("home"));
+        const QString local=base.filePath("home");
+        for (int length : {152,165,175,200,236}) {
+            const QString segment(length-base.absolutePath().size()-1, 's');
+            QVERIFY(!segment.isEmpty() && base.mkdir(segment));
+            const QString deep=base.filePath(segment);
+            auto env=QProcessEnvironment::systemEnvironment();
+            env.insert("TEMP",deep);env.insert("TMP",deep);
+            env.insert("LOCALAPPDATA",local);env.insert("USERPROFILE",base.filePath("absent"));
+            QProcess one,two;
+            const QString output=base.filePath(QString("report-%1.docx").arg(length));
+            one.setProcessEnvironment(env);
+            one.start(QCoreApplication::applicationFilePath(),{"--test-publish-fixture",output});
+            const QString second=base.filePath("concurrent.docx");
+            if (length==200) {
+                two.setProcessEnvironment(env);
+                two.start(QCoreApplication::applicationFilePath(),{"--test-publish-fixture",second});
+            }
+            QVERIFY(one.waitForFinished(60000));
+            QCOMPARE(one.exitCode(),0);
+            QZipReader result(output);
+            QVERIFY(result.fileData("word/document.xml").contains("PRIVATE-AMOUNT"));
+            if (length==200) {
+                QVERIFY(two.state()==QProcess::NotRunning || two.waitForFinished(60000));
+                QCOMPARE(two.exitCode(),0);
+                QZipReader parallel(second);
+                QVERIFY(parallel.fileData("word/document.xml").contains("PRIVATE-AMOUNT"));
+            }
+            QVERIFY(QDir(deep).entryList({"caishui-export-*"},QDir::Dirs).isEmpty());
+        }
+        const QDir privateRoot(QDir(local).filePath(QStringLiteral("税参谋2.0-WordTemp")));
+        QVERIFY(privateRoot.exists());
+        QVERIFY(privateRoot.entryList({"caishui-export-*"},QDir::Dirs).isEmpty());
+        QVERIFY(QDir(privateRoot.filePath(".scm-word-finished-v1")).entryList({"*.job"},QDir::Files).isEmpty());
+#endif
+    }
+    void insecureFallbackIsPreservedAndReturnsOnlyStorageFailure() {
+#ifndef Q_OS_WIN
+        QSKIP("Windows ACLs");
+#else
+        QTemporaryDir sandbox;
+        QVERIFY(sandbox.isValid());
+        const QDir base(sandbox.path());
+        const QString deep=base.filePath(QString(200-base.absolutePath().size()-1,'s'));
+        QVERIFY(QDir().mkdir(deep));
+        const QString existing=base.filePath(QStringLiteral("税参谋2.0-WordTemp"));
+        QVERIFY(QDir().mkdir(existing)); // Inherited ACL, unrelated content.
+        QFile keep(QDir(existing).filePath("preserve.txt"));
+        QVERIFY(keep.open(QIODevice::WriteOnly));keep.write("intact");keep.close();
+        auto env=QProcessEnvironment::systemEnvironment();
+        env.insert("TEMP",deep);env.insert("TMP",deep);
+        env.insert("LOCALAPPDATA",base.absolutePath());env.insert("USERPROFILE",base.filePath("absent"));
+        const QString output=base.filePath("fail.docx");
+        QProcess child;child.setProcessEnvironment(env);
+        child.start(QCoreApplication::applicationFilePath(),{"--test-publish-fixture",output});
+        QVERIFY(child.waitForFinished(10000));
+        QCOMPARE(child.exitCode(),1);
+        QVERIFY(!QFileInfo::exists(output));
+        QVERIFY(keep.open(QIODevice::ReadOnly));QCOMPARE(keep.readAll(),QByteArray("intact"));
+        QDir folder(base.filePath(QStringLiteral("税参谋2.0/日志/Word导出")));
+        const auto files=folder.entryList({"*.log"},QDir::Files);
+        QCOMPARE(files.size(),1);
+        QFile log(folder.filePath(files.first()));QVERIFY(log.open(QIODevice::ReadOnly));
+        auto row=QJsonDocument::fromJson(log.readAll()).object();
+        QCOMPARE(row.keys(),QStringList({"elapsed_ms","error_code","stage"}));
+        QCOMPARE(row.value("error_code").toString(),QString("storage"));
+#endif
     }
     void windowsLongPathsSupportJobLeasesAndDiagnostics() {
 #ifndef Q_OS_WIN
@@ -331,6 +412,10 @@ private slots:
 
 int main(int argc,char** argv){
     QCoreApplication app(argc,argv);
+    if (argc==3 && app.arguments().at(1)=="--test-publish-fixture") {
+        WordExportWorkerTest fixture;
+        return fixture.publishFixture(app.arguments().at(2)) ? 0 : 1;
+    }
     if (argc == 3 && app.arguments().at(1) == "--test-own-word-dir") {
         WordExportWorkspace owner(app.arguments().at(2));
         if (!owner.isValid()) return 1;
