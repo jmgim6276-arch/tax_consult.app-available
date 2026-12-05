@@ -176,3 +176,14 @@ Agent按已有授权完成上述改动、测试、提交及交接；用户只对
 - GitHub Issues／PR 保存需求、依赖、讨论、验收和评审状态；领域事实仍按 [领域文档规则](agents/domain.md)维护。
 
 不再另建重复的总记忆、聊天摘要或第二份任务台账，也不自动修改平台全局记忆。模块物理拆分另立任务，按 [代码概览](codebase-overview.md)核对调用方并先补行为测试。
+
+## 智能算税操作按钮的 Windows 发版检查
+
+使用候选的完整 Qt Release 对象目录。每次发版执行下面两条命令，保留每个缩放的 JSON 回执。将占位符换成本次 Qt、MinGW、构建及两个新证据目录；临时文件、使用者配置和回执均使用验收盘。门禁创建 Windows Qt 原生窗口，在独立测试桌面向测试窗口 HWND 的物理客户区坐标分发鼠标事件，并检查 Windows 系统窗口命中。4K 模拟组按需平移完整窗口来覆盖超出宿主显示器的物理坐标。启动时给显示策略传入受控的 144 或 288 DPI，核对 Qt 实际 DPR；不修改系统显示设置。
+
+```powershell
+python -B scripts/build-desktop-probe.py --build <候选Qt对象目录> --qt <Qt目录> --mingw <MinGW目录> --source tests/smart-tax-action-visibility.cpp --qt-test --output <测试程序目录>
+python -B scripts/run-smart-tax-action-visibility.py --executable <测试程序目录>/desktop-display-probe.exe --qt <Qt目录> --mingw <MinGW目录> --output <新回执目录>
+```
+
+出资方式评估及十个已发现风险的场景均需覆盖首开、最大化、还原、窄窗和短窗。确认按钮九点可达，实际大小渲染的字形与放宽绘制区域的字形一致，启用按钮按下时能够接收鼠标。出资方式评估还须在首屏实际完成计算和清空。任一项失败即保留回执并退回修复。

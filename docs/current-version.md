@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-12-05 · 智能算税高 DPI 操作按钮
+
+[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。以已发布 1204 的 4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922 为起点和回退，模块检查点为 `checkpoint/20261205-batch-dpi`。修复出资方式评估与另外十页的按钮遮挡和文字裁切。Windows 受控 150%/300% 在宿主及模拟 4K 工作区各跑五种窗口状态，共 600 个按钮观测和 20 次出资计算/清空。其余十页验证滚动后可操作。下一步将此提交并入本批整合，在完整候选 Release 对象上重跑[发版检查](module-development-workflow.md#智能算税操作按钮的-windows-发版检查)。
+
 ## 2026-12-04 · 2.0.0.1204「我的」页面更新
 
 [任务 #249](https://github.com/jmgim6276-arch/tax_consult.app-available/issues/249)。仅在主窗口「我的」中隐藏设备登记提示，登录页客服视图继续显示。基础提交 7b6c267f7102e9ee70d027c32c2ac52354580c5c。当前已发布基线及回退包为 stable-bridge-1201，源码 fde64bcd6d0a6ec1dc1b5563d85fdf0b32a2c7be。候选检查点为 checkpoint/20261204-my-device-hint，固定 1201 启动器与正式信任配置。下一步用该检查点构建 1204，验证两种视图、旧版完整包与受管增量更新并记录签发结果。
