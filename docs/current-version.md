@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 1207 二次候选 · 最后一次复制与高缩放按钮边缘
+
+首个 1207 检查点 18187413ff2057d7af81ffd2cb570a1c63fc914d 在签发前退回。Word 导出的故障注入在父进程复制途中把源文件缩到恰比已读数据多 17 字节，旧构建把不完整的 DOCX 视为成功。300% 下窄窗口也曾出现计算按钮比所在视口宽 2 个逻辑像素，文字可读、中心可点，右侧外缘依然被裁。本次补齐两处修复与针对性的验收。[PR #264](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/264)、[PR #265](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/265)。
+
+本次更新标识为 stable-bridge-1207，注解检查点为 checkpoint/20261206-desktop-1207-candidate-r2，运行源码由该标签固定。构建与验收根目录为 D 盘 CaishuiDev/batch-1207-r2，普通用户安装矩阵存于 D 盘 CaishuiDev/batch-1207/qa-win 并验证新固定提交与 EXE 哈希。已签 1206 与未签 1207 首轮均归档。线上回退来源为 1204（4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922）。
+
 ## 2026-12-06 · 增值税双栏操作的窄窗修订
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点与回退为 `18187413ff2057d7af81ffd2cb570a1c63fc914d`，检查点 `checkpoint/20261206-vat-viewport-1207`。Windows 受控 300% 的窄窗中，两个增值税页有 284 逻辑像素宽的按钮，实际视口只有 282。现在按视口实际宽度同步收窄按钮，封包时检查宽窄往返的首绘、下一轮事件和稳定状态、完整外框与字形。原始失败和新对象回执见 `D:\CaishuiDev\batch-1207-r2\evidence\vat`。下一步在 1207 二次集成的全新构建及签名成品上复测。
