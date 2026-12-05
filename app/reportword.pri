@@ -6,4 +6,4 @@ HEADERS += $$PWD/reportwordarchive.h
 LIBS += -lz
 HEADERS += $$PWD/wordexportdiagnostics.h $$PWD/wordexporthandoff.h $$PWD/wordrendersource.h
 HEADERS += $$PWD/wordexportworkspace.h $$PWD/wordexportlease.h $$PWD/wordexportwindowspath.h $$PWD/wordrenderlocation.h
-HEADERS += $$PWD/wordexportopenpath.h
+HEADERS += $$PWD/wordexportopenpath.h $$PWD/wordpackagepublish.h

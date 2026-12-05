@@ -1,5 +1,10 @@
+#if defined(_WIN32) && (!defined(_WIN32_WINNT) || _WIN32_WINNT < 0x0600)
+#undef _WIN32_WINNT
+#define _WIN32_WINNT 0x0600  // SetFileInformationByHandle
+#endif
 #include "integratedwordrenderer.h"
 #include "reportwordwriter.h"
+#include "wordpackagepublish.h"
 #include "wordrenderjob.h"
 #include "wordexporthandoff.h"
 #include "wordexportworkspace.h"
@@ -81,7 +86,8 @@ namespace {
 using namespace WordExportDiagnostics;
 bool Convert(const QString& html,QByteArray* package,const QString& target,QString& error,
              const std::function<bool()>& active,QJsonObject* evidence,QJsonObject* collectedSnapshot,
-             const QJsonArray* nativeAppendix,const std::function<void(Stage)>& stage,Error& failure,const QString& temporaryRoot){
+             const QJsonArray* nativeAppendix,const std::function<void(Stage)>& stage,Error& failure,const QString& temporaryRoot,
+             WordPackageProof* proof=nullptr){
     if(package)package->clear();
     error.clear();if(evidence)*evidence={};
     if(collectedSnapshot)*collectedSnapshot={};
@@ -143,7 +149,7 @@ bool Convert(const QString& html,QByteArray* package,const QString& target,QStri
     if(stage)stage(Package);
     failure=InvalidPackage;
     const bool written=package ? ReportWordWriter::Build(snapshot,*package,error)
-                               : ReportWordWriter::WriteFile(snapshot,target,error);
+                               : ReportWordWriter::WriteFile(snapshot,target,error,proof);
     if(!written)return false;
     if(!active()){if(package)package->clear();error=QStringLiteral("Word内容或授权已失效，未保存。");return false;}
     if(collectedSnapshot)*collectedSnapshot=snapshot;
@@ -184,9 +190,13 @@ int IntegratedWordRenderer::RunWorker() {
             std::fputc(stage==D::Package?'P':'R',stdout);std::fflush(stdout);
         };
         D::Error code=D::Input;
+        WordPackageProof proof;
         const bool ok=Convert(html,nullptr,job.filePath("ready.docx"),error,[]{return true;},nullptr,nullptr,
-                              hasAppendix?&appendix:nullptr,progress,code,job.absolutePath());
-        return ok?D::Ok:code;
+                              hasAppendix?&appendix:nullptr,progress,code,job.absolutePath(),&proof);
+        if (!ok) return code;
+        const QByteArray receipt='!'+QByteArray::number(proof.bytes)+':'+proof.sha256.toHex()+'\n';
+        return std::fwrite(receipt.constData(),1,receipt.size(),stdout)==size_t(receipt.size()) && !std::fflush(stdout)
+               ? D::Ok : D::WorkerExit;
     }catch(const std::bad_alloc&){return D::Memory;}
     catch(...){return D::Conversion;}
 }
@@ -221,9 +231,13 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         if(worker.write(message)!=message.size())return fail(D::WorkerStart);
         worker.closeWriteChannel();
         QElapsedTimer total;total.start();
+        QByteArray control;
         do{
             worker.waitForFinished(100);
-            for(char value:worker.readAllStandardOutput()){
+            const QByteArray latest=worker.readAllStandardOutput();
+            control+=latest;
+            if(control.size()>100)return fail(D::InvalidPackage);
+            for(char value:latest){
                 if(value=='R')advance(D::Render);
                 if(value=='P')advance(D::Package);
             }
@@ -236,29 +250,35 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
             return fail(code>D::Ok&&code<=D::OpenFailed?static_cast<D::Error>(code):D::WorkerExit);
         }
         advance(D::Publish);
+        // Stage bytes are followed by one size and SHA-256 from the child.
+        const auto match=QRegularExpression(QStringLiteral("\\ARP!([1-9][0-9]{0,18}):([0-9a-f]{64})\\r?\\n\\z"))
+                        .match(QString::fromLatin1(control));
+        if(!match.hasMatch())return fail(D::InvalidPackage);
+        WordPackageProof proof;
+        proof.bytes=match.captured(1).toLongLong();
+        proof.sha256=QByteArray::fromHex(match.captured(2).toLatin1());
         QFile verified(job.filePath("ready.docx"));
         QTemporaryDir pending(QFileInfo(destination).absoluteDir().filePath(".word-publish-XXXXXX"));
         if(!pending.isValid())return fail(D::Storage);
         QFile output(pending.filePath("report.part"));
-        if(!verified.open(QIODevice::ReadOnly)||verified.size()<=0)return fail(D::InvalidPackage);
+        if(!verified.open(QIODevice::ReadOnly)||proof.bytes<=0||verified.size()!=proof.bytes)return fail(D::InvalidPackage);
         if(!output.open(QIODevice::WriteOnly))return fail(D::Storage);
         QByteArray buffer(256*1024,0);
-        while(!verified.atEnd()){
+        qint64 copied=0;
+        while(copied<proof.bytes){
             if(!active())return fail(D::Cancelled);
-            const qint64 n=verified.read(buffer.data(),buffer.size());
+            const qint64 n=verified.read(buffer.data(),qMin<qint64>(buffer.size(),proof.bytes-copied));
             if(n<=0||output.write(buffer.constData(),n)!=n)return fail(D::Storage);
+            copied+=n;
         }
+        if(verified.size()!=proof.bytes||verified.pos()!=proof.bytes||output.pos()!=proof.bytes)return fail(D::InvalidPackage);
         if(!output.flush())return fail(D::Storage);
-        output.close();
-        if(!mayCommit()||!active())return fail(D::Cancelled);
 #ifdef Q_OS_WIN
-        const QString nativeOutput = WordExportWindowsPath(output.fileName());
-        const QString nativeDestination = WordExportWindowsPath(destination);
-        if(!MoveFileExW(reinterpret_cast<LPCWSTR>(nativeOutput.utf16()),
-                        reinterpret_cast<LPCWSTR>(nativeDestination.utf16()),MOVEFILE_WRITE_THROUGH))return fail(D::Storage);
-#else
-        if(!output.rename(destination))return fail(D::Storage);
+        if(!FlushFileBuffers(reinterpret_cast<HANDLE>(_get_osfhandle(output.handle()))))return fail(D::Storage);
 #endif
+        output.close();
+        const D::Error committed=WordPackagePublish::Commit(output.fileName(),destination,proof,active,mayCommit);
+        if(committed!=D::Ok)return fail(committed);
         D::Record(stage,elapsed.elapsed(),D::Ok);
         return true;
     }catch(const std::bad_alloc&){return fail(D::Memory);}

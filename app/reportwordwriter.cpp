@@ -298,7 +298,7 @@ public:
     }
 };
 
-bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QString& tempDirectory, qint64& expectedBytes, QString& error)
+bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QString& tempDirectory, qint64& expectedBytes, QString& error, QByteArray* sha256=nullptr)
 {
     error.clear();
     if (!package.open()) { error=QStringLiteral("无法创建Word输出。"); return false; }
@@ -308,7 +308,7 @@ bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QS
     QFile check(package.fileName());
     expectedBytes=package.pos(); // Archive finish left the cursor after the central directory and its end record.
     if (expectedBytes<=0 || !package.flush() || !check.open(QIODevice::ReadOnly) || check.size()!=expectedBytes
-            || !archive.verify(check) || !package.seek(0)) {
+            || !archive.verify(check,sha256) || !package.seek(0)) {
         error=QStringLiteral("Word文件校验失败。"); return false;
     }
     return true;
@@ -317,11 +317,20 @@ bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QS
 
 bool ReportWordWriter::WriteFile(const QJsonObject& snapshot, const QString& path, QString& error)
 {
+    return WriteFile(snapshot,path,error,nullptr);
+}
+
+bool ReportWordWriter::WriteFile(const QJsonObject& snapshot, const QString& path, QString& error, WordPackageProof* proof)
+{
+    if (proof) *proof=WordPackageProof{};
     const QDir parent = QFileInfo(path).absoluteDir();
     QTemporaryFile package(parent.filePath(".word-zip-XXXXXX"));
     qint64 expectedBytes=0;
-    if (!buildArchive(snapshot, package, parent.absolutePath(), expectedBytes, error)) return false;
-    return SaveVerifiedPackage(package,expectedBytes,path,error);
+    QByteArray digest;
+    if (!buildArchive(snapshot,package,parent.absolutePath(),expectedBytes,error,proof?&digest:nullptr)
+            || !SaveVerifiedPackage(package,expectedBytes,path,error)) return false;
+    if (proof) { proof->bytes=expectedBytes; proof->sha256=digest; }
+    return true;
 }
 
 bool ReportWordWriter::SaveVerifiedPackage(QIODevice& package, qint64 expectedBytes, const QString& path, QString& error)

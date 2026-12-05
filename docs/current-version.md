@@ -6,6 +6,12 @@
 
 本次产品版本为 `2.0.0.1207`，更新标识为 `stable-bridge-1207`，沿用 1201 正式启动器与既有公司 Ed25519 签发身份。候选检查点为 `checkpoint/20261206-desktop-1207-candidate`，回退来源为当前发布的 1204（`4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`）。构建、实测和交付记录在 D 盘 CaishuiDev/batch-1207。放行后记录公网 v2/v3 及两条真实增量结果。
 
+## 1207 模块复测 · Word 最终交付完整性
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点及回退提交为 `18187413ff2057d7af81ffd2cb570a1c63fc914d`，检查点为 `checkpoint/20261206-word-verified-handoff`。第一轮候选在子进程交付报告后，将一份中途截短的 262161 字节文件当作成品。新协议从子进程的私有管道给主程序传递已经核验的 ZIP 字节数和 SHA-256。主程序逐块复制，在目标磁盘重读完整性并按已核验的同一文件句柄提交。目标存在、文件截短、变长或等长损坏时均保留已有报告。
+
+Windows 复测包括 262161 字节故障复现、缺失交接信息、等长篡改、中文和特殊字符长目标以及已有文件保护。证据位于 `D:\CaishuiDev\batch-1207\evidence\word-handoff-verified`。真实报告中心失败提示只有“请重新尝试”。下一步由协调人合入整合分支，在第二次固定的 1207 完整候选上重新验收。
+
 ## 1207 模块复测 · Word 取消、保存与打开
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点及源码回退均为 `c2a5ee607169ea92a8fc9c0fa3e5ed5fc480c693`，带注解检查点为 `checkpoint/20261206-word-cancel-and-copy`。主动取消生成后只显示“已取消生成”。参数或授权变化仍使结果失效，实际 Word 故障仅提示“请重新尝试”。若保存已原子提交，稍后到达的取消点击不会把已生成的报告标作取消。
