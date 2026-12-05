@@ -2,6 +2,7 @@
 #define PDFIUMFINANCIALWORKBOOKREADER_H
 
 #include "financialworkbook.h"
+#include <QProcessEnvironment>
 
 class PdfiumFinancialWorkbookReader : public FinancialWorkbookReader
 {
@@ -11,6 +12,8 @@ public:
     bool Read(const QString& filePath,
               FinancialWorkbook& workbook,
               QString& errorMessage) override;
+    bool Read(const QString& filePath, FinancialWorkbook& workbook, QString& errorMessage,
+              const QProcessEnvironment& environment, bool& infrastructureFailure);
 
 private:
     QString ResolveParserPath() const;

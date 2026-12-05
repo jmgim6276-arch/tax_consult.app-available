@@ -223,14 +223,23 @@ def render(workbook, metadata, company="", hide=False, native=None, invoice=Fals
     return "".join(parts), count
 
 
+class AppendixComponentError(Exception):
+    pass
+
+
 def run(request):
     parser_request = dict(schemaVersion=1, requestId=request["requestId"], path=request["path"], includePresentation=True)
     process = subprocess.run([request["parser"]], input=json.dumps(parser_request).encode("utf-8"), stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, timeout=90, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if process.returncode or len(process.stdout) > 100 * 1024 * 1024:
-        raise ValueError("附件读取组件失败或结果超过支持范围")
-    response = json.loads(process.stdout)
-    if response.get("requestId") != request["requestId"] or response.get("status") != "ok":
+        raise AppendixComponentError("附件读取组件失败或结果超过支持范围")
+    try:
+        response = json.loads(process.stdout)
+    except (ValueError, UnicodeError) as error:
+        raise AppendixComponentError("附件读取响应无效") from error
+    if response.get("requestId") != request["requestId"] or response.get("status") not in ("ok", "error"):
+        raise AppendixComponentError("附件读取响应无效")
+    if response["status"] == "error":
         raise ValueError(response.get("error", {}).get("message", "附件读取响应无效"))
     metadata = xlsx_metadata(request["path"]) if request["path"].lower().endswith(".xlsx") else {}
     native = [] if request.get("includeNative", False) else None
@@ -247,7 +256,9 @@ if __name__ == "__main__":
         request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode("utf-8"))
         result = run(request)
     except Exception as error:
-        result = dict(status="error", message=str(error) if isinstance(error, ValueError) else "附件无法完整读取，请检查文件或组件")
+        source_error = isinstance(error, (ValueError, zipfile.BadZipFile))
+        result = dict(status="error", failureKind="source" if source_error else "component",
+                      message=str(error) if isinstance(error, (ValueError, AppendixComponentError)) else "附件无法完整读取，请检查文件或组件")
     result["requestId"] = request.get("requestId", "")
     sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + "\n").encode("utf-8"))
     sys.exit(0 if result["status"] == "ok" else 1)
