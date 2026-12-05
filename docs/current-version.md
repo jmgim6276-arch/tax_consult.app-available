@@ -6,6 +6,12 @@
 
 本次更新标识为 stable-bridge-1207，注解检查点为 checkpoint/20261206-desktop-1207-candidate-r2，运行源码由该标签固定。构建与验收根目录为 D 盘 CaishuiDev/batch-1207-r2，普通用户安装矩阵存于 D 盘 CaishuiDev/batch-1207/qa-win 并验证新固定提交与 EXE 哈希。已签 1206 与未签 1207 首轮均归档。线上回退来源为 1204（4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922）。
 
+## 1207 模块复测 · Word 异常退出与扫描占用
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点和回退均为 `dd3c6da97b2ae6de6ef96b353dbdad5fd6564951`，注解检查点为 `checkpoint/20261206-word-worker-exit`。Windows 实机在 Edge 已启动后，仅限制 Word 工作进程的提交内存，观察到 C++ 运行库未受控退出与浏览器初始化失败同为退出码 3。主程序现在只采信与退出码匹配的私有错误回执，意外退出统一记为 worker_exit。前端失败只显示“请重新尝试”。
+
+扫描程序曾在最后一次写完与重开之间拿到暂存文件，短暂占用也会让旧实现保存失败并留下中间文件。Windows 现在从创建到校验和改名一直使用同一个专属句柄，已存在的用户目标继续受保护。遇到共享冲突最多约 1.2 秒按次重试，每次均检查取消或授权变化。实测、故障原件和回执位于 `D:\CaishuiDev\batch-1207-r2\evidence\word-exit-final`。下一步由协调人整合后重建完整候选，在新固定 EXE 上复验。
+
 ## 2026-12-06 · 增值税双栏操作的窄窗修订
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点与回退为 `18187413ff2057d7af81ffd2cb570a1c63fc914d`，检查点 `checkpoint/20261206-vat-viewport-1207`。Windows 受控 300% 的窄窗中，两个增值税页有 284 逻辑像素宽的按钮，实际视口只有 282。现在按视口实际宽度同步收窄按钮，封包时检查宽窄往返的首绘、下一轮事件和稳定状态、完整外框与字形。原始失败和新对象回执见 `D:\CaishuiDev\batch-1207-r2\evidence\vat`。下一步在 1207 二次集成的全新构建及签名成品上复测。

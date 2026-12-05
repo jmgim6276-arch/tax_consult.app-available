@@ -1,3 +1,7 @@
+#if defined(_WIN32) && (!defined(_WIN32_WINNT) || _WIN32_WINNT < 0x0600)
+#undef _WIN32_WINNT
+#define _WIN32_WINNT 0x0600
+#endif
 #include <QtTest>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -12,6 +16,7 @@
 #include <cstdio>
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include "wordpackagepublish.h"
 #endif
 
 class WordExportWorkerTest : public QObject {
@@ -390,6 +395,74 @@ private slots:
         QVERIFY(!QFileInfo::exists(destination));
         QCOMPARE(lastLog()["error_code"].toString(),QString("worker_exit"));
     }
+    void failureRequiresMatchingWorkerReceipt_data(){
+        QTest::addColumn<QByteArray>("returned");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("native abort overlaps browser code") << QByteArray("R") << QString("worker_exit");
+        QTest::newRow("missing early browser receipt") << QByteArray("") << QString("worker_exit");
+        QTest::newRow("confirmed unavailable browser") << QByteArray("E3\n") << QString("browser");
+        QTest::newRow("browser already rendering") << QByteArray("RE3\n") << QString("worker_exit");
+        QTest::newRow("mismatched error and exit") << QByteArray("RE10\n") << QString("worker_exit");
+        QTest::newRow("invalid error") << QByteArray("RE99\n") << QString("worker_exit");
+    }
+    void failureRequiresMatchingWorkerReceipt(){
+        QFETCH(QByteArray,returned);QFETCH(QString,expected);
+        qputenv("CASE_WORKER_FAULT","exit-receipt-"+returned.toHex());
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
+        QCOMPARE(lastLog()["error_code"].toString(),expected);
+        QVERIFY(!QFileInfo::exists(destination));
+    }
+    void oversizedControlStopsWorkerAndItsChild(){
+#ifdef Q_OS_WIN
+        const auto marker=QDir(privateRoot.path()).filePath("noisy-child-ids");
+        qputenv("CASE_WORKER_FAULT","noisy-tree");
+        qputenv("CASE_WORD_CHILD_IDS",marker.toLocal8Bit());
+        const QDir temporary=QDir::temp();
+        const auto previous=temporary.entryList({"caishui-export-*"},QDir::Dirs);
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
+        QCOMPARE(lastLog()["error_code"].toString(),QString("invalid_package"));
+        QFile ids(marker);QVERIFY(ids.open(QIODevice::ReadOnly));
+        const auto processes=ids.readAll().trimmed().split(' ');QCOMPARE(processes.size(),2);
+        for(const auto& id:processes){
+            const DWORD pid=id.toUInt();QVERIFY(pid>0);
+            HANDLE child=OpenProcess(SYNCHRONIZE,FALSE,pid);
+            if(child){const DWORD ended=WaitForSingleObject(child,2000);CloseHandle(child);QCOMPARE(ended,DWORD(WAIT_OBJECT_0));}
+            else QCOMPARE(GetLastError(),DWORD(ERROR_INVALID_PARAMETER));
+        }
+        QVERIFY(!QFileInfo::exists(destination));
+        QCOMPARE(temporary.entryList({"caishui-export-*"},QDir::Dirs),previous);
+        qunsetenv("CASE_WORD_CHILD_IDS");
+#else
+        QSKIP("Windows job-object lifetime");
+#endif
+    }
+    void windowsSharingRetryIsBoundedAndCancellable(){
+#ifdef Q_OS_WIN
+        const QString path=WordExportWindowsPath(QDir(privateRoot.path()).filePath("scan-fixture"));
+        const auto native=reinterpret_cast<LPCWSTR>(path.utf16());
+        HANDLE peer=CreateFileW(native,GENERIC_READ|GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+        QVERIFY(peer!=INVALID_HANDLE_VALUE);
+        auto openRead=[&]{
+            const HANDLE h=CreateFileW(native,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+            if(h==INVALID_HANDLE_VALUE)return false;
+            CloseHandle(h);return true;
+        };
+        QElapsedTimer timer;timer.start();
+        QCOMPARE(WordPackagePublish::RetrySharing([&]{return timer.elapsed()<120;},openRead),WordExportDiagnostics::Cancelled);
+        QVERIFY(timer.elapsed()<700);
+        timer.restart();
+        QCOMPARE(WordPackagePublish::RetrySharing([]{return true;},openRead),WordExportDiagnostics::Storage);
+        QVERIFY(timer.elapsed()>=1200&&timer.elapsed()<3000);
+        timer.restart();
+        QCOMPARE(WordPackagePublish::RetrySharing([&]{
+            if(peer!=INVALID_HANDLE_VALUE&&timer.elapsed()>120){CloseHandle(peer);peer=INVALID_HANDLE_VALUE;}
+            return true;
+        },openRead),WordExportDiagnostics::Ok);
+        QVERIFY(timer.elapsed()>=120&&timer.elapsed()<1000);
+#else
+        QSKIP("Windows sharing modes");
+#endif
+    }
     void cancelledWorkerStopsAndCannotPublish(){
         qputenv("CASE_WORKER_FAULT","stall");
         QElapsedTimer timer;timer.start();
@@ -433,6 +506,7 @@ private slots:
 
 int main(int argc,char** argv){
     QCoreApplication app(argc,argv);
+    if(argc==2&&app.arguments().at(1)=="--idle-word-test-child"){QThread::sleep(30);return 0;}
     if (argc==3 && app.arguments().at(1)=="--test-publish-fixture") {
         WordExportWorkerTest fixture;
         return fixture.publishFixture(app.arguments().at(2)) ? 0 : 1;
@@ -464,6 +538,23 @@ int main(int argc,char** argv){
     }
     if(IntegratedWordRenderer::IsWorker(argc,argv)){
         const QByteArray fault=qgetenv("CASE_WORKER_FAULT");
+        if(fault=="noisy-tree"){
+            QFile input;if(!input.open(stdin,QIODevice::ReadOnly)||input.readLine().isEmpty())return 1;
+            QProcess child;child.start(app.applicationFilePath(),{"--idle-word-test-child"});
+            if(!child.waitForStarted())return 1;
+            QFile marker(QString::fromLocal8Bit(qgetenv("CASE_WORD_CHILD_IDS")));
+            if(!marker.open(QIODevice::WriteOnly))return 1;
+            marker.write(QByteArray::number(app.applicationPid())+' '+QByteArray::number(child.processId()));
+            marker.close();
+            const QByteArray extra(300,'?');std::fwrite(extra.constData(),1,extra.size(),stdout);std::fflush(stdout);
+            QThread::sleep(30);return 0;
+        }
+        if(fault.startsWith("exit-receipt-")){
+            QFile input;if(!input.open(stdin,QIODevice::ReadOnly)||input.readLine().isEmpty())return 1;
+            const QByteArray response=QByteArray::fromHex(fault.mid(sizeof("exit-receipt-")-1));
+            std::fwrite(response.constData(),1,response.size(),stdout);std::fflush(stdout);
+            return 3;
+        }
         if(fault.startsWith("receipt-")){
             QFile input;if(!input.open(stdin,QIODevice::ReadOnly))return 1;
             const QString job=QString::fromLatin1(input.readLine().trimmed());

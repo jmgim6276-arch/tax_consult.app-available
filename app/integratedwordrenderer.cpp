@@ -166,7 +166,7 @@ bool IntegratedWordRenderer::Build(const QString& html,QByteArray& package,QStri
 bool IntegratedWordRenderer::IsWorker(int argc,char** argv) {
     return argc==2 && std::strcmp(argv[1],"--word-export-worker")==0;
 }
-int IntegratedWordRenderer::RunWorker() {
+static int RunExportWorker() {
     namespace D=WordExportDiagnostics;
 #ifdef Q_OS_WIN
     SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX|SEM_NOOPENFILEERRORBOX);
@@ -200,6 +200,16 @@ int IntegratedWordRenderer::RunWorker() {
     }catch(const std::bad_alloc&){return D::Memory;}
     catch(...){return D::Conversion;}
 }
+int IntegratedWordRenderer::RunWorker() {
+    const int code=RunExportWorker();
+    // A CRT abort can exit with 3, the same number as our browser error.
+    // Only intentional returns send an explicit error on the private pipe.
+    if(code!=WordExportDiagnostics::Ok){
+        std::fprintf(stdout,"E%d\n",code);
+        std::fflush(stdout);
+    }
+    return code;
+}
 bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
                                      const std::function<bool()>& active,const std::function<bool()>& mayCommit) {
     namespace D=WordExportDiagnostics;
@@ -232,22 +242,32 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         worker.closeWriteChannel();
         QElapsedTimer total;total.start();
         QByteArray control;
-        do{
-            worker.waitForFinished(100);
-            const QByteArray latest=worker.readAllStandardOutput();
+        auto collect=[&]{
+            if(worker.bytesAvailable()>100-control.size())return false;
+            const QByteArray latest=worker.read(101-control.size());
             control+=latest;
-            if(control.size()>100)return fail(D::InvalidPackage);
+            if(control.size()>100)return false;
             for(char value:latest){
                 if(value=='R')advance(D::Render);
                 if(value=='P')advance(D::Package);
             }
+            return true;
+        };
+        do{
+            worker.waitForFinished(100);
+            if(!collect())return fail(D::InvalidPackage);
             if(!active())return fail(D::Cancelled);
             if(total.elapsed()>300000)return fail(D::Timeout);
         }while(worker.state()!=QProcess::NotRunning);
+        if(!collect())return fail(D::InvalidPackage);
         if(!tree.Stop()||worker.exitStatus()!=QProcess::NormalExit)return fail(D::WorkerExit);
         if(worker.exitCode()!=D::Ok){
             const int code=worker.exitCode();
-            return fail(code>D::Ok&&code<=D::OpenFailed?static_cast<D::Error>(code):D::WorkerExit);
+            const auto reported=QRegularExpression(QStringLiteral("\\A(?:RP|R)?E([1-9][0-9]?)\\r?\\n\\z"))
+                                .match(QString::fromLatin1(control));
+            if(!reported.hasMatch()||reported.captured(1).toInt()!=code||code>D::OpenFailed
+                    ||(code==D::Browser&&stage!=D::Prepare))return fail(D::WorkerExit);
+            return fail(static_cast<D::Error>(code));
         }
         advance(D::Publish);
         // Stage bytes are followed by one size and SHA-256 from the child.
@@ -262,7 +282,8 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         if(!pending.isValid())return fail(D::Storage);
         QFile output(pending.filePath("report.part"));
         if(!verified.open(QIODevice::ReadOnly)||proof.bytes<=0||verified.size()!=proof.bytes)return fail(D::InvalidPackage);
-        if(!output.open(QIODevice::WriteOnly))return fail(D::Storage);
+        const auto opened=WordPackagePublish::Open(output,active);
+        if(opened!=D::Ok)return fail(opened);
         QByteArray buffer(256*1024,0);
         qint64 copied=0;
         while(copied<proof.bytes){
@@ -272,12 +293,7 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
             copied+=n;
         }
         if(verified.size()!=proof.bytes||verified.pos()!=proof.bytes||output.pos()!=proof.bytes)return fail(D::InvalidPackage);
-        if(!output.flush())return fail(D::Storage);
-#ifdef Q_OS_WIN
-        if(!FlushFileBuffers(reinterpret_cast<HANDLE>(_get_osfhandle(output.handle()))))return fail(D::Storage);
-#endif
-        output.close();
-        const D::Error committed=WordPackagePublish::Commit(output.fileName(),destination,proof,active,mayCommit);
+        const D::Error committed=WordPackagePublish::Commit(output,destination,proof,active,mayCommit);
         if(committed!=D::Ok)return fail(committed);
         D::Record(stage,elapsed.elapsed(),D::Ok);
         return true;
