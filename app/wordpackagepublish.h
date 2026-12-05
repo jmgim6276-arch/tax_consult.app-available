@@ -4,7 +4,9 @@
 #include "reportwordwriter.h"
 #include "wordexportdiagnostics.h"
 #include <QCryptographicHash>
+#include <QElapsedTimer>
 #include <QFile>
+#include <QThread>
 #include <functional>
 #include <cstddef>
 #include <cstring>
@@ -18,32 +20,59 @@
 namespace WordPackagePublish {
 using namespace WordExportDiagnostics;
 
-// Re-read the staged bytes on the destination volume. On Windows, reserve
-// this exact file against other writers and renames through the final move.
-inline Error Commit(const QString& staged, const QString& destination, const WordPackageProof& proof,
-                    const std::function<bool()>& active, const std::function<bool()>& mayCommit) {
-    QFile check(staged);
 #ifdef Q_OS_WIN
-    const QString path = WordExportWindowsPath(staged);
-    HANDLE file = CreateFileW(reinterpret_cast<LPCWSTR>(path.utf16()), GENERIC_READ | DELETE,
-                              FILE_SHARE_READ, nullptr, OPEN_EXISTING,
-                              FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
-    if (file == INVALID_HANDLE_VALUE) return Storage;
-    BY_HANDLE_FILE_INFORMATION info = {};
-    if (!GetFileInformationByHandle(file, &info) ||
-        (info.dwFileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY))) {
-        CloseHandle(file);
-        return Storage;
+template<class Operation>
+inline Error RetrySharing(const std::function<bool()>& active, const Operation& operation) {
+    QElapsedTimer elapsed;
+    elapsed.start();
+    for (;;) {
+        if (!active()) return Cancelled;
+        if (operation()) return Ok;
+        const auto error=GetLastError();
+        if ((error!=ERROR_SHARING_VIOLATION && error!=ERROR_LOCK_VIOLATION) || elapsed.elapsed()>=1200)
+            return Storage;
+        QThread::msleep(40);
     }
-    const int descriptor = _open_osfhandle(reinterpret_cast<intptr_t>(file), _O_RDONLY | _O_BINARY);
+}
+#endif
+
+// Keep delete access from CREATE_NEW until the checked file has its final
+// name. A scanner that denies delete sharing cannot slip in between stages.
+inline Error Open(QFile& staged, const std::function<bool()>& active) {
+#ifdef Q_OS_WIN
+    const QString path=WordExportWindowsPath(staged.fileName());
+    HANDLE file=INVALID_HANDLE_VALUE;
+    const auto opened=RetrySharing(active,[&]{
+        file=CreateFileW(reinterpret_cast<LPCWSTR>(path.utf16()),GENERIC_READ|GENERIC_WRITE|DELETE,
+                         0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_SEQUENTIAL_SCAN,nullptr);
+        return file!=INVALID_HANDLE_VALUE;
+    });
+    if (opened!=Ok) return opened;
+    const int descriptor = _open_osfhandle(reinterpret_cast<intptr_t>(file), _O_RDWR | _O_BINARY);
     if (descriptor < 0) { CloseHandle(file); return Storage; }
-    if (!check.open(descriptor, QIODevice::ReadOnly, QFileDevice::AutoCloseHandle)) {
+    if (!staged.open(descriptor, QIODevice::ReadWrite, QFileDevice::AutoCloseHandle)) {
         _close(descriptor);
         return Storage;
     }
+    return Ok;
 #else
-    if (!check.open(QIODevice::ReadOnly)) return Storage;
+    if (!active()) return Cancelled;
+    return staged.open(QIODevice::ReadWrite|QIODevice::Truncate) ? Ok : Storage;
 #endif
+}
+
+inline Error Commit(QFile& check, const QString& destination, const WordPackageProof& proof,
+                    const std::function<bool()>& active, const std::function<bool()>& mayCommit) {
+    if (!check.flush()) return Storage;
+#ifdef Q_OS_WIN
+    const int fd=check.handle();
+    if (fd<0) return Storage;
+    const intptr_t native=_get_osfhandle(fd);
+    if (native==-1 || native==-2) return Storage;
+    const HANDLE file=reinterpret_cast<HANDLE>(native);
+    if (!FlushFileBuffers(file)) return Storage;
+#endif
+    if (!check.seek(0)) return Storage;
     if (proof.bytes <= 0 || proof.sha256.size() != 32 || check.size() != proof.bytes) return InvalidPackage;
     QCryptographicHash digest(QCryptographicHash::Sha256);
     QByteArray buffer(256 * 1024, 0);
@@ -57,7 +86,6 @@ inline Error Commit(const QString& staged, const QString& destination, const Wor
     }
     if (check.pos() != proof.bytes || check.size() != proof.bytes || digest.result() != proof.sha256)
         return InvalidPackage;
-    if (!mayCommit() || !active()) return Cancelled;
 #ifdef Q_OS_WIN
     const QString target = WordExportWindowsPath(destination);
     const DWORD nameBytes = DWORD(target.size()) * sizeof(wchar_t);
@@ -67,8 +95,11 @@ inline Error Commit(const QString& staged, const QString& destination, const Wor
     rename->FileNameLength = nameBytes;
     std::memcpy(rename->FileName, target.utf16(), nameBytes);
     // ReplaceIfExists is false. The verified handle is the object being renamed.
-    return SetFileInformationByHandle(file, FileRenameInfo, rename, recordBytes) ? Ok : Storage;
+    return RetrySharing([&]{return active() && mayCommit();},[&]{
+        return SetFileInformationByHandle(file, FileRenameInfo, rename, recordBytes);
+    });
 #else
+    if (!mayCommit() || !active()) return Cancelled;
     check.close();
     return check.rename(destination) ? Ok : Storage;
 #endif
