@@ -1,5 +1,6 @@
 #include <QtTest>
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QtGui/private/qzipreader_p.h>
@@ -402,6 +403,26 @@ private slots:
         QVERIFY(!QFileInfo::exists(destination));
         QCOMPARE(lastLog()["error_code"].toString(),QString("cancelled"));
     }
+    void changedVerifiedWorkerFileCannotPublish_data(){
+        QTest::addColumn<QByteArray>("fault");
+        QTest::newRow("truncated with nonempty last chunk") << QByteArray("short");
+        QTest::newRow("extra bytes") << QByteArray("growth");
+        QTest::newRow("same-size changed byte") << QByteArray("replaced");
+        QTest::newRow("missing receipt") << QByteArray("missing");
+    }
+    void changedVerifiedWorkerFileCannotPublish(){
+        QFETCH(QByteArray,fault);
+        qputenv("CASE_WORKER_FAULT","receipt-"+fault);
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
+        QVERIFY(!QFileInfo::exists(destination));
+        QCOMPARE(lastLog()["error_code"].toString(),QString("invalid_package"));
+        QFile original(destination);
+        QVERIFY(original.open(QIODevice::WriteOnly));
+        original.write("original");original.close();
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
+        QVERIFY(original.open(QIODevice::ReadOnly));
+        QCOMPARE(original.readAll(),QByteArray("original"));
+    }
     void existingDestinationIsPreserved(){
         QFile original(destination);QVERIFY(original.open(QIODevice::WriteOnly));original.write("existing");original.close();
         QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
@@ -442,6 +463,22 @@ int main(int argc,char** argv){
         return 0;
     }
     if(IntegratedWordRenderer::IsWorker(argc,argv)){
+        const QByteArray fault=qgetenv("CASE_WORKER_FAULT");
+        if(fault.startsWith("receipt-")){
+            QFile input;if(!input.open(stdin,QIODevice::ReadOnly))return 1;
+            const QString job=QString::fromLatin1(input.readLine().trimmed());
+            QByteArray bytes(800000,'a');
+            const QByteArray hash=QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex();
+            const QByteArray proof="RP!"+QByteArray::number(bytes.size())+':'+hash+'\n';
+            if(fault=="receipt-short")bytes.resize(262144+17);
+            if(fault=="receipt-growth")bytes+="extra";
+            if(fault=="receipt-replaced")bytes[500000]='b';
+            QFile file(QDir::temp().filePath(job+"/ready.docx"));
+            if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size())return 1;
+            file.close();
+            if(fault!="receipt-missing")std::fwrite(proof.constData(),1,proof.size(),stdout);
+            return 0;
+        }
 #ifdef Q_OS_WIN
         if(qgetenv("CASE_WORKER_FAULT")=="crash")TerminateProcess(GetCurrentProcess(),0xc0000005);
 #endif

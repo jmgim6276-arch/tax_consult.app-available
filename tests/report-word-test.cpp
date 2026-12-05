@@ -1,5 +1,6 @@
 #include <QtTest>
 #include <QBuffer>
+#include <QCryptographicHash>
 #include <QImage>
 #include <QFile>
 #include <QElapsedTimer>
@@ -77,10 +78,13 @@ private slots:
         for(int i=0;i<10000;++i)rows.append(row);
         auto snapshot=Snapshot({QJsonObject{{"kind","table"},{"rows",rows}}});
         QString error;
-        QVERIFY2(ReportWordWriter::WriteFile(snapshot,path,error),qPrintable(error));
+        WordPackageProof proof;
+        QVERIFY2(ReportWordWriter::WriteFile(snapshot,path,error,&proof),qPrintable(error));
         QFile saved(path);
         QVERIFY(saved.open(QIODevice::ReadOnly));
         const QByteArray valid=saved.readAll();
+        QCOMPARE(proof.bytes,qint64(valid.size()));
+        QCOMPARE(proof.sha256,QCryptographicHash::hash(valid,QCryptographicHash::Sha256));
         saved.close();
         QBuffer buffer;
         buffer.setData(valid);

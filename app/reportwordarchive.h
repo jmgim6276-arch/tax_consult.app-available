@@ -2,6 +2,7 @@
 #define REPORTWORDARCHIVE_H
 
 #include <QBuffer>
+#include <QCryptographicHash>
 #include <QDataStream>
 #include <QFile>
 #include <QVector>
@@ -61,32 +62,40 @@ public:
         const quint32 size = quint32(directory.size());
         out << quint32(0x06054b50) << quint16(0) << quint16(0)
             << quint16(entries.size()) << quint16(entries.size()) << size << start << quint16(0);
-        return output.pos() + directory.size() <= limit && put(directory);
+        if (output.pos() + directory.size() > limit || !put(directory)) return false;
+        finishedDirectory=directory;
+        return true;
     }
 
     // Reopen through an independent central-directory reader. Also verify the
     // actual compressed bytes against the checksum recorded while writing.
-    bool verify(QIODevice& file) const {
+    bool verify(QIODevice& file, QByteArray* sha256=nullptr) const {
         if (!file.seek(0)) return false;
         QZipReader reader(&file);
         const auto directory = reader.fileInfoList();
         if (reader.status() != QZipReader::NoError || directory.size() != entries.size()) return false;
         QByteArray buffer(65536, '\0');
+        QCryptographicHash digest(QCryptographicHash::Sha256);
         for (int i = 0; i < entries.size(); ++i) {
             const Entry& e = entries[i];
             const auto& actual = directory[i];
             if (actual.filePath != QString::fromLatin1(e.name) || actual.size != e.length ||
                 actual.crc != e.crc || !file.seek(e.dataOffset)) return false;
+            if (sha256) digest.addData(localHeader(e));
             uLong crc = crc32(0, Z_NULL, 0);
             quint32 remaining = e.packed;
             while (remaining) {
                 const qint64 n = file.read(buffer.data(), qMin<quint32>(remaining, buffer.size()));
                 if (n <= 0) return false;
                 crc = crc32(crc, reinterpret_cast<const Bytef*>(buffer.constData()), uInt(n));
+                if (sha256) digest.addData(buffer.constData(),int(n));
                 remaining -= quint32(n);
             }
             if (crc != e.packedCrc) return false;
         }
+        // Expected header and directory bytes come from this writer. Payload
+        // bytes are the same blocks whose checksums were just verified.
+        if (sha256) { digest.addData(finishedDirectory); *sha256=digest.result(); }
         return true;
     }
 
@@ -100,6 +109,7 @@ private:
     QIODevice& output;
     qint64 totalSize = 0;
     QVector<Entry> entries;
+    QByteArray finishedDirectory;
 
     static void fields(QDataStream& out, const Entry& e) {
         out << quint16(0) << e.method << quint16(0) << quint16(33) // DOS date 1980-01-01
