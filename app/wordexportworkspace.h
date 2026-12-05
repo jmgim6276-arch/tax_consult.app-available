@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include "wordexportlease.h"
+#include "wordpublishrecovery.h"
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QTemporaryDir>
@@ -204,7 +205,14 @@ class WordExportWorkspace {
             DirectoryIdentity stable(path, false);
             if(!original.matches(stable)||!proof(marker,name))return false;
             bool all=true;
+#ifdef Q_OS_WIN
+            const bool recovered=WordPublishRecovery::Recover(dir);
+            all=recovered;
+#endif
             for(const auto& entry:dir.entryInfoList(QDir::AllEntries|QDir::Hidden|QDir::System|QDir::NoDotAndDotDot)){
+#ifdef Q_OS_WIN
+                if(!recovered && entry.fileName()==WordPublishRecovery::RecordName())continue;
+#endif
                 if(entry.fileName()!=markerName()&&!removeEntry(entry,0))all=false;
             }
             if(!all||!QFile::remove(marker))return false;

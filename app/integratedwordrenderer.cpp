@@ -11,6 +11,8 @@
 #include "wordrenderlocation.h"
 #include "wordrendersource.h"
 #include <QTemporaryFile>
+#include <QThreadPool>
+#include <QRunnable>
 #include <cstdio>
 #include <new>
 #include <cstring>
@@ -210,6 +212,21 @@ int IntegratedWordRenderer::RunWorker() {
     }
     return code;
 }
+void IntegratedWordRenderer::QueueRecovery() {
+#ifdef Q_OS_WIN
+    class RecoverExports final : public QRunnable {
+        void run() override {
+            try {
+                WordRenderLocation location(QDir::tempPath(),false);
+                auto roots=location.alternateCleanupRoots();
+                if(!location.path().isEmpty()) roots.prepend(location.path());
+                for(const QString& path:roots) WordExportWorkspace::Reap(QDir(path));
+            } catch(...) { /* A later launch or export can retry the owned tickets. */ }
+        }
+    };
+    QThreadPool::globalInstance()->start(new RecoverExports);
+#endif
+}
 bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
                                      const std::function<bool()>& active,const std::function<bool()>& mayCommit) {
     namespace D=WordExportDiagnostics;
@@ -278,12 +295,26 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         proof.bytes=match.captured(1).toLongLong();
         proof.sha256=QByteArray::fromHex(match.captured(2).toLatin1());
         QFile verified(job.filePath("ready.docx"));
-        QTemporaryDir pending(QFileInfo(destination).absoluteDir().filePath(".word-publish-XXXXXX"));
+#ifdef Q_OS_WIN
+        const QString prefix=WordPublishRecovery::Prefix(job);
+#else
+        const QString prefix=QStringLiteral(".word-publish-");
+#endif
+        QTemporaryDir pending(QFileInfo(destination).absoluteDir().filePath(prefix+"XXXXXX"));
         if(!pending.isValid())return fail(D::Storage);
         QFile output(pending.filePath("report.part"));
         if(!verified.open(QIODevice::ReadOnly)||proof.bytes<=0||verified.size()!=proof.bytes)return fail(D::InvalidPackage);
         const auto opened=WordPackagePublish::Open(output,active);
         if(opened!=D::Ok)return fail(opened);
+#ifdef Q_OS_WIN
+        // The private job lease now owns cleanup on both volumes, even if
+        // the main process dies before its destructors run.
+        const auto registered=WordPublishRecovery::Remember(job,QDir(pending.path()),output);
+        if(registered==WordPublishRecovery::Registration::Failed)return fail(D::Storage);
+        // Volumes without a stable file ID retain normal scoped cleanup; no
+        // subsequent process may delete a same-named file without identity.
+        if(registered==WordPublishRecovery::Registration::Recorded) pending.setAutoRemove(false);
+#endif
         QByteArray buffer(256*1024,0);
         qint64 copied=0;
         while(copied<proof.bytes){
