@@ -328,6 +328,22 @@ def check_action_readability(cases):
             raise ValueError("Incomplete action label sweep: " + name)
 
 
+def check_closure_import(cases):
+    """The import button and its separate source hint remain visible and reachable."""
+    windows = {"initial", "maximized", "restored", "narrow", "short"}
+    for name in ("96-host", *ACTION_GATE_CASES):
+        case = cases[name]
+        imports = case["closureImport"]
+        if ({row["state"] for row in imports} != windows or len(imports) != len(windows)
+                or any(row["scenario"] != "company-closure" or row["action"] != "closureImportBalances"
+                       or not row["passed"] or row["sourceHelpGap"] < 0 or not row["sourceHelpReachable"]
+                       or not row["enabled"] or not row["desktopWindowHit"] or not row["mousePressed"]
+                       or row["clickCount"] != 1 or row["glyphPixels"] <= 0
+                       or row["glyphPixels"] != row["referenceGlyphPixels"]
+                       or (row["releaseX"], row["releaseY"]) != (row["physicalX"], row["physicalY"]) for row in imports)):
+            raise ValueError("Closure import or its adjacent help was obscured: " + name)
+
+
 def check_action_visibility(receipt, manifest):
     """Bind the desktop observations to the exact tested binary and source."""
     if receipt is None:
@@ -342,6 +358,8 @@ def check_action_visibility(receipt, manifest):
     if manifest["sequence"] >= 1208:
         check_vat_readability(data["cases"])
         check_action_readability(data["cases"])
+        if manifest["sequence"] > 1208:
+            check_closure_import(data["cases"])
         cases = ("96-host", *cases)
     for name in cases:
         case = data["cases"][name]

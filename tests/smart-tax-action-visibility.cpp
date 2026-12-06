@@ -413,7 +413,7 @@ int main(int argc,char** argv)
     auto space=window.findChild<SmartTaxWorkspace*>();
     const QStringList scenarios={"capital-assessment","allocation","bonus","salary-bonus","business-income",
         "company-closure","corporate-income","equity-structure","internet-labor","vat-credit","vat-sales"};
-    QJsonArray receipts,actionFonts,quickApply;
+    QJsonArray receipts,actionFonts,quickApply,closureImport;
     bool passed=true;
     QTest::qWait(100);
     QSize preferred;
@@ -456,11 +456,13 @@ int main(int argc,char** argv)
             recordActionFonts(id,state,space,actionFonts);
             QStringList names=actions(id);
             if(id=="internet-labor")names.append("internetLaborQuickApply");
+            if(id=="company-closure")names.append("closureImportBalances");
             for(const QString& name:names) {
                 auto button=space->findChild<QPushButton*>(name);
                 if(!button || !button->isVisible())return 7;
                 const bool vat=id=="vat-credit" || id=="vat-sales";
-                if(vat) {
+                const bool importing=name=="closureImportBalances";
+                if(vat || importing) {
                     auto form=space->findChild<QScrollArea*>("smartTaxFormScroll");
                     ViewportPaintTurn painted(form->viewport());
                     reveal(button);
@@ -526,7 +528,17 @@ int main(int argc,char** argv)
                     } else effect=!clear->isEnabled() && result->toPlainText().isEmpty();
                 }
                 const bool activated=clicks.count()==(enabled?1:0) && !button->isDown();
-                const bool ok=activated && visible && onDesktop && ink>0 && ink==whole && (!enabled || pressed) && effect && (!capital || button->height()>=36);
+                int helpGap=-1;
+                bool helpReachable=false;
+                if(importing) {
+                    auto slot=button->parentWidget();
+                    auto mark=slot->findChild<QWidget*>("sourceHoverMark",Qt::FindDirectChildrenOnly);
+                    if(mark && mark->isVisible() && !mark->toolTip().isEmpty()) {
+                        helpGap=mark->geometry().left()-button->geometry().right()-1;
+                        helpReachable=window.childAt(mark->mapTo(&window,mark->rect().center()))==mark;
+                    }
+                }
+                const bool ok=(!importing || (helpGap>=0 && helpReachable)) && activated && visible && onDesktop && ink>0 && ink==whole && (!enabled || pressed) && effect && (!capital || button->height()>=36);
                 passed &= ok;
                 QJsonArray clip;
                 if(!visible) {
@@ -537,8 +549,8 @@ int main(int argc,char** argv)
                     }
                     auto center=window.childAt(point);if(center)clip.append("hit:"+center->objectName());
                 }
-                auto& actionsReceipt=name=="internetLaborQuickApply"?quickApply:receipts;
-                actionsReceipt.append(QJsonObject{{"scenario",id},{"state",state},{"action",name},{"enabled",enabled},
+                auto& actionsReceipt=importing?closureImport:(name=="internetLaborQuickApply"?quickApply:receipts);
+                actionsReceipt.append(QJsonObject{{"scenario",id},{"state",state},{"action",name},{"enabled",enabled},{"sourceHelpGap",helpGap},{"sourceHelpReachable",helpReachable},
                     {"windowWidth",window.width()},{"windowHeight",window.height()},{"width",button->width()},{"height",button->height()},
                     {"x",point.x()},{"y",point.y()},{"desktopWindowHit",onDesktop},{"panPhysicalX",int(pan.x)},{"panPhysicalY",int(pan.y)},{"screenX",int(screen.x)},{"screenY",int(screen.y)},{"nativeWidth",int(physicalRect.right)},{"nativeHeight",int(physicalRect.bottom)},{"physicalX",int(client.x)},{"physicalY",int(client.y)},{"visible",visible},{"glyphPixels",ink},{"referenceGlyphPixels",whole},
                     {"mousePressed",pressed},{"releaseX",visible && enabled?QJsonValue(int(client.x)):QJsonValue()},
@@ -550,5 +562,5 @@ int main(int argc,char** argv)
     const QJsonArray vatResize=verifyVatResize(window,*space,passed);
     QFile file(output.absoluteFilePath("action-visibility.json"));
     if(file.exists() || !file.open(QIODevice::WriteOnly))return 8;
-    return file.write(QJsonDocument(QJsonObject{{"dpi",dpi},{"controlled4KWorkArea",fourK},{"host",host},{"passed",passed},{"observations",receipts},{"actionFonts",actionFonts},{"quickApply",quickApply},{"vatResize",vatResize}}).toJson())>0 && passed?0:1;
+    return file.write(QJsonDocument(QJsonObject{{"dpi",dpi},{"controlled4KWorkArea",fourK},{"host",host},{"passed",passed},{"observations",receipts},{"actionFonts",actionFonts},{"quickApply",quickApply},{"closureImport",closureImport},{"vatResize",vatResize}}).toJson())>0 && passed?0:1;
 }

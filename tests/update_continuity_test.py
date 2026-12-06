@@ -103,6 +103,8 @@ class WindowsActionGate(unittest.TestCase):
                         control["resolvedFontPixels"] = pixels
             case["quickApply"] = [dict(r, action="internetLaborQuickApply") for r in case["observations"]
                                   if r["action"] == "internetLaborClearIncome"]
+            case["closureImport"] = [dict(r, scenario="company-closure", action="closureImportBalances",
+                                          sourceHelpGap=4, sourceHelpReachable=True) for r in case["quickApply"]]
             case["actionFonts"] = [dict(scenario=r["scenario"], state=r["state"], action=r["action"],
                                         text=r["action"], custom=False, inkHeight=0, font=13,
                                         intended96=13, glyphs=200)
@@ -138,6 +140,19 @@ class WindowsActionGate(unittest.TestCase):
         action.update(glyphs=200)
         case["quickApply"][0]["clickCount"] = 0
         with self.assertRaisesRegex(ValueError,"quick-apply"): self.check()
+
+    def test_closure_import_must_keep_separate_reachable_help(self):
+        hit = self.configure_1208()["288-host"]["closureImport"][0]
+        self.manifest["sequence"] = 1209
+        hit["sourceHelpGap"] = -1
+        with self.assertRaisesRegex(ValueError, "Closure import"): self.check()
+        hit.update(sourceHelpGap=4,sourceHelpReachable=False)
+        with self.assertRaisesRegex(ValueError, "Closure import"): self.check()
+
+    def test_published_1208_receipts_without_closure_import_remain_valid(self):
+        for case in self.configure_1208().values():
+            del case["closureImport"]
+        self.check()
 
     def test_earlier_release_dpi_receipts_remain_valid(self):
         self.manifest["sequence"] = 1206
