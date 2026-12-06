@@ -3136,7 +3136,8 @@ void SmartTaxWorkspace::ChangeScenario()
         auto* conditionRow=new QHBoxLayout(conditions);
         conditionRow->setContentsMargins(0,0,0,4);conditionRow->setSpacing(8);
         QWidget* importSlot=new QWidget(conditions);importSlot->setObjectName("companyClosureImportSlot");
-        auto* importLayout=new QVBoxLayout(importSlot);importLayout->setContentsMargins(0,0,0,0);
+        auto* importLayout=new QHBoxLayout(importSlot);importLayout->setContentsMargins(0,0,0,0);
+        importLayout->setSpacing(4); // Reserve a separate slot for the source-help icon.
         conditionRow->addWidget(importSlot,1);
         const QMap<QString,QString> conditionLabels={{"taxpayer",QStringLiteral("企业类型")},
             {"enterprise",QStringLiteral("企业属性")},{"region",QStringLiteral("所在地区")}};
