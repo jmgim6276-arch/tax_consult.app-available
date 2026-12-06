@@ -1,3 +1,4 @@
+#include <QScopedValueRollback>
 #include "footerreading.h"
 #include "dialogs/originalhelp.h"
 #include "smarttaxworkspace.h"
@@ -1102,6 +1103,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_formScroll->setWidgetResizable(true);
     m_formScroll->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Ignored);
     m_formScroll->setWidget(formContents);
+    m_formScroll->viewport()->installEventFilter(this);
     inputLayout->addWidget(m_formScroll,1);
     m_actionRowHost=new QWidget(inputPanel);
     m_actionRowHost->setObjectName("smartTaxActionHost");
@@ -1425,6 +1427,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     if(m_home->isVisible())
         if(QScrollArea* scroll=qobject_cast<QScrollArea*>(parentWidget()?parentWidget()->parentWidget():nullptr))
             m_homeScrollPosition=scroll->verticalScrollBar()->value();
+    if(id=="vat-credit" || id=="vat-sales") QueueVatLayoutPaint();
     m_home->hide(); m_detail->show();
     if(changed) ChangeScenario();
     else if(RetirementUi::IsScenario(id) && m_retirementPanel)ShowRetirementPanel();
@@ -1965,6 +1968,91 @@ static int ActionTextWidth(QPushButton* button)
     return qMax(button->sizeHint().width(),button->fontMetrics().width(button->text())+padding+4);
 }
 
+// All four VAT actions use their effective styled contents area. Preserve each
+// original Chinese label when a large font requires a line break.
+static void FitVatButton(QPushButton* button, int available, int preferred)
+{
+    button->ensurePolished();
+    QStyleOptionButton option;
+    option.initFrom(button);
+    option.rect=QRect(0,0,1024,128);
+    const QRect content=button->style()->subElementRect(QStyle::SE_PushButtonContents,&option,button);
+    const auto metrics=button->fontMetrics();
+    const QString label=button->text().remove('\n');
+    const int horizontal=option.rect.width()-content.width()+4;
+    const int vertical=option.rect.height()-content.height()+4;
+    const int width=qMin(available,qMax(preferred,horizontal+metrics.width(label)));
+    const int textWidth=qMax(1,width-horizontal);
+    QStringList lines;
+    QString line;
+    for(const QChar ch:label) {
+        if(!line.isEmpty() && metrics.width(line+ch)>textWidth) {
+            lines.append(line);
+            line.clear();
+        }
+        line+=ch;
+    }
+    lines.append(line);
+    const QString shown=lines.join('\n');
+    if(button->text()!=shown)button->setText(shown);
+    button->setFixedWidth(width);
+    const auto base=button->property("vatOriginalHeight").toSize();
+    button->setMinimumHeight(qMax(base.width(),vertical+metrics.lineSpacing()*lines.size()));
+}
+
+// A section changes height when buttons wrap or stack. Qt queues layout
+// requests; keep the old pixels until these sections have their new geometry.
+void SmartTaxWorkspace::QueueVatLayoutPaint()
+{
+    if(m_vatPaintQueued || !m_formScroll->viewport()->updatesEnabled())return;
+    m_vatPaintQueued=true;
+    auto viewport=m_formScroll->viewport();
+    viewport->setUpdatesEnabled(false);
+    QTimer::singleShot(0,this,[this,viewport] {
+        if(m_vatSecondaryRow && m_dualCalculate) {
+            for(auto button:{m_calculate,m_dualCalculate}) {
+                for(auto w=button->parentWidget();w && w!=viewport;w=w->parentWidget())
+                    if(w->layout())w->layout()->activate();
+            }
+            for(auto w=m_formScroll->parentWidget();w && w!=this;w=w->parentWidget())
+                if(w->layout())w->layout()->activate();
+        }
+        // Parent sections receive the child layouts' height changes in the next turn.
+        QTimer::singleShot(0,this,[this,viewport] {
+            m_vatPaintQueued=false;
+            viewport->setUpdatesEnabled(true);
+        });
+    });
+}
+
+void SmartTaxWorkspace::FitVatActions(int viewportWidth)
+{
+    if(!m_vatSecondaryRow || !m_vatSecondaryClear || m_fittingVat)return;
+    QScopedValueRollback<bool> guard(m_fittingVat,true);
+    QueueVatLayoutPaint();
+    const int available=qMax(1,viewportWidth-4);
+    FitVatButton(m_calculate,available,302);
+    FitVatButton(m_dualCalculate,available,302);
+    FitVatButton(m_clearResult,available,100);
+    FitVatButton(m_vatSecondaryClear,available,100);
+    const int calculateWidth=qMax(m_calculate->width(),m_dualCalculate->width());
+    const int clearWidth=qMax(m_clearResult->width(),m_vatSecondaryClear->width());
+    const bool stack=available<calculateWidth+clearWidth+12;
+    const bool indented=available>=126+calculateWidth+130+clearWidth+8;
+    auto primary=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());
+    for(auto row:{primary,m_vatSecondaryRow}) {
+        row->setDirection(stack?QBoxLayout::TopToBottom:QBoxLayout::LeftToRight);
+        row->setSpacing(indented?(row==primary?2:130):4);
+    }
+    m_actionLead->setVisible(indented);
+    m_actionGap->setVisible(indented);
+    m_vatSecondaryRow->setContentsMargins(indented?126:0,0,0,0);
+    primary->setAlignment(m_calculate,Qt::AlignLeft);
+    primary->setAlignment(m_clearResult,Qt::AlignLeft);
+    m_vatSecondaryRow->setAlignment(m_dualCalculate,Qt::AlignLeft);
+    m_vatSecondaryRow->setAlignment(m_vatSecondaryClear,Qt::AlignLeft);
+}
+
 void SmartTaxWorkspace::UpdateBodyLayout()
 {
     if(IndividualTaxPanel::Handles(CurrentScenario().id) && m_individualPanel)return;
@@ -2115,14 +2203,6 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         // Keep both invoice sections reachable inside the available viewport.
         const int margin=qBound(0,(m_detail->width()-820)/2,99);
         m_bodyLead->setFixedWidth(margin);m_bodyTrail->setFixedWidth(margin);
-        const int scrollbarExtent=m_formScroll->style()->pixelMetric(QStyle::PM_ScrollBarExtent,nullptr,m_formScroll);
-        const int available=m_formScroll->contentsRect().width()-scrollbarExtent-4;
-        for(auto button:{m_calculate,m_dualCalculate}) {
-            if(!button)continue;
-            const int textWidth=ActionTextWidth(button);
-            button->setFixedWidth(qBound(textWidth,available,qMax(302,textWidth)));
-        }
-        m_clearResult->setFixedWidth(qMax(100,ActionTextWidth(m_clearResult)));
         m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         m_body->widget(0)->setMinimumHeight(0);
@@ -2130,6 +2210,7 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_body->widget(1)->hide();
         m_body->setHandleWidth(0);
         m_body->setSizes({1,0});
+        FitVatActions(m_formScroll->viewport()->width());
         return;
     }
     m_body->widget(0)->setMinimumHeight(CurrentScenario().id=="salary"?300:
@@ -2208,6 +2289,14 @@ void SmartTaxWorkspace::resizeEvent(QResizeEvent* event)
 
 bool SmartTaxWorkspace::eventFilter(QObject* watched, QEvent* event)
 {
+    if(event->type()==QEvent::FontChange && m_vatSecondaryRow &&
+       (watched==m_calculate || watched==m_clearResult || watched==m_dualCalculate || watched==m_vatSecondaryClear))
+        FitVatActions(m_formScroll->viewport()->width());
+    if (event->type() == QEvent::Resize && m_formScroll && watched == m_formScroll->viewport()) {
+        const auto id = CurrentScenario().id;
+        if (id == "vat-credit" || id == "vat-sales")
+            FitVatActions(static_cast<QResizeEvent*>(event)->size().width());
+    }
     if(watched==m_result && event->type()==QEvent::Resize && CurrentScenario().id=="people-planning")
         QTimer::singleShot(0,this,[this](){UpdatePeopleResultGeometry();});
     if(watched==m_detail && event->type()==QEvent::Resize) {
@@ -2390,8 +2479,19 @@ void SmartTaxWorkspace::ChangeScenario()
     m_inputForm->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred);
     m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_formScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    if(m_formScenarioId=="vat-sales" || m_formScenarioId=="vat-credit")
+    if(m_vatSecondaryRow) {
+        m_vatSecondaryRow=nullptr;
+        m_vatSecondaryClear=nullptr;
+        for(auto button:{m_calculate,m_clearResult}) {
+            button->removeEventFilter(this);
+            const QSize heights=button->property("vatOriginalHeight").toSize();
+            button->setMinimumHeight(heights.width());
+            button->setMaximumHeight(heights.height());
+            actionLayout->setAlignment(button,Qt::Alignment());
+        }
+        actionLayout->setDirection(QBoxLayout::LeftToRight);
         m_result->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    }
     m_formScroll->widget()->layout()->setAlignment(Qt::AlignTop);
     if(m_inputForm->isAncestorOf(m_actionRowHost)) {
         QVBoxLayout* inputLayout=qobject_cast<QVBoxLayout*>(m_body->widget(0)->layout());
@@ -4486,16 +4586,17 @@ void SmartTaxWorkspace::ArrangeFields()
             else {
                 auto actions=new QHBoxLayout;
                 actions->setContentsMargins(0,0,0,0);
-                actions->addSpacing(126);
+                m_vatSecondaryRow=actions;
                 m_dualCalculate=new QPushButton(salesSection?
                     QStringLiteral("计算当月能够开具的销项发票金额"):
                     QStringLiteral("计算当月能够抵扣的进项税额"),section);
                 m_dualCalculate->setObjectName("smartTaxDualCalculate");
                 m_dualCalculate->setStyleSheet(QStringLiteral("background:#1768B3;color:#FFFFFF;border:1px solid #1768B3;border-radius:4px;font-size:14px;font-weight:600;min-height:32px;"));
                 m_dualCalculate->setFixedWidth(302);actions->addWidget(m_dualCalculate);
-                actions->addSpacing(130);
+
                 auto clear=new QPushButton(QStringLiteral("清空结果"),section);
                 secondaryClear=clear;
+                m_vatSecondaryClear=clear;
                 clear->setObjectName("smartTaxDualClear");clear->setFixedWidth(100);
                 clear->setStyleSheet(QStringLiteral("background:#FFFFFF;color:#164B82;border:1px solid #88AFE0;border-radius:4px;min-height:32px;"));
                 actions->addWidget(clear);actions->addStretch();layout->addLayout(actions);
@@ -4536,6 +4637,12 @@ void SmartTaxWorkspace::ArrangeFields()
         addSection(true);
         separator();
         addSection(false);
+        for(auto button:{m_calculate,m_clearResult,m_dualCalculate,m_vatSecondaryClear}) {
+            button->setProperty("vatOriginalHeight",QSize(button->minimumHeight(),button->maximumHeight()));
+            button->setMaximumHeight(QWIDGETSIZE_MAX);
+            button->installEventFilter(this);
+        }
+        FitVatActions(m_formScroll->viewport()->width());
         m_openReport->setText(primarySales?QStringLiteral("打开场景一完整报告"):
             QStringLiteral("打开场景二完整报告"));
         m_dualReport->setText(primarySales?QStringLiteral("打开场景二完整报告"):

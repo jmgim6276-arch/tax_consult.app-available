@@ -642,6 +642,8 @@ QPushButton#smartTaxOpenReport, QPushButton#smartTaxAddShareholder, QPushButton#
     min-height: 30px; padding: 3px 10px; color: #185FAF;
     background: #FFFFFF; border: 1px solid #8EB6E5; border-radius: 5px; font-size: 13px;
 }
+/* Both VAT clear actions use the same logical text size at every screen DPR. */
+QPushButton#smartTaxDualClear, QPushButton#smartTaxParameters, QPushButton#closureImportBalances { font-size: 13px; }
 QPushButton#smartTaxReset:hover, QPushButton#smartTaxCopy:hover, QPushButton#smartTaxExport:hover,
 QPushButton#smartTaxOpenReport:hover, QPushButton#smartTaxAddShareholder:hover, QPushButton#smartTaxRemoveShareholder:hover { background: #EFF6FF; }
 QPushButton#smartTaxReset:focus, QPushButton#smartTaxCopy:focus, QPushButton#smartTaxExport:focus,

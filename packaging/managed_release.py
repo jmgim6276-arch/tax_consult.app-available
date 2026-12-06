@@ -183,6 +183,151 @@ ACTION_GATE_BUTTONS["internet-labor"] = (
 )
 
 
+VAT_THRESHOLDS = (260, 282, 302, 320, 360)
+VAT_CONTROLS = {"primaryButton", "smartTaxClearResult", "smartTaxDualCalculate", "smartTaxDualClear"}
+
+
+def check_vat_resize(case, name):
+    items = case.get("vatResize", [])
+    required = set()
+    for page in ("vat-sales", "vat-credit"):
+        required.update((page, state) for state in ("open", "wide", "small", "back"))
+        widest = next((item["settled"]["viewportWidth"] for item in items
+                       if item["scenario"] == page and item["state"] == "back"), 0)
+        for width in VAT_THRESHOLDS:
+            if name != "288-host" or width <= widest:
+                required.update((page, f"viewport-{width}-font-{font}") for font in (0, 26))
+    if len(items) != len(required) or {(item["scenario"], item["state"]) for item in items} != required:
+        raise ValueError("Missing VAT resize coverage: " + name)
+    for item in items:
+        if item.get("fullRectAndGlyph") is not True:
+            raise ValueError("VAT button rectangle or text was clipped: " + name)
+        for stage in ("first", "next", "settled"):
+            frame = item[stage]
+            widths, controls = frame["buttonWidths"], frame["controls"]
+            if (len(widths) != 4 or len(controls) != 4 or {c["id"] for c in controls} != VAT_CONTROLS
+                    or not all(0 < w <= frame["viewportWidth"] for w in widths)):
+                raise ValueError("VAT button exceeded the painted viewport: " + name)
+            for width, control in zip(widths, controls):
+                left, right, origin = control["left"], control["right"], control["originX"]
+                if (right-left+1 != width or left+origin < 0 or right+origin >= frame["viewportWidth"]
+                        or control["visibleAreaHit"] is not True or control["glyphPixels"] <= 0
+                        or control["glyphPixels"] != control["referenceGlyphPixels"]):
+                    raise ValueError("VAT first-paint position, hit or glyph was clipped: " + name)
+        if item["state"].startswith("viewport-"):
+            target, font = map(int, item["state"].split("-")[1::2])
+            last = item["settled"]
+            if last["viewportWidth"] != target or any(c["fontHeight"] < font for c in last["controls"]):
+                raise ValueError("VAT threshold or large font was not exercised: " + name)
+    for page in ("vat-sales", "vat-credit"):
+        actual = {v["state"]: v["width"] for v in items if v["scenario"] == page}
+        if name != "288-host" and min(actual["wide"], actual["back"]) <= actual["small"]:
+            raise ValueError("VAT window width transition was not exercised: " + name)
+
+
+def check_vat_readability(cases):
+    baseline = {}
+    for name in ("96-host", *ACTION_GATE_CASES):
+        if name not in cases:
+            raise ValueError("Missing VAT font DPI baseline: " + name)
+        for item in cases[name]["vatResize"]:
+            for frame in (*item.get("paintFrames", ()), item["first"], item["next"], item["settled"]):
+                for control in frame["controls"]:
+                    if control.get("resolvedFontPixels", 0) < 13 or control["fontHeight"] < 13:
+                        raise ValueError("VAT action text is too small: " + name + "/" + control["id"])
+            # Compare the same labels, viewport and requested text size across
+            # DPRs; settled text can resize legitimately in other window states.
+            if item["state"] not in ("open", "viewport-260-font-26"):
+                continue
+            controls = {c["id"]: c for c in item["settled"]["controls"]}
+            clear = controls["smartTaxClearResult"]
+            other = controls["smartTaxDualClear"]
+            if clear["resolvedFontPixels"] != other["resolvedFontPixels"]:
+                raise ValueError("VAT clear labels use different sizes: " + name)
+            for action, control in controls.items():
+                key = item["scenario"], item["state"], action
+                metrics = control["fontHeight"], control["glyphPixels"]
+                if name == "96-host":
+                    baseline[key] = metrics
+                elif key not in baseline or not all(0.75*a <= b <= 1.25*a for a, b in zip(baseline[key], metrics)):
+                    raise ValueError("VAT action text changed across DPI: " + name + "/" + action)
+
+
+# Number of visible, text-bearing buttons at each supported layout in the
+# audited scenarios. New roles are allowed and compared once discovered.
+ACTION_LABEL_MINIMUMS = {
+    "capital-assessment": 2, "allocation": 5, "bonus": 5, "salary-bonus": 5,
+    "business-income": 8, "company-closure": 7, "corporate-income": 8,
+    "equity-structure": 16, "internet-labor": 7, "vat-credit": 6, "vat-sales": 6,
+}
+
+
+def check_action_readability(cases):
+    """Compare role-specific ink across DPI while allowing responsive font sizes."""
+    scales = ("96-host", *ACTION_GATE_CASES)
+    windows = {"initial", "maximized", "restored", "narrow", "short"}
+    baseline = {}
+    same_role_density = {}
+    for name in scales:
+        case = cases[name]
+        quick = case["quickApply"]
+        if ({row["state"] for row in quick} != windows or len(quick) != len(windows)
+                or any(row["action"] != "internetLaborQuickApply" or not row["passed"]
+                       or not row["desktopWindowHit"] or not row["visible"] or not row["mousePressed"]
+                       or row["clickCount"] != 1 or row["glyphPixels"] <= 0
+                       or row["glyphPixels"] != row["referenceGlyphPixels"]
+                       or (row["releaseX"], row["releaseY"]) != (row["physicalX"], row["physicalY"]) for row in quick)):
+            raise ValueError("Incomplete Internet Labor quick-apply click: " + name)
+        seen = set()
+        for row in case["actionFonts"]:
+            # Buttons may introduce newlines on narrower layouts. Some object
+            # names are shared by several labels (ten shareholder positions).
+            key = row["scenario"], row["state"], row["action"], "".join(row["text"].split())
+            if key in seen:
+                raise ValueError("Duplicate action label: " + str(key))
+            seen.add(key)
+            ink = row["glyphs"]
+            if ink <= 0 or (row["custom"] and row["inkHeight"] <= 0):
+                raise ValueError("Empty action label: " + str(key))
+            if not row["custom"] and row["font"] != row["intended96"]:
+                raise ValueError("Action font differs from 96-logical-DPI size: " + str(key))
+            # Slot numbers inherit the responsive font; the custom target
+            # paints its own fixed 18px title at every window density.
+            density = 18 if row["action"] == "smartTaxEquityTargetChoice" else row["intended96"]
+            role = key[0], key[2], key[3], density
+            if name == "96-host":
+                baseline[key] = row
+                same_role_density[role] = row
+                continue
+            ref = same_role_density.get(role, baseline.get(key))
+            if ref is None or ref["custom"] != row["custom"]:
+                raise ValueError("Action label has no comparable normal-DPI reference: " + str(key))
+            # A maximized 4K workspace may deliberately select a larger type
+            # size. Compare ink adjusted for the actual declared size at each
+            # density. Custom paint reports normalized, measured raster height.
+            factor = 1 if row["action"] == "smartTaxEquityTargetChoice" else density / ref["intended96"]
+            if row["custom"] and row["inkHeight"] < 0.75 * factor * ref["inkHeight"]:
+                raise ValueError("Custom action title shrank across DPI: " + str(key))
+            ratio = ink / (ref["glyphs"] * factor ** 2)
+            if not 0.55 <= ratio <= 1.75:
+                raise ValueError("Action label ink changed across DPI: " + str(key))
+        if name == "96-host":
+            required = {(page, state, action) for page, actions in ACTION_GATE_BUTTONS.items()
+                        for state in windows for action in actions}
+            required.update(("internet-labor", state, "internetLaborQuickApply") for state in windows)
+            for page, action in (("business-income","smartTaxParameters"),("corporate-income","smartTaxParameters"),
+                                 ("company-closure","closureImportBalances"),("equity-structure","smartTaxEquityTargetChoice")):
+                required.update((page, state, action) for state in windows)
+            for page, minimum in ACTION_LABEL_MINIMUMS.items():
+                for state in windows:
+                    if sum(key[:2] == (page, state) for key in seen) < minimum:
+                        raise ValueError("Missing normal-DPI action roles: " + page + "/" + state)
+            if not required <= {key[:3] for key in seen}:
+                raise ValueError("Missing normal-DPI action label")
+        elif seen != baseline.keys():
+            raise ValueError("Incomplete action label sweep: " + name)
+
+
 def check_action_visibility(receipt, manifest):
     """Bind the desktop observations to the exact tested binary and source."""
     if receipt is None:
@@ -193,12 +338,19 @@ def check_action_visibility(receipt, manifest):
         raise ValueError("DPI gate was run against a different desktop build")
     states = {"initial", "maximized", "restored", "narrow", "short"}
     required = {(page, state, button) for page, buttons in ACTION_GATE_BUTTONS.items() for state in states for button in buttons}
-    for name in ACTION_GATE_CASES:
+    cases = ACTION_GATE_CASES
+    if manifest["sequence"] >= 1208:
+        check_vat_readability(data["cases"])
+        check_action_readability(data["cases"])
+        cases = ("96-host", *cases)
+    for name in cases:
         case = data["cases"][name]
         observations = case["observations"]
         if (case["passed"] is not True or case["controlled4KWorkArea"] != name.endswith("-4k")
                 or case["dpi"] != int(name.split("-")[0])):
             raise ValueError("DPI gate failed: " + name)
+        if manifest["sequence"] >= 1207:
+            check_vat_resize(case, name)
         observed = {(x["scenario"], x["state"], x["action"]) for x in observations}
         if observed != required or len(observations) != len(required):
             raise ValueError("Incomplete or duplicate page/state/action matrix: " + name)

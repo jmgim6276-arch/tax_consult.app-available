@@ -111,6 +111,7 @@ int main(int argc, char* argv[])
         return 27;
     }
     WinUpdateLifecycle::Install(managedRoot);
+    IntegratedWordRenderer::QueueRecovery();
 #if defined(CAISHUI_BUSINESS_ENGINE) && !defined(CAISHUI_ACCOUNT_CLIENT)
     if (application.arguments().contains("--verify-install"))
         return RunInstallVerification(application.arguments());

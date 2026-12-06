@@ -1,12 +1,23 @@
+#if defined(_WIN32) && (!defined(_WIN32_WINNT) || _WIN32_WINNT < 0x0600)
+#undef _WIN32_WINNT
+#define _WIN32_WINNT 0x0600
+#endif
 #include <QtTest>
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QThreadPool>
 #include <QtGui/private/qzipreader_p.h>
 #include "integratedwordrenderer.h"
 #include "wordexporthandoff.h"
+#include "wordexportworkspace.h"
+#include "wordrenderlocation.h"
+#include <QProcess>
+#include <cstdio>
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include "wordpackagepublish.h"
 #endif
 
 class WordExportWorkerTest : public QObject {
@@ -24,6 +35,11 @@ class WordExportWorkerTest : public QObject {
                "<iframe srcdoc=\"&lt;html&gt;&lt;body&gt;&lt;p&gt;PRIVATE-AMOUNT&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;\"></iframe>"
                "</section></main><script>"+QString::fromUtf8(outline.readAll())+"</script></body></html>";
     }
+public:
+    bool publishFixture(const QString& path,const std::function<bool()>& active=[] {return true;}) const {
+        return IntegratedWordRenderer::Publish(html(),nullptr,path,active,[]{return true;});
+    }
+private:
     QJsonObject lastLog() const {
         QFile log(QDir(privateRoot.path()).filePath(QStringLiteral("税参谋2.0/日志/Word导出/")
                         +QDate::currentDate().toString("yyyy-MM-dd")+".log"));
@@ -64,6 +80,273 @@ private slots:
         QCOMPARE(lastLog()["stage"].toString(),QString("publish"));
         QCOMPARE(lastLog()["error_code"].toString(),QString("ok"));
     }
+    void transientWindowsHandleIsRetriedAfterTheWorkerStops(){
+#ifndef Q_OS_WIN
+        QSKIP("Windows sharing modes");
+#else
+        QTemporaryDir root;QVERIFY(root.isValid());QString directory;
+        class Unlock : public QThread {
+        public: HANDLE handle=INVALID_HANDLE_VALUE;
+            void run() override { QThread::msleep(350);CloseHandle(handle); }
+        } unlock;
+        {
+            WordExportWorkspace job(root.path());QVERIFY(job.isValid());directory=job.path();
+            const QString file=QDir(directory).filePath("held.dat");
+            unlock.handle=CreateFileW(reinterpret_cast<LPCWSTR>(file.utf16()),GENERIC_WRITE,0,nullptr,CREATE_NEW,0,nullptr);
+            QVERIFY(unlock.handle!=INVALID_HANDLE_VALUE);unlock.start();
+        }
+        unlock.wait();QVERIFY(!QFileInfo::exists(directory));
+#endif
+    }
+    void nextExportRetriesOnlyMarkedCompletedDirectories(){
+#ifndef Q_OS_WIN
+        QSKIP("Windows sharing modes");
+#else
+        QTemporaryDir root;QVERIFY(root.isValid());WordExportWorkspace active(root.path());QVERIFY(active.isValid());
+        QString retired;HANDLE handle=INVALID_HANDLE_VALUE;
+        {
+            WordExportWorkspace job(root.path());QVERIFY(job.isValid());retired=job.path();
+            const QString file=QDir(retired).filePath("held.dat");
+            handle=CreateFileW(reinterpret_cast<LPCWSTR>(file.utf16()),GENERIC_WRITE,0,nullptr,CREATE_NEW,0,nullptr);
+            QVERIFY(handle!=INVALID_HANDLE_VALUE);
+        }
+        const QDir temp(root.path());
+        const QDir ledger(temp.filePath(".scm-word-finished-v1"));
+          QVERIFY(ledger.exists(QDir(retired).dirName()+".job"));
+        WordExportWorkspace::Reap(temp);QVERIFY(QFileInfo::exists(retired));QVERIFY(QFileInfo::exists(active.path()));
+        const QString fakeName="caishui-export-00000000000000000000000000000000-foobar";
+        QVERIFY(temp.mkdir(fakeName));
+        QFile misleading(ledger.filePath(fakeName+".job"));QVERIFY(misleading.open(QIODevice::WriteOnly));
+        misleading.write(fakeName.toLatin1());misleading.close();
+        CloseHandle(handle);
+        { WordExportWorkspace next(root.path());QVERIFY(next.isValid());QVERIFY(!QFileInfo::exists(retired)); }
+        QVERIFY(temp.exists(fakeName));QVERIFY(QFileInfo::exists(active.path()));
+#endif
+    }
+    void emptyLedgerSurvivesAnOverlappingRegistration() {
+        QTemporaryDir temp;
+        const QDir root(temp.path());
+        const QString reserved = WordExportWorkspace::safeLedger(root, true);
+        QVERIFY(!reserved.isEmpty());
+        WordExportWorkspace::Reap(root);
+        WordExportLease registration;
+        QVERIFY(registration.acquire(QDir(reserved).filePath("late-registration.job"), true));
+        registration.retire();
+    }
+    void deepWindowsTempUsesPrivateLocationAndKeepsOtherWindowsIndependent() {
+#ifndef Q_OS_WIN
+        QSKIP("Windows Edge profile path limit");
+#else
+        QTemporaryDir sandbox;
+        QVERIFY(sandbox.isValid());
+        QDir base(sandbox.path());
+        QVERIFY(base.mkdir("home"));
+        const QString local=base.filePath("home");
+        for (int length : {152,165,175,200,236}) {
+            const QString segment(length-base.absolutePath().size()-1, 's');
+            QVERIFY(!segment.isEmpty() && base.mkdir(segment));
+            const QString deep=base.filePath(segment);
+            auto env=QProcessEnvironment::systemEnvironment();
+            env.insert("TEMP",deep);env.insert("TMP",deep);
+            env.insert("LOCALAPPDATA",local);env.insert("USERPROFILE",base.filePath("absent"));
+            QProcess one,two;
+            const QString output=base.filePath(QString("report-%1.docx").arg(length));
+            one.setProcessEnvironment(env);
+            one.start(QCoreApplication::applicationFilePath(),{"--test-publish-fixture",output});
+            const QString second=base.filePath("concurrent.docx");
+            if (length==200) {
+                two.setProcessEnvironment(env);
+                two.start(QCoreApplication::applicationFilePath(),{"--test-publish-fixture",second});
+            }
+            QVERIFY(one.waitForFinished(60000));
+            QCOMPARE(one.exitCode(),0);
+            QZipReader result(output);
+            QVERIFY(result.fileData("word/document.xml").contains("PRIVATE-AMOUNT"));
+            if (length==200) {
+                QVERIFY(two.state()==QProcess::NotRunning || two.waitForFinished(60000));
+                QCOMPARE(two.exitCode(),0);
+                QZipReader parallel(second);
+                QVERIFY(parallel.fileData("word/document.xml").contains("PRIVATE-AMOUNT"));
+            }
+            QVERIFY(QDir(deep).entryList({"caishui-export-*"},QDir::Dirs).isEmpty());
+        }
+        const QDir privateRoot(QDir(local).filePath(QStringLiteral("税参谋2.0-WordTemp")));
+        QVERIFY(privateRoot.exists());
+        QVERIFY(privateRoot.entryList({"caishui-export-*"},QDir::Dirs).isEmpty());
+        QVERIFY(QDir(privateRoot.filePath(".scm-word-finished-v1")).entryList({"*.job"},QDir::Files).isEmpty());
+#endif
+    }
+    void insecureFallbackIsPreservedAndReturnsOnlyStorageFailure() {
+#ifndef Q_OS_WIN
+        QSKIP("Windows ACLs");
+#else
+        QTemporaryDir sandbox;
+        QVERIFY(sandbox.isValid());
+        const QDir base(sandbox.path());
+        const QString deep=base.filePath(QString(200-base.absolutePath().size()-1,'s'));
+        QVERIFY(QDir().mkdir(deep));
+        const QString existing=base.filePath(QStringLiteral("税参谋2.0-WordTemp"));
+        QVERIFY(QDir().mkdir(existing)); // Inherited ACL, unrelated content.
+        QFile keep(QDir(existing).filePath("preserve.txt"));
+        QVERIFY(keep.open(QIODevice::WriteOnly));keep.write("intact");keep.close();
+        auto env=QProcessEnvironment::systemEnvironment();
+        env.insert("TEMP",deep);env.insert("TMP",deep);
+        env.insert("LOCALAPPDATA",base.absolutePath());env.insert("USERPROFILE",base.filePath("absent"));
+        const QString output=base.filePath("fail.docx");
+        QProcess child;child.setProcessEnvironment(env);
+        child.start(QCoreApplication::applicationFilePath(),{"--test-publish-fixture",output});
+        QVERIFY(child.waitForFinished(10000));
+        QCOMPARE(child.exitCode(),1);
+        QVERIFY(!QFileInfo::exists(output));
+        QVERIFY(keep.open(QIODevice::ReadOnly));QCOMPARE(keep.readAll(),QByteArray("intact"));
+        QDir folder(base.filePath(QStringLiteral("税参谋2.0/日志/Word导出")));
+        const auto files=folder.entryList({"*.log"},QDir::Files);
+        QCOMPARE(files.size(),1);
+        QFile log(folder.filePath(files.first()));QVERIFY(log.open(QIODevice::ReadOnly));
+        auto row=QJsonDocument::fromJson(log.readAll()).object();
+        QCOMPARE(row.keys(),QStringList({"elapsed_ms","error_code","stage"}));
+        QCOMPARE(row.value("error_code").toString(),QString("storage"));
+#endif
+    }
+    void windowsLongPathsSupportJobLeasesAndDiagnostics() {
+#ifndef Q_OS_WIN
+        QSKIP("Windows extended-length paths");
+#else
+        QTemporaryDir sandbox;
+        QVERIFY(sandbox.isValid());
+        const QDir parent(sandbox.path());
+        const QString padding(qMax(1, 237 - parent.absolutePath().size()), 'p');
+        QVERIFY(parent.mkdir(padding));
+        const QString root = parent.filePath(padding);
+        QString work;
+        {
+            WordExportWorkspace owner(root);
+            QVERIFY(owner.isValid());
+            work = owner.path();
+            QVERIFY(work.size() > MAX_PATH);
+            QFile scratch(QDir(work).filePath("anonymous.tmp"));
+            QVERIFY(scratch.open(QIODevice::WriteOnly));
+        }
+        QVERIFY(!QFileInfo::exists(work));
+        QProcess writer;
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.insert("LOCALAPPDATA", root);
+        writer.setProcessEnvironment(environment);
+        writer.start(QCoreApplication::applicationFilePath(), {"--test-write-word-log", "0"});
+        QVERIFY(writer.waitForFinished(15000));
+        QCOMPARE(writer.exitCode(), 0);
+        QDir folder(QDir(root).filePath(QStringLiteral("税参谋2.0/日志/Word导出")));
+        const auto logs = folder.entryList({"*.log"}, QDir::Files);
+        QCOMPARE(logs.size(), 1);
+        QFile log(folder.filePath(logs.first()));
+        QVERIFY(log.fileName().size() > MAX_PATH);
+        QVERIFY(log.open(QIODevice::ReadOnly));
+        QCOMPARE(log.readAll().trimmed().split('\n').size(), 1200);
+#endif
+    }
+    void failedRemovalRestoresOnlyTheOriginalDirectory() {
+        QTemporaryDir root;
+        const QString name = "caishui-export-00000000000000000000000000000000-foobar";
+        QDir temp(root.path());
+        QVERIFY(temp.mkdir(name));
+        QDir directory(temp.filePath(name));
+        const QString marker = directory.filePath(".scm-word-owner");
+        WordExportWorkspace::DirectoryIdentity original(directory.path(), true);
+        QVERIFY(original.valid);
+        // The first rmdir lost a race to a late file after removing the old marker.
+        QFile late(directory.filePath("late.tmp"));
+        QVERIFY(late.open(QIODevice::WriteOnly));
+        late.close();
+        QVERIFY(WordExportWorkspace::restoreOwner(directory, name, original));
+        QVERIFY(WordExportWorkspace::IsManaged(directory));
+        QVERIFY(temp.rename(name, "first-incarnation"));
+        QVERIFY(temp.mkdir(name));
+        QVERIFY(!WordExportWorkspace::restoreOwner(directory, name, original));
+        QVERIFY(!QFileInfo::exists(marker));
+    }
+    void killedOwnerIsReclaimedAndAnotherLiveProcessIsPreserved() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QDir temp(root.path());
+        QProcess killed, alive;
+        auto start = [&](QProcess& process) {
+            process.start(QCoreApplication::applicationFilePath(), {"--test-own-word-dir", root.path()});
+            if (!process.waitForStarted() || !process.waitForReadyRead()) return QString();
+            return QString::fromLatin1(process.readLine().trimmed());
+        };
+        const QString firstName = start(killed);
+        const QString secondName = start(alive);
+        QVERIFY(!firstName.isEmpty() && !secondName.isEmpty() && firstName != secondName);
+        const QString first = temp.filePath(firstName);
+        const QString second = temp.filePath(secondName);
+        const auto holdsInput = [](const QString& path) { return QFileInfo::exists(QDir(path).filePath("input.u16")); };
+        QVERIFY(holdsInput(first) && holdsInput(second));
+        WordExportWorkspace::Reap(temp);
+        QVERIFY(holdsInput(first) && holdsInput(second));
+        killed.kill();
+        QVERIFY(killed.waitForFinished(5000));
+        QVERIFY(holdsInput(first));
+        { WordExportWorkspace next(root.path()); QVERIFY(next.isValid()); }
+        QVERIFY(!QFileInfo::exists(first));
+        QVERIFY(holdsInput(second));
+        QCOMPARE(alive.state(), QProcess::Running);
+        alive.write("\n");
+        alive.closeWriteChannel();
+        QVERIFY(alive.waitForFinished(5000));
+        QCOMPARE(alive.exitCode(), 0);
+        QVERIFY(!QFileInfo::exists(second));
+    }
+    void cleanupDoesNotTraverseWindowsJunctions(){
+#ifndef Q_OS_WIN
+        QSKIP("Windows NTFS junction");
+#else
+        QTemporaryDir root,outside;QVERIFY(root.isValid()&&outside.isValid());
+        QFile sentinel(outside.filePath("preserve.txt"));QVERIFY(sentinel.open(QIODevice::WriteOnly));sentinel.write("outside");sentinel.close();
+        QString jobPath;
+        {
+            WordExportWorkspace job(root.path());QVERIFY(job.isValid());jobPath=job.path();
+            const QString link=QDir(jobPath).filePath("junction");
+            QCOMPARE(QProcess::execute(QStringLiteral("cmd.exe"),{"/D","/C","mklink","/J",QDir::toNativeSeparators(link),QDir::toNativeSeparators(outside.path())}),0);
+        }
+        QVERIFY(!QFileInfo::exists(jobPath));QVERIFY(sentinel.exists());
+#endif
+    }
+    void cleanupPreservesReadOnlyFilesOutsideItsOwnWorkspace() {
+#ifndef Q_OS_WIN
+        QSKIP("Windows NTFS read-only hard links");
+#else
+        QTemporaryDir root, outside;
+        QVERIFY(root.isValid() && outside.isValid());
+        QFile shared(outside.filePath("read-only.txt"));
+        QVERIFY(shared.open(QIODevice::WriteOnly));
+        shared.write("outside");
+        shared.close();
+        const QString external = shared.fileName();
+        const auto nativeExternal = reinterpret_cast<LPCWSTR>(external.utf16());
+        QString retired;
+        {
+            WordExportWorkspace job(root.path());
+            QVERIFY(job.isValid());
+            retired = job.path();
+            QFile privateFile(QDir(retired).filePath("private-readonly.dat"));
+            QVERIFY(privateFile.open(QIODevice::WriteOnly));
+            privateFile.close();
+            const QString privatePath = privateFile.fileName();
+            QVERIFY(SetFileAttributesW(reinterpret_cast<LPCWSTR>(privatePath.utf16()), FILE_ATTRIBUTE_READONLY));
+            const QString alias = QDir(retired).filePath("linked.txt");
+            QVERIFY(CreateHardLinkW(reinterpret_cast<LPCWSTR>(alias.utf16()), nativeExternal, nullptr));
+            QVERIFY(SetFileAttributesW(nativeExternal, FILE_ATTRIBUTE_READONLY));
+        }
+        const DWORD attributes = GetFileAttributesW(nativeExternal);
+        QVERIFY(attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY));
+        QVERIFY(!QFileInfo::exists(QDir(retired).filePath("private-readonly.dat")));
+        QVERIFY(SetFileAttributesW(nativeExternal, FILE_ATTRIBUTE_NORMAL));
+        WordExportWorkspace::Reap(QDir(root.path()));
+        QVERIFY(!QFileInfo::exists(retired));
+        QVERIFY(shared.open(QIODevice::ReadOnly));
+        QCOMPARE(shared.readAll(), QByteArray("outside"));
+#endif
+    }
     void olderEdgeBase64PreservesUnicodeAcrossChunks(){
         QString source=html();
         source.replace("<head>","<head><script>Object.defineProperty(Uint8Array.prototype,'toBase64',{value:undefined});</script>");
@@ -87,11 +370,99 @@ private slots:
         const auto contents=two.fileData("word/document.xml");
         QVERIFY(contents.contains("OTHER-CONTENT"));QVERIFY(!contents.contains("PRIVATE-AMOUNT"));
     }
+    void simultaneousWindowsKeepEveryDiagnosticLine(){
+        QTemporaryDir output;QVERIFY(output.isValid());
+        auto env=QProcessEnvironment::systemEnvironment();env.insert("LOCALAPPDATA",output.path());
+        QProcess processes[4];
+        for(int i=0;i<4;++i){
+            processes[i].setProcessEnvironment(env);
+            processes[i].start(QCoreApplication::applicationFilePath(),{"--test-write-word-log",QString::number(i)});
+            QVERIFY(processes[i].waitForStarted());
+        }
+        for(auto& p:processes){QVERIFY(p.waitForFinished());QCOMPARE(p.exitCode(),0);}
+        const QString folder=output.filePath(QStringLiteral("税参谋2.0/日志/Word导出"));
+        QFile f(QDir(folder).filePath(QDate::currentDate().toString("yyyy-MM-dd")+".log"));
+        QVERIFY(f.open(QIODevice::ReadOnly));QSet<int> ids;int count=0;
+        while(!f.atEnd()){
+            const auto row=QJsonDocument::fromJson(f.readLine()).object();
+            QCOMPARE(row.keys(),QStringList({"elapsed_ms","error_code","stage"}));
+            ids.insert(row["elapsed_ms"].toInt(-1));++count;
+        }
+        QCOMPARE(count,4800);QCOMPARE(ids.size(),4800);
+    }
     void workerCrashLeavesMainAliveAndDirectoryUnpublished(){
         qputenv("CASE_WORKER_FAULT","crash");
         QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
         QVERIFY(!QFileInfo::exists(destination));
         QCOMPARE(lastLog()["error_code"].toString(),QString("worker_exit"));
+    }
+    void failureRequiresMatchingWorkerReceipt_data(){
+        QTest::addColumn<QByteArray>("returned");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("native abort overlaps browser code") << QByteArray("R") << QString("worker_exit");
+        QTest::newRow("missing early browser receipt") << QByteArray("") << QString("worker_exit");
+        QTest::newRow("confirmed unavailable browser") << QByteArray("E3\n") << QString("browser");
+        QTest::newRow("browser already rendering") << QByteArray("RE3\n") << QString("worker_exit");
+        QTest::newRow("mismatched error and exit") << QByteArray("RE10\n") << QString("worker_exit");
+        QTest::newRow("invalid error") << QByteArray("RE99\n") << QString("worker_exit");
+    }
+    void failureRequiresMatchingWorkerReceipt(){
+        QFETCH(QByteArray,returned);QFETCH(QString,expected);
+        qputenv("CASE_WORKER_FAULT","exit-receipt-"+returned.toHex());
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
+        QCOMPARE(lastLog()["error_code"].toString(),expected);
+        QVERIFY(!QFileInfo::exists(destination));
+    }
+    void oversizedControlStopsWorkerAndItsChild(){
+#ifdef Q_OS_WIN
+        const auto marker=QDir(privateRoot.path()).filePath("noisy-child-ids");
+        qputenv("CASE_WORKER_FAULT","noisy-tree");
+        qputenv("CASE_WORD_CHILD_IDS",marker.toLocal8Bit());
+        const QDir temporary=QDir::temp();
+        const auto previous=temporary.entryList({"caishui-export-*"},QDir::Dirs);
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
+        QCOMPARE(lastLog()["error_code"].toString(),QString("invalid_package"));
+        QFile ids(marker);QVERIFY(ids.open(QIODevice::ReadOnly));
+        const auto processes=ids.readAll().trimmed().split(' ');QCOMPARE(processes.size(),2);
+        for(const auto& id:processes){
+            const DWORD pid=id.toUInt();QVERIFY(pid>0);
+            HANDLE child=OpenProcess(SYNCHRONIZE,FALSE,pid);
+            if(child){const DWORD ended=WaitForSingleObject(child,2000);CloseHandle(child);QCOMPARE(ended,DWORD(WAIT_OBJECT_0));}
+            else QCOMPARE(GetLastError(),DWORD(ERROR_INVALID_PARAMETER));
+        }
+        QVERIFY(!QFileInfo::exists(destination));
+        QCOMPARE(temporary.entryList({"caishui-export-*"},QDir::Dirs),previous);
+        qunsetenv("CASE_WORD_CHILD_IDS");
+#else
+        QSKIP("Windows job-object lifetime");
+#endif
+    }
+    void windowsSharingRetryIsBoundedAndCancellable(){
+#ifdef Q_OS_WIN
+        const QString path=WordExportWindowsPath(QDir(privateRoot.path()).filePath("scan-fixture"));
+        const auto native=reinterpret_cast<LPCWSTR>(path.utf16());
+        HANDLE peer=CreateFileW(native,GENERIC_READ|GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+        QVERIFY(peer!=INVALID_HANDLE_VALUE);
+        auto openRead=[&]{
+            const HANDLE h=CreateFileW(native,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+            if(h==INVALID_HANDLE_VALUE)return false;
+            CloseHandle(h);return true;
+        };
+        QElapsedTimer timer;timer.start();
+        QCOMPARE(WordPackagePublish::RetrySharing([&]{return timer.elapsed()<120;},openRead),WordExportDiagnostics::Cancelled);
+        QVERIFY(timer.elapsed()<700);
+        timer.restart();
+        QCOMPARE(WordPackagePublish::RetrySharing([]{return true;},openRead),WordExportDiagnostics::Storage);
+        QVERIFY(timer.elapsed()>=1200&&timer.elapsed()<3000);
+        timer.restart();
+        QCOMPARE(WordPackagePublish::RetrySharing([&]{
+            if(peer!=INVALID_HANDLE_VALUE&&timer.elapsed()>120){CloseHandle(peer);peer=INVALID_HANDLE_VALUE;}
+            return true;
+        },openRead),WordExportDiagnostics::Ok);
+        QVERIFY(timer.elapsed()>=120&&timer.elapsed()<1000);
+#else
+        QSKIP("Windows sharing modes");
+#endif
     }
     void cancelledWorkerStopsAndCannotPublish(){
         qputenv("CASE_WORKER_FAULT","stall");
@@ -106,6 +477,111 @@ private slots:
         QVERIFY(!QFileInfo::exists(destination));
         QCOMPARE(lastLog()["error_code"].toString(),QString("cancelled"));
     }
+    void changedVerifiedWorkerFileCannotPublish_data(){
+        QTest::addColumn<QByteArray>("fault");
+        QTest::newRow("truncated with nonempty last chunk") << QByteArray("short");
+        QTest::newRow("extra bytes") << QByteArray("growth");
+        QTest::newRow("same-size changed byte") << QByteArray("replaced");
+        QTest::newRow("missing receipt") << QByteArray("missing");
+    }
+    void changedVerifiedWorkerFileCannotPublish(){
+        QFETCH(QByteArray,fault);
+        qputenv("CASE_WORKER_FAULT","receipt-"+fault);
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
+        QVERIFY(!QFileInfo::exists(destination));
+        QCOMPARE(lastLog()["error_code"].toString(),QString("invalid_package"));
+        QFile original(destination);
+        QVERIFY(original.open(QIODevice::WriteOnly));
+        original.write("original");original.close();
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
+        QVERIFY(original.open(QIODevice::ReadOnly));
+        QCOMPARE(original.readAll(),QByteArray("original"));
+    }
+    void stoppedPublisherRecovery_data() {
+        QTest::addColumn<QString>("mode");
+        for(const char* name:{"ordinary","replaced-part","replaced-folder","extra-file","offline","locked","shared-delete"})
+            QTest::newRow(name)<<QString::fromLatin1(name);
+    }
+    void stoppedPublisherRecovery() {
+#ifndef Q_OS_WIN
+        QSKIP("Windows owned-file and process-lease recovery");
+#else
+        QFETCH(QString,mode);
+        QTemporaryDir sandbox;
+        QVERIFY(sandbox.isValid());
+        QDir root(sandbox.path());
+        for(const char* name:{"temp","one","two"}) QVERIFY(root.mkdir(name));
+        const auto ordinary=root.filePath("one");
+        const auto concurrent=root.filePath("two");
+        const auto result=QDir(ordinary).filePath("final.docx");
+        QFile original(result);QVERIFY(original.open(QIODevice::WriteOnly));original.write("existing");original.close();
+        auto env=QProcessEnvironment::systemEnvironment();
+        env.insert("TEMP",root.filePath("temp"));env.insert("TMP",root.filePath("temp"));
+        env.insert("CASE_WORKER_FAULT","receipt-valid");
+        const QString app=QCoreApplication::applicationFilePath();
+        auto paused=[&](QProcess& child,const QString& dest) {
+            child.setProcessEnvironment(env);
+            child.start(app,{"--test-pause-copy",dest});
+            if(!child.waitForReadyRead(12000)) return QString();
+            return QString::fromUtf8(child.readLine().trimmed());
+        };
+        QProcess first,other;
+        const QString lost=paused(first,result);
+        const QString living=paused(other,QDir(concurrent).filePath("other.docx"));
+        QVERIFY(!lost.isEmpty()&&!living.isEmpty());
+        const auto part=QDir(lost).filePath("report.part");
+        const auto livePart=QDir(living).filePath("report.part");
+        QVERIFY(QFileInfo(part).size()>0 && QFileInfo(livePart).size()>0);
+        first.kill();QVERIFY(first.waitForFinished(10000));
+        auto recover=[&] {
+            QProcess p;p.setProcessEnvironment(env);p.start(app,{"--test-startup-recovery"});
+            return p.waitForFinished(15000) && p.exitCode()==0;
+        };
+        QFile replacement(part);
+        if(mode=="replaced-part") QVERIFY(QFile::rename(part,part+".retired"));
+        if(mode=="replaced-folder") {
+            QVERIFY(QDir().rename(lost,lost+".retired"));
+            QVERIFY(QDir().mkdir(lost));
+        }
+        if(mode.startsWith("replaced-")) {
+            QVERIFY(replacement.open(QIODevice::WriteOnly));replacement.write("unknown");replacement.close();
+        }
+        QFile extra(QDir(lost).filePath("unknown"));
+        if(mode=="extra-file") { QVERIFY(extra.open(QIODevice::WriteOnly));extra.write("preserve");extra.close(); }
+        HANDLE held=INVALID_HANDLE_VALUE;
+        if(mode=="locked" || mode=="shared-delete"){
+            const DWORD sharing=mode=="shared-delete"?FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE:0;
+            held=CreateFileW(reinterpret_cast<LPCWSTR>(WordExportWindowsPath(part).utf16()),GENERIC_READ,sharing,
+                             nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+            QVERIFY(held!=INVALID_HANDLE_VALUE);
+        }
+        if(mode=="offline") QVERIFY(QDir().rename(ordinary,ordinary+".offline"));
+        QVERIFY(recover());
+        if(mode=="offline"||mode=="locked"||mode=="shared-delete"){
+            const auto privateDirs=QDir(root.filePath("temp")).entryInfoList({"caishui-export-*"},QDir::Dirs);
+            QCOMPARE(privateDirs.size(),2);
+            for(const auto& entry:privateDirs) {
+                QDir pending(entry.absoluteFilePath());
+                if(entry.fileName().mid(15,32)==QFileInfo(lost).fileName().mid(14,32)) {
+                    QVERIFY(!pending.exists("input.u16"));QVERIFY(!pending.exists("ready.docx"));
+                    QVERIFY(pending.exists(WordPublishRecovery::RecordName()));
+                }
+            }
+            if(mode=="offline")QVERIFY(QDir().rename(ordinary+".offline",ordinary));else CloseHandle(held);
+            QVERIFY(recover());
+        }
+        QVERIFY(other.state()==QProcess::Running && QFileInfo(livePart).size()>0);
+        QVERIFY(original.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),QByteArray("existing"));original.close();
+        if(mode.startsWith("replaced-")){
+            QVERIFY(replacement.open(QIODevice::ReadOnly));QCOMPARE(replacement.readAll(),QByteArray("unknown"));
+        }else if(mode=="extra-file"){
+            QVERIFY(!QFileInfo::exists(part));QVERIFY(extra.open(QIODevice::ReadOnly));QCOMPARE(extra.readAll(),QByteArray("preserve"));
+        }else QVERIFY(!QFileInfo::exists(lost));
+        other.kill();QVERIFY(other.waitForFinished(10000));QVERIFY(recover());
+        QVERIFY(!QFileInfo::exists(living));
+        QCOMPARE(QDir(root.filePath("temp/.scm-word-finished-v1")).entryList({"*.job"},QDir::Files).size(),0);
+#endif
+    }
     void existingDestinationIsPreserved(){
         QFile original(destination);QVERIFY(original.open(QIODevice::WriteOnly));original.write("existing");original.close();
         QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
@@ -116,7 +592,88 @@ private slots:
 
 int main(int argc,char** argv){
     QCoreApplication app(argc,argv);
+    if(argc==2&&app.arguments().at(1)=="--idle-word-test-child"){QThread::sleep(30);return 0;}
+    if(argc==2 && app.arguments().at(1)=="--test-startup-recovery"){
+        IntegratedWordRenderer::QueueRecovery();
+        return QThreadPool::globalInstance()->waitForDone(20000)?0:1;
+    }
+    if(argc==3 && app.arguments().at(1)=="--test-pause-copy"){
+        const QString dest=app.arguments().at(2);
+        WordExportWorkerTest fixture;
+        return fixture.publishFixture(dest,[&] {
+            const QDir output=QFileInfo(dest).absoluteDir();
+            for(const auto& dir:output.entryInfoList({".word-publish-*"},QDir::Dirs|QDir::Hidden)){
+                if(QFileInfo(QDir(dir.absoluteFilePath()).filePath("report.part")).size()>0){
+                    std::puts(dir.absoluteFilePath().toUtf8().constData());std::fflush(stdout);
+                    QThread::sleep(60);return false;
+                }
+            }
+            return true;
+        })?0:1;
+    }
+    if (argc==3 && app.arguments().at(1)=="--test-publish-fixture") {
+        WordExportWorkerTest fixture;
+        return fixture.publishFixture(app.arguments().at(2)) ? 0 : 1;
+    }
+    if (argc == 3 && app.arguments().at(1) == "--test-own-word-dir") {
+        WordExportWorkspace owner(app.arguments().at(2));
+        if (!owner.isValid()) return 1;
+        QFile input(QDir(owner.path()).filePath("input.u16"));
+        if (!input.open(QIODevice::WriteOnly) || input.write("anonymous fixture") <= 0) return 2;
+        input.close();
+        const QByteArray name = QDir(owner.path()).dirName().toLatin1();
+        std::puts(name.constData());
+        std::fflush(stdout);
+        std::getchar();
+        return 0;
+    }
+    if(argc==3&&app.arguments().at(1)=="--test-write-word-log"){
+        struct LogThread : QThread {
+            int first=0;
+            void run() override {
+                for(int i=0;i<300;++i)WordExportDiagnostics::Record(
+                    WordExportDiagnostics::Stage(1+i%5),first+i,
+                    WordExportDiagnostics::Error(i%(int(WordExportDiagnostics::OpenFailed)+1)));
+            }
+        } writers[4];
+        for(int i=0;i<4;++i){writers[i].first=(app.arguments().at(2).toInt()*4+i)*300;writers[i].start();}
+        for(auto& w:writers)w.wait();
+        return 0;
+    }
     if(IntegratedWordRenderer::IsWorker(argc,argv)){
+        const QByteArray fault=qgetenv("CASE_WORKER_FAULT");
+        if(fault=="noisy-tree"){
+            QFile input;if(!input.open(stdin,QIODevice::ReadOnly)||input.readLine().isEmpty())return 1;
+            QProcess child;child.start(app.applicationFilePath(),{"--idle-word-test-child"});
+            if(!child.waitForStarted())return 1;
+            QFile marker(QString::fromLocal8Bit(qgetenv("CASE_WORD_CHILD_IDS")));
+            if(!marker.open(QIODevice::WriteOnly))return 1;
+            marker.write(QByteArray::number(app.applicationPid())+' '+QByteArray::number(child.processId()));
+            marker.close();
+            const QByteArray extra(300,'?');std::fwrite(extra.constData(),1,extra.size(),stdout);std::fflush(stdout);
+            QThread::sleep(30);return 0;
+        }
+        if(fault.startsWith("exit-receipt-")){
+            QFile input;if(!input.open(stdin,QIODevice::ReadOnly)||input.readLine().isEmpty())return 1;
+            const QByteArray response=QByteArray::fromHex(fault.mid(sizeof("exit-receipt-")-1));
+            std::fwrite(response.constData(),1,response.size(),stdout);std::fflush(stdout);
+            return 3;
+        }
+        if(fault.startsWith("receipt-")){
+            QFile input;if(!input.open(stdin,QIODevice::ReadOnly))return 1;
+            const QString job=QString::fromLatin1(input.readLine().trimmed());
+            QByteArray bytes(800000,'a');
+            const QByteArray hash=QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex();
+            const QByteArray proof="RP!"+QByteArray::number(bytes.size())+':'+hash+'\n';
+            if(fault=="receipt-short")bytes.resize(262144+17);
+            if(fault=="receipt-growth")bytes+="extra";
+            if(fault=="receipt-replaced")bytes[500000]='b';
+            QFile file(QDir::temp().filePath(job+"/ready.docx"));
+            if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size())return 1;
+            file.close();
+            if(fault!="receipt-missing")std::fwrite(proof.constData(),1,proof.size(),stdout);
+            return 0;
+        }
 #ifdef Q_OS_WIN
         if(qgetenv("CASE_WORKER_FAULT")=="crash")TerminateProcess(GetCurrentProcess(),0xc0000005);
 #endif

@@ -1,5 +1,121 @@
 # 当前版本与下次续做
 
+## 2026-12-06 · 正式发布 2.0.0.1208
+
+正式版本为 2.0.0.1208，更新标识 stable-bridge-1208。固定产品源码 8ef6731ec02398dae3fda15bdb3791197ed91491，检查点 checkpoint/20261206-desktop-1208-candidate。完整包 422,129,675 字节，SHA-256 为 f8b9d0259554bdaf2341e079a486e4e4f39c85397ed6ccee711edb4a7bfef0fa。签名清单 SHA-256 为 f7528cd7fe28fb69cb2afc54f162a01f0dc1f3e2acd73da32526f9965825e5eb，回执 SHA-256 为 48f4de0331613ce077ebd7dca565f36f81eac8a0c32763ae3aba70de35385c68。资料、运行库和 1201 正式启动器沿用 1204 基线，签发身份为 scm-prod-stable-20261130-01。签名覆盖 6,578 个路径与 6,239 个唯一对象。
+
+本次修复 11 个高 DPI 操作页面、GIF 末帧与报告中心 Word 后台分段导出。前一已签 1207 因增值税次级清空按钮的可读字号、强制结束时 Word 目标暂存的回收问题退回，未向正式客户发布。实际域名 scm.uf-tree.com 的 v2/v3 正式渠道于 2026-12-06T09:23:04.936101+08:00 均核为 2.0.0.1208，整包重新下载校验通过。1201 与 1204 在各自原版安装树联网直升成功，本次各需更新的业务文件为 23,746,048 字节。1125/1126 旧版整包协议和实际安装已测，未使用真实客户私人账号从登录一路走至公网升级。
+
+生产审计记录显示，北京时间 09:08:10 校验、09:08:30 由后台账号发布。独立复审在 09:10:05 提出补证，发生于发布之后；没有事前放行记录。本协调会话没有执行后台提交/发布。已复核公司注销一键导入 324 次均可操作，但在 150%/300% 的部分布局中说明图标会压住末字部分笔画。此显示瑕疵属于线上 1208，后续修复应由更高序号承载。
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169) · [整合 PR #260](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/260)。本机完整报告为 D:/CaishuiDev/batch-1208/1208正式发版验收报告.md，成品与全部回执存于同一 D 盘目录。文档检查点 checkpoint/20261206-public-stable-1208-receipt。上一正式版本为 1204，回退源码 4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922，以后选择新基线前先核对公网与本条回执。
+
+## 1208 候选 · 增值税清空按钮字号与实测
+
+1207 三次候选源码为 38fe3dd00d5123591439ae335a771bebe5f209e5，签后独立复核证实两个增值税页的次级“清空结果”沿用了应用默认 10pt。在受控 Windows 150%/300% 下，主按钮的实际文字增至 20/38 屏幕像素，次级按钮仍为 12 屏幕像素。已签 1207 安装包 SHA-256 为 f9af71210bfdee4d3296b22cb53872333507202361698f6fc97c9fa6b8b8c6fb，已停止发布。历史签名和全部原始证据保留在 D:/CaishuiDev/batch-1207-r3。
+
+本次修复及验收见 [PR #269](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/269)、[PR #270](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/270)、[PR #271](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/271)、[PR #272](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/272)。新候选使用独立标识 stable-bridge-1208，版本 2.0.0.1208，检查点 checkpoint/20261206-desktop-1208-candidate。沿用正式 1201 启动器和既有公司密钥，候选工作区为 D:/CaishuiDev/batch-1208。公网此前正式版本为 1204，回退源码 4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922。验证仍须核对独立真实字号、Word 目标目录锁、实际完整及增量更新和独立复核。
+
+## 2026-12-06 · 11 页带字按钮跨缩放复核
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点和回退为 `3f9007ccb525cf22b3db9cdc4608a1c47a1955b9`，模块检查点为 `checkpoint/20261206-action-fonts-1208`。互联网劳务的应用、两组计算/清空、月收入清空和导出共七项，经营所得与企业所得税页的查询参数、注销页的导入资产负债表共三项，均在受控 300% 下继承到了过小的字体。修订保留普通桌面的 13 像素字号。股权架构的自绘标题实测随比例绘为 18/27/52 个物理像素，保留现有实现。五组门禁逐一核对 75 个带字按钮在五种窗口状态下的实际字号及字形，并附快速应用的原生点击。正负证据在 D 盘 `CaishuiDev/batch-1208/evidence/labor-font`。下一步用完整候选的固定源码与安装文件重新核验。
+
+## 2026-12-06 · 两个增值税页清空按钮字号
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。模块检查点 `checkpoint/20261206-vat-readable-1208`，起点与回退为 `f2db67871fdbeb8327a0fdf5956cb2ecf36ba0d3`。1207 的第二个清空按钮沿用默认 10 磅字体，同页首个清空按钮为 13 个逻辑像素。在本机受控 100%、150%、300% 下，两者文字的实绘高度分别为 12/12/12 和 12/20/38 个物理像素。两页现统一使用 13 个逻辑像素，26 像素辅助大字仍可生效。五组 Windows 探针通过 750 条常规检查及 128 组增值税状态。原始图片、旧版失败与修改后结果保存在 D 盘 `CaishuiDev/batch-1208/evidence/vat-font`。后续由协调人固定 1208 完整运行源码，在新构建上重新核验。
+
+## 2026-12-06 · 高负载下的 Windows 绘制回执
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。检查点 `checkpoint/20261206-vat-event-gate-1207`，起点及回退为 `38fe3dd00d5123591439ae335a771bebe5f209e5`。本次只改测试的取样时间和证据，1207 业务 EXE 继续使用该固定提交。并发占用窗口事件线程时，旧用例等 100 ms 后可能仍未收到绘制回调。现在分别等到实际绘制和随后一轮调度，保留其间每一帧；滚至按钮后只取一次九点命中、坐标与字形。原门禁与新门禁各通过四组 600 条常规及 100 组增值税状态。受控 180 ms 延迟下原门禁缺 28 次下一轮回调，新门禁 28/28。回执位于 `D:\CaishuiDev\batch-1207-r3\evidence\vat-first\events-pr\final`。下一步将测试检查点与 1207 签名候选源码分别登记，签后再核业务 EXE 身份。
+
+## 1207 三次候选 · 低内存诊断与页面首绘
+
+实机只限制独立的 Word 导出进程时，主界面能继续生成 HTML，半成品也得到清理。二次候选曾将渲染期间的异常退出误记为浏览器故障，现已在 [PR #266](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/266) 区分受控的错误答复与意外退出。客服日志仅含阶段、耗时和枚举错误码。二次候选 dd3c6da97b2ae6de6ef96b353dbdad5fd6564951 在签发前退回。
+
+另外，[PR #267](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/267) 补充两个增值税页打开当下的完整按钮与文字校验，在受控缩放和不同窗口尺寸下验收。
+
+本次运行版本为 2.0.0.1207，更新标识为 stable-bridge-1207，固定源码见注解标签 checkpoint/20261206-desktop-1207-candidate-r3。完整构建与本机证据位于 D 盘 CaishuiDev/batch-1207-r3。完整安装和旧版升级使用 D 盘独立测试账户现场。公网前一版为 1204，正式切换及核对结果另行登记。
+
+## 2026-12-06 · 增值税操作栏首开与大字显示
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。基线与回退为 `dd3c6da97b2ae6de6ef96b353dbdad5fd6564951`；模块标签 `checkpoint/20261206-vat-first-paint-1207`。正式程序包等 1207 第三轮固定和签后验收。R2 的两个增值税页首开仍有横向偏移，26px 文字在 282 视口可截断；一版布局调整在字体增高时又出现一帧重叠。紧凑空间改为左齐分行操作，长标签换行并为每行提供真实文字高度。两轮布局更新结束后才显示。Windows 四组 600 条常规检查，最高 300% 的 100 种增值税状态逐帧验证四个按钮，按下/释放门禁保留。原始失败、真实先开观察器和发版单测在 `D:\CaishuiDev\batch-1207-r3\evidence\vat-first`。下一步从 1207 新集成固定 SHA 复验整包及登录后的全部业务对象。
+
+## 1207 二次候选 · 最后一次复制与高缩放按钮边缘
+
+首个 1207 检查点 18187413ff2057d7af81ffd2cb570a1c63fc914d 在签发前退回。Word 导出的故障注入在父进程复制途中把源文件缩到恰比已读数据多 17 字节，旧构建把不完整的 DOCX 视为成功。300% 下窄窗口也曾出现计算按钮比所在视口宽 2 个逻辑像素，文字可读、中心可点，右侧外缘依然被裁。本次补齐两处修复与针对性的验收。[PR #264](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/264)、[PR #265](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/265)。
+
+本次更新标识为 stable-bridge-1207，注解检查点为 checkpoint/20261206-desktop-1207-candidate-r2，运行源码由该标签固定。构建与验收根目录为 D 盘 CaishuiDev/batch-1207-r2，普通用户安装矩阵存于 D 盘 CaishuiDev/batch-1207/qa-win 并验证新固定提交与 EXE 哈希。已签 1206 与未签 1207 首轮均归档。线上回退来源为 1204（4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922）。
+
+## 1207 模块复测 · Word 异常退出与扫描占用
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点和回退均为 `dd3c6da97b2ae6de6ef96b353dbdad5fd6564951`，注解检查点为 `checkpoint/20261206-word-worker-exit`。Windows 实机在 Edge 已启动后，仅限制 Word 工作进程的提交内存，观察到 C++ 运行库未受控退出与浏览器初始化失败同为退出码 3。主程序现在只采信与退出码匹配的私有错误回执，意外退出统一记为 worker_exit。前端失败只显示“请重新尝试”。
+
+扫描程序曾在最后一次写完与重开之间拿到暂存文件，短暂占用也会让旧实现保存失败并留下中间文件。Windows 现在从创建到校验和改名一直使用同一个专属句柄，已存在的用户目标继续受保护。遇到共享冲突最多约 1.2 秒按次重试，每次均检查取消或授权变化。实测、故障原件和回执位于 `D:\CaishuiDev\batch-1207-r2\evidence\word-exit-final`。下一步由协调人整合后重建完整候选，在新固定 EXE 上复验。
+
+## 1208 模块复测 · Word 保存时被强制结束后的恢复
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点与回退为 38fe3dd00d5123591439ae335a771bebe5f209e5，模块注解标签为 checkpoint/20261206-word-publish-recovery。1207 的业务程序在复制到目标卷时被强制终止，下一次同目录导出后仍遗留 2,621,440 字节的 report.part。修订版在开始复制前，将本次暂存目录、暂存文件的卷号、文件标识与创建时间登记在当前私有任务中。下次普通启动在后台恢复，下一次导出也会重试。只从已退出任务的有效租约读登记，只用验证过的原文件句柄删除；不扫描客户目录，不覆盖已生成的报告。突然退出到下次恢复之间，或目标卷暂时离线时，暂存内容可能保留。目标不可用时保留最小重试凭据，尽早清掉源财报缓存。
+
+本机 Windows 定向回归包含持锁、目标目录暂不可达、同名文件和同名目录被替换、陌生同目录文件、并发活窗口。错误提示仍为「请重新尝试」，客服日志仍只记阶段、耗时和错误码。缺少可验证稳定文件标识的目标卷保留既有导出与正常关闭清理，后续进程不能仅凭同名文件跨进程删除；当前本机未覆盖这类实体卷。证据位于 D 盘 batch-1208/evidence/word-recovery，旧版反例在 batch-1207-r3/review/word-target-0331/late-stop。下一步由协调人在新固定 EXE 签前和签后核验同一程序，复验普通启动、提交前后中止、旧报告完整性和 Word 全量矩阵。正式签发及上线另外登记。
+
+### 允许共享删除的外部读取句柄
+
+起点与回退为 ca99d44a144db90fdd73d154904f3aad4f012671，模块标签为 checkpoint/20261206-word-deferred-directory。实测外部读取程序允许删除但继续持有 report.part 时，Windows 延迟到其关闭才移除文件。旧恢复逻辑提前注销票据，留下空的产品暂存目录。新逻辑在已核验的原文件仍等候系统删除时保留重试凭据，下一次启动或导出才移除已经空出的原目录。未知同名文件与其他活窗口不受影响。Windows 原始与修订复测在 D 盘 batch-1208/evidence/word-recovery/b1-original 和 b1-fixed。签发前仍须核对最终 1208 全量构建、运行程序及成品。
+
+## 2026-12-06 · 增值税双栏操作的窄窗修订
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点与回退为 `18187413ff2057d7af81ffd2cb570a1c63fc914d`，检查点 `checkpoint/20261206-vat-viewport-1207`。Windows 受控 300% 的窄窗中，两个增值税页有 284 逻辑像素宽的按钮，实际视口只有 282。现在按视口实际宽度同步收窄按钮，封包时检查宽窄往返的首绘、下一轮事件和稳定状态、完整外框与字形。原始失败和新对象回执见 `D:\CaishuiDev\batch-1207-r2\evidence\vat`。下一步在 1207 二次集成的全新构建及签名成品上复测。
+
+## 1207 候选 · 主动取消 Word 导出
+
+2.0.0.1206 的签名安装包已归档，源码为 `c2a5ee607169ea92a8fc9c0fa3e5ed5fc480c693`，没有向正式客户发布。验收从报告中心实际点击取消时发现，任务虽已退出，界面却把用户的操作误报为输入或授权变更。[修订 PR #263](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/263) 区分主动取消与失效任务，核验 Word 文件复制完整性。此前复核的 GIF 跳帧、界面缩放与 Word 长路径均需在本次固定构建上重新验证。
+
+本次产品版本为 `2.0.0.1207`，更新标识为 `stable-bridge-1207`，沿用 1201 正式启动器与既有公司 Ed25519 签发身份。候选检查点为 `checkpoint/20261206-desktop-1207-candidate`，回退来源为当前发布的 1204（`4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`）。构建、实测和交付记录在 D 盘 CaishuiDev/batch-1207。放行后记录公网 v2/v3 及两条真实增量结果。
+
+## 1207 模块复测 · Word 最终交付完整性
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点及回退提交为 `18187413ff2057d7af81ffd2cb570a1c63fc914d`，检查点为 `checkpoint/20261206-word-verified-handoff`。第一轮候选在子进程交付报告后，将一份中途截短的 262161 字节文件当作成品。新协议从子进程的私有管道给主程序传递已经核验的 ZIP 字节数和 SHA-256。主程序逐块复制，在目标磁盘重读完整性并按已核验的同一文件句柄提交。目标存在、文件截短、变长或等长损坏时均保留已有报告。
+
+Windows 复测包括 262161 字节故障复现、缺失交接信息、等长篡改、中文和特殊字符长目标以及已有文件保护。证据位于 `D:\CaishuiDev\batch-1207\evidence\word-handoff-verified`。真实报告中心失败提示只有“请重新尝试”。下一步由协调人合入整合分支，在第二次固定的 1207 完整候选上重新验收。
+
+## 1207 模块复测 · Word 取消、保存与打开
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。起点及源码回退均为 `c2a5ee607169ea92a8fc9c0fa3e5ed5fc480c693`，带注解检查点为 `checkpoint/20261206-word-cancel-and-copy`。主动取消生成后只显示“已取消生成”。参数或授权变化仍使结果失效，实际 Word 故障仅提示“请重新尝试”。若保存已原子提交，稍后到达的取消点击不会把已生成的报告标作取消。
+
+ZIP 完成时固定预期字节数，检查每次读取与写入以及提交前偏移，短读或目标被占时保留原件。Windows 超长目标优先尝试可核实为同一文件的短别名。没有短别名时仍交给现有默认阅读器，并提供“更换保存位置”，以便在较短目录重新生成。实际默认应用接手后的行为取决于阅读器。
+
+本轮模块复测覆盖 27 项写入与转换测试（含缩短输入、变长输入、占用目标）、实际按钮取消与参数变化、完整九章报告及默认应用分发失败提示。证据在 `D:\CaishuiDev\batch-1206-r3\evidence\word-cancel-fix`。1206 R3 原始双签件与复核证据保留。下一步由协调人集成并在 1207 全新候选上重新验证。
+
+## 1206 第三次固定 · Word 源附录完整性
+
+二次候选 a63bef19aacde37879a4dafe7aabbbcdba1b82d7 未签发。对 236 字符临时根目录做完整客户操作实测时，部分原始附录在转换前已变为错误提示，即使 Office 能正常打开，仍不足以交付。三次固定修订把 Word 前置附件解析也纳入工作目录适配。预期附录依同一输入和生成参数核对，并单独验证原表及正文；同一报告不同排版模式可能改变表和卡片的数量。
+
+[附录修复 PR #262](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/262) 固定在 7f16ba8766444ac553cdcc6df3a5c1d5f37e3970。[整合 PR #260](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/260) 的检查点为 checkpoint/20261206-desktop-1206-candidate-r3。产品版本 2.0.0.1206、更新标识 stable-bridge-1206，沿用 1201 正式启动器。正式交付及实测回执在 D 盘 CaishuiDev/batch-1206-r3，前两轮对照均保留。
+
+## 1206 模块复测 · Word 草稿原表
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。开发与回退基线为 `a63bef19aacde37879a4dafe7aabbbcdba1b82d7`，检查点为 `checkpoint/20261206-batch-word-appendix-root`。Word 点击后在有租约的当前用户临时目录内准备原表，再冻结本次报告。附件助手启动、退出、协议或存储故障使本次 Word 生成失败，前端只提示“请重新尝试”。原始文件本来缺失、确实不受支持及无附件的原有展示规则继续生效。
+
+Windows 模块复测涵盖 152、165、175、200、236 字符的临时路径。五次真实报告中心点击均保留 14 个附件块和 4 张原表，同一冻结稿交给 1204 转换后，全文、单元格、图片和表格一致。普通 PDF 进入 HTML、236 字符路径 PDF 进入 Word 两条调用均已覆盖。证据位于 `D:\CaishuiDev\batch-1206-r2\evidence\word-appendix-fix`。下一步由协调人合入 `integrate/batch-1206-review`，在 R3 的固定源码和全新构建上独立复验后再签候选。
+
+## 1206 二次固定 · Word 渲染临时路径
+
+首轮 1206 源码 5735777ccc451641a294c2ac3deaba018bb399c6 进入实机验收后退回，未签发。Word 在同一份有效样件、200 或 236 字符的 Windows 临时根目录上曾无法生成。首轮解决了长路径下任务登记和客服日志写入；二次修订同时处理 Edge 的页面和私有配置路径。此前线上基线为 2.0.0.1204。首轮证据、候选和检查点分别保留。
+
+[修订 PR #261](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/261) 固定在 937cba3d21df415dcae85abae5bfe07cb63b4585。[整合 PR #260](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/260) 使用注解检查点 checkpoint/20261205-desktop-1206-candidate-r2。候选产品版本 2.0.0.1206、更新标识 stable-bridge-1206，沿用 1201 正式启动器。整套构建、实机、签名、复审及交付回执分别归档在 D 盘 CaishuiDev/batch-1206-r2。客户可见版本以发布后独立核对的公网接口为准。
+
+## 2026-12-05 · 1206 整合候选
+
+[复核任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。1205 候选的正式发布已退回。客户当前在 1204 时，回退源码为 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。新候选检查点为 `checkpoint/20261205-desktop-1206-candidate`，更新标识 `stable-bridge-1206`。继续使用已经分发的正式 1201 启动器及其 Ed25519 信任配置。
+
+- [GIF 修订 #258](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/258) 的模块提交为 `ef604074831b2e0fd373944b176098c9a7928b9e`。百分比圆环定位超过目标帧时会回到实际目标。教学进度条仍可回拖，受限帧可重播。
+- [Word 修订 #259](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/259) 的模块提交为 `7a21bb30df93ecf12c966ce36669eb79097c7aaa`。异常退出后清理本次导出工作目录，任务持有 Windows 进程生命周期锁。再次导出时仅回收能核验身份、原持有者已退出或已经结束的任务，并保留仍在运行的其他窗口。多窗口在 Windows 上将每条脱敏日志以一次追加写入文件。长路径专项已涵盖 236 字符的临时根目录及总长 270 字符的诊断日志路径。
+- 打包使用逐页面、逐状态、逐按钮的完整点击门禁。核对 1206 正式对象后重新签发，验收与签名证据归档在 D 盘 `CaishuiDev/batch-1206`。放行条件为最终程序、完整包、两代增量、旧版整包、回退和外部独立复审均核对。发布后再核对公网 v2、v3、整包与差异文件。
+
+## 2026-12-05 · 1206 受限动图定位
+
+[协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。模块基线 `b64a3c189399b9f968e8ee4ddfcff3ad8cf9ca12`，检查点 `checkpoint/20261205-gif-bounded-seek`。对百分比圆环通过 QMovie 基类发起越界定位后，播放器恢复实际目标图像并保持暂停。Qt 回归覆盖默认顺序解码、缓存模式远跳、重复恢复、重播，以及两个教学进度条通过窗口坐标回拖后继续。下一步由协调人把此提交纳入 1206 后，在该候选对象与签名资源上做完整集成复验。
+
 ## 2026-12-05 · 正式候选签发与整合验收
 
 [协调任务 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169) · [源码 PR #255](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/255)。唯一候选为 `stable-bridge-1205`，运行源码 `071f573dfe7bafeb3cf00927f019536ddc92301e`，业务 EXE SHA-256 `179ca468febd6555a7522e03050764fe02abc059ace50b3bfc19a078002a6048`，清单 SHA-256 `61b29b6470742896856c01aab31d444edbc7e720953c49576ebd3c6708b4f027`，完整安装包 SHA-256 `0aa32cb588a77e0298876c65074387b31341ac25a1f0f868db1ac7346864c49b`，共 422,093,931 字节。沿用 1201 正式启动器和签名身份，构建为 Qt 5.9 Windows x86、business_engine 与 account_client、正式渠道配置。整包独立解开逐项校验，1201 与 1204 的隔离增量、回滚及 1125/1126 的旧接口整包兼容均通过。Windows 缩放验收 600 项，最终 GIF 回归 134 项，Word 进程生成 34 图 792 格样件。现场边界与交付件见 D 盘 `D:\CaishuiDev\batch-1205\1205候选验收报告.md`。后续开发包含完整点击门禁 [QA PR #256](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/256)，其测试专用提交为 6693bdfd88b3a5d493e86d507c558061f251f1a7。文档检查点 `checkpoint/20261205-desktop-1205-handoff`。公网仍为 1204。回退提交 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`。下一步由用户决定是否将候选发布至正式渠道。
@@ -19,6 +135,14 @@
 使用 Qt 5.9 对 [GIF 回归目标](../tests/gif-playback-test.pro) 执行 qmake 和编译。将候选包的 `program/assets` 放在测试程序旁，或用 [资源暂存脚本](../packaging/stage_help_assets.py) 从对应源码准备素材。运行测试程序逐份核对原图摘要、首帧、末帧、关闭重开和交互。模块验收记录位于 D 盘本轮证据目录的 `gif/verification.xml`。完整候选待三项整合，下一步在同一集成版本复跑并校验签发清单。
 
 ## 2026-12-05 · 报告中心 Word 导出独立进程
+
+Edge 长临时路径检查点 `checkpoint/20261205-batch-word-private-root` 以首轮 1206 源码 `5735777ccc451641a294c2ac3deaba018bb399c6` 为起点和回退。Word 在已验证长度的本地临时根工作；遇到过深路径时，在当前用户的本地应用数据或配置目录创建专属短目录，核验所有者与受保护的访问权限后交给独立导出进程。其他窗口继续使用自己的任务，报告保存到原目标。可供客服读取的固定日志和「请重新尝试」提示沿用既有规则。验收包括 152、165、175、200、236 字符路径、已有不安全目录及双窗口，证据登记在 `D:\CaishuiDev\batch-1206\evidence\word-shortroot`。下一步在 R2 最终业务 EXE 上复验证据并重封候选。[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)
+
+Windows 长路径检查点 `checkpoint/20261205-batch-word-longpath` 以 `a3ecb5a7d988fdea211387545702addb020877e2` 为起点和回退。Word 任务凭据、目录身份和客服日志的原生文件调用共用绝对长路径处理。152、200、236 字符的测试临时根目录均可生成、收回私有任务；270 字符的诊断文件保留 1,200 条记录。模块 Windows 专测 19/19，下一步合入 1206 并复验最终运行包。[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)
+
+同轮复审检查点 `checkpoint/20261205-batch-word-lease` 以 `1baed1614a10fe81358252afc3ed8bda4dee8887` 为起点和回退。每次生成在写入报告前独占内核文件句柄，并记录任务目录的卷与文件标识。强关主程序后，用户下次导出会清回本次遗留的 HTML 等文件。其他窗口继续生成、同名替换的目录或缺少归属证据的旧目录会保留。空台账保留以供并行窗口登记，目录删除遇阻时仅可在原文件系统标识对应的目录补回归属标记。下一步在 1206 最终业务 EXE 上再验强关、失败、原生 Word 打开及速度对照。[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)
+
+联合复审在 1205 候选源码 `071f573dfe7bafeb3cf00927f019536ddc92301e` 发现两项问题。Edge 异常退出后有一次遗留 17 个暂存文件，多窗口同时写客服日志也会丢行。后续模块检查点 `checkpoint/20261205-batch-word-cleanup` 基于该源码，按任务确认私有目录归属、在子进程树停止后重试清理，并在下次导出补清仍被外部占用的已结束任务。Windows 各业务窗口按整行追加原有三字段诊断记录。验收使用短时锁、跨导出的持续锁、正在运行的另一任务、目录联接和多进程日志。证据位于 `D:\CaishuiDev\batch-1205\review-night\office-native`。下一步将此检查点合入 `integrate/batch-1206-review` 并用最终业务 EXE 复测，回退源码为上述 1205 提交。[需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)
 
 [需求 #169](https://github.com/jmgim6276-arch/caishui-suiyue/issues/169)。基于 1204 源码 `4a2518414d9dcdfb7ab7e355f9f9d9ec133a1922`，检查点 `checkpoint/20261205-batch-word-worker`，依赖流式 DOCX 写入及成品校验提交 `27becc5f7603fd170fdb4472e37796c7c1dbce45`。报告中心在原授权检查后交付冻结内容，由独立子进程转换、分段写包及校验。主程序检查任务和资料后在目标卷原子提交并打开成品。失败提示为「请重新尝试」。客服可从 `%LOCALAPPDATA%\税参谋2.0\日志\Word导出\YYYY-MM-DD.log` 获取阶段、耗时和错误码。
 

@@ -1,6 +1,7 @@
 #ifndef INTEGRATEDREPORTPAGE_H
 #define INTEGRATEDREPORTPAGE_H
 #include "integratedreportgenerator.h"
+#include "wordexportopenpath.h"
 #include "fileslotwidget.h"
 #include "analysisparameterswidget.h"
 #include "reportbatchpanel.h"
@@ -80,6 +81,7 @@ public:
     std::atomic<int> phase{0};
     bool publishing=false, published=false, confirmed=false;
     bool savePreflightFailure=false;
+    WordExportDiagnostics::Error prepareError=WordExportDiagnostics::Input;
     explicit IntegratedReportTask(QObject* parent) : QThread(parent) {}
 protected:
     void run() override {
@@ -88,7 +90,7 @@ protected:
         try{
             RunTask();
             if(!publishing&&!draft.error.isEmpty())
-                WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,time.elapsed(),savePreflightFailure?WordExportDiagnostics::Storage:WordExportDiagnostics::Input);
+                WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,time.elapsed(),savePreflightFailure?WordExportDiagnostics::Storage:prepareError);
         }catch(const std::bad_alloc&){
             WordExportDiagnostics::Record(WordExportDiagnostics::Prepare,time.elapsed(),WordExportDiagnostics::Memory);
             draft.error=error=WordExportDiagnostics::RetryMessage();
@@ -106,7 +108,7 @@ protected:
                     savePreflightFailure=true;draft.error=QStringLiteral("报告保存位置不可写，请更换保存位置后重试。");return;
                 }
             }
-            draft=IntegratedReportGenerator::Build(request,cancelled,[this](int value){phase.store(value);});
+            draft=IntegratedReportGenerator::Build(request,cancelled,[this](int value){phase.store(value);},&prepareError);
         }
     }
 };
@@ -154,7 +156,11 @@ public:
         for(int i=0;i<m_groups.size();++i)connect(m_groups[i],&QCheckBox::toggled,this,[this,i](bool checked){m_groupChoice[i]=checked?1:0;Changed();m_equity->setVisible(m_groups[4]->isChecked());});
         connect(m_target,static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),this,[this]{UpdateTotal();Changed();});
         connect(add,&QPushButton::clicked,this,[this]{if(m_shareholders->rowCount()<10){AddOwner();Changed();}});connect(remove,&QPushButton::clicked,this,[this]{if(m_shareholders->currentRow()>=0){m_shareholders->removeRow(m_shareholders->currentRow());UpdateTotal();Changed();}});
-        connect(m_generate,&QPushButton::clicked,this,[this]{if(!m_reportPath.isEmpty())OpenReport();else Start();});connect(m_cancel,&QPushButton::clicked,this,[this]{Changed();m_message->setText(QStringLiteral("正在取消，本次结果不会保存。"));});
+        connect(m_generate,&QPushButton::clicked,this,[this]{if(!m_reportPath.isEmpty())OpenReport();else Start();});
+        connect(m_cancel,&QPushButton::clicked,this,[this]{
+            if(m_job && !m_job->cancelled->exchange(true))
+                m_message->setText(QStringLiteral("正在取消，本次结果不会保存。"));
+        });
         connect(m_retryOutput,&QPushButton::clicked,this,[this]{const auto directory=QFileDialog::getExistingDirectory(this,QStringLiteral("选择报告保存位置"),m_outputDirectory);if(!directory.isEmpty()){SetOutputDirectory(directory);Start();}});
         UpdateParameterSummary();RefreshReadiness();UpdateActions();
         auto* timer=new QTimer(this);timer->setInterval(150);m_observedRevision=m_authorization->Revision();
@@ -313,7 +319,9 @@ private:
         m_job=task;m_lastFailure=false;m_saveFailure=false;UpdateActions();setProperty("reportCenterBusy",true);
         connect(task,&QThread::finished,this,[this,task,sequence]{
             m_job=nullptr;UpdateActions();setProperty("reportCenterBusy",false);task->deleteLater();
-            if(sequence!=m_sequence||task->cancelled->load()||m_authorization->Revision()!=task->request.authorizationRevision){m_message->setText(QStringLiteral("输入或授权已改变，本次结果作废，请重新生成。"));return;}
+            if(sequence!=m_sequence||m_authorization->Revision()!=task->request.authorizationRevision){m_message->setText(QStringLiteral("输入或授权已改变，本次结果作废，请重新生成。"));return;}
+            // Publication may already have committed before the queued finished signal is delivered.
+            if(task->cancelled->load() && !task->published){m_message->setText(QStringLiteral("已取消生成"));return;}
             if(task->publishing){if(!task->published){m_lastFailure=true;m_saveFailure=true;m_message->setText(task->request.format=="docx"?WordExportDiagnostics::RetryMessage():task->error);UpdateActions();return;}m_reportPath=task->destination;UpdateActions();int analysisCount=0;for(const auto& section:task->draft.sections)if(section.status!="template")++analysisCount;m_message->setText(QStringLiteral("已生成 %1 / %2 个资料板块，交流模板已附于末尾；未就绪章节已标注原因。\n%3").arg(task->draft.ReadyCount()).arg(analysisCount).arg(m_reportPath));OpenReport();return;}
             if(!task->draft.error.isEmpty()){m_lastFailure=true;m_saveFailure=task->savePreflightFailure;m_message->setText(task->request.format=="docx"?WordExportDiagnostics::RetryMessage():task->draft.error);UpdateActions();return;}
             if(!task->draft.confirmationReasons.isEmpty()){
@@ -336,10 +344,15 @@ private:
     }
     void OpenReport(){
         QElapsedTimer elapsed;elapsed.start();
-        const bool opened=QDesktopServices::openUrl(QUrl::fromLocalFile(m_reportPath));
-        if(m_reportPath.endsWith(".docx",Qt::CaseInsensitive)){
+        const bool word=m_reportPath.endsWith(".docx",Qt::CaseInsensitive);
+        bool offerShorterLocation=false;
+        const QString path=word?WordExportOpenPath(m_reportPath,offerShorterLocation):m_reportPath;
+        const bool opened=QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+        if(word){
             WordExportDiagnostics::Record(WordExportDiagnostics::Open,elapsed.elapsed(),opened?WordExportDiagnostics::Ok:WordExportDiagnostics::OpenFailed);
             if(!opened)m_message->setText(WordExportDiagnostics::RetryMessage());
+            m_saveFailure=!opened || offerShorterLocation;
+            UpdateActions();
         }else if(!opened)m_message->setText(QStringLiteral("报告已保存，默认应用未能打开，请从此位置打开：\\n%1").arg(m_reportPath));
     }
     WorkAuthorization m_developmentAuthorization{false};WorkAuthorization* m_authorization;

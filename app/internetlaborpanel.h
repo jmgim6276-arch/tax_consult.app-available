@@ -85,7 +85,7 @@ public:
         page->setStyleSheet(QStringLiteral(
             "QLineEdit,QComboBox{min-height:0px;padding:0 5px;}"
             "QLineEdit:focus,QComboBox:focus{padding:0 4px;}"
-            "QPushButton{background:#FFFFFF;color:#185FAF;border:1px solid #8EB6E5;border-radius:4px;padding:0 12px;}"
+            "QPushButton{font-size:13px;background:#FFFFFF;color:#185FAF;border:1px solid #8EB6E5;border-radius:4px;padding:0 12px;}"
             "QPushButton:hover{background:#EFF6FF;border-color:#4C8DD9;}"
             "QPushButton:pressed{background:#DDEEFF;}"
             "QPushButton:focus{border:2px solid #4C8DD9;padding:0 11px;}"

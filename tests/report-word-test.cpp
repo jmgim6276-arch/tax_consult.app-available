@@ -1,5 +1,6 @@
 #include <QtTest>
 #include <QBuffer>
+#include <QCryptographicHash>
 #include <QImage>
 #include <QFile>
 #include <QElapsedTimer>
@@ -10,6 +11,7 @@
 #include "reportwordwriter.h"
 #include "integratedwordrenderer.h"
 #include "wordrenderjob.h"
+#include "wordexportopenpath.h"
 #include "reportappendixlayout.h"
 
 class ReportWordTest:public QObject {
@@ -19,6 +21,54 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void readerPathKeepsTheSameFileOnLongAndShortDestinations(){
+#ifdef Q_OS_WIN
+        QTemporaryDir dir;QVERIFY(dir.isValid());
+        QString folder=dir.path();
+        for(int i=0;i<7;++i){
+            if(i>0){folder=QDir(folder).filePath(QString(39,QLatin1Char('x')));QVERIFY(QDir().mkpath(folder));}
+            const QString path=QDir(folder).filePath(QStringLiteral("中文 报告 #%&.docx"));
+            QFile file(path);QVERIFY(file.open(QIODevice::WriteOnly));QVERIFY(file.write("test") == 4);file.close();
+            bool offer=false;const auto openPath=WordExportOpenPath(path,offer);
+            if(path.size()<MAX_PATH){QCOMPARE(openPath,path);QVERIFY(!offer);}
+            else {QCOMPARE(offer,openPath==path);if(!offer)QVERIFY(openPath.size()<MAX_PATH);}
+            QFile same(openPath);QVERIFY(same.open(QIODevice::ReadOnly));QCOMPARE(same.readAll(),QByteArray("test"));
+        }
+        QVERIFY(folder.size()>=MAX_PATH);
+#endif
+    }
+    void shortOrChangingPackageCannotReplaceExistingFile(){
+        class ShortSource:public QBuffer {
+        public:
+            qint64 size()const override{return QBuffer::size()+17;}
+        } truncated;
+        class GrowingSource:public QBuffer {
+        public:
+            qint64 size()const override{return QBuffer::size()+(pos()>0?1:0);}
+        } growing;
+        QTemporaryDir dir;QVERIFY(dir.isValid());
+        const QString path=dir.filePath("report.docx");
+        const QByteArray sentinel("existing report");
+        QFile saved(path);QVERIFY(saved.open(QIODevice::WriteOnly));QCOMPARE(saved.write(sentinel),qint64(sentinel.size()));saved.close();
+        QString error;
+        for (QBuffer* input:{static_cast<QBuffer*>(&truncated),static_cast<QBuffer*>(&growing)}) {
+            input->setData(QByteArray(70000,'x'));QVERIFY(input->open(QIODevice::ReadOnly));
+            QVERIFY(!ReportWordWriter::SaveVerifiedPackage(*input,input->size(),path,error));
+            QVERIFY(!error.isEmpty());QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),sentinel);saved.close();
+        }
+        QBuffer empty;QVERIFY(empty.open(QIODevice::ReadOnly));
+        QVERIFY(!ReportWordWriter::SaveVerifiedPackage(empty,0,path,error));
+#ifdef Q_OS_WIN
+        const QString native=WordExportWindowsPath(path);
+        HANDLE reader=CreateFileW(reinterpret_cast<LPCWSTR>(native.utf16()),GENERIC_READ,FILE_SHARE_READ,
+                                  nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+        QVERIFY(reader!=INVALID_HANDLE_VALUE);
+        const bool replaced=ReportWordWriter::WriteFile(Snapshot({QJsonObject{{"kind","paragraph"},{"text","replacement"}}}),path,error);
+        CloseHandle(reader);QVERIFY(!replaced);
+        QVERIFY(saved.open(QIODevice::ReadOnly));QCOMPARE(saved.readAll(),sentinel);saved.close();
+#endif
+        QCOMPARE(QDir(dir.path()).entryList(QDir::Files|QDir::Hidden),QStringList{"report.docx"});
+    }
     void fileWriterPublishesCompleteLargeTableAndPreservesItOnFailure(){
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
@@ -28,10 +78,13 @@ private slots:
         for(int i=0;i<10000;++i)rows.append(row);
         auto snapshot=Snapshot({QJsonObject{{"kind","table"},{"rows",rows}}});
         QString error;
-        QVERIFY2(ReportWordWriter::WriteFile(snapshot,path,error),qPrintable(error));
+        WordPackageProof proof;
+        QVERIFY2(ReportWordWriter::WriteFile(snapshot,path,error,&proof),qPrintable(error));
         QFile saved(path);
         QVERIFY(saved.open(QIODevice::ReadOnly));
         const QByteArray valid=saved.readAll();
+        QCOMPARE(proof.bytes,qint64(valid.size()));
+        QCOMPARE(proof.sha256,QCryptographicHash::hash(valid,QCryptographicHash::Sha256));
         saved.close();
         QBuffer buffer;
         buffer.setData(valid);

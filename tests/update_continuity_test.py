@@ -1,3 +1,4 @@
+import copy
 """Guard the public 1201 update contract without loading a signing secret."""
 import json
 import sys
@@ -62,7 +63,7 @@ class WindowsActionGate(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "gate.json"
-        self.manifest = {"source_commit": "a"*40, "files": [{"path":"program/caishui-ui-shell.exe","sha256":"b"*64}]}
+        self.manifest = {"sequence":1207,"source_commit": "a"*40, "files": [{"path":"program/caishui-ui-shell.exe","sha256":"b"*64}]}
         self.record = {"source":"a"*40,"programSha256":"b"*64,"cases":{}}
         for case in ACTION_GATE_CASES:
             rows = []
@@ -75,6 +76,98 @@ class WindowsActionGate(unittest.TestCase):
                                          clickCount=1,releaseX=80,releaseY=30))
             self.record["cases"][case] = dict(dpi=int(case.split("-")[0]), controlled4KWorkArea=case.endswith("-4k"),
                                               passed=True, observations=rows)
+            states = ["open", "wide", "small", "back"] + [
+                f"viewport-{w}-font-{f}" for w in (260,282,302,320,360) for f in (0,26)]
+            self.record["cases"][case]["vatResize"] = items = []
+            for page in ("vat-sales", "vat-credit"):
+                for state in states:
+                    target, font = map(int,state.split("-")[1::2]) if state.startswith("viewport-") else (360 if state=="back" else 282,0)
+                    controls = [dict(id=action,left=0,right=w-1,originX=0,glyphPixels=30,referenceGlyphPixels=30,
+                                     visibleAreaHit=True,fontHeight=max(16,font)) for w,action in
+                                zip([target-4,100,target-4,100],ACTION_GATE_BUTTONS[page])]
+                    frame = dict(viewportWidth=target,buttonWidths=[c["right"]+1 for c in controls],controls=controls)
+                    items.append(dict(scenario=page,state=state,width=900 if state in ("wide","back") else 565,
+                                      first=copy.deepcopy(frame),next=copy.deepcopy(frame),
+                                      settled=copy.deepcopy(frame),fullRectAndGlyph=True))
+
+    def configure_1208(self):
+        self.manifest["sequence"] = 1208
+        cases = self.record["cases"]
+        cases["96-host"] = copy.deepcopy(cases["144-host"])
+        cases["96-host"]["dpi"] = 96
+        for case in cases.values():
+            for item in case["vatResize"]:
+                pixels = 26 if item["state"].endswith("font-26") else 13
+                for stage in ("first", "next", "settled"):
+                    for control in item[stage]["controls"]:
+                        control["resolvedFontPixels"] = pixels
+            case["quickApply"] = [dict(r, action="internetLaborQuickApply") for r in case["observations"]
+                                  if r["action"] == "internetLaborClearIncome"]
+            case["actionFonts"] = [dict(scenario=r["scenario"], state=r["state"], action=r["action"],
+                                        text=r["action"], custom=False, inkHeight=0, font=13,
+                                        intended96=13, glyphs=200)
+                                   for r in case["observations"] + case["quickApply"]]
+            from managed_release import ACTION_LABEL_MINIMUMS
+            for page, minimum in ACTION_LABEL_MINIMUMS.items():
+                for state in ("initial","maximized","restored","narrow","short"):
+                    rows = [r for r in case["actionFonts"] if r["scenario"] == page and r["state"] == state]
+                    extra = {"business-income":"smartTaxParameters","corporate-income":"smartTaxParameters",
+                             "company-closure":"closureImportBalances","equity-structure":"smartTaxEquityTargetChoice"}.get(page)
+                    for index in range(minimum-len(rows)):
+                        name = extra if extra and index==0 else "aux-"+str(index)
+                        case["actionFonts"].append(dict(rows[0],action=name,text=name))
+        return cases
+
+    def test_when_both_glyph_reference_and_text_shrink_gate_still_rejects(self):
+        cases = self.configure_1208()
+        self.check()
+        rows = next(r for r in cases["288-host"]["vatResize"] if r["state"] == "open")
+        clear = next(c for c in rows["settled"]["controls"] if c["id"]=="smartTaxDualClear")
+        clear.update(resolvedFontPixels=4, fontHeight=5, glyphPixels=5, referenceGlyphPixels=5)
+        with self.assertRaisesRegex(ValueError, "too small"):self.check()
+        clear.update(resolvedFontPixels=13,fontHeight=16)
+        with self.assertRaisesRegex(ValueError, "across DPI"):self.check()
+
+    def test_auxiliary_font_shrink_and_missing_or_dead_quick_apply_are_rejected(self):
+        case = self.configure_1208()["288-host"]
+        action = next(r for r in case["actionFonts"] if r["action"] == "internetLaborClearIncome")
+        action.update(font=4,glyphs=32)
+        with self.assertRaisesRegex(ValueError,"font differs"): self.check()
+        action.update(font=13)
+        with self.assertRaisesRegex(ValueError,"ink changed"): self.check()
+        action.update(glyphs=200)
+        case["quickApply"][0]["clickCount"] = 0
+        with self.assertRaisesRegex(ValueError,"quick-apply"): self.check()
+
+    def test_earlier_release_dpi_receipts_remain_valid(self):
+        self.manifest["sequence"] = 1206
+        for case in self.record["cases"].values():
+            del case["vatResize"]
+        self.check()
+
+    def test_vat_first_frame_or_outer_edge_clipping_is_rejected(self):
+        transition = self.record["cases"]["288-host"]["vatResize"][1]
+        for which in ("first", "next", "settled"):
+            transition[which]["buttonWidths"] = [284, 100, 284, 100]
+            with self.assertRaisesRegex(ValueError, "exceeded"):
+                self.check()
+            transition[which]["buttonWidths"] = [278, 100, 278, 100]
+        transition["fullRectAndGlyph"] = False
+        with self.assertRaisesRegex(ValueError, "clipped"):
+            self.check()
+
+    def test_navigating_before_layout_or_clipping_large_text_is_rejected(self):
+        items = self.record["cases"]["288-host"]["vatResize"]
+        first = next(i for i in items if i["state"] == "open")["first"]["controls"][0]
+        first.update(left=8,right=285)
+        with self.assertRaisesRegex(ValueError,"position"):
+            self.check()
+        first.update(left=0,right=277)
+        large = next(i for i in items if i["state"] == "viewport-260-font-26")["next"]["controls"][-1]
+        large["glyphPixels"] -= 1
+        with self.assertRaisesRegex(ValueError,"glyph"):
+            self.check()
+
     def check(self):
         from managed_release import check_action_visibility
         self.path.write_text(json.dumps(self.record), encoding="utf-8")

@@ -8,6 +8,8 @@
 #include <QScrollArea>
 #include <QSignalSpy>
 #include <QSlider>
+#include <QStyleOptionSlider>
+#include <QWindow>
 #include <QStackedWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -105,9 +107,25 @@ private slots:
             auto pause = dialog->findChild<QPushButton*>("originalHelpPause");
             QVERIFY(pause && !pause->isEnabled());
             const int middle = end / 2;
-            slider->setValue(middle);
-            QVERIFY(QMetaObject::invokeMethod(slider, "sliderReleased", Qt::DirectConnection));
-            QCOMPARE(movie->currentFrameNumber(), middle);
+            // Drag the visible handle via the dialog window so Qt handles the seek.
+            QStyleOptionSlider opt;
+            opt.initFrom(slider);
+            opt.orientation = slider->orientation();
+            opt.minimum = slider->minimum();
+            opt.maximum = slider->maximum();
+            opt.sliderPosition = slider->sliderPosition();
+            const QRect handle = slider->style()->subControlRect(
+                QStyle::CC_Slider, &opt, QStyle::SC_SliderHandle, slider);
+            const QPoint from = slider->mapTo(dialog, handle.center());
+            const QPoint to = slider->mapTo(dialog, slider->rect().center());
+            QCOMPARE(dialog->childAt(from), static_cast<QWidget*>(slider));
+            QTest::mousePress(dialog->windowHandle(), Qt::LeftButton, Qt::NoModifier, from);
+            QVERIFY(slider->isSliderDown());
+            QTest::mouseMove(dialog->windowHandle(), to);
+            QTest::mouseRelease(dialog->windowHandle(), Qt::LeftButton, Qt::NoModifier, to);
+            QVERIFY(!slider->isSliderDown());
+            QCOMPARE(movie->currentFrameNumber(), slider->value());
+            QVERIFY(qAbs(movie->currentFrameNumber() - middle) <= 4);
             QCOMPARE(movie->state(), QMovie::Paused);
             clickAtCentre(dialog, pause);
             QCOMPARE(movie->state(), QMovie::Running);
@@ -194,6 +212,42 @@ private slots:
             pages.setCurrentIndex(0);
             verifyHold(movie, end);
         }
+    }
+
+    void cappedSeekRestoresTarget()
+    {
+        const QString path = ExternalHelpAssets::path(":/original-help/bfbgreen.gif");
+        for (int goal : {0, 1, 15, 30}) {
+            OnceGifMovie movie(path, nullptr);
+            QMovie* decoder = &movie;
+            movie.replayTo(goal);
+            verifyHold(decoder, goal);
+            const QImage desired = movie.currentImage();
+            for (int attempt = 0; attempt < 2; ++attempt) {
+                // Exercise the inherited API through the same QMovie handle used by widgets.
+                decoder->jumpToNextFrame();
+                QCOMPARE(movie.currentFrameNumber(), goal);
+                QCOMPARE(movie.currentImage(), desired);
+                QVERIFY(movie.atEnd());
+                movie.playOrResume();
+                QCOMPARE(movie.state(), QMovie::Paused);
+                QTest::qWait(20);
+                QCOMPARE(movie.currentImage(), desired);
+            }
+            movie.replay();
+            QCOMPARE(movie.currentFrameNumber(), 0);
+            verifyHold(decoder, goal);
+        }
+        OnceGifMovie cached(path, nullptr);
+        cached.setCacheMode(QMovie::CacheAll);
+        cached.replayTo(15);
+        verifyHold(&cached, 15);
+        const QImage desired = cached.currentImage();
+        static_cast<QMovie*>(&cached)->jumpToFrame(45);
+        QCOMPARE(cached.currentImage(), desired);
+        QCOMPARE(cached.currentFrameNumber(), 15);
+        cached.playOrResume();
+        QCOMPARE(cached.state(), QMovie::Paused);
     }
 
     void financialCards()

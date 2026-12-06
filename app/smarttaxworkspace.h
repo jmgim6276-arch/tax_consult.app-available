@@ -154,6 +154,8 @@ private:
     void ShowCapitalReductionPanel();
     int EquityRowForSlot(int slot) const;
     void UpdateBodyLayout();
+    void QueueVatLayoutPaint();
+    void FitVatActions(int viewportWidth);
     void BuildCapitalAssessmentPanel();
     void RestoreCapitalAssessmentPage();
     CapitalAssessmentPanel* m_capitalPanel = nullptr;
@@ -354,5 +356,9 @@ private:
     WorkAuthorization* m_authorization = nullptr;
     QMap<QString,ScenarioHelpDialog*> m_helpDialogs;
     QMap<QString,ContractTemplateDialog*> m_contractDialogs;
+    QHBoxLayout* m_vatSecondaryRow = nullptr;
+    QPushButton* m_vatSecondaryClear = nullptr;
+    bool m_fittingVat = false;
+    bool m_vatPaintQueued = false;
 };
 #endif
