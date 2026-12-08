@@ -1,12 +1,14 @@
 #include "analysishelpers.h"
 
-#include <QCoreApplication>
+#include <QLockFile>
+#include <QProcessEnvironment>
+#include <QStandardPaths>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QMutex>
 #include <QMutexLocker>
-#include <QTextStream>
+
 
 namespace LegacyAnalysisHelpers
 {
@@ -84,26 +86,59 @@ void CutDoubleStringTailZero(QString& value)
         value = QStringLiteral("0");
 }
 
-void WriteLog(const char* message)
+void WriteLog(ImportEvent event)
 {
-    static QMutex mutex;
-    QMutexLocker locker(&mutex);
-
-    QDir logDirectory(QCoreApplication::applicationDirPath());
-    if (!logDirectory.mkpath(QStringLiteral("syylog")))
+    static const char* const codes[] = {
+        "balance_missing_issuer", "balance_missing_assets", "balance_missing_liabilities",
+        "balance_missing_closing", "balance_missing_opening", "income_missing_amounts",
+        "income_missing_heading", "annual_income", "interim_income", "income_missing_current",
+        "income_missing_previous"
+    };
+    const unsigned index = static_cast<unsigned>(event);
+    if (index >= sizeof(codes) / sizeof(codes[0]))
         return;
-    if (!logDirectory.cd(QStringLiteral("syylog")))
+
+    static QMutex mutex;
+    QMutexLocker guard(&mutex);
+    QString root = QProcessEnvironment::systemEnvironment().value("LOCALAPPDATA");
+    if (root.isEmpty())
+        root = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (!QDir::isAbsolutePath(root))
+        return;
+    QDir dir(QDir(root).filePath(QStringLiteral("税参谋2.0/日志/分析引擎")));
+    if (!dir.mkpath("."))
+        return;
+    QLockFile lock(dir.filePath(QStringLiteral("analysis.lock")));
+    if (!lock.tryLock(0))
         return;
 
     const QDateTime now = QDateTime::currentDateTime();
-    const QString fileName = now.toString(QStringLiteral("yyyyMMdd'_bsyycw.log'"));
-    QFile file(logDirectory.filePath(fileName));
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text))
+    const QString path = dir.filePath(now.toString(QStringLiteral("yyyyMMdd'_analysis.log'")));
+    const QByteArray record = now.toString(Qt::ISODate).toUtf8() + " import " + codes[index] + '\n';
+    const QDate firstDay = now.date().addDays(-13);
+    const qint64 limit = 20LL * 1024 * 1024;
+    QFileInfoList retained;
+    qint64 bytes = 0;
+    for (const QFileInfo& file : dir.entryInfoList({QStringLiteral("????????_analysis.log")},
+                                                  QDir::Files | QDir::NoSymLinks, QDir::Name)) {
+        const QDate day = QDate::fromString(file.fileName().left(8), "yyyyMMdd");
+        if (!day.isValid())
+            continue;
+        if (day < firstDay && QFile::remove(file.absoluteFilePath()))
+            continue;
+        retained.append(file);
+        bytes += file.size();
+    }
+    for (const QFileInfo& file : retained) {
+        if (bytes + record.size() <= limit)
+            break;
+        if (QFile::remove(file.absoluteFilePath()))
+            bytes -= file.size();
+    }
+    if (bytes + record.size() > limit || QFileInfo(path).isSymLink())
         return;
-
-    QTextStream stream(&file);
-    stream.setCodec("UTF-8");
-    stream << now.toString(QStringLiteral("[HH:mm:ss]"))
-           << QString::fromUtf8(message) << "\r\n";
+    QFile file(path);
+    if (file.open(QIODevice::WriteOnly | QIODevice::Append))
+        file.write(record);
 }
 }

@@ -2,7 +2,7 @@
 
 ## 2026-12-08 · 1209 桥梁候选源码
 
-[协调任务 #170](https://github.com/jmgim6276-arch/caishui-suiyue/issues/170)。代码检查点为 `checkpoint/20261208-desktop-1209-bridge`。起点及客户运行回退版本均为 1208，源码 `8ef6731ec02398dae3fda15bdb3791197ed91491`，线上账号试用策略保持 off。
+[协调任务 #170](https://github.com/jmgim6276-arch/caishui-suiyue/issues/170)。模块检查点为 `checkpoint/20261208-desktop-1209-bridge`，含分析辅助实现的完整构建使用 `checkpoint/20261208-desktop-1209-runtime`。起点及客户运行回退版本均为 1208，源码 `8ef6731ec02398dae3fda15bdb3791197ed91491`，线上账号试用策略保持 off。
 
 本轮包含「我的」与登录页说明、兼容登录指纹、报表看板、十个大额算税场景、Word 导出圆环、工资条和发票批处理、资料库 PDF 与启动器交接。1209 使用原 1201 启动器，签名清单保留旧版 6578 个路径，仅准业务 EXE 字节变化。退役的九个看板 GIF 保留在清单以兼容现有安装，115 份教学动画继续可用。
 
