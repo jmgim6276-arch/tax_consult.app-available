@@ -151,12 +151,6 @@ public:
         // Operational feedback stays above the list; no persistent generated-file area.
         layout->removeWidget(status);layout->insertWidget(3,status);
         progress=new QProgressBar(this);progress->setObjectName("invoiceBatchProgress");progress->setRange(0,1);progress->setValue(0);progress->hide();layout->insertWidget(4,progress);
-        auto* authorizationTimer = new QTimer(this);
-        authorizationTimer->setInterval(100);
-        connect(authorizationTimer, &QTimer::timeout, this, [this] {
-            if (process && !JobAuthorized()) Cancel(QStringLiteral("账号授权已失效，已停止处理，未发布输出文件。"));
-        });
-        authorizationTimer->start();
         connect(select, &QPushButton::clicked, this, [this] {
             const QStringList added = QFileDialog::getOpenFileNames(this, QStringLiteral("选择 PDF 票据"), QString(), QStringLiteral("PDF (*.pdf)"));
             if (!added.isEmpty()) SetFiles(files + added);
@@ -186,7 +180,12 @@ public:
     ~InvoiceProcessingPdfPanel() { Stop(); }
     void SetAuthorization(WorkAuthorization* value) {
         if (authorization != value) { Cancel(QStringLiteral("账号授权已变更，请重新处理。"));batchRecords=QJsonArray();reimbursed->setChecked(false); }
+        QObject::disconnect(authorizationChanged);
         authorization = value;
+        if(value)authorizationChanged=value->Watch(this,[this] {
+            if(process && !JobAuthorized())Cancel(QStringLiteral("账号授权已失效，已停止处理，未发布输出文件。"));
+            Refresh();
+        });
         Refresh();
     }
     void SetWorkerPath(const QString& value) { workerPath = value; }
@@ -477,6 +476,7 @@ private:
         status->setText(QStringLiteral("正在处理 PDF…")); Refresh();
         current->start(executable, QStringList());
     }
+    QMetaObject::Connection authorizationChanged;
     WorkAuthorization* authorization = nullptr;
     WorkAuthorization* jobAuthorization = nullptr;
     quint64 jobRevision = 0;

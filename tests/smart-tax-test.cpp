@@ -4,6 +4,9 @@
 #include "dialogs/originalhelp.h"
 #include "personalinvoicepanel.h"
 #include "historicaltaxcalculations.h"
+#include <QElapsedTimer>
+#include <QStyleOptionFrame>
+#include <limits>
 #include "smarttaxengine.h"
 #include "smarttaxworkspace.h"
 #include "dialogs/businesscontractdialog.h"
@@ -270,6 +273,9 @@ private slots:
     void retirementDateRegression();
     void calculationExamples();
     void boundaryAndValidation();
+    void highIncomePlanning();
+    void multiSourceLatticeOracle();
+    void highIncomeInputGeometry();
     void presentationContracts();
     void catalogNavigationAndCapture();
     void shellNavigationAndHomeFeatures();
@@ -1386,7 +1392,8 @@ void SmartTaxTest::incomeFormsCompleteResults()
     }
     auto invalid=sample;invalid.values["gross"]=0;QVERIFY(!SmartTaxEngine::Calculate(invalid).ok);
     invalid.values["gross"]=-1;QVERIFY(!SmartTaxEngine::Calculate(invalid).ok);
-    invalid.values["gross"]=5000000.01;QVERIFY(!SmartTaxEngine::Calculate(invalid).ok);
+    invalid.values["gross"]=5000000.01;QVERIFY(SmartTaxEngine::Calculate(invalid).ok);
+    invalid.values["gross"]=1000000000.01;QVERIFY(!SmartTaxEngine::Calculate(invalid).ok);
     invalid=sample;invalid.values["gross"]=(sample.values["social"]+sample.values["fund"])*12;
     QVERIFY(SmartTaxEngine::Calculate(invalid).ok);
     invalid.values["gross"]-=0.01;QVERIFY(!SmartTaxEngine::Calculate(invalid).ok);
@@ -3044,7 +3051,7 @@ void SmartTaxTest::peopleFullResultFitsViewport_data()
     QTest::addColumn<int>("people");
     QTest::addColumn<double>("gross");
     for(const QSize& size:{QSize(1248,828),QSize(1360,860)})
-        for(int count:{2,5})for(double income:{300000.0,5000000.0})
+        for(int count:{2,5})for(double income:{300000.0,5000000.0,1000000000.0})
             QTest::newRow(qPrintable(QString("%1x%2-%3-people-%4").arg(size.width())
                 .arg(size.height()).arg(count).arg(income)))<<size<<count<<income;
 }
@@ -4401,7 +4408,6 @@ void SmartTaxTest::batchPlanningEngineAndWorkbook()
         SmartTaxRequest original=Example("batch-planning");QMap<QString,double> input;
         const auto v=item.value("input").toObject();
         for(auto it=v.begin();it!=v.end();++it)input[it.key()]=it.value().toDouble();
-        if(input.value("gross")>5000000)continue;
         original.records={input};const auto actual=SmartTaxEngine::Calculate(original);
         QCOMPARE(actual.ok,item.value("ok").toBool());if(!actual.ok)continue;
         const auto expected=item.value("values").toArray();const auto row=actual.batchRows.first();
@@ -4634,7 +4640,8 @@ void SmartTaxTest::boundaryAndValidation()
     SmartTaxResult r=SmartTaxEngine::Calculate(request); QVERIFY(r.ok); QVERIFY(Value(r,"vat")<0); QVERIFY(!r.notes.isEmpty());
     request=Example("allocation"); request.values["gross"]=10000; request.values["deductions"]=60000;
     QVERIFY(!SmartTaxEngine::Calculate(request).ok); // original rounding does not conserve this budget
-    request=Example("allocation"); request.values["gross"]=10000001; QVERIFY(!SmartTaxEngine::Calculate(request).ok);
+    request=Example("allocation"); request.values["gross"]=10000001; QVERIFY(SmartTaxEngine::Calculate(request).ok);
+    request.values["gross"]=1000000000.01; QVERIFY(!SmartTaxEngine::Calculate(request).ok);
     request=Example("corporate-income"); request.values["taxable"]=-10;
     QCOMPARE(Value(SmartTaxEngine::Calculate(request),"tax"),0.0);
     request.values["incomeRate"]=5; request.values["taxable"]=3000000; QVERIFY(SmartTaxEngine::Calculate(request).ok);
@@ -4645,6 +4652,182 @@ void SmartTaxTest::boundaryAndValidation()
     request=Example("loan-corporate");request.values["chargeInterest"]=0;request.values["lpr"]=0;
     const auto unknownLpr=SmartTaxEngine::Calculate(request);QVERIFY(unknownLpr.ok);QVERIFY(!unknownLpr.notes.isEmpty());
     for(const auto& row:unknownLpr.rows)QVERIFY(row.id!="vat" && row.id!="deemedInterest");
+}
+
+void SmartTaxTest::highIncomePlanning()
+{
+    using namespace HistoricalTaxCalculations;
+    for (const int months : {1, 7, 12}) {
+        for (double deduction : {0.,60000.,60001.11,110000.99}) {
+            for (double gross : {144001.23,300000.,715149.99,4999999.99,5000000.0}) {
+                double salary=0, bonus=0, tax=0, wageTax=0;
+                GetMingsGZNZJ(gross,deduction,months,salary,bonus,tax,wageTax);
+                double low=deduction/months;
+                qint64 whole=static_cast<qint64>(low);
+                if (whole%50) low=whole+50-whole%50;
+                if (!low) low=50;
+                double best=std::numeric_limits<double>::infinity();
+                for (double y=low; y*months<=gross; y+=50) {
+                    double w,b,merged,total;
+                    GetGZOptgs(y*months-deduction,gross-y*months,w,b,merged,total);
+                    best=std::min(total,best);
+                }
+                QVERIFY2(std::abs(tax-best)<0.000001,"50-yuan exhaustive wage and bonus oracle");
+                QVERIFY(std::abs(salary*months+bonus-gross)<0.000001);
+            }
+        }
+    }
+    for (const QString id : {"allocation","annual-planning","people-planning","batch-planning","salary-raise",
+                             "bonus-planning","multi-source-income","income-forms","intermediary","boss-income"}) {
+        QElapsedTimer timer;
+        timer.start();
+        for (double amount : {5000000.01,10000000.,100000000.,300000000.,1000000000.}) {
+            SmartTaxRequest request=Example(id);
+            if (id=="salary-raise" || id=="bonus-planning") request.values["bonus"]=amount;
+            else if (id=="boss-income") request.values["profit"]=amount;
+            else if (id=="batch-planning") {
+                for (auto &record : request.records) record["gross"]=amount;
+            } else request.values["gross"]=amount;
+            auto actual=SmartTaxEngine::Calculate(request);
+            QVERIFY2(actual.ok,qPrintable(id+": "+actual.error));
+            if (id=="multi-source-income" || id=="boss-income" || id=="intermediary")
+                QVERIFY2(!actual.detailHtml.contains(QRegExp("\\b(?:inf|nan)\\b",Qt::CaseInsensitive)),qPrintable(id));
+        }
+        qInfo().noquote()<<id<<"five high-income evaluations in"<<timer.nsecsElapsed()/1e6<<"ms";
+    }
+    for (const QString id : {"invoice-small","individual-company"}) {
+        auto request=Example(id);
+        request.values["gross"]=5000000.;
+        QVERIFY2(SmartTaxEngine::Calculate(request).ok,qPrintable(id));
+        request.values["gross"]=5000000.01;
+        QVERIFY2(!SmartTaxEngine::Calculate(request).ok,qPrintable(id));
+    }
+    SmartTaxRequest batch=Example("batch-planning");
+    auto row=batch.records.first();
+    batch.records.clear();
+    const double amounts[]={4990000.,5000000.,5010000.,50000000.,100000000.,1000000000.};
+    for (int i=0;i<200;++i) {
+        row["gross"]=amounts[i%6];
+        batch.records.append(row);
+    }
+    QElapsedTimer timer;timer.start();
+    const auto largeBatch=SmartTaxEngine::Calculate(batch);
+    const double elapsed=timer.nsecsElapsed()/1e6;
+    QVERIFY2(largeBatch.ok,qPrintable(largeBatch.error));
+    QCOMPARE(largeBatch.batchRows.size(),200);
+    for (int i=0;i<200;++i) {
+        const auto& result=largeBatch.batchRows[i];
+        QVERIFY(result.monthlySalary>0);
+        if (amounts[i%6]>=300000000.) QVERIFY(result.tax>100000000.);
+    }
+    QString workbookError;
+    QVERIFY2(!BatchPlanningWorkbook::Result(largeBatch,&workbookError).isEmpty(),qPrintable(workbookError));
+    qInfo()<<"200-row mixed high-income batch calculation ms"<<elapsed;
+    const QRegularExpression personalTax(QStringLiteral("个税：<strong[^>]*>([0-9.]+)</strong>"));
+    for (int linked : {0,1,2}) {
+        auto request=Example("annual-planning");
+        request.values["gross"]=1000000000.;
+        request.values["linked"]=linked;
+        request.values["social"]=800;request.values["fund"]=400;
+        request.values["socialMin"]=4000;request.values["socialMax"]=20000;
+        request.values["fundMin"]=2000;request.values["fundMax"]=25000;
+        request.values["pensionRate"]=8;request.values["medicalRate"]=2;
+        request.values["unemploymentRate"]=0.51;request.values["fundRate"]=7;
+        const auto actual=SmartTaxEngine::Calculate(request);
+        QVERIFY2(actual.ok,qPrintable(actual.error));
+        const auto match=personalTax.match(actual.detailHtml);
+        QVERIFY(match.hasMatch() && match.captured(1).toDouble()>100000000.);
+    }
+}
+
+void SmartTaxTest::multiSourceLatticeOracle()
+{
+    using namespace HistoricalTaxCalculations;
+    const QRegularExpression totalText(QStringLiteral("合计缴税：<strong[^>]*>([0-9.]+)</strong>"));
+    for (int region=0;region<3;++region) for (int payment : {0,1}) for (int fixedFloor : {0,1}) {
+        auto v=Example("multi-source-income").values;
+        v["gross"]=240115.83+35000*region+25001*payment;
+        v["social"]=502.19;v["fund"]=250.39;v["special"]=811.55;
+        v["region"]=region;v["laborPayment"]=payment;v["salaryFloor"]=fixedFloor?2:0;
+        v["minimumSalary"]=3200.48;
+        const double fixed=fixedFloor?v["minimumSalary"]:v["social"]+v["fund"];
+        const qint64 whole=static_cast<qint64>(fixed);
+        const double first=whole%50?whole+(50-whole%50):fixed;
+        const double deduct=(5000+v["social"]+v["fund"]+v["special"])*12;
+        double best=std::numeric_limits<double>::infinity();
+        for (double labor=0; (v["gross"]-labor)/12>=v["social"]+v["fund"]; labor+=50) {
+            const int count=payment?12:1;
+            double taxable,cost,vat,surcharge,paid;
+            GetLWBC_yjse(labor/count,region,taxable,cost,vat,surcharge,paid);
+            const double levies=(vat+surcharge)*count;
+            if (first*12+labor>v["gross"])
+                best=std::min(best,GetGZGS(fixed*12+taxable*count-deduct)+levies);
+            for (double salary=first;salary*12+labor<=v["gross"];salary+=50)
+                best=std::min(best,GetGZGS(salary*12+taxable*count-deduct)+GetNZJGS(v["gross"]-salary*12-labor)+levies);
+        }
+        QStringList result;QString error;
+        HistoricalSmartTaxDialogs::MultiSourceIncome(v,result,error);
+        QVERIFY2(error.isEmpty(),qPrintable(error));
+        const auto match=totalText.match(result.join(""));
+        QVERIFY(match.hasMatch());
+        QCOMPARE(match.captured(1),QString::number(best,'f',2));
+    }
+    auto high=Example("multi-source-income").values;
+    for (double amount : {5000000.,100000000.,1000000000.}) {
+        high["gross"]=amount;
+        QElapsedTimer timer;timer.start();
+        for (int i=0;i<30;++i) {
+            QStringList result;QString error;
+            HistoricalSmartTaxDialogs::MultiSourceIncome(high,result,error);
+            QVERIFY(error.isEmpty() && !result.isEmpty());
+        }
+        qInfo()<<"32-bit multi-source calculation including HTML formatting, gross"<<amount
+               <<"mean ms"<<timer.nsecsElapsed()/30e6;
+    }
+}
+
+void SmartTaxTest::highIncomeInputGeometry()
+{
+    MainWindow window;
+    auto workspace=window.findChild<SmartTaxWorkspace*>();
+    QVERIFY(workspace);
+    for (const QSize& size : {QSize(1248,828), QSize(1360,860)}) {
+        window.resize(size);window.show();
+        QStringList issues;
+        auto verify=[&](QLineEdit* edit,const QString& name) {
+            if (!edit || !edit->isVisible()) {issues<<name+" missing";return;}
+            QStyleOptionFrame option;option.initFrom(edit);
+            option.lineWidth=edit->style()->pixelMetric(QStyle::PM_DefaultFrameWidth,&option,edit);
+            const auto inner=edit->style()->subElementRect(QStyle::SE_LineEditContents,&option,edit);
+            const int available=inner.width()-edit->textMargins().left()-edit->textMargins().right()-4;
+            for (const QString& value : {QStringLiteral("1000000000.00"),QStringLiteral("100000.00")}) {
+                edit->setText(value);
+                const int needed=edit->fontMetrics().width(value);
+                if (edit->text()!=value || needed>available)
+                    issues<<QString("%1 %2 needed=%3 available=%4").arg(name,value).arg(needed).arg(available);
+            }
+        };
+        for (const QString& id : {"annual-planning","people-planning","batch-planning","salary-raise","bonus-planning",
+                                  "allocation","intermediary","boss-income","multi-source-income","income-forms"}) {
+            QVERIFY(workspace->OpenScenario(id));
+            QTest::qWait(25);
+            if (id=="batch-planning") {
+                auto table=workspace->findChild<QTableWidget*>("smartTaxRecords");
+                QVERIFY(table && table->isVisible());
+                if (table->columnWidth(0)-6<table->fontMetrics().width("1000000000.00"))
+                    issues<<QString("%1 gross column width %2").arg(id).arg(table->columnWidth(0));
+            } else {
+                const QString field=id=="boss-income"?"profit":(id=="bonus-planning" || id=="salary-raise"?"bonus":"gross");
+                QLineEdit* target=nullptr;
+                for (auto edit : workspace->findChildren<QLineEdit*>("smartTaxInput_"+field))
+                    if (edit->isVisible()) {target=edit;break;}
+                verify(target,id);
+            }
+        }
+        QGZCHDlg legacy(&window);legacy.show();QTest::qWait(25);
+        verify(legacy.findChild<QLineEdit*>("lineEdit_zsr"),"annual dialog");
+        QVERIFY2(issues.isEmpty(),qPrintable(issues.join(", ")));
+    }
 }
 
 void SmartTaxTest::presentationContracts()

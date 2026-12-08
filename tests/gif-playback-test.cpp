@@ -2,7 +2,8 @@
 #include "dialogs/originalhelp.h"
 #include "dialogs/sourceinfodialog.h"
 #include "financialmetriccard.h"
-#include "originalreportbutton.h"
+#include <QPushButton>
+#include <QSet>
 #include "taxburdenpanel.h"
 #include <QPointer>
 #include <QScrollArea>
@@ -56,13 +57,19 @@ private slots:
         QVERIFY(file.open(QIODevice::ReadOnly));
         QTest::addColumn<QJsonObject>("item");
         int count = 0;
+        const QSet<QString> nativeControls = {"cwtj","lrje","bfbgreen","bfbyellow",
+            "bfbblue","report","dccwtj","dcswtj","return"};
         for (const auto& row : QJsonDocument::fromJson(file.readAll()).array()) {
             const auto item = row.toObject();
             if (item["omitted"].toBool() || item["resource"].toString().endsWith(".png")) continue;
+            if (nativeControls.contains(item["id"].toString())) {
+                QVERIFY(!OriginalHelp::Available(item["id"].toString()));
+                continue;
+            }
             QTest::newRow(qPrintable(item["id"].toString())) << item;
             ++count;
         }
-        QVERIFY(count >= 128);
+        QCOMPARE(count, 119);
     }
 
     void catalog()
@@ -181,42 +188,9 @@ private slots:
         }
     }
 
-    void reportButtons()
-    {
-        for (const QString id : {"return","dccwtj","dcswtj","report"}) {
-            QStackedWidget pages;
-            auto button = new OriginalReportButton("report", id, &pages);
-            pages.addWidget(button);
-            pages.addWidget(new QWidget);
-            connect(button, &QPushButton::clicked, &pages, [&] { pages.setCurrentIndex(1); });
-            pages.show();
-            auto movie = button->findChild<QMovie*>();
-            QVERIFY(movie);
-            QCOMPARE(movie->currentFrameNumber(), 0);
-            const int end = movie->frameCount() - 1;
-            button->setEnabled(false);
-            QCOMPARE(movie->state(), QMovie::Paused);
-            QCOMPARE(movie->currentFrameNumber(), 0);
-            button->setEnabled(true);
-            QCOMPARE(movie->state(), QMovie::Running);
-            pages.setCurrentIndex(1);
-            QCOMPARE(movie->state(), QMovie::Paused);
-            pages.setCurrentIndex(0);
-            QCOMPARE(movie->state(), QMovie::Running);
-            verifyHold(movie, end);
-            button->setEnabled(false);
-            button->setEnabled(true);
-            QCOMPARE(movie->state(), QMovie::Paused);
-            clickAtCentre(&pages, button);
-            QCOMPARE(pages.currentIndex(), 1);
-            pages.setCurrentIndex(0);
-            verifyHold(movie, end);
-        }
-    }
-
     void cappedSeekRestoresTarget()
     {
-        const QString path = ExternalHelpAssets::path(":/original-help/bfbgreen.gif");
+        const QString path = ExternalHelpAssets::path(":/original-help/zflc.gif");
         for (int goal : {0, 1, 15, 30}) {
             OnceGifMovie movie(path, nullptr);
             QMovie* decoder = &movie;
@@ -257,28 +231,18 @@ private slots:
         for (int index = 0; index < 8; ++index) {
             FinancialMetricCard card(index, "metric", &host);
             auto movie = card.findChild<QMovie*>();
-            QVERIFY(movie);
+            QVERIFY(!movie);
+            auto* bar = card.findChild<QProgressBar*>("financialOverviewBar");
+            QVERIFY(bar);
             card.show();
-            if (index < 5) {
-                verifyHold(movie, movie->frameCount() - 1);
-                card.hide();
-                card.show();
-                verifyHold(movie, movie->frameCount() - 1);
-                continue;
-            }
-            for (double ratio : {0., 0.5, 1., 0.25, -0.5, 1.2}) {
-                card.hide();
-                card.SetValue(ratio, true, QString());
-                QCOMPARE(movie->currentFrameNumber(), 0);
-                card.show();
-                const int target = qRound(qBound(0., ratio, 1.) * 30);
-                verifyHold(movie, target);
-                card.hide();
-                card.show();
-                verifyHold(movie, target);
+            for (double value : {0., 0.5, 1., 0.25, -0.5, 1.2}) {
+                card.SetValue(value, index >= 5, QStringLiteral("万元"));
+                QCOMPARE(bar->value(), index >= 5 ? qRound(qBound(0.,value,1.)*1000) : 1000);
+                QCOMPARE(card.property("displayValue").toDouble(), index >= 5 ? value*100 : value);
+                QCOMPARE(bar->height(), 6);
             }
             card.Clear();
-            verifyHold(movie, 0);
+            QCOMPARE(bar->value(), 0);
         }
     }
 
@@ -286,7 +250,7 @@ private slots:
     {
         QTemporaryDir directory;
         QVERIFY(directory.isValid());
-        QFile gif(ExternalHelpAssets::path(":/original-help/return.gif"));
+        QFile gif(ExternalHelpAssets::path(":/original-help/gzff.gif"));
         QVERIFY(gif.open(QIODevice::ReadOnly));
         const QByteArray bytes = gif.readAll();
         const QString hash = QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex());

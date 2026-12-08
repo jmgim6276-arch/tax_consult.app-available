@@ -5,4 +5,5 @@
 <file>invoicebatch_reimbursement.py</file>
 <file>invoicebatch_images.py</file>
 <file>invoicebatch_ofd.py</file>
+<file>ScmOfdBatch.class</file>
 </qresource></RCC>

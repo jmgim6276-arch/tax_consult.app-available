@@ -1,6 +1,9 @@
 ; Issue121: per-user offline installer. Generated includes contain only verified files.
 Unicode true
 RequestExecutionLevel user
+!ifdef UninstSignCommand
+  !uninstfinalize '${UninstSignCommand}' = 0
+!endif
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !include "x64.nsh"

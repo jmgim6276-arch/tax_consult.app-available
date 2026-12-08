@@ -52,7 +52,7 @@ bool Convert(const QList<QStringList>& rows,const SmartTaxScenario& scenario,QLi
             if(scenario.id=="monthly-payroll" && text.isEmpty()){error=QStringLiteral("第 %1 行“%2”缺项；无金额请明确填 0。").arg(row+1).arg(f.label);return false;}
             if(f.kind==SmartTaxField::Choice){int option=f.options.indexOf(text);if(option>=0)value=f.optionValues[option];else value=text.toDouble(&valid);valid=valid && f.optionValues.contains(value);}
             else if(!text.isEmpty())value=text.toDouble(&valid);
-            if(scenario.id=="batch-planning" && f.id=="gross")valid=valid && !text.isEmpty() && value>0 && value<=5000000;
+            if(scenario.id=="batch-planning" && f.id=="gross")valid=valid && !text.isEmpty() && value>0 && value<=f.maximum;
             valid=valid && std::isfinite(value) && value>=f.minimum && value<=f.maximum;
             if(f.integer)valid=valid && value==std::floor(value);
             if(f.kind==SmartTaxField::Money)valid=valid && std::abs(value*100-std::round(value*100))<0.0001;

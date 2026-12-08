@@ -70,8 +70,16 @@ ContractTemplateDialog::ContractTemplateDialog(const QString& path,const QString
         if(path.isEmpty())return;
         QString error;if(!SaveTo(path,error))m_status->setText(error);else m_status->setText(QStringLiteral("工作副本已保存，原模板保留。请在 Word／WPS 中核对分页与完整条款。"));
     });
-    auto timer=new QTimer(this);connect(timer,&QTimer::timeout,this,[this](){if(!Allowed()){Clear();reject();}});timer->start(100);
+    SetAuthorization(authorization);
     m_fields->setCurrentCell(0,1);
+}
+
+void ContractTemplateDialog::SetAuthorization(WorkAuthorization* authorization) {
+    QObject::disconnect(m_authorizationChanged);
+    m_authorization=authorization;
+    if(authorization)m_authorizationChanged=authorization->Watch(this,[this]{
+        if(!Allowed()){Clear();reject();}
+    });
 }
 
 bool ContractTemplateDialog::Allowed() const {return !m_authorization || m_authorization->Allows("contract-library");}

@@ -1,4 +1,5 @@
 // Generated from complete active original methods by tests/smart-tax-restoration/generate-dialogs.py.
+#include "taxsearchgrid.h"
 #include "historicalsmarttaxdialogs.h"
 #include "historicaltaxcalculations.h"
 #include "historicalsmarttaxsupport.h"
@@ -4882,10 +4883,9 @@ void SalaryRaise(const QMap<QString,double>& v, QStringList& m_strList, QString&
         double dzxtemp = 0.0;    // 涨薪从0开始
         double dMings  = dOldgs; // 最少的个税，从原来的值开始
 
-        while (true)
+        for (double candidate : TaxSearch::salaries(0, dzx+dnzj/(13-nMonth), dygz*12-dAllCKX, dzx*(13-nMonth)+dnzj, 13-nMonth))
         {
-            if (dzxtemp*(13-nMonth) > (dzx*(13-nMonth)+dnzj)) // 有可能要多涨一点，年终奖少发一点，最终涨到把年终奖也分摊进去了
-                break;
+            dzxtemp = candidate;
 
             double dgzynssde  = dygz*(nMonth-1) + (dygz+dzxtemp)*(13-nMonth) - dAllCKX; // 工资部分应纳税所得额，注意有可能出现负数
             double dnzjynssde = dzx*(13-nMonth)+dnzj - dzxtemp*(13-nMonth);             // 年终奖应纳税所得额，不可能为负数
@@ -4902,7 +4902,6 @@ void SalaryRaise(const QMap<QString,double>& v, QStringList& m_strList, QString&
                 bdljs  = !bhbjsTemp;
             }
 
-            dzxtemp += 50.0; // 涨薪按50递增
         }
 
         if (dMings == dOldgs) // 还是按原来的模式
@@ -5384,17 +5383,16 @@ double m_dZDGZ=v["minimumSalary"],m_dlwbc=0;
         else
             dygzTemp = dsb+dgjj; // 从社保和公积金开始，一直到工资和年终奖加起来的总和
         double dMings = dOldgs;  // 最少的个税，从原来的值开始
-        int nygz = dygzTemp;
+        qint64 nygz = dygzTemp;
         if (nygz % 50 != 0) // 往50取整
         {
             nygz += (50-(nygz%50));
             dygzTemp = nygz;
         }
 
-        while (true)
+        for (double candidate : TaxSearch::salaries(dygzTemp, dygz+dnzj, dygz*(nffyf-1)-dAllCKX, dygz+dnzj, 1))
         {
-            if (dygzTemp > dygz+dnzj) // 已经超过了当月的工资和年终奖的总和了
-                break;
+            dygzTemp = candidate;
 
             double dgzynssde  = dygz*(nffyf-1)+dygzTemp - dAllCKX; // 工资部分应纳税所得额，注意有可能出现负数
             double dnzjynssde = dygz+dnzj-dygzTemp;           // 年终奖应纳税所得额，不可能为负数
@@ -5411,7 +5409,6 @@ double m_dZDGZ=v["minimumSalary"],m_dlwbc=0;
                 bhbjs   = bhbjsTemp;
             }
 
-            dygzTemp += 50.0; // 月工资按50递增
         }
 
         if (dMings == dOldgs) // 还是原来直接发放的模式
@@ -5578,7 +5575,7 @@ double m_dZDGZ=v["minimumSalary"],m_dlwbc=0;
     if (dzsr <= dAllCKX) // 总收入比总的扣除项还要少
     {
         dygz = dzsr / nffyf;
-        int nygz = dygz;
+        qint64 nygz = dygz;
         if (nygz % 50 != 0) // 往50取整
         {
             nygz += (50-(nygz%50));
@@ -5589,11 +5586,72 @@ double m_dZDGZ=v["minimumSalary"],m_dlwbc=0;
     }
     else // 工资超过了总的扣除项
     {
-        double dlwbcTemp = 0.0; // 劳务报酬从0开始，然后按50进行递增
-        double dMinjs    = 100000000.0; // 最少税，先设置为1个亿
+        double dMinjs    = std::numeric_limits<double>::infinity();
         double dOptygz   = 0.0;
         double dOptlwbc  = 0.0;
-        while (true)
+        const int payments = int(v["laborPayment"])==0 ? 1 : nffyf;
+        const int region = int(v["region"]);
+        auto taxableLabor = [&](double labor) {
+            double taxable, cost, vat, surcharge, withholding;
+            GetLWBC_yjse(labor/payments, region, taxable, cost, vat, surcharge, withholding);
+            return taxable*payments;
+        };
+        const double floorSalary = v["salaryFloor"]==0 ? dsb+dgjj : m_dZDGZ;
+        const qint64 floorWhole = static_cast<qint64>(floorSalary);
+        const double firstSalary = floorWhole%50 ? floorWhole+50-floorWhole%50 : floorSalary;
+        // Every marginal wage-tax line underestimates the wage tax. The
+        // tightest intercept for the corresponding bonus line occurs at a
+        // table boundary. Their sum therefore bounds every salary allocation.
+        static const double rates[] = {.03,.10,.20,.25,.30,.35,.45};
+        static const std::vector<double> intercepts = []() {
+            std::vector<double> result;
+            for (double rate : rates) {
+                double wage=0, bonus=0;
+                for (double x : TaxSearch::brackets) {
+                    wage=std::max(wage,rate*x-GetGZGS(x));
+                    bonus=std::max(bonus,rate*x-GetNZJGS(x));
+                }
+                result.push_back(wage+bonus);
+            }
+            return result;
+        }();
+        double upper = std::numeric_limits<double>::infinity();
+        for (double b : TaxSearch::brackets) {
+            const double below=std::floor((dzsr-firstSalary*nffyf-b)/50)*50;
+            for (double labor : {below,below+50}) {
+                if (labor<0 || (dzsr-labor)/nffyf<dsb+dgjj) continue;
+                double taxable,cost,vat,surcharge,withholding;
+                GetLWBC_yjse(labor/payments,region,taxable,cost,vat,surcharge,withholding);
+                const double exactBonus=dzsr-firstSalary*nffyf-labor;
+                if (exactBonus>=0)
+                    upper=std::min(upper,GetGZGS(firstSalary*nffyf+taxable*payments-dAllCKX)
+                                  +GetNZJGS(exactBonus)+(vat+surcharge)*payments);
+            }
+        }
+        auto potentiallyOptimal = [&](double& lo, double& hi) {
+            const double left=lo, right=hi;
+            auto components=[&](double labor, double &combined, double &levies) {
+                double taxable,cost,vat,surcharge,withholding;
+                GetLWBC_yjse(labor/payments,region,taxable,cost,vat,surcharge,withholding);
+                combined=dzsr-labor+taxable*payments-dAllCKX;
+                levies=(vat+surcharge)*payments;
+            };
+            double x0,x1,v0,v1;
+            components(left,x0,v0);
+            components(right,x1,v1);
+            const double ceiling=upper+0.00001;
+            for (size_t i=0; i<intercepts.size(); ++i) {
+                const double l=rates[i]*x0-intercepts[i]+v0, h=rates[i]*x1-intercepts[i]+v1;
+                if (std::min(l,h)>ceiling) return false;
+                if (std::max(l,h)<=ceiling) continue;
+                const double cross=left+(ceiling-l)*(right-left)/(h-l);
+                if (l>h) lo=std::max(lo,cross-0.00001);
+                else hi=std::min(hi,cross+0.00001);
+            }
+            return lo<=hi;
+        };
+        for (double dlwbcTemp : TaxSearch::laborPayments(dzsr, floorSalary, dsb+dgjj, dAllCKX,
+                                                        nffyf, payments, taxableLabor, potentiallyOptimal))
         {
             if ((dzsr-dlwbcTemp)/nffyf < (dsb+dgjj)) // 无法负担社保和公积金了
                 break;
@@ -5603,40 +5661,20 @@ double m_dZDGZ=v["minimumSalary"],m_dlwbc=0;
             double dfjsTemp    = 0.0;
             double dcb         = 0.0;
             double dlwyjgs     = 0.0;
-            if (int(v["laborPayment"]) == 0)
-                GetLWBC_yjse(dlwbcTemp, int(v["region"]), dlwbcynssde, dcb, dzzsTemp, dfjsTemp, dlwyjgs);
-            else
-            {
-                GetLWBC_yjse(dlwbcTemp/nffyf, int(v["region"]), dlwbcynssde, dcb, dzzsTemp, dfjsTemp, dlwyjgs);
-                dlwbcynssde *= nffyf;
-                dcb         *= nffyf;
-                dzzsTemp    *= nffyf;
-                dfjsTemp    *= nffyf;
-                dlwyjgs     *= nffyf;
-            }
-
-            double dygzTemp = 0.0;
-            if ((v["salaryFloor"]==0))
-                dygzTemp = dsb + dgjj;
-            else if ((v["salaryFloor"]==1))
-                dygzTemp = m_dZDGZ;
-            else if ((v["salaryFloor"]==2))
-                dygzTemp = v["minimumSalary"];
-            int nygz = dygzTemp;
-            if (nygz % 50 != 0) // 往50取整
-            {
-                nygz += (50-(nygz%50));
-                dygzTemp = nygz;
-            }
+            GetLWBC_yjse(dlwbcTemp/payments,region,dlwbcynssde,dcb,dzzsTemp,dfjsTemp,dlwyjgs);
+            dlwbcynssde*=payments;
+            dzzsTemp*=payments;
+            dfjsTemp*=payments;
+            const double combined=dzsr-dlwbcTemp+dlwbcynssde-dAllCKX;
+            double lower=0;
+            for (size_t i=0; i<intercepts.size(); ++i)
+                lower=std::max(lower,rates[i]*combined-intercepts[i]);
+            if (lower+dzzsTemp+dfjsTemp>std::min(upper,dMinjs)+0.00001) continue;
+            double dygzTemp = firstSalary;
 
             if (dygzTemp*nffyf+dlwbcTemp > dzsr)
             {
-                if ((v["salaryFloor"]==0))
-                    dygzTemp = dsb + dgjj;
-                else if ((v["salaryFloor"]==1))
-                    dygzTemp = m_dZDGZ;
-                else if ((v["salaryFloor"]==2))
-                    dygzTemp = v["minimumSalary"]; // 恢复原来的值
+                dygzTemp = floorSalary;
 
                 double dgzynssde  = dygzTemp*nffyf+dlwbcynssde - dAllCKX; // 工资部分应纳税所得额，这里不会出现负数
                 double dnzjynssde = 0/*dzsr - dygzTemp*nffyf - dlwbcTemp*/;    // 这里就是一个负数了
@@ -5658,18 +5696,12 @@ double m_dZDGZ=v["minimumSalary"],m_dlwbc=0;
                     bhbjs    = true;
                 }
 
-                nygz = dygzTemp;
-                if (nygz % 50 != 0) // 往50取整
-                {
-                    nygz += (50-(nygz%50));
-                    dygzTemp = nygz;
-                }
+                continue;
             }
 
-            while (true)
+            for (double candidate : TaxSearch::separateSalaries(dygzTemp, (dzsr-dlwbcTemp)/nffyf, dlwbcynssde-dAllCKX, dzsr-dlwbcTemp, nffyf))
             {
-                if (dygzTemp*nffyf+dlwbcTemp > dzsr)
-                    break;
+                dygzTemp = candidate;
 
                 double dgzynssde  = dygzTemp*nffyf+dlwbcynssde - dAllCKX; // 工资部分应纳税所得额，这里不会出现负数
                 double dnzjynssde = dzsr - dygzTemp*nffyf - dlwbcTemp;    // 年终奖应纳税所得额，这里也不可能为负数
@@ -5692,10 +5724,8 @@ double m_dZDGZ=v["minimumSalary"],m_dlwbc=0;
                     bhbjs    = false;
                 }
 
-                dygzTemp += 50.0;
             }
 
-            dlwbcTemp += 50.0;
         }
 
         dlwbc = dOptlwbc;
@@ -5995,6 +6025,8 @@ void FormsFixed(const QMap<QString,double>& v, QStringList& m_strList, QString& 
                     "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">元</span></p>", dsb, dgjj);
     //m_strList.append(strTemp);
     m_strList.append(strTemp);
+    if (dzsr >= 5000000.0)
+        m_strList.append(QStringLiteral("<p style='color:#e8e810'>年收入达到 500 万元，请核实纳税人身份后使用本测算结果。</p>"));
     if (dzsr > 500000.0)
     {
         strTemp = "<p><span style=\"font-size:14px;font-family:'微软雅黑';color:#e8e810;\">一年收入超50万，需注意业务真实性以防止被查</span></p>";
@@ -6087,6 +6119,8 @@ void FormsBooks(const QMap<QString,double>& v, QStringList& m_strList, QString& 
                     "<span style=\"font-size:14px;font-family:'微软雅黑';color:#01c5e0;\">元</span></p>", dsb, dgjj);
     //m_strList.append(strTemp);
     m_strList.append(strTemp);
+    if (dzsr >= 5000000.0)
+        m_strList.append(QStringLiteral("<p style='color:#e8e810'>年收入达到 500 万元，请核实纳税人身份后使用本测算结果。</p>"));
     if (dzsr > 1200000.0)
     {
         strTemp = "<p><span style=\"font-size:14px;font-family:'微软雅黑';color:#e8e810;\">一年收入超120万，需注意业务真实性以防止被查</span></p>";

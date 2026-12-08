@@ -360,7 +360,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     QLabel* accountTitle = new QLabel(QStringLiteral("我的"), m_accountPage);
     accountTitle->setObjectName("pageTitle");
     accountLayout->addWidget(accountTitle);
-    QLabel* accountMessage = new QLabel(QStringLiteral("当前 UI 壳构建未接入账号服务；账号与设备功能须在专用账号构建中使用。"), m_accountPage);
+    QLabel* accountMessage = new QLabel(QStringLiteral("当前 UI 壳构建未接入账号服务；我的功能须在专用账号构建中使用。"), m_accountPage);
     accountMessage->setObjectName("accountUnavailableMessage");
     accountMessage->setWordWrap(true);
     accountLayout->addWidget(accountMessage);
@@ -786,8 +786,7 @@ void MainWindow::SetAccountClient(AccountClient* client, PayslipService* payslip
         }
     };
     connect(client, &AccountClient::Changed, this, apply);
-    QTimer* clock = new QTimer(this); clock->setInterval(1000);
-    connect(clock, &QTimer::timeout, this, apply); clock->start();
+    if(m_authorization)m_authorization->Watch(this,apply);
     apply(); ShowAccountPage();
 }
 #endif

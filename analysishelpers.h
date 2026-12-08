@@ -9,7 +9,12 @@ QString excelDateToString(int excelDate);
 bool isDigitStr(QString source);
 bool isJEStr(QString& source);
 void CutDoubleStringTailZero(QString& value);
-void WriteLog(const char* message);
+enum class ImportEvent {
+    BalanceMissingIssuer, BalanceMissingAssets, BalanceMissingLiabilities,
+    BalanceMissingClosing, BalanceMissingOpening, IncomeMissingAmounts, IncomeMissingHeading,
+    AnnualIncome, InterimIncome, IncomeMissingCurrent, IncomeMissingPrevious
+};
+void WriteLog(ImportEvent event);
 }
 
 #endif // ANALYSISHELPERS_H

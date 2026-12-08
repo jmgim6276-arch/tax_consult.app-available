@@ -1,4 +1,5 @@
 // Generated from original optimizer and dialog methods. Request-local state, no singleton or GUI access.
+#include "taxsearchgrid.h"
 #include "historicalsmarttaxworkers.h"
 #include "historicaltaxcalculations.h"
 #include "historicalsmarttaxsupport.h"
@@ -130,7 +131,7 @@ void run(){
     double dsds_zh    = 0.0;
     double dfh_zh     = 0.0;
     double dgs_zh     = 0.0;
-    double dAllMin_zh = 100000000;
+    double dAllMin_zh = std::numeric_limits<double>::infinity();
     bool bOpthbjs     = false;
 
     double dMaxgzPart = 0.0;
@@ -142,15 +143,11 @@ void run(){
     if (dMaxgzPart < 0.0)
         dMaxgzPart = 0.0;
 
-    double dgzPart  = 0.0;
-    bool bfirstover = true;
     bool bhbjstemp  = false;
-    while (true)
+    for (double dgzPart : TaxSearch::companyPayroll(dMaxgzPart, dMaxgzPart-m_dcb, dAllCKX,
+                                                   m_dygzqt*12, m_dnzjqt, 1))
     {
-        if (dgzPart > dMaxgzPart)
-            break;
-
-        double dMings  = 100000000.0;
+        double dMings  = std::numeric_limits<double>::infinity();
         double dOptygz = 0.0;
         double dOptnzj = 0.0;
         if (dgzPart + m_dygzqt*12 + m_dnzjqt <= dAllCKX+36000)
@@ -197,10 +194,10 @@ void run(){
             if (dgzPart < dmax_nzj_cj)
                 dmax_nzj_cj = dgzPart;
 
-            double dMings0 = 100000000;
+            double dMings0 = std::numeric_limits<double>::infinity();
             bool bOpthbjs0 = GetGZOptgs(dgzPart+m_dygzqt*12-dAllCKX, m_dnzjqt, dgzgs, dnzjgs, dhbgs, dMings0);
 
-            double dMings1=100000000, dMings2=100000000, dMings3=100000000, dMings4=100000000, dMings5=100000000, dMings6=100000000;
+            double dMings1=std::numeric_limits<double>::infinity(), dMings2=std::numeric_limits<double>::infinity(), dMings3=std::numeric_limits<double>::infinity(), dMings4=std::numeric_limits<double>::infinity(), dMings5=std::numeric_limits<double>::infinity(), dMings6=std::numeric_limits<double>::infinity();
             if (dmax_nzj_cj > dnzjynssde6)
             {
                 GetGZOptgs(dgzPart+m_dygzqt*12+m_dnzjqt-dAllCKX-dnzjynssde6, dnzjynssde6, dgzgs, dnzjgs, dhbgs, dMings6);
@@ -307,27 +304,6 @@ void run(){
             bOpthbjs   = bhbjstemp;
             dAllMin_zh = dzzs+dfjs+dsds+dfh+dMings;
         }
-
-        dgzPart += 50.0*12;
-
-        if (dgzPart > dMaxgzPart)
-        {
-            if (bfirstover)
-            {
-                dgzPart    = dMaxgzPart;
-                bfirstover = false;
-            }
-        }
-
-        if (m_dsr < 3000000)
-        {
-            if (dMings/(dygz_zh*12+dnzj_zh+m_dygzqt*12+m_dnzjqt) > 0.24)
-                break;
-        }
-        else if (dMings/(dygz_zh*12+dnzj_zh+m_dygzqt*12+m_dnzjqt) > 0.4)
-            break;
-
-        ;
 
         if (!m_bRun)
             return;
@@ -598,7 +574,7 @@ void CalcLBGZ_Mode(double djjf, double dzzs, double dfjs,
         double dgzyjynssde = m_dygzqt*12 - dAllCKX;
         byjhbjs = GetGZOptgs(dgzyjynssde, m_dnzjqt, dgzyjgs, dnzjyjgs, dyjhbgs, dyjgs);
 
-        double dMings = 100000000.0;
+        double dMings = std::numeric_limits<double>::infinity();
         if (m_dlbgz + m_dygzqt*12 + m_dnzjqt <= dAllCKX)
         {
             dgs_zh   = 0;
@@ -623,10 +599,9 @@ void CalcLBGZ_Mode(double djjf, double dzzs, double dfjs,
 
 
             double dnzjTemp = 0.0;
-            while (true)
+            for (double candidate : TaxSearch::bonuses(m_dlbgz, m_dygzqt*12.0 + m_dlbgz + m_dnzjqt - dAllCKX))
             {
-                if (dnzjTemp > m_dlbgz)
-                    break;
+                dnzjTemp = candidate;
 
 
                 dgzynssde  = m_dygzqt*12.0+(m_dlbgz-dnzjTemp)+m_dnzjqt - dAllCKX;
@@ -647,7 +622,6 @@ void CalcLBGZ_Mode(double djjf, double dzzs, double dfjs,
                     dgs_zh   = dMings;
                 }
 
-                dnzjTemp += 50.0;
             }
 
             if (dMings >= dMingsOld)
@@ -669,7 +643,7 @@ void CalcLBGZ_Mode(double djjf, double dzzs, double dfjs,
         double dsb  = dTotalsb/3.5;
         double dgjj = dTotalgjj/2;
 
-        double dMings  = 100000000.0;
+        double dMings  = std::numeric_limits<double>::infinity();
         double dAllCKX = 5000.0*12 + dzxfjkc*12.0 + dsb*m_nMonth + dgjj*m_nMonth + (dTotalsb+dTotalgjj)*(12-m_nMonth);
         if (m_dlbgz <= dAllCKX)
         {
@@ -683,7 +657,7 @@ void CalcLBGZ_Mode(double djjf, double dzzs, double dfjs,
         {
             int nffyf = 12;
             double dygzTemp = dAllCKX / nffyf;
-            int nygz = dygzTemp;
+            qint64 nygz = dygzTemp;
             if (nygz % 50 != 0)
             {
                 nygz += (50-(nygz%50));
@@ -706,10 +680,9 @@ void CalcLBGZ_Mode(double djjf, double dzzs, double dfjs,
                 dgs_zh   = dyjOptgs;
             }
 
-            while (true)
+            for (double candidate : TaxSearch::salaries(dygzTemp, m_dlbgz/nffyf, -dAllCKX, m_dlbgz, nffyf))
             {
-                if (dygzTemp*nffyf > m_dlbgz)
-                    break;
+                dygzTemp = candidate;
 
                 double dgzynssde  = dygzTemp*nffyf - dAllCKX;
                 double dnzjynssde = m_dlbgz - dygzTemp*nffyf;
@@ -729,7 +702,6 @@ void CalcLBGZ_Mode(double djjf, double dzzs, double dfjs,
                     bOpthbjs = bhbjsTemp;
                 }
 
-                dygzTemp += 50.0;
             }
         }
 
@@ -924,7 +896,7 @@ void run(){
     double dsds_zh    = 0.0;
     double dfh_zh     = 0.0;
     double dgs_zh     = 0.0;
-    double dAllMin_zh = 100000000;
+    double dAllMin_zh = std::numeric_limits<double>::infinity();
     bool bOpthbjs     = false;
 
     if  (m_dlbgz == 0.0)
@@ -937,15 +909,11 @@ void run(){
         if (dMaxgzPart < 0.0)
             dMaxgzPart = 0.0;
 
-        double dgzPart  = 0.0;
-        bool bfirstover = true;
         bool bhbjstemp  = false;
-        while (true)
+        for (double dgzPart : TaxSearch::companyPayroll(dMaxgzPart, dMaxgzPart-m_dcb, dAllCKX,
+                                                       m_dygzqt*12, m_dnzjqt, 1))
         {
-            if (dgzPart > dMaxgzPart)
-                break;
-
-            double dMings  = 100000000.0;
+            double dMings  = std::numeric_limits<double>::infinity();
             double dOptygz = 0.0;
             double dOptnzj = 0.0;
             if (dgzPart + m_dygzqt*12 + m_dnzjqt <= dAllCKX+36000)
@@ -992,10 +960,10 @@ void run(){
                 if (dgzPart < dmax_nzj_cj)
                     dmax_nzj_cj = dgzPart;
 
-                double dMings0 = 100000000;
+                double dMings0 = std::numeric_limits<double>::infinity();
                 bool bOpthbjs0 = GetGZOptgs(dgzPart+m_dygzqt*12-dAllCKX, m_dnzjqt, dgzgs, dnzjgs, dhbgs, dMings0);
 
-                double dMings1=100000000, dMings2=100000000, dMings3=100000000, dMings4=100000000, dMings5=100000000, dMings6=100000000;
+                double dMings1=std::numeric_limits<double>::infinity(), dMings2=std::numeric_limits<double>::infinity(), dMings3=std::numeric_limits<double>::infinity(), dMings4=std::numeric_limits<double>::infinity(), dMings5=std::numeric_limits<double>::infinity(), dMings6=std::numeric_limits<double>::infinity();
                 if (dmax_nzj_cj > dnzjynssde6)
                 {
                     GetGZOptgs(dgzPart+m_dygzqt*12+m_dnzjqt-dAllCKX-dnzjynssde6, dnzjynssde6, dgzgs, dnzjgs, dhbgs, dMings6);
@@ -1102,27 +1070,6 @@ void run(){
                 bOpthbjs   = bhbjstemp;
                 dAllMin_zh = dzzs+dfjs+dsds+dfh+dMings;
             }
-
-            dgzPart += 50.0*12;
-
-            if (dgzPart > dMaxgzPart)
-            {
-                if (bfirstover)
-                {
-                    dgzPart    = dMaxgzPart;
-                    bfirstover = false;
-                }
-            }
-
-            if (m_djjf < 3000000)
-            {
-                if (dMings/(dygz_zh*12+dnzj_zh+m_dygzqt*12+m_dnzjqt) > 0.24)
-                    break;
-            }
-            else if (dMings/(dygz_zh*12+dnzj_zh+m_dygzqt*12+m_dnzjqt) > 0.4)
-                break;
-
-            ;
 
             if (!m_bRun)
                 return;
@@ -1323,7 +1270,7 @@ void run(){
     double dsds_zh    = 0.0;
     double dfh_zh     = 0.0;
     double dgs_zh     = 0.0;
-    double dAllMin_zh = 100000000;
+    double dAllMin_zh = std::numeric_limits<double>::infinity();
     bool bOpthbjs     = false;
 
     double dMaxgzPart = 0.0;
@@ -1334,15 +1281,11 @@ void run(){
     if (dMaxgzPart < 0.0)
         dMaxgzPart = 0.0;
 
-    double dgzPart  = 0.0;
-    bool bfirstover = true;
     bool bhbjstemp  = false;
-    while (true)
+    for (double dgzPart : TaxSearch::companyPayroll(dMaxgzPart, dMaxgzPart-m_dcb, dAllCKX,
+                                                   m_dygzqt*12, m_dnzjqt, m_nrscount))
     {
-        if (dgzPart > dMaxgzPart)
-            break;
-
-        double dMings  = 100000000.0;
+        double dMings  = std::numeric_limits<double>::infinity();
         double dOptygz = 0.0;
         double dOptnzj = 0.0;
         if (dgzPart + m_dygzqt*12 + m_dnzjqt <= dAllCKX+36000.0f*m_nrscount)
@@ -1391,10 +1334,10 @@ void run(){
             if (dgzPart < dmax_nzj_cj)
                 dmax_nzj_cj = dgzPart;
 
-            double dMings0 = 100000000;
+            double dMings0 = std::numeric_limits<double>::infinity();
             bool bOpthbjs0 = GetGZOptgs((dgzPart+m_dygzqt*12-dAllCKX)/m_nrscount, m_dnzjqt, dgzgs, dnzjgs, dhbgs, dMings0);
 
-            double dMings1=100000000, dMings2=100000000, dMings3=100000000, dMings4=100000000, dMings5=100000000, dMings6=100000000;
+            double dMings1=std::numeric_limits<double>::infinity(), dMings2=std::numeric_limits<double>::infinity(), dMings3=std::numeric_limits<double>::infinity(), dMings4=std::numeric_limits<double>::infinity(), dMings5=std::numeric_limits<double>::infinity(), dMings6=std::numeric_limits<double>::infinity();
             if (dmax_nzj_cj > dnzjynssde6)
             {
                 GetGZOptgs((dgzPart+m_dygzqt*12+m_dnzjqt-dAllCKX-dnzjynssde6)/m_nrscount, dnzjynssde6/m_nrscount, dgzgs, dnzjgs, dhbgs, dMings6);
@@ -1509,35 +1452,6 @@ void run(){
 
 
         }
-
-        dgzPart += 50.0*12;
-
-        if (dgzPart > dMaxgzPart)
-        {
-            if (bfirstover)
-            {
-                dgzPart    = dMaxgzPart;
-                bfirstover = false;
-            }
-        }
-
-        if (m_nqysx == 0)
-        {
-            if (dMings/(dygz_zh*12+dnzj_zh+m_dygzqt*12+m_dnzjqt) > 0.24)
-                break;
-        }
-        else if (m_nqysx == 1)
-        {
-            if (dMings/(dygz_zh*12+dnzj_zh+m_dygzqt*12+m_dnzjqt) > 0.32)
-                break;
-        }
-        else
-        {
-            if (dMings/(dygz_zh*12+dnzj_zh+m_dygzqt*12+m_dnzjqt) > 0.4)
-                break;
-        }
-
-        ;
 
         if (!m_bRun)
             return;
@@ -2014,7 +1928,7 @@ void CalcGZ(double djjf){
         m_bgz_oldhbjs = byjhbjs;
         m_dgz_oldgs   = dyjgs;
 
-        double dMings   = 100000000.0;
+        double dMings   = std::numeric_limits<double>::infinity();
         double dOptygz  = 0.0;
         double dOptnzj  = 0.0;
         bool   bOpthbjs = false;
@@ -2041,10 +1955,9 @@ void CalcGZ(double djjf){
 
 
             double dnzjTemp = 0.0;
-            while (true)
+            for (double candidate : TaxSearch::bonuses(djjf, dygzqt*12.0 + djjf + dnzjqt - dAllCKX))
             {
-                if (dnzjTemp > djjf)
-                    break;
+                dnzjTemp = candidate;
 
 
                 dgzynssde  = dygzqt*12.0+(djjf-dnzjTemp)+dnzjqt - dAllCKX;
@@ -2064,7 +1977,6 @@ void CalcGZ(double djjf){
                     bOpthbjs = bhbjsTemp;
                 }
 
-                dnzjTemp += 50.0;
             }
 
             if (dMings >= dMingsOld)
@@ -2173,7 +2085,7 @@ void CalcGZ(double djjf){
         else
             dzsr = djjf - dsb*2.5*((int(v["months"])-1)+1) - dgjj*((int(v["months"])-1)+1);
 
-        double dMings  = 100000000.0;
+        double dMings  = std::numeric_limits<double>::infinity();
         double dOptygz = 0.0;
         double dOptnzj = 0.0;
         double dshsr   = 0.0;
@@ -2192,7 +2104,7 @@ void CalcGZ(double djjf){
         {
             int nffyf = 12;
             double dygzTemp = dAllCKX / nffyf;
-            int nygz = dygzTemp;
+            qint64 nygz = dygzTemp;
             if (nygz % 50 != 0)
             {
                 nygz += (50-(nygz%50));
@@ -2216,10 +2128,9 @@ void CalcGZ(double djjf){
                 bOpthbjs       = bhbjsTemp;
             }
 
-            while (true)
+            for (double candidate : TaxSearch::salaries(dygzTemp, dzsr/nffyf, -dAllCKX, dzsr, nffyf))
             {
-                if (dygzTemp*nffyf > dzsr)
-                    break;
+                dygzTemp = candidate;
 
                 double dgzynssde  = dygzTemp*nffyf - dAllCKX;
                 double dnzjynssde = dzsr - dygzTemp*nffyf;
@@ -2239,7 +2150,6 @@ void CalcGZ(double djjf){
                     bOpthbjs = bhbjsTemp;
                 }
 
-                dygzTemp += 50.0;
             }
         }
 

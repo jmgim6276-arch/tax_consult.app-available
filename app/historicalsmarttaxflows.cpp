@@ -1,4 +1,5 @@
 // Generated from original complete active flows. See tests/smart-tax-restoration/generate-flows.py.
+#include <limits>
 #include "historicalsmarttaxflows.h"
 #include "historicaltaxcalculations.h"
 #include "historicalsmarttaxsupport.h"
@@ -1580,7 +1581,7 @@ static double UpdatePriceItem(const QMap<QString,double>& v,QList<QStringList>& 
 }
 static void UpdateNoPrice(const QMap<QString,double>& v,QList<QStringList>& table,int& bestColumn){
 
-    double dMinsjzc = 100000000.00; // 先设置一个超大的数
+    double dMinsjzc = std::numeric_limits<double>::infinity(); // 先设置一个超大的数
     int nMinColumn  = 0;
 
 
@@ -1611,7 +1612,7 @@ static void UpdateNoPrice(const QMap<QString,double>& v,QList<QStringList>& tabl
 }
 static void UpdatePrice(const QMap<QString,double>& v,QList<QStringList>& table,int& bestColumn){
 
-    double dMaxlbds = -100000000.0; // 老板到手，有没有可能为负数，有的，卖得比买的要便宜，就有可能到手为负数，先设置一个超级小的数
+    double dMaxlbds = -std::numeric_limits<double>::infinity(); // 老板到手，有没有可能为负数，有的，卖得比买的要便宜，就有可能到手为负数，先设置一个超级小的数
     int nMaxColumn  = 0;
 
 

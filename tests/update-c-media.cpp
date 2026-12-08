@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QGridLayout>
+#include <QPushButton>
 #include <QHelpEvent>
 #include <QMovie>
 #include <QStandardPaths>
@@ -107,7 +108,7 @@ int main(int argc, char** argv)
     AnalysisResultWidget report(appearance);
     report.resize(1000,650);
     report.show();
-    playback(report.findChild<QMovie*>("reportMovie_dccwtj"),":/original-help/dccwtj.gif");
+    check(report.findChild<QPushButton*>("exportReportButton") != nullptr, "native export button");
     capture(report,dir,"financial-report");
     const double scale = qgetenv("QT_SCALE_FACTOR").toDouble();
     check(qAbs(report.devicePixelRatioF() - scale) < 0.02, "device pixel ratio");

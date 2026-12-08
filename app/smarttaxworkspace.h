@@ -72,7 +72,7 @@ public:
     void SetSearchQuery(const QString& query);
     void ShowHome();
     void SetDisplayScale(qreal factor);
-    void SetAuthorization(WorkAuthorization* authorization) { m_authorization = authorization; }
+    void SetAuthorization(WorkAuthorization* authorization);
 
 signals:
     void CalculatorDialogRequested(const QString& id);
@@ -353,6 +353,7 @@ private:
     LibraryCatalog m_materialCatalog;
     QWidget* m_materialLinks = nullptr;
     QGridLayout* m_materialGrid = nullptr;
+    QMetaObject::Connection m_authorizationChanged;
     WorkAuthorization* m_authorization = nullptr;
     QMap<QString,ScenarioHelpDialog*> m_helpDialogs;
     QMap<QString,ContractTemplateDialog*> m_contractDialogs;

@@ -4,7 +4,7 @@
     window.integratedWordVisuals = {
         async capture(root, options = {}) {
             const doc = root.ownerDocument, win = doc.defaultView;
-            const bounds = root.getBoundingClientRect(), scale = 3, padding = 2;
+            const bounds = root.getBoundingClientRect(), scale = 2, padding = 2;
             const width = Math.ceil(bounds.width) + padding * 2;
             const height = Math.ceil(bounds.height) + padding * 2;
             if (width <= 4 || height <= 4 || width * height * scale * scale > 24000000)

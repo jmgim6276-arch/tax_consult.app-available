@@ -75,7 +75,7 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
         connect(it.value(),&QLineEdit::textChanged,this,&QGZCHDlg::Invalidate);
     }
     connect(ui->lineEdit_zxfjkc,&QLineEdit::textChanged,this,[this](){if(!m_updating){m_deductions=DeductionSnapshot();ComputedFieldStyle::Manual(ui->lineEdit_zxfjkc);}});
-    ui->lineEdit_zsr->setToolTip(QStringLiteral("全年税前总收入，包括工资、年终奖及计入个税的提成、福利。最高支持 500 万元。"));
+    ui->lineEdit_zsr->setToolTip(QStringLiteral("全年税前总收入，包括工资、年终奖及计入个税的提成、福利。最高支持 10 亿元。"));
     ui->lineEdit_sb->setToolTip(QStringLiteral("每月个人承担的社保金额，不含单位承担部分。"));
     ui->lineEdit_gjj->setToolTip(QStringLiteral("每月个人承担的公积金金额，不含单位承担部分。"));
     ui->lineEdit_zxfjkc->setToolTip(QStringLiteral("每月专项附加扣除总额。"));
@@ -90,8 +90,17 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
     ui->tableWidget->verticalHeader()->hide();
     ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     ui->tableWidget->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
-    QTimer* authorizationTimer = new QTimer(this);
-    connect(authorizationTimer,&QTimer::timeout,this,[this]() {
+    UpdateMode();
+    Invalidate();
+    UpdateComputedFields();
+}
+QGZCHDlg::~QGZCHDlg() { delete ui; }
+void QGZCHDlg::SetAuthorization(WorkAuthorization* authorization)
+{
+    QObject::disconnect(m_authorizationChanged);
+    m_authorization=authorization;
+    m_controller->SetAuthorization(authorization);
+    if(authorization)m_authorizationChanged=authorization->Watch(this,[this]{
         if (m_authorization && !m_authorization->Allows("smart-tax")) {
             m_updating=true;
             for (QLineEdit* field:m_fields) field->clear();
@@ -103,16 +112,6 @@ QGZCHDlg::QGZCHDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGZCHDlg),
             if (isVisible()) close();
         }
     });
-    authorizationTimer->start(250);
-    UpdateMode();
-    Invalidate();
-    UpdateComputedFields();
-}
-QGZCHDlg::~QGZCHDlg() { delete ui; }
-void QGZCHDlg::SetAuthorization(WorkAuthorization* authorization)
-{
-    m_authorization=authorization;
-    m_controller->SetAuthorization(authorization);
 }
 QMap<QString,double> QGZCHDlg::Values() const
 {

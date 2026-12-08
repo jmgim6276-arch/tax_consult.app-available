@@ -113,9 +113,9 @@ QList<SmartTaxScenario> SmartTaxEngine::Scenarios()
     QList<SmartTaxField> comparison=SalaryFields(); comparison << Money("bonus", "全年一次性奖金");
     result << Scenario("salary-bonus", "工资与奖金", "工资与年终奖比较", "用同一组收入比较合并计税和单独计税。", salaryBasis,
         "qgscsdlg.cpp::on_pushButton_hbjs_clicked", comparison);
-    SmartTaxField allocationGross=Money("gross", "全年工资奖金总预算"); allocationGross.maximum=10000000;
+    SmartTaxField allocationGross=Money("gross", "全年工资奖金总预算"); allocationGross.maximum=amountLimit;
     result << Scenario("allocation", "工资与奖金", "工资奖金分配", "按原版 50 元月工资步长搜索税额较低的分配方案。",
-        "全年扣除总额须包括基本减除费用、专项扣除及专项附加扣除；原版离散搜索不保证任意金额下的全局最优。单次预算上限 1,000 万元。",
+        "全年扣除总额须包括基本减除费用、专项扣除及专项附加扣除；原版离散搜索不保证任意金额下的全局最优。单次预算上限 10 亿元。",
         "func.cpp::GetMingsGZNZJ / GetGZOptgs", {allocationGross,
         Money("deductions", "全年扣除总额", "包含基本减除费用、社保、公积金等全部适用扣除"), Number("months", "工资发放月数", 1, 12, 12)});
     result << Scenario("labor", "个人收入", "劳务报酬预缴", "分项计算单次劳务报酬的增值税、附加税和预缴个税。",
@@ -680,7 +680,7 @@ SmartTaxResult SmartTaxEngine::Calculate(const SmartTaxRequest& request)
     } else if (id=="invoice-general" || id=="invoice-small") {
         const bool small=id=="invoice-small", micro=v["incomeRate"]==5;
         const double gross=v["gross"], cost=v["cost"], expenses=v["expenses"];
-        if (small && gross>5000000) return Error(r,"gross","原版小规模开票模型限定含税金额不超过 500 万元，请确认纳税人类型。");
+        if (small && gross>5000000) return Error(r,"gross","小规模开票测算的含税金额上限为 500 万元，请核实纳税人身份并选择相应的开票模型。");
         double vat=0, output=0, input=0;
         if(small) {
             int type=int(v["invoiceType"]);

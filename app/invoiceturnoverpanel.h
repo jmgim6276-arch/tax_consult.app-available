@@ -41,10 +41,10 @@ public:
         connect(generate, &QPushButton::clicked, this, [this] { Start(); });
         connect(cancel, &QPushButton::clicked, this, [this] { Cancel(QStringLiteral("已取消，未保存文件。")); });
         connect(settings, &QPushButton::clicked, this, [this] { ShowSettings(); });
-        auto* timer = new QTimer(this); timer->setInterval(100);
+        timer = new QTimer(this); timer->setInterval(100);
         connect(timer, &QTimer::timeout, this, [this] {
             if (process && !Current()) Cancel(QStringLiteral("文件或授权已改变，请重新生成。"));
-        }); timer->start(); Refresh();
+        }); Refresh();
     }
     ~InvoiceTurnoverPanel() { Stop(); }
     void SetFiles(const QStringList& value) { if (files != value) { Cancel(QString()); files = value; Refresh(); } }
@@ -113,6 +113,7 @@ public:
             });
         QTimer::singleShot(timeoutMs, this, [this, id] { if (id == sequence && process) Cancel(QStringLiteral("处理超时，未保存文件。")); });
         message = QStringLiteral("正在生成商品周转 Excel…"); Refresh();
+        timer->start();
         current->start(python, {"-I", "-B", "-S", script});
     }
 protected:
@@ -162,6 +163,7 @@ private:
     }
     void FinishMessage(const QString& text) { message = text; generate->setToolTip(message); QMessageBox::information(this, QStringLiteral("商品周转分析"), text); }
     void Refresh() {
+        if(!process && timer)timer->stop();
         generate->setEnabled(!process && files.size() == 2 && (!files[0].isEmpty() || !files[1].isEmpty()));
         generate->setText(process ? QStringLiteral("正在生成…") : QStringLiteral("生成商品周转分析报告"));
         generate->setToolTip(message); cancel->setVisible(process != nullptr);
@@ -183,6 +185,7 @@ private:
         });
         if (dialog.exec() == QDialog::Accepted) { QList<bool> value; for (auto* box : checks) value << box->isChecked(); SetOptions(value); }
     }
+    QTimer* timer=nullptr;
     WorkAuthorization* authorization = nullptr;
     QProcess* process = nullptr;
     std::unique_ptr<QTemporaryDir> staging;

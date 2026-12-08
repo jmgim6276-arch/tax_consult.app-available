@@ -3,6 +3,10 @@
 #include "businessanalysiscontroller.h"
 #include "mainwindow.h"
 #include "updateclient.h"
+#include "bridgeupdate.h"
+#include "../pdf-parser/extractor.h"
+#include "desktopcrash.h"
+#include <cstring>
 #include "winupdatelifecycle.h"
 #include "caishui-version.h"
 #include "startupappearance.h"
@@ -42,6 +46,15 @@
 
 int main(int argc, char* argv[])
 {
+    DesktopCrash::install();
+    if (argc == 2 && std::strcmp(argv[1], "--invoice-text-batch") == 0) {
+        QCoreApplication worker(argc, argv);
+        return ReadInvoicePdfStream(true);
+    }
+    if (argc >= 2 && (std::strcmp(argv[1],"--bridge-check") == 0 || std::strcmp(argv[1],"--bridge-apply") == 0)) {
+        QCoreApplication worker(argc,argv);
+        return BridgeUpdate::run(worker.arguments());
+    }
     if(IntegratedWordRenderer::IsWorker(argc,argv)){
         QCoreApplication worker(argc,argv);
         return IntegratedWordRenderer::RunWorker();

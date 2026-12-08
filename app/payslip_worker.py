@@ -10,6 +10,7 @@ import sys
 import subprocess
 import zipfile
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 MAX_FILE = 20 * 1024 * 1024
 MAX_ROWS = 1000
@@ -46,6 +47,102 @@ def display(value, fmt='General'):
     return str(value)
 
 
+def simple_xlsx_extent(archive):
+    """Classify before using the frozen Rust parser, which omits Excel display metadata."""
+    ns = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
+    names = archive.namelist()
+    sheets = [n for n in names if re.fullmatch(r'xl/worksheets/[^/]+\.xml', n)]
+    if len(sheets) != 1 or 'xl/styles.xml' not in names:
+        return None
+    workbook = ET.fromstring(archive.read('xl/workbook.xml'))
+    workbook_sheets = workbook.findall(ns+'sheets/'+ns+'sheet')
+    if len(workbook_sheets) != 1 or workbook_sheets[0].get('state','visible') != 'visible':
+        return None
+    default_style = ET.fromstring(archive.read('xl/styles.xml')).find(ns+'cellXfs/'+ns+'xf')
+    if default_style is None or default_style.get('numFmtId', '0') != '0':
+        return None
+    xml = archive.read(sheets[0])
+    # Keep the reference reader for formats, formulas, errors, hidden rows,
+    # merges, large integers that cannot round-trip through f64, rich strings,
+    # non-UTF8 or namespace-qualified producer dialects.
+    complex_tokens = (b'\0', b'xmlns:', b'<!', b'<?', b'\n', b'\r', b'\t',
+                      b' =', b'= ', b' s=', b' hidden=', b'<mergeCell', b'<f>', b'<f ', b'<f/',
+                      b'<r>', b'<r ', b't="e"', b't="d"', b"t='", b'_x')
+    if any(token in xml for token in complex_tokens):
+        return None
+    if 'xl/sharedStrings.xml' in names:
+        text = archive.read('xl/sharedStrings.xml')
+        if b'<r>' in text or b'xmlns:' in text or b'_x' in text:
+            return None
+    extent = re.search(rb'<dimension\s+ref="(?:A1:)?([A-Z]+)([1-9][0-9]*)"\s*/>', xml)
+    if not extent:
+        return None
+    column = 0
+    for letter in extent[1]:
+        column = column*26 + letter-64
+    return int(extent[2]), column
+
+
+def simple_xlsx(path, parser, archive):
+    if not parser or not Path(parser).is_file():
+        return None
+    request = json.dumps({'schemaVersion':1, 'requestId':'payslip', 'path':str(path.resolve())}).encode()
+    try:
+        # Let the native parser read while checking independent display metadata.
+        # A complex document is sent to the original reader without waiting for
+        # irrelevant native work to finish.
+        with subprocess.Popen([str(parser)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW if sys.platform=='win32' else 0) as child:
+            try:
+                child.stdin.write(request)
+                child.stdin.close()
+                child.stdin = None
+                extent = simple_xlsx_extent(archive)
+                if not extent or extent[0] > MAX_ROWS+1 or extent[1] > MAX_COLS:
+                    return None
+                output, _ = child.communicate(timeout=30)
+                if child.returncode:
+                    return None
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                    child.communicate()
+        answer = json.loads(output)
+        if answer.get('status')!='ok':
+            return None
+        sheets = answer['workbook']['sheets']
+        if len(sheets)!=1 or (sheets[0]['lastRow'], sheets[0]['lastColumn']) != extent:
+            return None
+        sheet = sheets[0]
+        rows = [['']*extent[1] for _ in range(extent[0])]
+        for cell in sheet['cells']:
+            kind = cell['type']
+            if kind == 'text':
+                text = cell['text']
+            elif kind == 'number':
+                value = cell['number']
+                if not (-1e15 < value < 1e15):
+                    return None
+                integer = int(value)
+                text = str(integer) if value == integer else str(value)
+            elif kind == 'boolean':
+                text = 'TRUE' if cell['boolean'] else 'FALSE'
+            else:
+                return None
+            if len(text)>4096:
+                raise ValueError('单元格文字超过4096字，请缩短后导入。')
+            rows[cell['row']-1][cell['column']-1] = text
+    except (OSError, subprocess.TimeoutExpired, KeyError, IndexError, json.JSONDecodeError):
+        return None
+    if not any(any(row) for row in rows):
+        raise ValueError('没有包含工资数据的工作表。')
+    headers = [text.strip() for text in rows[0]]
+    if not all(headers):
+        raise ValueError('首行含空标题或错误，请先补齐标题。')
+    return [{'name':sheet['name'], 'headers':headers, 'rows':[
+        {'sourceRow':i, 'values':row, 'error':''} for i,row in enumerate(rows[1:],2) if any(row)]}]
+
+
 def read_book(path, parser=None):
     path = Path(path)
     if path.suffix.lower() not in ('.xls', '.xlsx') or not path.is_file() or path.stat().st_size > MAX_FILE:
@@ -53,13 +150,18 @@ def read_book(path, parser=None):
     original_digest = digest(path)
     sheets = []
     if path.suffix.lower() == '.xlsx':
-        import openpyxl
         with zipfile.ZipFile(path) as z:
             if sum(i.file_size for i in z.infolist()) > 100 * 1024 * 1024 or len(z.infolist()) > 5000:
                 raise ValueError('工作簿解压尺寸超过上限。')
             if any(n.startswith('xl/externalLinks/') or 'vbaProject' in n for n in z.namelist()):
                 raise ValueError('请先移除工作簿外部链接或宏，再导入工资表。')
-        values = openpyxl.load_workbook(path, data_only=True, keep_links=False)
+            simple = simple_xlsx(path, parser, z)
+        if simple is not None:
+            if digest(path) != original_digest:
+                raise ValueError('读取期间来源工资表已变化，请重新导入。')
+            return {'path': str(path.resolve()), 'sha256': original_digest, 'sheets': simple}
+        import openpyxl
+        values = None
         formulas = openpyxl.load_workbook(path, data_only=False, keep_links=False)
         try:
             for source in formulas:
@@ -70,10 +172,17 @@ def read_book(path, parser=None):
                 if source.merged_cells.ranges:
                     raise ValueError('工资表含合并单元格，请整理为首行标题、一行一人后导入。')
                 rows = []
+                cached_sheet = None
                 for row in source:
                     cells = []
                     for cell in row:
-                        cached = values[source.title].cell(cell.row, cell.column)
+                        cached = cell
+                        if cell.data_type == 'f':
+                            if values is None:
+                                values = openpyxl.load_workbook(path, data_only=True, keep_links=False)
+                            if cached_sheet is None:
+                                cached_sheet = values[source.title]
+                            cached = cached_sheet.cell(cell.row, cell.column)
                         value = cached.value
                         error = '单元格错误或公式缺少缓存，请重新计算后保存' if cell.data_type == 'e' or cached.data_type == 'e' or (cell.data_type == 'f' and value is None) else ''
                         try:
@@ -85,7 +194,8 @@ def read_book(path, parser=None):
                     rows.append([] if source.row_dimensions[row[0].row].hidden and row[0].row != 1 else cells)
                 sheets.append({'name': source.title, 'cells': rows})
         finally:
-            values.close()
+            if values is not None:
+                values.close()
             formulas.close()
     else:
         import xlrd

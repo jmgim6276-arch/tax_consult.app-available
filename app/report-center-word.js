@@ -104,25 +104,40 @@
             if(!doc)continue;
             if(doc.querySelectorAll('td,th').length+totalCells>100000)throw new Error('Word表格超过10万格，未截断资料');
             doc.querySelectorAll('details').forEach(n=>n.open=true);
-            await doc.fonts.ready;await delay(600);
+            await doc.fonts.ready;
             const win=frame.contentWindow,images=new Map();
             const chartRoots=Array.from(doc.querySelectorAll('[_echarts_instance_]'));
             for(const root of chartRoots){
                 const chart=win.echarts&&win.echarts.getInstanceByDom(root);
                 if(!chart||chart.getWidth()<=0||chart.getHeight()<=0)throw new Error('图形尚未就绪');
-                const url=chart.getDataURL({type:'png',pixelRatio:3});
+                chart.setOption({animation:false}, {lazyUpdate:false,silent:true});
+                chart.getZr().flush();
+                const url=chart.getDataURL({type:'png',pixelRatio:2});
                 const block={kind:'image',png:url.split(',')[1],alt:root.getAttribute('aria-label')||'',chartId:root.id,engine:'echarts'};
                 images.set(root,block);snapshot.audit.charts.push({section:key,id:root.id,engine:'echarts',width:chart.getWidth(),height:chart.getHeight(),option:chart.getOption()});
             }
             const instances=win.Chart&&win.Chart.instances?Object.values(win.Chart.instances):[];
-            for(const chart of instances){
-                if(!chart.canvas||chart.width<=0||chart.height<=0)throw new Error('图形画布尚未就绪');
-                // Render the same data at the final document resolution.
-                chart.options.animation=false;chart.options.devicePixelRatio=3;chart.resize();chart.update('none');
-                images.set(chart.canvas,{kind:'image',png:chart.toBase64Image('image/png').split(',')[1],alt:'',chartId:chart.canvas.id,engine:'chartjs'});
-                snapshot.audit.charts.push({section:key,id:chart.canvas.id,engine:'chartjs',width:chart.width,height:chart.height,data:chart.data});
+            for(const previous of instances){
+                if(!previous.canvas||previous.width<=0||previous.height<=0)throw new Error('图形画布尚未就绪');
+                // A running Chart.js animation can repaint its partial arc even after update('none').
+                // Recreate the chart from its source config in this offline export document.
+                const canvas=previous.canvas, width=previous.width, height=previous.height;
+                const fixed={type:previous.config.type,data:previous.config.data,plugins:previous.config.plugins,
+                    options:{...previous.config.options,animation:false,animations:false,responsive:false,devicePixelRatio:2}};
+                previous.stop();previous.destroy();
+                canvas.width=width;canvas.height=height;
+                canvas.style.width=width+'px';canvas.style.height=height+'px';
+                const chart=new win.Chart(canvas,fixed);
+                if(canvas.id==='overallScoreChart'){
+                    const values=chart.data.datasets[0].data.map(Number), total=values.reduce((sum,v)=>sum+v,0);
+                    const arc=chart.getDatasetMeta(0).data[0], sweep=arc ? arc.endAngle-arc.startAngle : NaN;
+                    if(!arc || !Number.isFinite(total) || total<=0 || !Number.isFinite(sweep) ||
+                            Math.abs(sweep/(2*Math.PI)-values[0]/total)>0.01 || arc.outerRadius<Math.min(width,height)*0.35)
+                        throw new Error('评分环图尚未达到实际得分，未输出不完整图形');
+                }
+                images.set(canvas,{kind:'image',png:chart.toBase64Image('image/png').split(',')[1],alt:'',chartId:canvas.id,engine:'chartjs'});
+                snapshot.audit.charts.push({section:key,id:canvas.id,engine:'chartjs',width:chart.width,height:chart.height,data:chart.data});
             }
-            await delay(300);
             for(const canvas of doc.querySelectorAll('canvas')){
                 if(images.has(canvas)||chartRoots.some(root=>root.contains(canvas)))continue;
                 if(hidden(canvas))continue;

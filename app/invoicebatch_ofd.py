@@ -1,5 +1,5 @@
 """Validate bounded local OFD archives before invoking the pinned offline converter."""
-import os,posixpath,re,stat,subprocess,zipfile
+import base64,json,os,posixpath,queue,re,stat,subprocess,tempfile,threading,zipfile
 from pathlib import Path,PurePosixPath
 from xml.etree import ElementTree as ET
 
@@ -51,25 +51,99 @@ def inspect_ofd(path):
     except (zipfile.BadZipFile,ET.ParseError):raise ValueError('OFD容器或XML损坏')
     return pages
 
-def export_ofd(inputs,root,request,progress):
+def worker_budget(jobs):
+    # Chinese CJK fonts can take hundreds of MiB per document in PDFBox.
+    # Retain the old one-document allowance on small or unknown machines.
+    if os.name != 'nt' or any(pages > 8 or src.stat().st_size > 4*1024**2 for src,_,pages in jobs):
+        return 1, 384
+    import ctypes
+    class Memory(ctypes.Structure):
+        _fields_ = [('length', ctypes.c_uint32), ('load', ctypes.c_uint32),
+                    ('total', ctypes.c_uint64), ('available', ctypes.c_uint64),
+                    ('unused', ctypes.c_uint64 * 5)]
+    status = Memory()
+    status.length = ctypes.sizeof(status)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+        return 1, 384
+    budget = min(2048, status.available // (4 * 1024**2))
+    workers = min(4, len(jobs), os.cpu_count() or 1, max(1, budget//512))
+    return workers, workers*512 if workers > 1 else 384
+
+
+def batch_convert(java, runtime, temporary, jobs, request, progress):
+    def encode(path):
+        return base64.b64encode(str(path.resolve()).encode('utf8')).decode('ascii')
+    manifest = temporary / 'batch.txt'
+    manifest.write_text(''.join(encode(src) + '\t' + encode(dst) + '\n' for src, dst, _ in jobs), encoding='ascii')
+    class_dir = Path(__file__).resolve().parent
+    if not (class_dir / 'ScmOfdBatch.class').is_file():
+        raise ValueError('OFD批量组件缺失，请使用完整安装包')
+    # Many-page or large documents may need most of the original JVM heap.
+    workers, heap = worker_budget(jobs)
+    classpath = os.pathsep.join(str(p) for p in (class_dir, runtime/'invoicebatch-ofd-1.0.0.jar', runtime/'lib/*'))
+    command = [str(java), '-Xmx%dm'%heap, '-Djava.awt.headless=true', '-Djava.io.tmpdir='+str(temporary),
+               '-Dfile.encoding=UTF-8', '-cp', classpath, 'ScmOfdBatch', str(manifest), str(workers)]
+    if workers > 1:
+        command[1:1] = ['-XX:ActiveProcessorCount=%d'%workers, '-Xms256m']
+    events = queue.Queue()
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            cwd=str(temporary), creationflags=0x08000000 if os.name=='nt' else 0) as child:
+        def watch():
+            for line in child.stdout:
+                if line.startswith((b'{"done":', b'{"failed":')) and len(line) < 64:
+                    try: events.put(json.loads(line))
+                    except ValueError: pass
+            events.put(None)
+        reader = threading.Thread(target=watch, daemon=True)
+        reader.start()
+        seen = set()
+        try:
+            while True:
+                try: event = events.get(timeout=90)
+                except queue.Empty: raise ValueError('OFD转换超时，请缩小批次后重试') from None
+                if event is None: break
+                if 'failed' in event:
+                    raise ValueError('第%d个OFD转换失败；文件可能损坏、加密或包含暂不支持内容'%(event['failed']+1))
+                index = event.get('done')
+                if type(index) is not int or not 0 <= index < len(jobs) or index in seen:
+                    raise ValueError('OFD批量进度无效')
+                _, path, pages = jobs[index]
+                check_pdf(path, pages)
+                seen.add(index)
+                progress(request, len(seen), len(jobs))
+            if child.wait(timeout=10) or len(seen)!=len(jobs):
+                raise ValueError('OFD转换没有正常完成，请检查文件后重试')
+        finally:
+            if child.poll() is None:
+                child.kill()
+                child.wait()
+            reader.join(timeout=5)
+
+
+def check_pdf(path, pages):
     from pypdf import PdfReader
-    runtime=Path(request['runtimeDirectory'])/'invoicebatch-ofd';java=runtime/'jre/bin/java.exe'
-    if not java.is_file() or not (runtime/'invoicebatch-ofd-1.0.0.jar').is_file():raise ValueError('OFD离线组件缺失，请使用完整安装包')
-    root=Path(root);temporary=root.parent/'ofd-temp';temporary.mkdir(exist_ok=True)
-    outputs=[];total=0
-    for index,entry in enumerate(inputs):
-        pages=inspect_ofd(entry['path']);total+=pages
-        if total>200:raise ValueError('本批OFD超过200页')
-        stem=re.sub(r'[<>:"/\\|?*\x00-\x1f]','_',Path(entry['path']).stem)[:80].rstrip(' .') or '票据'
-        target=root/('%03d_%s.pdf'%(index+1,stem))
-        if target.exists():raise ValueError('目标PDF已存在，未覆盖')
-        command=[str(java),'-Xmx384m','-Djava.awt.headless=true','-Djava.io.tmpdir='+str(temporary),'-Dfile.encoding=UTF-8','-cp',str(runtime/'invoicebatch-ofd-1.0.0.jar')+os.pathsep+str(runtime/'lib/*'),'InvoiceBatchOfd',entry['path'],str(target)]
-        result=subprocess.run(command,capture_output=True,timeout=90,cwd=str(temporary),creationflags=0x08000000 if os.name=='nt' else 0)
-        if result.returncode:raise ValueError('第%d个OFD转换失败；文件可能损坏、加密或包含暂不支持内容'%(index+1))
-        reader=PdfReader(target)
+    with path.open('rb') as converted:
+        reader=PdfReader(converted)
         if reader.is_encrypted or len(reader.pages)!=pages:raise ValueError('OFD转换后PDF页数检查失败')
         if any(float(p.mediabox.width)<=0 or float(p.mediabox.height)<=0 for p in reader.pages):raise ValueError('转换PDF页面尺寸无效')
-        outputs.append(target.name);progress(request,index+1,len(inputs))
+
+
+def export_ofd(inputs,root,request,progress):
+    runtime=Path(request['runtimeDirectory'])/'invoicebatch-ofd';java=runtime/'jre/bin/java.exe'
+    if not java.is_file() or not (runtime/'invoicebatch-ofd-1.0.0.jar').is_file():raise ValueError('OFD离线组件缺失，请使用完整安装包')
+    root=Path(root)
+    outputs=[];total=0;jobs=[]
+    for index,entry in enumerate(inputs):
+        source=Path(entry['path'])
+        pages=inspect_ofd(source);total+=pages
+        if total>200:raise ValueError('本批OFD超过200页')
+        stem=re.sub(r'[<>:"/\\|?*\x00-\x1f]','_',source.stem)[:80].rstrip(' .') or '票据'
+        target=root/('%03d_%s.pdf'%(index+1,stem))
+        if target.exists():raise ValueError('目标PDF已存在，未覆盖')
+        jobs.append((source,target,pages))
+    with tempfile.TemporaryDirectory(prefix='ofd-', dir=str(root.parent)) as private:
+        batch_convert(java, runtime, Path(private), jobs, request, progress)
+    outputs = [target.name for _,target,_ in jobs]
     note='此目录为OFD转换PDF副本。请核对字体、印章及版式；原OFD未修改。PDF副本不保留原OFD数字签名的验证效力。\n'
     (root/'转换说明.txt').write_text(note,encoding='utf-8-sig');outputs.append('转换说明.txt')
     return dict(outputs=outputs,open='',pageCount=total)

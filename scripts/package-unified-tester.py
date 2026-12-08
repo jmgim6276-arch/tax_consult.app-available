@@ -1,5 +1,6 @@
 """Issue121: stage only pinned runtime files and build an offline test installer."""
 import argparse
+import sys
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -215,6 +216,12 @@ def installer(args, repo):
                '-DProductId=' + args.product_id, '-DAppName=' + args.app_name,
                '-DMaxInstallDirLength=' + str(249 - max_relative), '-DIncludeDir=' + str(build.resolve()),
                '-DInstallerOutput=' + str(target.resolve()), str(repo / 'packaging/unified-tester.nsi')]
+    # NSIS 3.11 quotes the full command itself. Quote each operand, including %1.
+    python = str(Path(sys.executable).resolve())
+    signer = str((repo / 'scripts/sign_pe.py').resolve())
+    if any(c in python + signer for c in '%!"\r\n'):
+        raise ValueError('Unsupported characters in NSIS signing tool path')
+    command.insert(-1, '-DUninstSignCommand="' + python + '" -B "' + signer + '" uninstaller "%1"')
     log = build / 'compiler.log'
     if managed is not None:
         command.insert(-1, '-DManagedReleaseId=' + managed)
@@ -239,6 +246,7 @@ def installer(args, repo):
     for f in manifest['files']:
         if sha(checked_path(root, f['path'])) != f['sha256']:
             raise ValueError('Payload changed during installer build')
+    subprocess.run([sys.executable, '-B', str(repo / 'scripts/sign_pe.py'), 'installer', str(target)], check=True)
     print(json.dumps(dict(installer=str(target), bytes=target.stat().st_size, sha256=sha(target))))
 
 

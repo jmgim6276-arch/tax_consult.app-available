@@ -53,8 +53,13 @@ public:
         for (const QString& file : {QString("invoicebatch_worker.py"),QString("invoicebatch_model.py"),QString("invoicebatch_export.py"),QString("invoicebatch_reimbursement.py"),QString("invoicebatch_images.py"),QString("invoicebatch_ofd.py")}) {
             if (!QFile::copy(":/invoicebatch/"+file,temp->filePath(file))) { Cancel(); failed(QStringLiteral("票据处理脚本缺失。")); return; }
         }
+        if (request.value("operation").toString() == "ofd" &&
+                !QFile::copy(":/invoicebatch/ScmOfdBatch.class", temp->filePath("ScmOfdBatch.class"))) {
+            Cancel(); failed(QStringLiteral("OFD批量组件缺失。")); return;
+        }
         const QString output=temp->filePath("output");QDir().mkpath(output);
         request.insert("schemaVersion",1);request.insert("requestId",QString::number(id));request.insert("outputDirectory",output);
+        request.insert("batchParser", QCoreApplication::applicationFilePath());
         request.insert("parser",base.filePath("pdf-parser.exe"));request.insert("runtimeDirectory",base.absolutePath());
         request.insert("pdfWorker",base.filePath("invoice-processing-pdf-worker.exe"));
         process=new QProcess(this);auto* child=process;

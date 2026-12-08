@@ -988,7 +988,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
         [this] { return !m_authorization || m_authorization->Allows("smart-tax"); },
         [this](const QString& id, QWidget* diagram) {
             if (m_authorization && !m_authorization->Allows("contract-library")) {
-                QMessageBox::information(diagram,QStringLiteral("保存原版模板"),QStringLiteral("合同资料权限已失效，请在账号与设备中查看。"));
+                QMessageBox::information(diagram,QStringLiteral("保存原版模板"),QStringLiteral("合同资料权限已失效，请在我的中查看。"));
                 return;
             }
             const LibraryEntry* entry = m_materialCatalog.Find(id);
@@ -1467,7 +1467,7 @@ void SmartTaxWorkspace::OpenLibraryArticle(const QString& id)
 {
     if (id.startsWith("original:")) { OriginalHelp::Open(id.mid(9),this); return; }
     if(m_authorization && !m_authorization->Allows("tax-library")) {
-        ShowError(QStringLiteral("财税文库权限未开通或已失效，请在“账号与设备”中查看。"));
+        ShowError(QStringLiteral("财税文库权限未开通或已失效，请在“我的”中查看。"));
         return;
     }
     const LibraryEntry* article=m_materialCatalog.Find(id);
@@ -3833,7 +3833,7 @@ void SmartTaxWorkspace::OpenBusinessDocument(const QString& kind)
                (kind!="house-receipt" || m_documentResult.value("receipt").toBool())));
     };
     if(m_authorization && !m_authorization->Allows("contract-library")){
-        QMessageBox::information(this,QStringLiteral("合同资料"),QStringLiteral("合同资料尚未开通或权限已失效，请在“账号与设备”中查看。"));return;
+        QMessageBox::information(this,QStringLiteral("合同资料"),QStringLiteral("合同资料尚未开通或权限已失效，请在“我的”中查看。"));return;
     }
     if(!current()){ShowError(QStringLiteral("请核对资料权限并重新测算。"));return;}
     if(kind=="tax-proof"){
@@ -3917,7 +3917,7 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
         link->setCursor(Qt::PointingHandCursor); link->setEnabled(m_materialCatalog.IsAvailable(entry));
         connect(link, &QPushButton::clicked, this, [this, entry]() {
             if (m_authorization && !m_authorization->Allows("contract-library")) {
-                ShowError(QStringLiteral("合同资料尚未开通或权限已失效，请在“账号与设备”中查看。")); return;
+                ShowError(QStringLiteral("合同资料尚未开通或权限已失效，请在“我的”中查看。")); return;
             }
             const QString file = m_materialCatalog.FilePath(entry.path);
             if (file.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(file)))
@@ -6681,7 +6681,7 @@ void SmartTaxWorkspace::Calculate()
         if(RetirementUi::IsScenario(CurrentScenario().id))InvalidateResult();
         if(CurrentScenario().id=="income-forms")InvalidateResult();
         if(CurrentScenario().id=="intermediary")InvalidateResult();
-        ShowError(QStringLiteral("智能算税当前无有效权限，请在“账号与设备”中重新连接。")); return;
+        ShowError(QStringLiteral("智能算税当前无有效权限，请在“我的”中重新连接。")); return;
     }
     if(m_worker) return;
     InvalidateResult();
@@ -7404,4 +7404,14 @@ void SmartTaxWorkspace::OpenReport()
     }
     m_status->setText(closure?QStringLiteral("已在浏览器打开注销算税报告；需要留存时请在浏览器中另存为，关闭程序后临时文件将移除。"):
         QStringLiteral("已在浏览器打开本次完整报告；需要留存时请保存 HTML 报告。"));
+}
+
+void SmartTaxWorkspace::SetAuthorization(WorkAuthorization* authorization)
+{
+    QObject::disconnect(m_authorizationChanged);
+    m_authorization=authorization;
+    if(authorization)m_authorizationChanged=authorization->Watch(this,[this]{
+        if(m_individualPanel)m_individualPanel->AuthorizationChanged();
+    });
+    if(m_individualPanel)m_individualPanel->AuthorizationChanged();
 }

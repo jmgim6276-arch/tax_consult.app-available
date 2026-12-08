@@ -7,6 +7,7 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -92,6 +93,8 @@ def stage(args):
     from stage_help_assets import mappings
 
     app = Path(__file__).resolve().parents[1] / "app"
+    subprocess.run([sys.executable, "-B", str(app.parent / "scripts/sign_pe.py"), "--verify-only",
+                    "business", str(member(args.program, "caishui-ui-shell.exe"))], check=True)
     expected = {"program/" + alias.as_posix(): digest(src) for alias, src in mappings(app)}
     if len(media) != len(expected) or {row["path"]: row["sha256"] for row in media} != expected:
         raise ValueError("Qt resource inventory differs from the source QRC collections")

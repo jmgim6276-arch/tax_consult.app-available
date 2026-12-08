@@ -15,7 +15,7 @@ public:
     ContractTemplateDialog(const QString& path,const QString& libraryRoot,
                            WorkAuthorization* authorization,QWidget* parent=nullptr);
     bool SaveTo(const QString& path,QString& error);
-    void SetAuthorization(WorkAuthorization* authorization) { m_authorization=authorization; }
+    void SetAuthorization(WorkAuthorization* authorization);
     bool SourceCurrent() const { return m_template.SourceCurrent(); }
     bool Preview();
     void Clear();
@@ -24,6 +24,7 @@ private:
     bool Allowed() const;
     ContractTemplate m_template;
     QString m_libraryRoot;
+    QMetaObject::Connection m_authorizationChanged;
     WorkAuthorization* m_authorization;
     QTableWidget* m_fields;
     QPlainTextEdit* m_preview;

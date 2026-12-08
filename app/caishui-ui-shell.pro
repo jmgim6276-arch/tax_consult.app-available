@@ -9,6 +9,7 @@ HEADERS += displaydiagnostics.h nativedisplayprobe.h
 HEADERS += windowreadability.h desktopactivation.h
 HEADERS += manualupdates.h manualupdatefetch.h
 HEADERS += automaticupdate.h
+win32-g++: QMAKE_LFLAGS += -Wl,--large-address-aware -Wl,--dynamicbase -Wl,--nxcompat
 win32:LIBS += -lversion
 TARGET = caishui-ui-shell
 contains(CONFIG, report_test_entry) {
@@ -31,8 +32,9 @@ INCLUDEPATH += $$OUT_PWD
 HEADERS += $$OUT_PWD/caishui-version.h
 
 SOURCES += \
+    ../pdf-parser/extractor.cpp \
     main.cpp \
-    updateclient.cpp \
+    updateclient.cpp bridgeupdate.cpp desktopcrash.cpp \
     mainwindow.cpp \
     analysisparameters.cpp \
     analysisparameterswidget.cpp \
@@ -52,7 +54,7 @@ SOURCES += \
 HEADERS += \
     individualcompanypanel.h \
     startupappearance.h \
-    updateclient.h \
+    updateclient.h bridgeupdate.h bridgeverify.h desktopcrash.h \
     mainwindow.h \
     analysisparameters.h \
     analysisparameterswidget.h \
@@ -92,7 +94,7 @@ contains(CONFIG, account_client) {
     write_file($$OUT_PWD/account-endpoint.h, ACCOUNT_HEADER_CONTENT)
     SOURCES += accountclient.cpp accounttransport.cpp accountstore.cpp accountwidget.cpp accountlogindialog.cpp accountsessionflow.cpp
     include(payslipaccount.pri)
-    HEADERS += accountclient.h accounttransport.h accountstore.h accountwidget.h accountlogindialog.h accountsessionflow.h accountpresentation.h workauthorization.h $$OUT_PWD/account-endpoint.h
+    HEADERS += trialfingerprint.h accountclient.h accounttransport.h accountstore.h accountwidget.h accountlogindialog.h accountsessionflow.h accountpresentation.h workauthorization.h $$OUT_PWD/account-endpoint.h
     RESOURCES += account.qrc
     LIBS += -lwinhttp -lcrypt32 -lbcrypt
 }
@@ -154,6 +156,13 @@ contains(CONFIG, business_engine) {
 
 win32-g++ {
     QMAKE_CXXFLAGS += -finput-charset=UTF-8 -fexec-charset=UTF-8
+    DESKTOP_MANIFEST_RC = $$PWD/desktop-manifest.rc
+    desktop_manifest.input = DESKTOP_MANIFEST_RC
+    desktop_manifest.output = ${QMAKE_VAR_OBJECTS_DIR}/desktop-manifest.o
+    desktop_manifest.depends = $$PWD/desktop.manifest
+    desktop_manifest.commands = $$QMAKE_RC -I $$shell_quote($$PWD) -i ${QMAKE_FILE_IN} -o ${QMAKE_FILE_OUT} -O coff
+    desktop_manifest.variable_out = OBJECTS
+    QMAKE_EXTRA_COMPILERS += desktop_manifest
 }
 
 win32 {

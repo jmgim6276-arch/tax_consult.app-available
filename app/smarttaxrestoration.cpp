@@ -241,12 +241,9 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
     else if(id=="pension") Pension(v,paragraphs,error);
     else if(id=="property-sale") PropertySale(v,paragraphs,error);
     else if(id=="salary-raise") {
-        if(v["bonus"]+v["raise"]*(13-v["raiseMonth"])>10000000) { r.error=QStringLiteral("原版逐档搜索的新增薪酬预算须不超过 1,000 万元。"); return true; }
         SalaryRaise(v,paragraphs,error);
     }
     else if(id=="bonus-planning" || id=="multi-source-income" || id=="income-forms") {
-        const double total=id=="bonus-planning"?v["salary"]*v["months"]+v["bonus"]:v["gross"];
-        if(total>5000000){r.error=QStringLiteral("原版逐档方案搜索当前支持 500 万元以内的收入。");return true;}
         if(id=="bonus-planning") BonusPlanning(v,paragraphs,error);
         else if(id=="multi-source-income") MultiSourceIncome(v,paragraphs,error);
         else {
@@ -259,7 +256,6 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
         }
     }
     else if(id=="annual-planning" || id=="people-planning") {
-        if(v["gross"]>5000000){r.error=QStringLiteral("原版逐档方案搜索当前支持 500 万元以内的收入。");return true;}
         if(id=="people-planning" && (records.size()<2 || records.size()>5)){r.error=QStringLiteral("多人规划须填写 2—5 位人员。");return true;}
         if(id=="annual-planning" && v["linked"]>0 && !socialRules && (v["socialMin"]<=0 || v["socialMax"]<v["socialMin"] || v["pensionRate"]+v["medicalRate"]+v["unemploymentRate"]<=0 || (v["linked"]==2 && (v["fundMin"]<=0 || v["fundMax"]<v["fundMin"] || v["fundRate"]+v["extraFundRate"]<=0)))){r.error=QStringLiteral("社保联动请填写实际地区的基数上下限和个人缴费比例。");return true;}
         QList<QStringList> table;QMap<QString,double> adjusted;
@@ -289,7 +285,7 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
     else if(id=="batch-planning") {
         QList<QStringList> table;double totals[5]={};
         for(int i=0;i<records.size();++i){const auto& p=records[i];double salary=0,bonus=0,tax=0,burden=0,net=0;
-            if(p["gross"]>5000000 || !HistoricalSmartTaxPayroll::Batch(p["gross"],p["social"],p["fund"],p["special"],salary,bonus,tax,burden,net)){r.error=QStringLiteral("第 %1 行收入须大于 0、不超过 500 万元，且足够支付全年个人社保公积金。").arg(i+1);return true;}
+            if(p["gross"]>1000000000 || !HistoricalSmartTaxPayroll::Batch(p["gross"],p["social"],p["fund"],p["special"],salary,bonus,tax,burden,net)){r.error=QStringLiteral("第 %1 行收入须大于 0、不超过 10 亿元，且足够支付全年个人社保公积金。").arg(i+1);return true;}
             BatchPlanningRowResult output;
             output.monthlySalary=salary;output.annualBonus=bonus;output.tax=tax;
             output.burdenPercent=burden;output.net=net;r.batchRows<<output;
@@ -327,7 +323,7 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
     }
     else if(id=="individual-company" || id=="intermediary" || id=="boss-income") {
         const double budget=id=="boss-income"?v["profit"]:v["gross"];
-        if(budget>5000000){r.error=QStringLiteral("原版逐档方案搜索当前支持 500 万元以内的收入或利润。");return true;}
+        if(id=="individual-company" && budget>5000000){r.error=QStringLiteral("个体户与小规模公司对比模型支持年收入不超过 500 万元。");return true;}
         if(id=="individual-company")HistoricalSmartTaxWorkers::IndividualCompany(v,paragraphs,error);
         else if(id=="intermediary") {
             if(v["assessedRate"]==0)v["assessedRate"]=1.5;
@@ -339,7 +335,11 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
                 if(!reportError.isEmpty())r.notes<<reportError;
             }
         }
-        else HistoricalSmartTaxWorkers::BossIncome(v,paragraphs,error);
+        else {
+            HistoricalSmartTaxWorkers::BossIncome(v,paragraphs,error);
+            if (error.isEmpty() && v["incomeRate"]==5 && v["profit"]>3000000)
+                r.notes << QStringLiteral("预计利润超过 300 万元，请核实小型微利企业优惠的适用条件。");
+        }
     }
     else if(id=="capital-reduction") {
         for(int i=0;i<records.size();++i)if(records[i]["paid"]>records[i]["investment"]){r.error=QStringLiteral("第 %1 位股东的实缴额不能超过投资额。").arg(i+1);return true;}

@@ -18,7 +18,7 @@
 #include <QVBoxLayout>
 
 using AccountPresentation::Text;
-AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool supportView) : QWidget(parent), m_client(client)
+AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool supportView) : QWidget(parent), m_client(client), m_supportView(supportView)
 {
     setObjectName(supportView ? "accountHelpWorkspace" : "accountWorkspace");
     AccountPresentation::Style(this);
@@ -57,9 +57,9 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
         for(const QString& key:{QString("contactText"),QString("phone"),QString("serviceHours"),QString("notice")})
             if(!support.value(key).toString().isEmpty())contactLines<<support.value(key).toString();
         if(contactLines.isEmpty())contactLines<<QStringLiteral("客服信息暂不可用，请联系软件提供方。");
-    } else contactLines<<QStringLiteral("扫码联系客服\n开通、续期、换机及账号问题均可咨询。");
+    } else contactLines<<QStringLiteral("扫码联系客服\n开通、续期及账号使用问题均可咨询。");
     contactText->addWidget(Text(contactLines.join("\n"),"accountDescription",content));
-    m_devices=Text(QString(),"accountDescription",content); m_devices->setVisible(supportView); contactText->addWidget(m_devices); contactText->addStretch();
+    contactText->addStretch();
     contact->addLayout(contactText,1); contact->addWidget(new AccountPresentation::Image(true,content)); contact->addStretch(); layout->addLayout(contact);
     auto* actions=new QHBoxLayout();
     m_retry=new QPushButton(QStringLiteral("刷新账号状态"),content); m_retry->setObjectName("accountSecondary"); m_retry->setVisible(!supportView); actions->addWidget(m_retry);
@@ -93,7 +93,7 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
         else client->Check();
     });
     connect(m_logout,&QPushButton::clicked,this,[this,supportView] {
-        if (supportView || QMessageBox::question(this,QStringLiteral("退出登录"),QStringLiteral("请先保存需要保留的结果。退出后将清空本轮未保存的输入和结果，并返回登录窗口；设备登记保留。是否退出？"),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes) m_client->Logout();
+        if (supportView || QMessageBox::question(this,QStringLiteral("退出登录"),QStringLiteral("请先保存需要保留的结果。退出后将清空本轮未保存的输入和结果，并返回登录窗口。是否退出？"),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes) m_client->Logout();
     });
     connect(files,&QPushButton::clicked,this,[this] {
         const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("打开本机已有报告或资料"),QString(),QStringLiteral("报告与资料 (*.html *.htm *.pdf *.pptx *.docx *.xlsx *.xls *.csv)"));
@@ -122,11 +122,8 @@ void AccountWidget::Update()
     const int modules=info.value("entitlement").toObject().value("modules").toArray().size();
     m_facts[3]->setText(info.isEmpty() ? QStringLiteral("—") : modules>0 && modules<5 ? QStringLiteral("按授权开通") : QStringLiteral("全功能版"));
     m_status->setText(m_client->Message());
-    QStringList devices;
-    for (const auto item : info.value("devices").toArray()) { const auto device=item.toObject(); devices << device.value("name").toString()+(device.value("id").toString()==m_client->DeviceId() ? QStringLiteral("（本机）") : QString()); }
-    m_devices->setText(devices.isEmpty() ? QStringLiteral("一个账号固定登记两台设备，可同时使用。需要换机请联系客服。") : QStringLiteral("已登记 %1 / 2 台：%2。退出不会释放登记，换机请联系客服。").arg(devices.size()).arg(devices.join(QStringLiteral("、"))));
     m_logout->setEnabled(!m_client->Busy() && (m_client->HasLocalWork() || m_client->HasSession() || m_client->HasSupport()));
-    m_retry->setVisible(!m_client->HasLocalWork());
+    m_retry->setVisible(!m_supportView && !m_client->HasLocalWork());
     m_retry->setEnabled(!m_client->Busy() && m_client->CanRetryNow() && m_client->HasSession());
     UpdateFeedback();
 }

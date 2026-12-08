@@ -1,5 +1,5 @@
 #include "footerreading.h"
-#include "originalreportbutton.h"
+#include <QPushButton>
 #include "analysisworkspace.h"
 #include "invoiceprocessingpanel.h"
 #include "invoiceprocessingpdfpanel.h"
@@ -247,7 +247,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     m_statusAnimation->setEasingCurve(QEasingCurve::OutCubic);
 
     if (financialWorkflow)
-        m_generateButton = new OriginalReportButton(QStringLiteral("出具财税分析报告"), "report", this);
+        m_generateButton = new QPushButton(QStringLiteral("出具财税分析报告"), this);
     else
         m_generateButton = new QPushButton(QStringLiteral("生成报告"), this);
     m_generateButton->setObjectName("primaryButton");

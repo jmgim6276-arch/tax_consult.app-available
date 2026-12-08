@@ -355,6 +355,12 @@ if (-not (Test-Path -LiteralPath $exePath)) {
     }
 }
 
+if ($env:CAISHUI_SIGN_MODE -and $env:CAISHUI_SIGN_MODE -ne 'off') {
+    $signPython = if ($env:CAISHUI_SIGN_PYTHON) { $env:CAISHUI_SIGN_PYTHON } else { 'python.exe' }
+    & $signPython -B (Join-Path $PSScriptRoot 'sign_pe.py') business $exePath
+    if ($LASTEXITCODE -ne 0) { throw 'Publisher signing of the business application failed.' }
+}
+
 if ($EnableBusinessEngine) {
     Copy-Item -LiteralPath $resolvedExcelParserPath `
         -Destination (Join-Path (Split-Path -Parent $exePath) 'excel-parser.exe') `

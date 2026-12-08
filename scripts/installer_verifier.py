@@ -1,4 +1,5 @@
 """Build a dependency-free, read-only verifier with pinned expected file hashes."""
+import sys
 import hashlib
 import json
 from pathlib import Path
@@ -27,4 +28,5 @@ def build_verifier(repo, root, paths, output, compiler='g++.exe'):
     command=[str(compiler),'-O2','-std=gnu++11','-municode','-static','-finput-charset=UTF-8','-fexec-charset=UTF-8','-I'+str(output),str(repo/'packaging/installer-verifier.cpp'),str(resource_object),'-ladvapi32','-lole32','-luuid','-o',str(target)]
     with (output/'verifier-build.log').open('wb') as log:
         subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,check=True)
+    subprocess.run([sys.executable, "-B", str(repo / "scripts/sign_pe.py"), "verifier", str(target)], check=True)
     return target

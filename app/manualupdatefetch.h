@@ -22,6 +22,7 @@ public:
     void SetDownload(const QString& path,qint64 size,const QString& hash,const QString& version) {
         m_output=path;m_size=size;m_hash=hash;m_version=version;
     }
+    void SetBridge(int limit = 131072) { m_bridge = true; m_limit = limit; }
     QByteArray bytes;
     bool succeeded=false;
     int statusCode=0;
@@ -36,11 +37,12 @@ protected:
     void run() override {
 #ifdef Q_OS_WIN
         struct Internet { HINTERNET value; explicit Internet(HINTERNET v):value(v){} ~Internet(){if(value)WinHttpCloseHandle(value);} };
-        Internet session(WinHttpOpen(L"CaishuiReleaseCheck/1",4,WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,0));
+        Internet session(WinHttpOpen(m_bridge ? L"CaishuiBridge/1209" : L"CaishuiReleaseCheck/1",4,WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,0));
         if(!session.value || !WinHttpSetTimeouts(session.value,10000,10000,10000,m_output.isEmpty()?10000:60000))return;
         Internet connection(WinHttpConnect(session.value,reinterpret_cast<LPCWSTR>(m_feed.host().utf16()),443,0));
         if(!connection.value || isInterruptionRequested())return;
-        const QString path=m_feed.path(QUrl::FullyEncoded);
+        QString path=m_feed.path(QUrl::FullyEncoded);
+        if(m_bridge && m_feed.hasQuery())path += "?" + m_feed.query(QUrl::FullyEncoded);
         HINTERNET request=WinHttpOpenRequest(connection.value,L"GET",reinterpret_cast<LPCWSTR>(path.utf16()),
             nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,WINHTTP_FLAG_SECURE);
         if(!request)return;
@@ -72,7 +74,7 @@ protected:
                 succeeded=true;return;
             }
             if(m_output.isEmpty()) {
-                if(bytes.size()+int(count)>131072||elapsed.elapsed()>30000){bytes.clear();return;}
+                if(bytes.size()+int(count)>m_limit||elapsed.elapsed()>30000){bytes.clear();return;}
                 bytes.append(block,int(count));
             } else {
                 received+=count;
@@ -83,6 +85,8 @@ protected:
 #endif
     }
 private:
+    bool m_bridge=false;
+    int m_limit=131072;
     QUrl m_feed;
     QString m_output,m_hash,m_version;
     qint64 m_size=0;

@@ -14,7 +14,8 @@ private:
     void Update();
     void UpdateFeedback();
     AccountClient* m_client;
-    QLabel *m_status, *m_facts[4], *m_counter, *m_result, *m_devices;
+    const bool m_supportView;
+    QLabel *m_status, *m_facts[4], *m_counter, *m_result;
     QPlainTextEdit* m_feedback;
     QPushButton *m_submit, *m_retry, *m_logout;
     QString m_submissionId;
