@@ -109,14 +109,7 @@ CalculatorDialogSession::CalculatorDialogSession(QTabWidget* tabs,const QStringL
     connect(tabs,&QTabWidget::currentChanged,this,[this](){CancelPending();});
     // QLineEdit owns Return-to-calculate. A dialog auto-default Close button must not also run.
     if(auto root=qobject_cast<QWidget*>(parent))for(auto button:root->findChildren<QPushButton*>()){button->setAutoDefault(false);button->setDefault(false);}
-    auto authorizationTimer=new QTimer(this);authorizationTimer->setInterval(100);
-    connect(authorizationTimer,&QTimer::timeout,this,[this](){if(!AllowsSmartTax()){
-      for(auto page:m_pages){
-        Invalidate(page);for(auto field:page->fields)if(auto edit=qobject_cast<QLineEdit*>(field))edit->clear();
-        page->status->setText(QStringLiteral("当前账号无算税权限，请重新登录。"));
-      }
-      emit AccessDenied();
-    }});authorizationTimer->start();
+
 }
 CalculatorDialogSession::~CalculatorDialogSession(){for(auto page:m_pages){delete page->help;delete page->timer;delete page->controller;delete page;}}
 void CalculatorDialogSession::OpenHelp(Page* page,const QString& anchor){
@@ -129,7 +122,18 @@ bool CalculatorDialogSession::AllowsSmartTax() const
     return !m_authorization || m_authorization->Allows("smart-tax");
 }
 
-void CalculatorDialogSession::SetAuthorization(WorkAuthorization* authorization){m_authorization=authorization;for(auto page:m_pages)page->controller->SetAuthorization(authorization);}
+void CalculatorDialogSession::SetAuthorization(WorkAuthorization* authorization){
+    QObject::disconnect(m_authorizationChanged);
+    m_authorization=authorization;
+    for(auto page:m_pages)page->controller->SetAuthorization(authorization);
+    if(authorization)m_authorizationChanged=authorization->Watch(this,[this](){if(!AllowsSmartTax()){
+      for(auto page:m_pages){
+        Invalidate(page);for(auto field:page->fields)if(auto edit=qobject_cast<QLineEdit*>(field))edit->clear();
+        page->status->setText(QStringLiteral("当前账号无算税权限，请重新登录。"));
+      }
+      emit AccessDenied();
+    }});
+}
 void CalculatorDialogSession::CancelPending(){for(auto page:m_pages){if(page->controller->IsBusy())Invalidate(page);page->timer->stop();}}
 bool CalculatorDialogSession::Activate(const QString& scenario){for(int i=0;i<m_pages.size();++i)if(m_pages[i]->scenario.id==scenario){m_tabs->setCurrentIndex(i);return true;}return false;}
 void CalculatorDialogSession::Invalidate(Page* page){page->controller->Invalidate();page->timer->stop();page->html.clear();page->text.clear();page->output->clear();page->save->setEnabled(false);page->status->clear();}

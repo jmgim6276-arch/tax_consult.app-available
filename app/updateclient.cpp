@@ -4,6 +4,7 @@
 #include <QPointer>
 #include "manualupdatefetch.h"
 #include "automaticupdate.h"
+#include "bridgeupdate.h"
 #include <QSaveFile>
 #include <QSettings>
 #include <QDateTime>
@@ -99,11 +100,14 @@ UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
         } else if (m_status == "restart-pending") {
             m_label->setText(QStringLiteral("另一个窗口正在确认重启，请稍候。"));
         } else if (m_status == "full-required") {
-            m_label->setText(QStringLiteral("此更新需要新版启动器，请使用完整安装包更新。"));
+            m_label->setText(QStringLiteral("正在核对新版安装包，您可以继续使用。"));
+            CheckBridge();
         } else if (m_status == "no-release") {
             m_label->setText(QStringLiteral("此渠道暂无已发布版本，可继续使用当前版本。"));
+            CheckBridge();
         } else if (m_status == "current") {
             m_label->setText(QStringLiteral("已是当前发布版本 ") + DisplayVersion(QCoreApplication::applicationVersion()));
+            CheckBridge();
         } else {
             m_label->setText(DesktopDelta::Failure(m_failureReason));
         }
@@ -112,6 +116,9 @@ UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
         m_button->setEnabled(true);
         m_label->setText(QStringLiteral("更新服务暂不可用，可继续使用。"));
     });
+    connect(qApp, &QGuiApplication::commitDataRequest, this, [this] { m_sessionEnding = true; });
+    if (lifetime == Lifetime::Application)
+        connect(qApp,&QCoreApplication::aboutToQuit,this,&UpdateClient::ApplyOnNormalExit);
     if (!m_root.isEmpty()) {
         QFile state(QDir(m_root).filePath("state/current.json"));
         if (state.open(QIODevice::ReadOnly)) {
@@ -129,9 +136,6 @@ UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
         QTimer::singleShot(2500,this,[this] { CheckManual(true); });
         auto* timer=new QTimer(this);connect(timer,&QTimer::timeout,this,[this]{CheckManual(true);});
         timer->start(6*60*60*1000);
-        connect(qApp, &QGuiApplication::commitDataRequest, this, [this] { m_sessionEnding = true; });
-        if (lifetime == Lifetime::Application)
-            connect(qApp,&QCoreApplication::aboutToQuit,this,&UpdateClient::ApplyOnNormalExit);
     }
 }
 
@@ -141,6 +145,9 @@ UpdateClient::~UpdateClient()
     if (!m_pendingRequest.isEmpty()) {
         QSaveFile cancel(m_pendingRequest + ".cancel");
         if (cancel.open(QIODevice::WriteOnly) && cancel.write("cancel") == 6) cancel.commit();
+    }
+    if(m_bridge && m_bridge->state()!=QProcess::NotRunning){
+        m_bridge->kill();m_bridge->waitForFinished(5000);
     }
     if(m_fetch){m_fetch->Cancel();m_fetch->wait();}
     if(m_download){m_download->Cancel();m_download->wait();}
@@ -239,7 +246,15 @@ void UpdateClient::DownloadAutomaticRelease(const QUrl& feed,const QString& chan
 
 void UpdateClient::ApplyOnNormalExit()
 {
-    if(m_readyRequest.isEmpty() || m_sessionEnding || qApp->isSavingSession())return;
+    if(m_sessionEnding || qApp->isSavingSession())return;
+    const QString staged=m_root.isEmpty()?QString():BridgeUpdate::staged(m_root);
+    if (!staged.isEmpty()) {
+        QProcess::startDetached(QCoreApplication::applicationFilePath(),
+                {"--bridge-apply",staged,QString::number(QCoreApplication::applicationPid())},
+                QCoreApplication::applicationDirPath());
+        return;
+    }
+    if(m_readyRequest.isEmpty())return;
     QSaveFile consent(m_readyRequest+".exit");
     if(consent.open(QIODevice::WriteOnly) && consent.write("normal-exit")==11 && consent.commit()) {
         m_pendingRequest.clear();
@@ -247,9 +262,53 @@ void UpdateClient::ApplyOnNormalExit()
     }
 }
 
+void UpdateClient::CheckBridge()
+{
+    if(m_bridge || m_restartChoice)return;
+    m_bridge = new QProcess(this);
+    m_button->setEnabled(false);
+    const auto reset = [this] {
+        m_bridge->deleteLater();
+        m_bridge=nullptr;
+        m_button->setEnabled(true);
+    };
+    connect(m_bridge,&QProcess::errorOccurred,this,[this,reset](QProcess::ProcessError error) {
+        if(error==QProcess::FailedToStart){
+            reset();
+            m_label->setText(QStringLiteral("无法检查完整更新，可稍后重试。"));
+        }
+    });
+    connect(m_bridge,static_cast<void(QProcess::*)(int,QProcess::ExitStatus)>(&QProcess::finished),this,
+            [this,reset](int code,QProcess::ExitStatus status) {
+        const auto digest=QString::fromLatin1(m_bridge->readAllStandardOutput().trimmed());
+        reset();
+        if(status!=QProcess::NormalExit || (code!=0 && code!=1 && code!=2)){
+            m_label->setText(QStringLiteral("完整更新未能确认，可继续使用，稍后重试。"));
+            return;
+        }
+        if(code || !DesktopDelta::ValidDigest(digest))return;
+        m_label->setText(QStringLiteral("新版已下载，正常退出后将自动安装。"));
+        auto* box=new QMessageBox(QMessageBox::Information,QStringLiteral("税参谋2.0 更新"),
+            QStringLiteral("新版已准备好。请先保存工作并关闭其他税参谋窗口。"),QMessageBox::NoButton,m_window);
+        box->setObjectName("desktopBridgeChoice");
+        m_restartChoice=box;
+        auto* now=box->addButton(QStringLiteral("立即升级"),QMessageBox::AcceptRole);
+        auto* later=box->addButton(QStringLiteral("稍后退出时升级"),QMessageBox::RejectRole);
+        box->setDefaultButton(later);box->setEscapeButton(later);
+        connect(box,&QDialog::finished,this,[this,box,now] {
+            const bool restart=box->clickedButton()==now;
+            m_restartChoice.clear();
+            box->deleteLater();
+            if(restart && !m_sessionEnding && !qApp->isSavingSession())QTimer::singleShot(0,m_window,&QWidget::close);
+        });
+        box->open();
+    });
+    m_bridge->start(QCoreApplication::applicationFilePath(), {"--bridge-check"});
+}
+
 void UpdateClient::Check()
 {
-    if (m_root.isEmpty() || m_process->state() != QProcess::NotRunning) return;
+    if (m_root.isEmpty() || m_bridge || m_process->state() != QProcess::NotRunning) return;
     if (m_restartChoice) return;
     m_candidateDigest.clear(); m_failureReason.clear();
     m_output.clear(); m_status.clear(); m_button->setEnabled(false);

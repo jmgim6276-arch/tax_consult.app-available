@@ -3,6 +3,7 @@
 #include "externalhelpassets.h"
 #include "originalhelp.h"
 #include "../contentcatalog.h"
+#include <QSet>
 #include <QApplication>
 #include <QDesktopWidget>
 #include <QDialog>
@@ -32,7 +33,12 @@ const QMap<QString, QJsonObject>& Catalog()
         if (file.open(QIODevice::ReadOnly)) {
             for (const auto value : QJsonDocument::fromJson(file.readAll()).array()) {
                 const auto row = value.toObject();
-                rows.insert(row.value("id").toString(), row);
+                const auto id = row.value("id").toString();
+                // The historical catalog also listed nine animated dashboard/button decorations.
+                static const QSet<QString> nativeControls = {"cwtj","lrje","bfbgreen","bfbyellow",
+                    "bfbblue","report","dccwtj","dcswtj","return"};
+                if (!nativeControls.contains(id))
+                    rows.insert(id, row);
             }
         }
         return rows;

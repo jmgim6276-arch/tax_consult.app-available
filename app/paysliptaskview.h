@@ -38,7 +38,6 @@ public:
         close=Button(choices,QStringLiteral("结束本批"),"payslipTaskClose");choices->addStretch();
         poll=new QTimer(this);poll->setObjectName("payslipTaskPoll");poll->setSingleShot(true);poll->setInterval(3000);
         connect(poll,&QTimer::timeout,this,[this]{Poll();});
-        guard=new QTimer(this);guard->setInterval(250);connect(guard,&QTimer::timeout,this,[this]{if(authority&&(observedRevision!=authority->Revision()||!Allowed()))Invalidate();});guard->start();
         connect(query,&QPushButton::clicked,this,[this]{Resume();});
         connect(pause,&QPushButton::clicked,this,[this]{StopPolling();summary->setText(QStringLiteral("已停止本地查询。后台任务继续处理，可点击“查询进度”核对。"));Refresh();});
         connect(details,&QPushButton::toggled,table,&QTableWidget::setVisible);
@@ -48,7 +47,13 @@ public:
         connect(original,&QPushButton::clicked,this,[this]{if(!CanBindOriginal())return;StopPolling();if(originalRequested)originalRequested();});Refresh();
     }
     void SetAuthorization(WorkAuthorization* value) {
-        if(authority!=value){Invalidate();authority=value;observedRevision=value?value->Revision():0;}Refresh();
+        if(authority!=value){
+            QObject::disconnect(authorityChanged);Invalidate();authority=value;observedRevision=value?value->Revision():0;
+            if(value)authorityChanged=value->Watch(this,[this]{
+                if(observedRevision!=authority->Revision() || !Allowed())Invalidate();
+                Refresh();
+            });
+        }Refresh();
     }
     void SetDispatch(const Dispatch& value){Invalidate();dispatch=value;Refresh();}
     bool Busy()const{return working||active;}
@@ -85,7 +90,7 @@ private:
     WorkAuthorization* authority=nullptr;quint64 observedRevision=0,serial=0;
     Dispatch dispatch;QString id,key;QJsonObject snapshot,draft,bindingDraft;QJsonArray frozenPreviews,bindingPreviews;
     bool active=false,working=false,valid=false,automatic=false;int polls=0;QElapsedTimer budget;
-    QLabel* summary=nullptr;QTableWidget* table=nullptr;QPushButton *query,*pause,*details,*retry,*close,*original;QTimer *poll,*guard;
+    QLabel* summary=nullptr;QTableWidget* table=nullptr;QPushButton *query,*pause,*details,*retry,*close,*original;QTimer *poll; QMetaObject::Connection authorityChanged;
     QPushButton* Button(QHBoxLayout* layout,const QString& text,const char* name){auto* button=new QPushButton(text,this);button->setObjectName(name);layout->addWidget(button);return button;}
     bool Allowed()const{return authority&&observedRevision==authority->Revision()&&authority->Allows("purchase-sales-invoices");}
     bool HasDraft()const{return !draft.value("messages").toArray().isEmpty();}

@@ -715,7 +715,7 @@ QRadioButton#financialParameterChoice { color: #284966; font-size: 13px; spacing
 QLabel#financialParameterDescription { color: #32404E; }
 QRadioButton#financialParameterChoice::indicator { width: 12px; height: 12px; }
 QLabel#financialOverviewCompany, QLabel#financialOverviewPeriod { color: #174A7A; font-size: 13px; font-weight: 600; }
-QFrame#financialOverviewCard { background: transparent; border: none; }
+QFrame#financialOverviewCard { background: white; border: 1px solid #D5E1EA; border-radius: 5px; }
 QFrame#financialOverviewCard[kind="ratio"] { background: #F0F7FC; border-color: #B4D0E4; }
 QLabel#financialOverviewLabel { color: #355C7E; font-size: 13px; font-weight: 600; }
 QLabel#financialOverviewValue { color: #174A7A; font-size: 25px; font-weight: 700; }

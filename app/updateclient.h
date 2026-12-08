@@ -28,6 +28,8 @@ public:
     static int HealthCheck(const QStringList& arguments);
 private:
     void Check();
+    void CheckBridge();
+    QProcess* m_bridge=nullptr;
     void ReadProgress();
     void OfferRestart(const QString& digest);
     void Restart(const QString& digest);

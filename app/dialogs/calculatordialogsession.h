@@ -27,6 +27,7 @@ private:
     struct Page;
     QList<Page*> m_pages;
     QTabWidget* m_tabs;
+    QMetaObject::Connection m_authorizationChanged;
     WorkAuthorization* m_authorization = nullptr;
     void Invalidate(Page* page);
     void Calculate(Page* page);

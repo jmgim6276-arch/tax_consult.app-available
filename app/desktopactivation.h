@@ -127,7 +127,7 @@ public:
 #endif
     }
     bool forceReopen(){
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) && !defined(CAISHUI_ACCOUNT_CLIENT)
         if(!m_owner)return false;
         if(WaitForSingleObject(m_owner,0)==WAIT_OBJECT_0)return true;
         DWORD pid=0;GetWindowThreadProcessId(m_broker,&pid);

@@ -632,18 +632,18 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
     }
     if (rectbzdw.nrow == -1) // 不做强制校验行不行
     {
-        WriteLog("导入的文件按资产负债表解析时，未包含【编制单位】信息");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::BalanceMissingIssuer);
         zcfzb.strGS = "未知有限公司";
         //return false;
     }
     if (rectldzc.nrow == -1)
     {
-        WriteLog("导入的文件按资产负债表解析时，未包含【流动资产】信息");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::BalanceMissingAssets);
         return false;
     }
     if (rectldfz.nrow == -1)
     {
-        WriteLog("导入的文件按资产负债表解析时，未包含【流动负债】信息");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::BalanceMissingLiabilities);
         return false;
     }
 
@@ -789,7 +789,7 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
 
     if (rectqmleft.nrow==-1 || rectqmright.nrow==-1)
     {
-        WriteLog("导入的文件按资产负债表解析时，标题部分未包含【期末栏次】信息");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::BalanceMissingClosing);
         return false;
     }
     const int titleRow = amountTitleRow >= 0 ? amountTitleRow : rectldzc.nrow - 1;
@@ -799,7 +799,7 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
         rectfzhsyzqy = ZCFZB_Location(titleRow, rectldfz.ncol);
     if (rectqcleft.nrow==-1 || rectqcright.nrow==-1)
     {
-        WriteLog("导入的文件按资产负债表解析时，标题部分未包含【期初栏次】信息");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::BalanceMissingOpening);
         return false;
     }
 
@@ -1920,12 +1920,12 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
 
     if (nyysr_row==-1 || nyycb_row==-1)
     {
-        WriteLog("导入的文件按利润表解析时，未包含【营业收入】、【营业成本】信息");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::IncomeMissingAmounts);
         return false;
     }
     if (ntitle_row == -1)
     {
-        WriteLog("导入的文件按利润表解析时，未包含项目标题行");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::IncomeMissingHeading);
         return false;
     }
 
@@ -1976,9 +1976,9 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
         lrb.bNB = false;
 
     if (lrb.bNB)
-        WriteLog("本次利润表判断为【年报】");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::AnnualIncome);
     else
-        WriteLog("本次利润表判断为【非年报】");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::InterimIncome);
 
     vector<LRB_Title> vecTitle;
     for (int j=0; j<nTotalCol; ++j)
@@ -2084,12 +2084,12 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
 
     if (nbq_col == -1)
     {
-        WriteLog("导入的文件按利润表解析时，未包含【本期栏次】信息");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::IncomeMissingCurrent);
         return false;
     }
     if (nsq_col == -1)
     {
-        WriteLog("导入的文件按利润表解析时，未包含【上期栏次】信息");
+        WriteLog(LegacyAnalysisHelpers::ImportEvent::IncomeMissingPrevious);
         return false;
     }
 

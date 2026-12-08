@@ -51,13 +51,13 @@ AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) :
     auto* links=new QHBoxLayout();
     m_registerLink=new QPushButton(QStringLiteral("首次使用？注册账号"),m_loginPage); m_registerLink->setObjectName("accountLink"); m_registerLink->setAccessibleName(QStringLiteral("注册账号")); links->addWidget(m_registerLink,1);
     auto* contact=new QPushButton(QStringLiteral("联系客服"),m_loginPage); contact->setObjectName("accountLink"); contact->setProperty("accountContact",true); links->addWidget(contact); login->addLayout(links);
-    login->addWidget(AccountPresentation::Text(QStringLiteral("忘记密码或需要换机？请联系客服核实处理。"),"accountDescription",m_loginPage)); login->addStretch();
+    login->addWidget(AccountPresentation::Text(QStringLiteral("忘记密码或遇到账号使用问题？请联系客服核实处理。"),"accountDescription",m_loginPage)); login->addStretch();
     connect(contact,&QPushButton::clicked,this,[this] {
         QDialog dialog(this); dialog.setObjectName("accountContactDialog"); dialog.setWindowTitle(QStringLiteral("售后联系方式")); dialog.setWindowFlags(dialog.windowFlags() & ~Qt::WindowContextHelpButtonHint);
         auto* content=new QVBoxLayout(&dialog); content->setContentsMargins(24,24,24,24); content->setSpacing(16);
         content->addWidget(AccountPresentation::Text(QStringLiteral("联系客服"),"accountSectionTitle",&dialog));
         content->addWidget(new AccountPresentation::Image(true,&dialog),0,Qt::AlignHCenter);
-        content->addWidget(AccountPresentation::Text(QStringLiteral("扫码咨询开通、续期、换机或忘记密码的处理。"),"accountDescription",&dialog));
+        content->addWidget(AccountPresentation::Text(QStringLiteral("扫码咨询开通、续期、忘记密码或账号使用问题。"),"accountDescription",&dialog));
         auto* back=new QPushButton(QStringLiteral("返回登录"),&dialog); back->setObjectName("accountContactBack"); content->addWidget(back);
         connect(back,&QPushButton::clicked,&dialog,&QDialog::reject); dialog.setFixedSize(360,420); dialog.exec();
     });

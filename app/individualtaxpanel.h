@@ -174,9 +174,7 @@ public:
         auto clear=new QPushButton(QStringLiteral("清空结果"),this);clear->setObjectName("individualClearResults");bottom->addWidget(clear);
         connect(clear,&QPushButton::clicked,this,[this](){ClearResults();});root->addLayout(bottom);
         for(QComboBox* combo:{m_region,m_timing,m_quarters})connect(combo,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this](){ClearResults();});
-        auto guard=new QTimer(this);guard->setInterval(150);connect(guard,&QTimer::timeout,this,[this](){
-            if(m_active && !Allowed())ClearResults();
-        });guard->start();
+
     }
 
     static bool Handles(const QString& id){return id=="individual-fixed" || id=="individual-profit" || id=="individual-levy" || id=="individual-books";}
@@ -189,6 +187,7 @@ public:
     std::function<void()> resultChanged;
     std::function<QString(const SmartTaxResult&,const SmartTaxScenario&)> renderReport;
 
+    void AuthorizationChanged(){if(m_active && !Allowed())ClearResults();}
     void SetActive(bool active){m_active=active;if(!active){CloseInlineEditor();ClearResults();}RefreshArticles();}
     bool UsesWan() const{return m_wan;}
     QMap<QString,QWidget*> Inputs(int i) const {

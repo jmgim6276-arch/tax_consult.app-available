@@ -1,4 +1,5 @@
 #include "accountclient.h"
+#include "trialfingerprint.h"
 #include "accounttransport.h"
 #include "payslipmailtransport.h"
 #include <QCoreApplication>
@@ -164,26 +165,28 @@ void AccountClient::Fail(const QString& code, bool clearSession, const QString& 
     }
     static const QMap<QString, QString> messages = {
         {"invalid_credentials", QStringLiteral("手机号或密码不正确，或账号已停用。请核对后重试。")},
+        {"trial_device_used", QStringLiteral("这台电脑已使用过试用。请使用已开通的账号登录，或联系客服。")},
+        {"trial_device_unverified", QStringLiteral("暂时无法验证这台电脑的试用资格，请联系客服。")},
         {"invalid_phone", QStringLiteral("请输入 11 位中国大陆手机号。")},
-        {"account_exists", QStringLiteral("该手机号已注册，请直接登录。忘记密码请联系管理员删除登录账号后重新注册。")},
+        {"account_exists", QStringLiteral("该手机号已注册，请直接登录。忘记密码请联系客服删除登录账号后重新注册。")},
         {"invalid_password", QStringLiteral("请输入密码，密码不能为空。")},
         {"request_too_large", QStringLiteral("输入内容超过单次请求容量，请减少后重试；密码没有被截断。")},
-        {"pending_review", QStringLiteral("重新注册后需由管理员核实身份，恢复原剩余权益。请联系管理员。")},
-        {"deleted", QStringLiteral("登录账号已删除，请用原手机号重新注册并联系管理员核实身份。")},
-        {"session_invalid", QStringLiteral("登录已失效，请重新登录；换机或账号问题请联系管理员。")},
-        {"invalid_session", QStringLiteral("登录已失效，请重新登录；如账号已停用，请联系服务人员。")},
-        {"expired", QStringLiteral("使用权限已到期，请联系服务人员续期。本地文件仍可打开。")},
+        {"pending_review", QStringLiteral("重新注册后需由客服核实身份，恢复原剩余权益。请联系客服。")},
+        {"deleted", QStringLiteral("登录账号已删除，请用原手机号重新注册并联系客服核实身份。")},
+        {"session_invalid", QStringLiteral("登录已失效，请重新登录；如有账号使用问题请联系客服。")},
+        {"invalid_session", QStringLiteral("登录已失效，请重新登录；如账号已停用，请联系客服。")},
+        {"expired", QStringLiteral("使用权限已到期，请联系客服续期。本地文件仍可打开。")},
         {"not_started", QStringLiteral("使用权限尚未生效，请核对开通时间。")},
-        {"not_granted", QStringLiteral("账号尚未开通使用权限，请联系服务人员。")},
-        {"pending", QStringLiteral("账号尚未开通使用权限，请联系管理员。")},
-        {"account_disabled", QStringLiteral("账号已停用，请联系服务人员。本地文件仍保留。")},
-        {"disabled", QStringLiteral("账号已停用，请联系管理员。本地文件仍保留。")},
-        {"device_limit_reached", QStringLiteral("账号已登记两台设备。需要换机请联系管理员；退出不会释放登记名额。")},
-        {"device_released", QStringLiteral("本机登记已由后台释放，请联系管理员核实换机安排。")},
-        {"device_identity_mismatch", QStringLiteral("设备凭证不匹配，请联系服务人员释放原设备名额。")},
+        {"not_granted", QStringLiteral("账号尚未开通使用权限，请联系客服。")},
+        {"pending", QStringLiteral("账号尚未开通使用权限，请联系客服。")},
+        {"account_disabled", QStringLiteral("账号已停用，请联系客服。本地文件仍保留。")},
+        {"disabled", QStringLiteral("账号已停用，请联系客服。本地文件仍保留。")},
+        {"device_limit_reached", QStringLiteral("当前账号已达设备上限，如需更换电脑请联系客服处理。")},
+        {"device_released", QStringLiteral("本机登录授权已由客服重置，请重新登录或联系客服确认。")},
+        {"device_identity_mismatch", QStringLiteral("本机安全校验异常，请联系客服协助处理。")},
         {"rate_limited", QStringLiteral("操作过于频繁，请按页面提示稍后重试。")},
         {"retry_later", QStringLiteral("账号服务正在处理其他请求，请稍后重新连接或登录。")},
-        {"upgrade_required", QStringLiteral("账号服务要求升级，请联系管理员获取新版软件。")},
+        {"upgrade_required", QStringLiteral("当前版本需要升级，请更新至新版软件或联系客服获取安装包。")},
         {"network_unavailable", QStringLiteral("未能连接账号服务，请检查网络后重试。")},
         {"network_timeout", QStringLiteral("账号服务响应超时，请稍后重试。")},
         {"name_resolution", QStringLiteral("无法解析账号服务地址，请检查网络或 DNS 设置。")},
@@ -192,13 +195,13 @@ void AccountClient::Fail(const QString& code, bool clearSession, const QString& 
         {"incomplete_response", QStringLiteral("账号服务响应中断，请稍后重试。")},
         {"service_busy", QStringLiteral("账号服务暂时繁忙，请稍后重试。")},
         {"access_denied", QStringLiteral("当前账号或设备未获准执行此操作，请联系客服核实。")},
-        {"invalid_response", QStringLiteral("账号服务返回了无法识别的响应，请稍后重试或联系服务人员。")},
+        {"invalid_response", QStringLiteral("账号服务返回了无法识别的响应，请稍后重试或联系客服。")},
         {"refresh_uncertain", QStringLiteral("登录续期未完成，请重新登录。为保护账号，本次不会重复使用旧凭证。")},
-        {"storage_error", QStringLiteral("本机登录凭证无法读取，请检查 Windows 用户和文件权限，或联系服务人员。")},
+        {"storage_error", QStringLiteral("本机登录凭证无法读取，请检查 Windows 用户和文件权限，或联系客服。")},
         {"already_running", QStringLiteral("当前 Windows 用户已打开此账号客户端，请回到已打开的窗口。")},
-        {"invalid_origin", QStringLiteral("账号服务地址未正确配置，请联系服务人员获取正确版本。")}
+        {"invalid_origin", QStringLiteral("账号服务地址未正确配置，请联系客服获取正确版本。")}
     };
-    m_message = messages.value(code, QStringLiteral("账号操作未完成，请检查输入后重试；仍有问题请联系服务人员。"));
+    m_message = messages.value(code, QStringLiteral("账号操作未完成，请检查输入后重试；仍有问题请联系客服。"));
     if (m_localWork) m_message = QStringLiteral("联网操作未完成，本次本地功能仍可使用；下次登录将重新核验权限。");
     if (code == "rate_limited") m_message += QStringLiteral("请等待 %1 秒。").arg(qMax<qint64>(1, (m_retryDeadline-m_clock.elapsed()+999)/1000));
     m_message += detail;
@@ -228,6 +231,11 @@ void AccountClient::Login(const QString& username, const QString& password, cons
         {"device_name", deviceName.trimmed()}, {"client_version", QCoreApplication::applicationVersion()}};
     if (!m_localWork) { m_authorization->Deny(); m_info = QJsonObject(); }
     m_access.clear(); m_support.clear();
+    const QByteArray fingerprint = TrialFingerprint::read();
+    if (!fingerprint.isEmpty()) {
+        data.insert("device_fingerprint", QString::fromLatin1(fingerprint));
+        data.insert("device_fingerprint_version", 1);
+    }
     if (m_windowSlot) data.insert("window_slot", m_windowSlot);
     m_state.remove("refresh_token"); if (!Save()) return;
     m_expectedPhone = username;
@@ -383,8 +391,8 @@ void AccountClient::Finished(const QString& action)
         InvalidatePayrollContext();
         m_access.clear(); m_support.clear(); m_info = QJsonObject(); m_loggedOut = true;
         m_message = reply.error.isEmpty() && reply.status == 200
-            ? QStringLiteral("已退出，保留本机设备登记。")
-            : QStringLiteral("本机凭证已移除，服务端退出尚未确认。请重新登录；换机请联系管理员。");
+            ? QStringLiteral("已退出登录。")
+            : QStringLiteral("本机凭证已移除，服务端退出尚未确认。请重新登录，如有账号使用问题请联系客服。");
         emit Changed(); return;
     }
     if (action == "feedback") {
@@ -450,9 +458,11 @@ void AccountClient::Finished(const QString& action)
         const QDateTime expiry = Date(data.value("expires_at"));
         if (data.value("status").toString() == "active" && data.value("authorization_kind").toString() == "trial" && expiry.isValid())
             m_message = QStringLiteral("注册成功，可试用24小时，有效至 %1。请使用刚设置的密码登录。").arg(expiry.toLocalTime().toString("yyyy-MM-dd HH:mm"));
+        else if (data.value("trial_eligible").toBool())
+            m_message = QStringLiteral("注册成功，请使用刚设置的密码登录。符合试用条件时，从首次登录起开始24小时试用。");
         else if (data.value("status").toString() == "pending_review")
-            m_message = QStringLiteral("重新注册成功，请联系管理员核实身份后恢复原剩余权益，试用时间不会重新计算。");
-        else m_message = QStringLiteral("注册成功，请登录查看账号状态；开通或恢复权限请联系管理员。");
+            m_message = QStringLiteral("重新注册成功，请联系客服核实身份后恢复原剩余权益，试用时间不会重新计算。");
+        else m_message = QStringLiteral("注册成功，请登录查看账号状态；开通或恢复权限请联系客服。");
         emit Changed(); emit Registered(m_registerPhone); m_registerPhone.clear(); return;
     }
     if (action == "login" || action == "refresh") {

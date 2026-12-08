@@ -1,7 +1,8 @@
 #include "reportwordwriter.h"
 #include "reportappendixlayout.h"
 #include <QBuffer>
-#include <QImageReader>
+#include <QSize>
+#include <QtEndian>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMap>
@@ -14,6 +15,66 @@
 #include <QtMath>
 
 namespace {
+// The trusted renderer supplies PNGs. Validate the chunk envelope and all CRCs
+// without materialising an additional width * height * 4 byte image per chart.
+QSize pngSize(const QByteArray& png)
+{
+    if (!png.startsWith(QByteArray::fromHex("89504e470d0a1a0a")))
+        return {};
+    const auto* bytes = reinterpret_cast<const uchar*>(png.constData());
+    QSize size;
+    bool sawData = false, sawPalette = false, finishedData = false;
+    int color = -1;
+    for (int pos = 8; png.size() - pos >= 12;) {
+        const quint32 length = qFromBigEndian<quint32>(bytes + pos);
+        if (length > quint32(png.size() - pos - 12)) return {};
+        const auto* type = bytes + pos + 4;
+        const auto* data = type + 4;
+        const auto tag = QByteArray::fromRawData(reinterpret_cast<const char*>(type), 4);
+        if (crc32(0, type, length + 4) != qFromBigEndian<quint32>(data + length)) return {};
+        if (pos == 8) {
+            if (tag != "IHDR" || length != 13) return {};
+            const quint32 width = qFromBigEndian<quint32>(data);
+            const quint32 height = qFromBigEndian<quint32>(data + 4);
+            if (!width || !height || quint64(width) * height > 24000000) return {};
+            const int depth = data[8]; color = data[9];
+            const bool sample = depth == 8 || depth == 16;
+            const bool shallow = depth == 1 || depth == 2 || depth == 4;
+            const bool valid = color == 0 ? (shallow || sample) : color == 3 ? (shallow || depth == 8)
+                    : (color == 2 || color == 4 || color == 6) && sample;
+            if (!valid || data[10] || data[11] || data[12] > 1) return {};
+            size = QSize(int(width),int(height));
+        } else if (tag == "PLTE") {
+            if (sawPalette || sawData || color == 0 || color == 4 || !length || length > 768 || length % 3) return {};
+            sawPalette = true;
+        } else if (tag == "IDAT") {
+            if (finishedData || (color == 3 && !sawPalette)) return {};
+            sawData = sawData || length > 0;
+        } else if (tag == "IEND") {
+            return sawData && !length && pos + 12 == png.size() ? size : QSize();
+        } else {
+            if ((type[0] & 32) == 0) return {};
+            if (sawData) finishedData = true;
+        }
+        pos += int(length) + 12;
+    }
+    return {};
+}
+
+bool base64Image(const QString& value)
+{
+    if (value.isEmpty() || value.size() > 24*1024*1024 || value.size() % 4) return false;
+    int end = value.size();
+    if (value[end-1] == '=') --end;
+    if (value[end-1] == '=') --end;
+    for (int i = 0; i < end; ++i) {
+        const ushort c = value.at(i).unicode();
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+              (c >= '0' && c <= '9') || c == '+' || c == '/')) return false;
+    }
+    return true;
+}
+
 const QString W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const QString R="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const int MaxCells=100000, MaxBlocks=30000, MaxImages=200;
@@ -138,11 +199,10 @@ class Writer {
         if(++images>MaxImages){error=QStringLiteral("Word图形超过200幅，未生成不完整报告。");return false;}
         ++sectionImages;
         const QString encoded=block.value("png").toString();
-        if(encoded.size()>24*1024*1024||encoded.size()%4||!QRegularExpression("^[A-Za-z0-9+/]*={0,2}$").match(encoded).hasMatch()){error=QStringLiteral("Word图形编码无效或超限。");return false;}
+        if(!base64Image(encoded)){error=QStringLiteral("Word图形编码无效或超限。");return false;}
         const QByteArray png=QByteArray::fromBase64(encoded.toLatin1());
-        if(!png.startsWith(QByteArray::fromHex("89504e470d0a1a0a"))){error=QStringLiteral("Word图形不是有效PNG。");return false;}
-        QBuffer input;input.setData(png);input.open(QIODevice::ReadOnly);QImageReader reader(&input,"png");const QSize size=reader.size();
-        if(size.width()<=0||size.height()<=0||qint64(size.width())*size.height()>24000000||reader.read().isNull()){error=QStringLiteral("Word图形损坏或像素超过上限。");return false;}
+        const QSize size=pngSize(png);
+        if(!size.isValid()){error=QStringLiteral("Word图形损坏或像素超过上限。");return false;}
         const QString path=QString("media/image%1.png").arg(images),id=QString("rIdImage%1").arg(images);if (!archive.add("word/"+path, png)) {
             error=QStringLiteral("Word图形写入失败或报告超限。"); return false;
         }

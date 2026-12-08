@@ -5,6 +5,8 @@
 #include "workauthorization.h"
 #include <QWidget>
 #include <QMap>
+#include <memory>
+class LibraryPdfReader;
 
 class QLabel;
 class QLineEdit;
@@ -55,6 +57,7 @@ private:
     QLabel *m_pdfPage = nullptr, *m_pdfStatus = nullptr;
     QPushButton *m_pdfPrevious = nullptr, *m_pdfNext = nullptr;
     QScrollArea* m_pdfScroll = nullptr;
+    std::shared_ptr<LibraryPdfReader> m_pdfReader;
     QString m_pdfPath;
     int m_pdfPageIndex = 0, m_pdfPageCount = 0, m_pdfRenderedPage = -1, m_pdfRenderedWidth = 0;
     QLineEdit* m_search;

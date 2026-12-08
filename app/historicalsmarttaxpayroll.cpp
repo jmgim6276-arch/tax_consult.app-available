@@ -4,6 +4,7 @@
 #include "historicalsmarttaxsupport.h"
 #include "socialcontribution.h"
 #include "deductionitems.h"
+#include "taxsearchgrid.h"
 #include <cmath>
 using namespace HistoricalTaxCalculations;
 using namespace HistoricalSmartTaxSupport;
@@ -18,6 +19,46 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
     double HousingForBase(double base) const {return socialRules?
         SocialContribution::Calculate(*socialRules,base).employeeHousing/100.0:
         base*v["fundRate"]/100.0 + base*v["extraFundRate"]/100.0;}
+    std::vector<double> linkedSalaries(double first, double gross, int months, double special, bool linkedFund) const {
+        const double last = gross/months;
+        std::vector<double> cuts = {first,last,v["socialMin"],v["socialMax"],v["fundMin"],v["fundMax"]};
+        if (socialRules && !socialRules->useActualBases) {
+            cuts.insert(cuts.end(), {socialRules->socialMin,socialRules->socialMax,
+                                     socialRules->housingMin,socialRules->housingMax});
+        }
+        std::sort(cuts.begin(),cuts.end());
+        auto deduction = [&](double salary) {
+            const double social = SocialForBase(qBound(v["socialMin"],salary,v["socialMax"]));
+            const double fund = linkedFund ? HousingForBase(qBound(v["fundMin"],salary,v["fundMax"])) : v["fund"];
+            return (5000+special+social+fund)*months;
+        };
+        std::vector<double> result;
+        // Each contribution rate is stored in basis points. At a 100-yuan
+        // interval it advances by whole cents, even for per-item rounding.
+        for (int parity=0; parity<2; ++parity) {
+            const double origin=first+50*parity;
+            TaxSearch::Grid grid(origin,last,100);
+            for (size_t i=1; i<cuts.size(); ++i) {
+                const double left=std::max(origin,cuts[i-1]), right=std::min(last,cuts[i]);
+                if (right<left) continue;
+                grid.near(left);
+                grid.near(right);
+                const double a=origin+100*std::ceil((left-origin)/100);
+                const double b=origin+100*std::floor((right-origin)/100);
+                if (b<=a) continue;
+                const double da=deduction(a), db=deduction(b);
+                for (double tax : TaxSearch::brackets) {
+                    TaxSearch::crossing(grid,a,b,a*months-da,b*months-db,tax);
+                    TaxSearch::crossing(grid,a,b,gross-da,gross-db,tax);
+                    grid.near((gross-tax)/months);
+                }
+            }
+            auto points=grid.points();
+            result.insert(result.end(),points.begin(),points.end());
+        }
+        std::sort(result.begin(),result.end());
+        return result;
+    }
     void on_pushButton_calc_clicked(){
     double dygz  = 0.0; // 最优月工资
     double dnzj  = 0.0; // 最优年终奖
@@ -56,7 +97,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
         if (dzsr <= dMinKCX)
         {
             dygz = dzsr / nffyf;
-            int nygz = dygz;
+            qint64 nygz = dygz;
             if (nygz % 50 != 0) // 往50取整
             {
                 nygz += (50-(nygz%50));
@@ -92,7 +133,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
         else
         {
             double dygzTemp = dMinKCX / nffyf;
-            int nygz = dygzTemp;
+            qint64 nygz = dygzTemp;
             if (nygz % 50 != 0) // 往50取整
             {
                 nygz += (50-(nygz%50));
@@ -100,7 +141,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
             }
 
             double dOptygz = 0.0;         // 最优的月工资
-            double dMings  = 100000000.0; // 最少的个税，先设置为1个亿
+            double dMings  = std::numeric_limits<double>::infinity();
             double dMaxds  = 0.0;         // 社保、公积金不固定，要看到手最多，不然都是发高工资，去交社保了
 
             if (dygzTemp*nffyf > dzsr)
@@ -143,10 +184,9 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                 bhbjs   = bhbjsTemp;
             }
 
-            while (true)
+            for (double candidate : linkedSalaries(dygzTemp, dzsr, nffyf, dckx, true))
             {
-                if (dygzTemp*nffyf > dzsr)
-                    break;
+                dygzTemp = candidate;
 
                 double dsbjs = 0.0;
                 if (dygzTemp < v["socialMin"])
@@ -188,7 +228,6 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                     bhbjs   = bhbjsTemp;
                 }
 
-                dygzTemp += 50.0; // 月工资每次按50递增
             }
 
             dygz  = dOptygz;
@@ -221,7 +260,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
         if (dzsr <= dMinKCX)
         {
             dygz = dzsr / nffyf;
-            int nygz = dygz;
+            qint64 nygz = dygz;
             if (nygz % 50 != 0) // 往50取整
             {
                 nygz += (50-(nygz%50));
@@ -248,7 +287,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
         else
         {
             double dygzTemp = dMinKCX / nffyf;
-            int nygz = dygzTemp;
+            qint64 nygz = dygzTemp;
             if (nygz % 50 != 0) // 往50取整
             {
                 nygz += (50-(nygz%50));
@@ -256,7 +295,7 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
             }
 
             double dOptygz = 0.0;         // 最优的月工资
-            double dMings  = 100000000.0; // 最少的个税，先设置为1个亿
+            double dMings  = std::numeric_limits<double>::infinity();
             double dMaxds  = 0.0;         // 社保、公积金不固定，要看到手最多，不然都是发高工资，去交社保了
 
             if (dygzTemp*nffyf > dzsr)
@@ -289,10 +328,9 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                 bhbjs   = bhbjsTemp;
             }
 
-            while (true)
+            for (double candidate : linkedSalaries(dygzTemp, dzsr, nffyf, dckx, false))
             {
-                if (dygzTemp*nffyf > dzsr)
-                    break;
+                dygzTemp = candidate;
 
                 double dsbjs = 0.0;
                 if (dygzTemp < v["socialMin"])
@@ -324,7 +362,6 @@ class AnnualWorker{public:QMap<QString,double> v,adjusted;QList<QStringList> tab
                     bhbjs   = bhbjsTemp;
                 }
 
-                dygzTemp += 50.0; // 月工资每次按50递增
             }
 
             dygz  = dOptygz;

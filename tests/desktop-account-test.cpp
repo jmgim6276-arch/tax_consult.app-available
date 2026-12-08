@@ -268,7 +268,7 @@ int main(int argc, char** argv) {
         passed &= Check(second.HasSession() && secondPolicy.Allows("smart-tax") && policy.Allows("smart-tax") && client.Info().value("devices").toArray().size()==2, "two fixed devices concurrently authorized");
         QTemporaryDir thirdDir; WorkAuthorization thirdPolicy; AccountClient third(origin, thirdDir.path(), true, &thirdPolicy); third.Start();
         third.Login(active.value("username").toString(), "1", "Synthetic C"); Wait(third);
-        passed &= Check(!third.HasSession() && !thirdPolicy.Allows("smart-tax") && third.Message().contains(QStringLiteral("联系管理员")), "third device rejected with backend replacement guidance");
+        passed &= Check(!third.HasSession() && !thirdPolicy.Allows("smart-tax") && third.Message().contains(QStringLiteral("联系客服")), "third device rejected with backend replacement guidance");
         bool releasePresent=false;
         for (auto* button : widget.findChildren<QPushButton*>()) releasePresent |= button->text().contains(QStringLiteral("释放"));
         passed &= Check(!releasePresent && !widget.findChild<QLineEdit*>("accountActivation"), "no customer release or reset credential entry");

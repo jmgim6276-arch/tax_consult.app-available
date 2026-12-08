@@ -41,6 +41,7 @@ private:
     AnnualPlanningController* m_controller;
     QMap<QString,QLineEdit*> m_fields;
     QTimer* m_timer;
+    QMetaObject::Connection m_authorizationChanged;
     WorkAuthorization* m_authorization = nullptr;
     QStringList m_text;
     int m_line = 0, m_character = 0;

@@ -163,13 +163,21 @@ public:
         });
         connect(m_retryOutput,&QPushButton::clicked,this,[this]{const auto directory=QFileDialog::getExistingDirectory(this,QStringLiteral("选择报告保存位置"),m_outputDirectory);if(!directory.isEmpty()){SetOutputDirectory(directory);Start();}});
         UpdateParameterSummary();RefreshReadiness();UpdateActions();
-        auto* timer=new QTimer(this);timer->setInterval(150);m_observedRevision=m_authorization->Revision();
-        connect(timer,&QTimer::timeout,this,[this]{
-            if(m_authorization->Revision()!=m_observedRevision){m_observedRevision=m_authorization->Revision();m_batch->Cancel();m_batch->RefreshAuthorization();RefreshReadiness();Changed();}if(!m_job)return;
+        m_observedRevision=m_authorization->Revision();
+        m_authorization->Watch(this,[this]{
+            if(m_authorization->Revision()==m_observedRevision)return;
+            m_observedRevision=m_authorization->Revision();
+            m_batch->Cancel();m_batch->RefreshAuthorization();RefreshReadiness();Changed();
+        });
+        m_progress=new QTimer(this);m_progress->setInterval(150);
+        connect(m_progress,&QTimer::timeout,this,[this]{
+            if(!m_job || !isVisible())return;
             const QStringList phases{QStringLiteral("读取财报与分析"),QStringLiteral("生成财税内容"),QStringLiteral("分析进销项"),QStringLiteral("核对资料期间"),QStringLiteral("生成企业科目建议"),QStringLiteral("生成股权章节"),QStringLiteral("展示附件与整合目录")};
             if(!m_job->cancelled->load())m_message->setText(m_job->publishing?(m_job->request.format=="docx"?QStringLiteral("正在转换 Word 正文、表格与图形，可随时取消…"):QStringLiteral("正在保存综合报告…")):phases.value(m_job->phase.load())+QStringLiteral("…"));
-        });timer->start();
+        });
     }
+    void showEvent(QShowEvent* event) override{QWidget::showEvent(event);if(m_job)m_progress->start();}
+    void hideEvent(QHideEvent* event) override{QWidget::hideEvent(event);m_progress->stop();}
     ~ReportCenterPage() override{if(m_readiness){m_readiness->cancelled.store(true);m_readiness->wait();}if(m_job){m_job->cancelled->store(true);m_job->wait();}}
     void SetOutputDirectory(const QString& directory){m_outputDirectory=directory;}
 private:
@@ -316,9 +324,9 @@ private:
         Run(task,sequence);
     }
     void Run(IntegratedReportTask* task,quint64 sequence){
-        m_job=task;m_lastFailure=false;m_saveFailure=false;UpdateActions();setProperty("reportCenterBusy",true);
+        m_job=task;if(isVisible())m_progress->start();m_lastFailure=false;m_saveFailure=false;UpdateActions();setProperty("reportCenterBusy",true);
         connect(task,&QThread::finished,this,[this,task,sequence]{
-            m_job=nullptr;UpdateActions();setProperty("reportCenterBusy",false);task->deleteLater();
+            m_job=nullptr;m_progress->stop();UpdateActions();setProperty("reportCenterBusy",false);task->deleteLater();
             if(sequence!=m_sequence||m_authorization->Revision()!=task->request.authorizationRevision){m_message->setText(QStringLiteral("输入或授权已改变，本次结果作废，请重新生成。"));return;}
             // Publication may already have committed before the queued finished signal is delivered.
             if(task->cancelled->load() && !task->published){m_message->setText(QStringLiteral("已取消生成"));return;}
@@ -359,7 +367,7 @@ private:
     ReportBatchPanel* m_batch;AnalysisParametersWidget* m_parameters;QComboBox *m_theme,*m_target;QCheckBox* m_hideCompany;QString m_requestedFormat="html";
     QList<QCheckBox*> m_groups;QGroupBox* m_equity;QTableWidget* m_shareholders;QLabel *m_total=nullptr,*m_message=nullptr;
     QWidget *m_inputs=nullptr,*m_controls=nullptr;QRadioButton *m_htmlFormat=nullptr,*m_wordFormat=nullptr;QLabel* m_parameterSummary=nullptr;bool m_parametersEdited=false,m_lastFailure=false,m_saveFailure=false;
-    QPushButton *m_generate=nullptr,*m_cancel=nullptr,*m_retryOutput=nullptr;IntegratedReportTask* m_job=nullptr;quint64 m_sequence=0,m_observedRevision=0;QString m_outputDirectory,m_reportPath;
+    QPushButton *m_generate=nullptr,*m_cancel=nullptr,*m_retryOutput=nullptr;QTimer* m_progress=nullptr;IntegratedReportTask* m_job=nullptr;quint64 m_sequence=0,m_observedRevision=0;QString m_outputDirectory,m_reportPath;
     QPointer<QMessageBox> m_equityConfirmation;
     ReportReadinessTask* m_readiness=nullptr;QString m_readinessKey;
     QString m_equitySubject,m_equityCatalog;

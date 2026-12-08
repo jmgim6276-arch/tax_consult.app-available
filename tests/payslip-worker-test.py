@@ -1,6 +1,7 @@
 import base64
 import importlib.util
 import io
+import os
 import sys
 import tempfile
 import unittest
@@ -39,6 +40,47 @@ class PayslipTest(unittest.TestCase):
                     columns=[0, 2, 3, 4], selected=[2], company='合成公司', month='2026年11月',
                     subject='{公司名称} 工资条 {姓名}', body='{姓名}：附件为{工资所属月份}工资条。',
                     displayName='合成公司人事部', purpose='send')
+
+    @unittest.skipUnless(os.environ.get('PAYSLIP_NATIVE_PARSER'), '指定已有 excel-parser.exe 后运行原生兼容回归')
+    def test_native_simple_and_exact_fallback(self):
+        import zipfile
+        from unittest import mock
+        parser = Path(os.environ['PAYSLIP_NATIVE_PARSER'])
+        self.assertTrue(parser.is_file())
+        path = Path(self.tmp.name) / '原生导入.xlsx'
+        book = openpyxl.Workbook()
+        source = book.active
+        source.append(['姓名','工资','比例'])
+        source.append(['合成', 1234.5, .12])
+        source.append(['其他', 2, 0])
+        book.save(path)
+        expected = m.read_book(path)
+        with mock.patch.object(openpyxl, 'load_workbook', side_effect=AssertionError('普通表应走原生解析')):
+            self.assertEqual(m.read_book(path,parser),expected)
+        source['B2'].number_format = '#,##0.00'
+        source['C2'].number_format = '0.00%'
+        source.row_dimensions[3].hidden = True
+        book.save(path)
+        self.assertEqual(m.read_book(path,parser),m.read_book(path))
+        source['B2'].number_format = 'General'
+        source['C2'].number_format = 'General'
+        source['B2'] = 100
+        source.row_dimensions[3].hidden = False
+        book.save(path)
+        with zipfile.ZipFile(path) as z:
+            members = {n:z.read(n) for n in z.namelist()}
+        members['xl/worksheets/sheet1.xml'] = members['xl/worksheets/sheet1.xml'].replace(
+            b'<v>100</v>',b'<v>9007199254740993</v>')
+        with zipfile.ZipFile(path,'w') as z:
+            for n,raw in members.items(): z.writestr(n,raw)
+        actual = m.read_book(path,parser)
+        self.assertEqual(actual,m.read_book(path))
+        self.assertEqual(actual['sheets'][0]['rows'][0]['values'][1], '9007199254740993')
+        source.merge_cells('B2:C2')
+        book.save(path)
+        with self.assertRaisesRegex(ValueError,'合并'):
+            m.read_book(path,parser)
+        book.close()
 
     def test_blank_tabs_do_not_reject_valid_payroll(self):
         self.book.create_sheet('空白二')

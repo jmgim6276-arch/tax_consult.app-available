@@ -2,6 +2,7 @@
 // Original func.cpp SHA256: 392a2d8db994e2be7e308ebb7d4c041a569e39d130267a90d3acfb03662e140e
 // Arithmetic, branches, QString two-decimal comparison and historical descriptions are preserved.
 // Default concession factors remain 0.5, as in the existing application adapter.
+#include "taxsearchgrid.h"
 #include "taxcalculators.h"
 #include <QString>
 #if defined(__GNUC__)
@@ -66,30 +67,15 @@ bool GetGZOptgs(double dgzynssde, double dnzjynssde, double &dgzgs, double &dnzj
         // 合并计税看一下
         dhbgs = GetGZGS(dgzynssde+dnzjynssde);
 
-        bool bhbjs = false;
-
-        QString strhbgs, strddgs;
-        strhbgs.sprintf("%.2f", dhbgs);
-        strddgs.sprintf("%.2f", dgzgs+dnzjgs);
-        if (strhbgs == strddgs)
-        {
-            dyjOptgs = dgzgs + dnzjgs;
-            bhbjs    = true;
+        const double separate = dgzgs + dnzjgs;
+        bool sameCents = dhbgs == separate;
+        if (!sameCents && std::abs(dhbgs-separate) < 0.010001) {
+            // Only a sub-cent near tie needs Qt's historical decimal rounding.
+            QString a, b;
+            sameCents = a.sprintf("%.2f", dhbgs) == b.sprintf("%.2f", separate);
         }
-        else
-        {
-            if (dhbgs < dgzgs+dnzjgs)
-            {
-                dyjOptgs = dhbgs;
-                bhbjs    = true;
-            }
-            else
-            {
-                dyjOptgs = dgzgs + dnzjgs;
-                bhbjs    = false;
-            }
-        }
-
+        dyjOptgs = sameCents ? separate : std::min(dhbgs, separate);
+        const bool bhbjs = sameCents || dhbgs < separate;
         return bhbjs;
     }
 }
@@ -99,7 +85,7 @@ bool GetMingsGZNZJ(double dzsr, double dAllCKX, int nffyf, double &dygz, double 
     if (dzsr <= dAllCKX)
     {
         dygz = dzsr / nffyf;
-        int nygz = dygz;
+        qint64 nygz = dygz;
         if (nygz % 50 != 0) // 往50取整
         {
             nygz += (50-(nygz%50));
@@ -114,7 +100,7 @@ bool GetMingsGZNZJ(double dzsr, double dAllCKX, int nffyf, double &dygz, double 
     else
     {
         double dygzTemp = dAllCKX / nffyf; // 从最低的月工资开始递增，寻求最优的工资和个税组合，这里的月工资起步是能涵盖住每个月的社保和公积金的
-        int nygz = dygzTemp;
+        qint64 nygz = dygzTemp;
         if (nygz % 50 != 0) // 往50取整
         {
             nygz += (50-(nygz%50));
@@ -124,7 +110,7 @@ bool GetMingsGZNZJ(double dzsr, double dAllCKX, int nffyf, double &dygz, double 
             dygzTemp = 50.0;
 
         double dOptygz = 0.0;          // 最优的月工资
-        dMings         = 1000000000.0; // 最少的个税，先设置为1个亿
+        dMings         = std::numeric_limits<double>::infinity();
         bool bhbjs     = false;
 
         if (dygzTemp*nffyf > dzsr)    // 一开始就不可能进入循环
@@ -143,10 +129,9 @@ bool GetMingsGZNZJ(double dzsr, double dAllCKX, int nffyf, double &dygz, double 
             dTotalgzgs     = 0.0;
         }
 
-        while (true)
+        for (double candidate : TaxSearch::salaries(dygzTemp, dzsr/nffyf, -dAllCKX, dzsr, nffyf))
         {
-            if (dygzTemp*nffyf > dzsr)
-                break;
+            dygzTemp = candidate;
 
             double dgzynssde  = dygzTemp*nffyf - dAllCKX; // 工资部分应纳税所得额，这里不会出现负数
             double dnzjynssde = dzsr - dygzTemp*nffyf;    // 年终奖应纳税所得额，这里也不可能为负数
@@ -165,7 +150,6 @@ bool GetMingsGZNZJ(double dzsr, double dAllCKX, int nffyf, double &dygz, double 
                 dTotalgzgs = dgzgs;
             }
 
-            dygzTemp += 50.0; // 月工资每次按50递增
         }
 
         dygz = dOptygz;

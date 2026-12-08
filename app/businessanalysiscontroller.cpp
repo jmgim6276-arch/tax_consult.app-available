@@ -43,7 +43,7 @@ void BusinessAnalysisWorker::Validate(const QString& moduleId,
                                       const AnalysisParameters& parameters)
 {
     if (m_authorization && !m_authorization->Allows(moduleId)) {
-        emit ValidationFinished(moduleId, requestId, false, QStringLiteral("请先在“账号与设备”中登录并开通此模块。")); return;
+        emit ValidationFinished(moduleId, requestId, false, QStringLiteral("请先在“我的”中登录并开通此模块。")); return;
     }
     const AnalysisValidationResult result = m_adapter->Validate(
         moduleId,

@@ -29,7 +29,7 @@ GRANT = {"account_id":SENSITIVE[4],"username":SENSITIVE[0],"device_limit":2,"dev
          "entitlement":{"starts_at":None,"expires_at":None,"modules":["smart-tax"]}}
 CASES = {
     "success":("已登录",True,[200,200]), "wrong":("手机号或密码不正确",False,[401]),
-    "denied":("登记两台设备",False,[403]), "limit":("等待 2 秒",False,[429]),
+    "denied":("已达设备上限",False,[403]), "limit":("等待 2 秒",False,[429]),
     "bad_gateway":("暂时繁忙",False,[502]), "unavailable":("暂时繁忙",False,[503]),
     "drop_post":("账号服务",False,[0]), "timeout_post":("超时",False,[0]),
     "timeout_body":("超时",False,[200]), "untrusted":("安全连接",False,[]),

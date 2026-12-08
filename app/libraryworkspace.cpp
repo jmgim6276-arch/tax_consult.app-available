@@ -22,6 +22,9 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPixmap>
+#include <QPixmapCache>
+#include <QDateTime>
+#include <cmath>
 #include <QPushButton>
 #include <QScrollBar>
 #include <QScrollArea>
@@ -62,12 +65,18 @@ QList<LibraryEntry> DownloadListing(const LibraryCatalog& catalog, const QString
 
 QPixmap ContractPicture(const LibraryCatalog& catalog, const LibraryEntry& entry)
 {
-    const QString original = catalog.FilePath(entry.preview);
+    QString source = catalog.FilePath(entry.preview);
+    if (source.isEmpty() && entry.group == QStringLiteral("资料其他"))
+        source = catalog.FilePath("first-pages/" + entry.id + ".png");
+    if (source.isEmpty()) return QPixmap();
+    const QFileInfo info(source);
+    const QString key = "scm-contract|" + source + "|" + QString::number(info.size())
+            + "|" + QString::number(info.lastModified().toMSecsSinceEpoch());
     QPixmap picture;
-    if (!original.isEmpty()) picture.load(original);
-    if (picture.isNull() && entry.group == QStringLiteral("资料其他")) {
-        const QString page = catalog.FilePath("first-pages/" + entry.id + ".png");
-        if (!page.isEmpty()) picture.load(page);
+    if (!QPixmapCache::find(key, &picture)) {
+        QImageReader reader(source);
+        picture = QPixmap::fromImage(reader.read());
+        if (!picture.isNull()) QPixmapCache::insert(key, picture);
     }
     return picture;
 }
@@ -98,96 +107,140 @@ protected:
     }
 };
 
-#if defined(Q_OS_WIN)
-#define LIBRARY_PDF_CALL __stdcall
-#else
-#define LIBRARY_PDF_CALL
-#endif
 
-QImage RenderPdfPage(const QString& path, int pageIndex, int targetWidth, int* pageCount, QString* error)
+
+}  // namespace
+
+class LibraryPdfReader
 {
-    QString dll = QString::fromLocal8Bit(qgetenv("SYY_PDFIUM_DLL_PATH"));
-    if (dll.isEmpty()) dll = QDir(QCoreApplication::applicationDirPath()).filePath("pdfium.dll");
-    if (!QFileInfo(dll).isFile())
-        dll = QDir(LibraryCatalog::DefaultDirectory()).filePath("../pdfium.dll");
-    QLibrary library(dll);
-    if (!library.load()) {
-        if (error) *error = QStringLiteral("内嵌阅读组件不可用，可点击“阅读原文”用系统程序打开。");
-        return QImage();
+public:
+    ~LibraryPdfReader()
+    {
+        if (document) closeDocument(document);
+        if (initialized) destroy();
     }
-    typedef void (LIBRARY_PDF_CALL *VoidFunction)();
-    typedef void* (LIBRARY_PDF_CALL *LoadDocument)(const void*, int, const char*);
-    typedef int (LIBRARY_PDF_CALL *GetCount)(void*);
-    typedef void* (LIBRARY_PDF_CALL *LoadPage)(void*, int);
-    typedef double (LIBRARY_PDF_CALL *GetDimension)(void*);
-    typedef void* (LIBRARY_PDF_CALL *CreateBitmap)(int, int, int);
-    typedef int (LIBRARY_PDF_CALL *FillBitmap)(void*, int, int, int, int, unsigned long);
-    typedef void (LIBRARY_PDF_CALL *RenderBitmap)(void*, void*, int, int, int, int, int, int);
-    typedef void* (LIBRARY_PDF_CALL *GetBuffer)(void*);
-    typedef int (LIBRARY_PDF_CALL *GetStride)(void*);
-    typedef void (LIBRARY_PDF_CALL *CloseHandle)(void*);
-    const VoidFunction init = reinterpret_cast<VoidFunction>(library.resolve("FPDF_InitLibrary"));
-    const VoidFunction destroy = reinterpret_cast<VoidFunction>(library.resolve("FPDF_DestroyLibrary"));
-    const LoadDocument load = reinterpret_cast<LoadDocument>(library.resolve("FPDF_LoadMemDocument"));
-    const GetCount count = reinterpret_cast<GetCount>(library.resolve("FPDF_GetPageCount"));
-    const LoadPage loadPage = reinterpret_cast<LoadPage>(library.resolve("FPDF_LoadPage"));
-    const GetDimension pageWidth = reinterpret_cast<GetDimension>(library.resolve("FPDF_GetPageWidth"));
-    const GetDimension pageHeight = reinterpret_cast<GetDimension>(library.resolve("FPDF_GetPageHeight"));
-    const CreateBitmap create = reinterpret_cast<CreateBitmap>(library.resolve("FPDFBitmap_Create"));
-    const FillBitmap fill = reinterpret_cast<FillBitmap>(library.resolve("FPDFBitmap_FillRect"));
-    const RenderBitmap render = reinterpret_cast<RenderBitmap>(library.resolve("FPDF_RenderPageBitmap"));
-    const GetBuffer buffer = reinterpret_cast<GetBuffer>(library.resolve("FPDFBitmap_GetBuffer"));
-    const GetStride stride = reinterpret_cast<GetStride>(library.resolve("FPDFBitmap_GetStride"));
-    const CloseHandle closePage = reinterpret_cast<CloseHandle>(library.resolve("FPDF_ClosePage"));
-    const CloseHandle closeDocument = reinterpret_cast<CloseHandle>(library.resolve("FPDF_CloseDocument"));
-    const CloseHandle closeBitmap = reinterpret_cast<CloseHandle>(library.resolve("FPDFBitmap_Destroy"));
-    if (!init || !destroy || !load || !count || !loadPage || !pageWidth || !pageHeight ||
-        !create || !fill || !render || !buffer || !stride || !closePage || !closeDocument || !closeBitmap) {
-        if (error) *error = QStringLiteral("内嵌阅读组件版本不匹配，可用系统程序打开原文。");
-        return QImage();
-    }
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly) || file.size() > 16 * 1024 * 1024) {
-        if (error) *error = QStringLiteral("无法读取此原文，可用系统程序打开。");
-        return QImage();
-    }
-    const QByteArray bytes = file.readAll();
-    init();
-    void* document = load(bytes.constData(), bytes.size(), nullptr);
-    if (!document) {
-        destroy();
-        if (error) *error = QStringLiteral("原文无法在页面内显示，可用系统程序打开。");
-        return QImage();
-    }
-    const int total = count(document);
-    if (pageCount) *pageCount = total;
-    void* page = pageIndex >= 0 && pageIndex < total ? loadPage(document, pageIndex) : nullptr;
-    QImage result;
-    if (page) {
-        const double pointsWide = pageWidth(page), pointsHigh = pageHeight(page);
-        if (pointsWide > 0 && pointsHigh > 0) {
-            const int width = qBound(200, targetWidth, 1200);
-            const int height = qRound(width * pointsHigh / pointsWide);
-            if (height > 0 && height <= 2400) {
-                void* bitmap = create(width, height, 0);
-                if (bitmap) {
-                    fill(bitmap, 0, 0, width, height, 0xFFFFFFFFUL);
-                    render(bitmap, page, 0, 0, width, height, 0, 1);
-                    if (buffer(bitmap) && stride(bitmap) >= width * 4)
-                        result = QImage(static_cast<const uchar*>(buffer(bitmap)), width, height,
-                                        stride(bitmap), QImage::Format_RGB32).copy();
-                    closeBitmap(bitmap);
+
+    QImage render(const QString& path, int pageIndex, int targetWidth, int* pageCount, QString* error)
+    {
+        if (!initialize(error)) return QImage();
+        const QFileInfo info(path);
+        if (!info.isFile() || info.size() <= 0 || info.size() > 16 * 1024 * 1024) {
+            if (error) *error = QStringLiteral("无法读取此原文，可用系统程序打开。");
+            return QImage();
+        }
+        if (!document || path != currentPath || info.size() != bytes.size() || stamp != info.lastModified()) {
+            if (document) closeDocument(document);
+            document = nullptr;
+            bytes.clear();
+            QFile file(path);
+            if (file.open(QIODevice::ReadOnly)) bytes = file.read(info.size() + 1);
+            if (bytes.size() == info.size()) document = load(bytes.constData(), bytes.size(), nullptr);
+            if (!document) {
+                if (error) *error = QStringLiteral("原文无法在页面内显示，可用系统程序打开。");
+                return QImage();
+            }
+            currentPath = path;
+            stamp = info.lastModified();
+        }
+        const int total = count(document);
+        if (pageCount) *pageCount = total;
+        void* page = pageIndex >= 0 && pageIndex < total ? loadPage(document, pageIndex) : nullptr;
+        QImage result;
+        if (page) {
+            const double pointsWide = pageWidth(page), pointsHigh = pageHeight(page);
+            if (pointsWide > 0 && pointsHigh > 0) {
+                const int width = qBound(200, targetWidth, 1200);
+                const double scaledHeight = width * pointsHigh / pointsWide;
+                const int height = std::isfinite(scaledHeight) && scaledHeight <= 2400 ? qRound(scaledHeight) : 0;
+                if (height > 0 && height <= 2400) {
+                    void* bitmap = create(width, height, 0);
+                    if (bitmap) {
+                        fill(bitmap, 0, 0, width, height, 0xFFFFFFFFUL);
+                        renderPage(bitmap, page, 0, 0, width, height, 0, 1);
+                        if (buffer(bitmap) && stride(bitmap) >= width * 4)
+                            result = QImage(static_cast<const uchar*>(buffer(bitmap)), width, height,
+                                            stride(bitmap), QImage::Format_RGB32).copy();
+                        closeBitmap(bitmap);
+                    }
                 }
             }
+            closePage(page);
         }
-        closePage(page);
+        if (result.isNull() && error) *error = QStringLiteral("原文此页无法显示，可用系统程序打开。");
+        return result;
     }
-    closeDocument(document);
-    destroy();
-    if (result.isNull() && error) *error = QStringLiteral("原文此页无法显示，可用系统程序打开。");
-    return result;
-}
-}
+
+private:
+    typedef void (*VoidFunction)();
+    typedef void* (*LoadDocument)(const void*, int, const char*);
+    typedef int (*GetCount)(void*);
+    typedef void* (*LoadPage)(void*, int);
+    typedef double (*GetDimension)(void*);
+    typedef void* (*CreateBitmap)(int, int, int);
+    typedef void (*FillBitmap)(void*, int, int, int, int, unsigned long);
+    typedef void (*RenderBitmap)(void*, void*, int, int, int, int, int, int);
+    typedef void* (*GetBuffer)(void*);
+    typedef int (*GetStride)(void*);
+    typedef void (*CloseHandle)(void*);
+    VoidFunction init = nullptr;
+    VoidFunction destroy = nullptr;
+    LoadDocument load = nullptr;
+    GetCount count = nullptr;
+    LoadPage loadPage = nullptr;
+    GetDimension pageWidth = nullptr;
+    GetDimension pageHeight = nullptr;
+    CreateBitmap create = nullptr;
+    FillBitmap fill = nullptr;
+    RenderBitmap renderPage = nullptr;
+    GetBuffer buffer = nullptr;
+    GetStride stride = nullptr;
+    CloseHandle closePage = nullptr;
+    CloseHandle closeDocument = nullptr;
+    CloseHandle closeBitmap = nullptr;
+    QLibrary library;
+    QByteArray bytes;
+    QString currentPath;
+    QDateTime stamp;
+    void* document = nullptr;
+    bool initialized = false;
+
+    bool initialize(QString* error)
+    {
+        if (initialized) return true;
+        QString dll = QString::fromLocal8Bit(qgetenv("SYY_PDFIUM_DLL_PATH"));
+        if (dll.isEmpty()) dll = QDir(QCoreApplication::applicationDirPath()).filePath("pdfium.dll");
+        if (!QFileInfo(dll).isFile()) dll = QDir(LibraryCatalog::DefaultDirectory()).filePath("../pdfium.dll");
+        library.setFileName(dll);
+        if (!library.load()) {
+            if (error) *error = QStringLiteral("内嵌阅读组件不可用，可点击“阅读原文”用系统程序打开。");
+            return false;
+        }
+        init = reinterpret_cast<VoidFunction>(library.resolve("FPDF_InitLibrary"));
+        destroy = reinterpret_cast<VoidFunction>(library.resolve("FPDF_DestroyLibrary"));
+        load = reinterpret_cast<LoadDocument>(library.resolve("FPDF_LoadMemDocument"));
+        count = reinterpret_cast<GetCount>(library.resolve("FPDF_GetPageCount"));
+        loadPage = reinterpret_cast<LoadPage>(library.resolve("FPDF_LoadPage"));
+        pageWidth = reinterpret_cast<GetDimension>(library.resolve("FPDF_GetPageWidth"));
+        pageHeight = reinterpret_cast<GetDimension>(library.resolve("FPDF_GetPageHeight"));
+        create = reinterpret_cast<CreateBitmap>(library.resolve("FPDFBitmap_Create"));
+        fill = reinterpret_cast<FillBitmap>(library.resolve("FPDFBitmap_FillRect"));
+        renderPage = reinterpret_cast<RenderBitmap>(library.resolve("FPDF_RenderPageBitmap"));
+        buffer = reinterpret_cast<GetBuffer>(library.resolve("FPDFBitmap_GetBuffer"));
+        stride = reinterpret_cast<GetStride>(library.resolve("FPDFBitmap_GetStride"));
+        closePage = reinterpret_cast<CloseHandle>(library.resolve("FPDF_ClosePage"));
+        closeDocument = reinterpret_cast<CloseHandle>(library.resolve("FPDF_CloseDocument"));
+        closeBitmap = reinterpret_cast<CloseHandle>(library.resolve("FPDFBitmap_Destroy"));
+        if (!init || !destroy || !load || !count || !loadPage || !pageWidth || !pageHeight ||
+            !create || !fill || !renderPage || !buffer || !stride || !closePage || !closeDocument || !closeBitmap) {
+            library.unload();
+            if (error) *error = QStringLiteral("内嵌阅读组件版本不匹配，可用系统程序打开原文。");
+            return false;
+        }
+        init();
+        initialized = true;
+        return true;
+    }
+};
 
 LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, bool deferListing)
     : QWidget(parent), m_collection(collection), m_listingPending(deferListing)
@@ -376,7 +429,14 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
     split->setStretchFactor(0, 0); split->setStretchFactor(1, 1); root->addWidget(split, 1);
 
     m_categories->setCurrentItem(allItem);
-    connect(m_search, &QLineEdit::textChanged, this, &LibraryWorkspace::Filter);
+    auto* debounce = new QTimer(this);
+    debounce->setSingleShot(true);
+    debounce->setInterval(150);
+    connect(debounce, &QTimer::timeout, this, &LibraryWorkspace::Filter);
+    connect(m_search, &QLineEdit::textEdited, this, [debounce]() { debounce->start(); });
+    connect(m_search, &QLineEdit::textChanged, this, [this, debounce]() {
+        if (!debounce->isActive()) Filter();
+    });
     connect(m_categories, &QTreeWidget::currentItemChanged, this, &LibraryWorkspace::Filter);
     connect(m_files, &QTreeWidget::currentItemChanged, this, &LibraryWorkspace::SelectEntry);
     connect(m_files, &QTreeWidget::itemActivated, this, &LibraryWorkspace::OpenEntry);
@@ -586,7 +646,13 @@ void LibraryWorkspace::RenderSelectedPdf()
     const int targetWidth = qMax(480, m_pdfScroll->viewport()->width() - 16);
     if (m_pdfRenderedPage != m_pdfPageIndex || m_pdfRenderedWidth != targetWidth) {
         QString error;
-        const QImage page = RenderPdfPage(m_pdfPath, m_pdfPageIndex, targetWidth, &m_pdfPageCount, &error);
+        // Release PDFium while the application and its dynamic loader are still alive.
+        static std::weak_ptr<LibraryPdfReader> sharedReader;
+        if (!m_pdfReader) {
+            m_pdfReader = sharedReader.lock();
+            if (!m_pdfReader) { m_pdfReader = std::make_shared<LibraryPdfReader>(); sharedReader = m_pdfReader; }
+        }
+        const QImage page = m_pdfReader->render(m_pdfPath, m_pdfPageIndex, targetWidth, &m_pdfPageCount, &error);
         m_pdfPage->setPixmap(QPixmap());
         if (page.isNull()) {
             m_pdfPage->setText(error);

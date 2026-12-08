@@ -1,5 +1,7 @@
 """Isolated local invoice recognition and export. No network or account data."""
 import copy,hashlib,json,os,subprocess,sys
+from contextlib import contextmanager
+from threading import Timer
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from invoicebatch_model import parse_document,validate_records
@@ -26,6 +28,48 @@ def checked_inputs(request):
         if fingerprint(path)!=item['sha256']:raise ValueError('来源文件已变化，请重新检查')
     return files
 
+@contextmanager
+def pdf_reader(request):
+    flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+    if not request.get('batchParser'):
+        def parse_single(call):
+            result = subprocess.run([request['parser']], input=json.dumps(call).encode(),
+                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                    timeout=45, creationflags=flags)
+            return json.loads(result.stdout)
+        yield parse_single
+        return
+
+    with subprocess.Popen([request['batchParser'], '--invoice-text-batch'], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=flags) as worker:
+        def parse(call):
+            watchdog = Timer(45, worker.kill)
+            watchdog.start()
+            try:
+                worker.stdin.write(json.dumps(call, ensure_ascii=False).encode('utf8') + b'\n')
+                worker.stdin.flush()
+                limit = 32 * 1024 * 1024
+                line = worker.stdout.readline(limit + 2)
+                if not line.endswith(b'\n') or len(line.rstrip(b'\r\n')) > limit:
+                    raise ValueError('票据解析未完成，请重新尝试')
+                reply = json.loads(line)
+                if reply.get('requestId') != call['requestId']:
+                    raise ValueError('票据解析未完成，请重新尝试')
+                return reply
+            finally:
+                watchdog.cancel()
+                watchdog.join()
+        try:
+            yield parse
+        finally:
+            worker.stdin.close()
+            try:
+                worker.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                worker.kill()
+                worker.wait()
+
+
 def run(request):
     if request.get('schemaVersion')!=1 or not request.get('requestId'):raise ValueError('票据请求格式无效')
     inputs=checked_inputs(request); operation=request.get('operation')
@@ -40,20 +84,20 @@ def run(request):
         checked_inputs(request);return result
     if operation=='recognize':
         records=[];pages=0
-        for n,entry in enumerate(inputs):
-            progress(request,n,len(inputs))
-            call=dict(schemaVersion=1,requestId=request['requestId'],path=entry['path'])
-            result=subprocess.run([request['parser']],input=json.dumps(call,ensure_ascii=False).encode('utf8'),capture_output=True,timeout=45,creationflags=0x08000000 if os.name=='nt' else 0)
-            data=json.loads(result.stdout)
-            if result.returncode or data.get('status')!='ok':
-                record=dict(kind='digital',fields={},items=[],notes=[data.get('error',{}).get('message','无法识别票据')],requiresSplit=False,reviewed=False,rawText='',evidence={})
-            else:
-                document=data['document'];pages+=len(document['pages'])
-                if pages>200:raise ValueError('超过200页上限')
-                record=parse_document(document)
-            record.update(path=entry['path'],sha256=entry['sha256'],sourceIndex=entry.get('sourceIndex',n),included=True)
-            record['originalFields']=copy.deepcopy(record['fields']);record['originalItems']=copy.deepcopy(record['items'])
-            records.append(record)
+        with pdf_reader(request) as parse:
+            for n,entry in enumerate(inputs):
+                progress(request,n,len(inputs))
+                call=dict(schemaVersion=1,requestId=request['requestId'],path=entry['path'])
+                data=parse(call)
+                if data.get('status')!='ok':
+                    record=dict(kind='digital',fields={},items=[],notes=[data.get('error',{}).get('message','无法识别票据')],requiresSplit=False,reviewed=False,rawText='',evidence={})
+                else:
+                    document=data['document'];pages+=len(document['pages'])
+                    if pages>200:raise ValueError('超过200页上限')
+                    record=parse_document(document)
+                record.update(path=entry['path'],sha256=entry['sha256'],sourceIndex=entry.get('sourceIndex',n),included=True)
+                record['originalFields']=copy.deepcopy(record['fields']);record['originalItems']=copy.deepcopy(record['items'])
+                records.append(record)
         progress(request,len(inputs),len(inputs));checked_inputs(request)
         return dict(records=validate_records(records))
     records=request.get('records',[])
