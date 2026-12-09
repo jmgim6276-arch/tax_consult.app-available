@@ -75,10 +75,17 @@ public:
     Image(bool support, QWidget* parent) : QWidget(parent), m_support(support) {
         setObjectName(support ? "accountSupportImage" : "accountLogo");
         setAccessibleName(support ? QStringLiteral("售后联系二维码") : QStringLiteral("软件标识"));
+        setFixedSize(support ? QSize(207,207) : QSize(86,80));
+        Reload();
+    }
+    void Reload() {
+        const bool support=m_support;
+        m_image=QImage(); m_source=QRect();
         const QString contentKey=support?"support-qr":"support-logo";
         const bool managed=ContentCatalog::Managed(contentKey);
         if(managed) {
-            QImage image(ContentCatalog::Path(contentKey));
+            const QString path=ContentCatalog::Path(contentKey);
+            const QImage image=path.isEmpty() ? QImage() : QImage(path);
             if(!image.isNull()) {
                 m_image=image;m_source=image.rect();
                 const auto crop=ContentCatalog::Current().entries.value(contentKey).value("catalog").toObject().value("cropRect").toArray();
@@ -100,7 +107,7 @@ public:
             m_image.load(ExternalHelpAssets::path(":/original-help/kxczlogin.gif"));
             m_source = m_image.rect();
         }
-        setFixedSize(support ? QSize(207,207) : QSize(86,80));
+        update();
     }
 protected:
     void paintEvent(QPaintEvent*) override {

@@ -40,8 +40,6 @@ AccountClient::AccountClient(const QUrl& origin, const QString& directory, bool 
 {
     QDir().mkpath(directory);
     m_diagnosticPath = QDir(directory).filePath("account-requests.jsonl");
-    m_verificationRetry.setSingleShot(true);
-    connect(&m_verificationRetry, &QTimer::timeout, this, &AccountClient::RetryVerification);
     m_clock.start();
     m_lock.setStaleLockTime(0);
     m_message = QStringLiteral("已有账号请登录，首次使用请先注册。");
@@ -155,7 +153,6 @@ void AccountClient::Fail(const QString& code, bool clearSession, const QString& 
     InvalidatePayrollContext();
     if (!m_localWork) m_authorization->Deny();
     if (clearSession) {
-        m_verificationRetry.stop();
         m_verificationPending = false;
         if (!m_localWork && !m_runUsername.isEmpty()) m_loggedOut = true;
         m_access.clear(); m_support.clear();
@@ -293,7 +290,6 @@ void AccountClient::ApplyRetryAfter(int seconds)
 void AccountClient::StartVerification()
 {
     m_verificationPending = true;
-    m_autoRetryAvailable = true;
     RetryVerification();
 }
 
@@ -318,7 +314,7 @@ void AccountClient::RecordRequest(const QString& action, const AccountReply& rep
     if (!file.open(QIODevice::Append)) return;
     const QJsonObject record{{"utc", QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)},
         {"operation", action}, {"request_id", reply.requestId}, {"stage", reply.stage},
-        {"http", reply.status}, {"win32", qint64(reply.systemError)}, {"elapsed_ms", m_requestClock.elapsed()}};
+        {"http", reply.status}, {"win32", qint64(reply.systemError)}, {"elapsed_ms", reply.elapsedMs >= 0 ? reply.elapsedMs : m_requestClock.elapsed()}};
     file.write(QJsonDocument(record).toJson(QJsonDocument::Compact) + '\n');
 }
 
@@ -382,6 +378,7 @@ void AccountClient::SubmitFeedback(const QString& submissionId, const QString& c
 
 void AccountClient::Finished(const QString& action)
 {
+    for (const auto& attempt:m_transport->retryDiagnostics) RecordRequest(action,attempt);
     const AccountReply reply = m_transport->reply;
     m_transport->deleteLater(); m_transport = nullptr;
     RecordRequest(action, reply);
@@ -437,13 +434,6 @@ void AccountClient::Finished(const QString& action)
                             || cause == "name_resolution" || cause == "incomplete_response";
         const bool retryVerification = action == "me" && (transient || cause == "tls_error" || cause == "proxy_error" || cause == "rate_limited")
                                 && m_clock.elapsed() < m_accessDeadline;
-        if (retryVerification && transient && m_autoRetryAvailable && m_requestClock.elapsed() < 2500) {
-            m_autoRetryAvailable = false;
-            m_verificationRetry.start(650);
-            m_message = QStringLiteral("登录后的权限核验暂未完成，正在重新验证…");
-            emit Changed(); return;
-        }
-        m_autoRetryAvailable = false;
         QString detail;
         if (retryVerification) detail = QStringLiteral("登录后的权限核验尚未完成，可点击“重试验证”。");
         else if (action == "refresh" && cause != "invalid_session") detail = QStringLiteral("本次续期凭证已使用，请重新登录。");
