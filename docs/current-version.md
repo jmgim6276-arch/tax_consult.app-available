@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 1211 登录首屏与网络开发检查点
+
+[协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。基线为 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba`，检查点为 `checkpoint/20261209-p14-startup`。第一个可交互页面为登录框。公开客服资料在后台读取，公开缓存按设备共享，业务资料按账号和权限选择。进入工作区时先显示“我的”，五个业务导航和报告中心按首次授权点击创建，后续切换保留原页面。
+
+Windows 独立用户、原生桌面、相同输入三次实测，给公开清单增加 2 秒延迟时，从 Qt 初始化到手机号框可接收输入的中位耗时由 2454 毫秒降到 517 毫秒。断网为 2542 → 591 毫秒，正常本地网络为 572 → 487 毫秒。比较驱动使用实际业务源码和构建对象；两版分别编译。回归覆盖多窗公开资料去重读取、撤回、旧缓存离线继承、权限撤销、HTTP/1.1 连接复用、gzip 与只读重试。HTTPS 的 HTTP/2 协商留给受信的隔离联调。正式安装包由协调集成后验证。
+
 ## 2.0.0.1210 离线集成候选
 
 [协调任务 #172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。起点为 1209 运行源码 `955b38f31377a9cac985fd675fed83cdf4c43935`。桌面合入 [资料与地区数据 #276](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/276)、[辅助程序 #277](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/277)、[启动器 #278](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/278)、[离线打包工具 #279](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/279) 供隔离验收。分发配套为 [服务端 #173](https://github.com/jmgim6276-arch/caishui-suiyue/pull/173)。

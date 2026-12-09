@@ -11,6 +11,7 @@
 #ifdef Q_OS_WIN
 #include <windows.h>
 #include <winhttp.h>
+#include "winhttpconnections.h"
 #endif
 
 // Anonymous, bounded HTTPS read. No accounts, device identifiers or financial
@@ -36,18 +37,17 @@ public:
 protected:
     void run() override {
 #ifdef Q_OS_WIN
-        struct Internet { HINTERNET value; explicit Internet(HINTERNET v):value(v){} ~Internet(){if(value)WinHttpCloseHandle(value);} };
-        Internet session(WinHttpOpen(m_bridge ? L"CaishuiBridge/1209" : L"CaishuiReleaseCheck/1",4,WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,0));
-        if(!session.value || !WinHttpSetTimeouts(session.value,10000,10000,10000,m_output.isEmpty()?10000:60000))return;
-        Internet connection(WinHttpConnect(session.value,reinterpret_cast<LPCWSTR>(m_feed.host().utf16()),443,0));
-        if(!connection.value || isInterruptionRequested())return;
+        const auto connection=HttpConnections::acquire(m_feed,m_bridge ? L"CaishuiBridge/1209" : L"CaishuiReleaseCheck/1");
+        if(!connection || isInterruptionRequested())return;
         QString path=m_feed.path(QUrl::FullyEncoded);
         if(m_bridge && m_feed.hasQuery())path += "?" + m_feed.query(QUrl::FullyEncoded);
-        HINTERNET request=WinHttpOpenRequest(connection.value,L"GET",reinterpret_cast<LPCWSTR>(path.utf16()),
+        HINTERNET request=WinHttpOpenRequest(connection->connection,L"GET",reinterpret_cast<LPCWSTR>(path.utf16()),
             nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,WINHTTP_FLAG_SECURE);
         if(!request)return;
         {QMutexLocker lock(&m_mutex);if(isInterruptionRequested()){WinHttpCloseHandle(request);return;}m_request=request;}
         struct RequestScope {ManualUpdateFetch* owner;~RequestScope(){QMutexLocker lock(&owner->m_mutex);if(owner->m_request){WinHttpCloseHandle(owner->m_request);owner->m_request=nullptr;}}} scope{this};
+        if(!WinHttpSetTimeouts(request,10000,10000,10000,m_output.isEmpty()?10000:60000))return;
+        if(m_output.isEmpty())HttpConnections::acceptGzip(request);
         DWORD redirect=WINHTTP_OPTION_REDIRECT_POLICY_NEVER,disable=WINHTTP_DISABLE_COOKIES,logon=WINHTTP_AUTOLOGON_SECURITY_LEVEL_HIGH;
         if(!WinHttpSetOption(request,WINHTTP_OPTION_REDIRECT_POLICY,&redirect,sizeof(redirect))||
            !WinHttpSetOption(request,WINHTTP_OPTION_DISABLE_FEATURE,&disable,sizeof(disable))||

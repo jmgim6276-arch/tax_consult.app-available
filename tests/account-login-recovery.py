@@ -35,10 +35,10 @@ CASES = {
     "timeout_body":("超时",False,[200]), "untrusted":("安全连接",False,[]),
     "unauthorized_get":("登录已失效",False,[200,401]), "session_denied":("未获准",False,[200,403]),
     "proxy":("网络代理",False,[407]), "malformed":("无法识别",False,[200]),
-    "recover_auto":("已登录",True,[200,503,200]), "recover":("重试验证",True,[200,503,502,200]),
+    "recover_auto":("已登录",True,[200,503,200]), "recover":("重试验证",True,[200,503,502,502,200]),
     "get_429":("重试验证",True,[200,429,200]), "refresh_drop":("续期凭证已使用",False,[200,200,0]),
-    "recover_refresh":("重试验证",True,[200,200,200,503,503,200]),
-    "slow_session":("重试验证",False,[200,0]), "session_body_cut":("重试验证",False,[200,200,200])}
+    "recover_refresh":("重试验证",True,[200,200,200,503,503,503,200]),
+    "slow_session":("重试验证",False,[200,0,0,0]), "session_body_cut":("重试验证",False,[200,200,200,200])}
 
 class Server(ThreadingHTTPServer):
     daemon_threads=True
@@ -99,8 +99,8 @@ def trial(case,root,exe,tls):
             elif case=="unauthorized_get" and op=="session": status,body=401,{"code":"session_invalid"}
             elif case=="session_denied" and op=="session": status,body=403,{}
             elif case=="recover_auto" and op=="session" and index==0: status,body=503,b"busy"
-            elif case=="recover" and op=="session" and index<2: status,body=(503 if index==0 else 502),b"busy"
-            elif case=="recover_refresh" and op=="session" and 1<=index<=2: status,body=503,b"busy"
+            elif case=="recover" and op=="session" and index<3: status,body=(503 if index==0 else 502),b"busy"
+            elif case=="recover_refresh" and op=="session" and 1<=index<=3: status,body=503,b"busy"
             raw=body if isinstance(body,bytes) else json.dumps(body).encode()
             event["status"]=status
             self.send_response(status)
@@ -127,6 +127,10 @@ def trial(case,root,exe,tls):
         message,work,expected=CASES[case]
         checks={"classified":message in row["message"],"work":row["work"]==work,
                 "requests":[e["status"] for e in events]==expected}
+        if case=="slow_session":
+            # The shared 15s deadline may permit fewer than two retries on a slow OS/network.
+            ops=[e["op"] for e in events]
+            checks["requests"]=ops[0:1]==["login"] and 1<=len(ops[1:])<=3 and all(op=="session" for op in ops[1:])
         if case in ("recover","get_429","session_denied"):
             checks["closedUntilVerified"]=not row["beforeManualWork"]
         if case in ("recover","get_429","recover_refresh"):
