@@ -194,6 +194,48 @@ FinancialWorkbook MetadataVariant(const FinancialWorkbook& source, const QString
     return result;
 }
 
+// A PDF may include a horizontal four-quarter appendix beside an ordinary income statement.
+FinancialWorksheet QuarterComparisonFixture(bool fourQuarters)
+{
+    FinancialWorksheet sheet("利润表-PDF-3", 10, 7);
+    const auto put = [&](int row, int col, const QString& text) {
+        FinancialCell cell; cell.type = FinancialCellText; cell.text = text; sheet.SetCell(row,col,cell);
+    };
+    put(0, 0, "利润表");
+    for (int q = 0; q < (fourQuarters ? 4 : 3); ++q)
+        put(3, q + 1, QStringLiteral("第") + QStringLiteral("一二三四").mid(q,1) + QStringLiteral("季度"));
+    put(3, 5, "本年累计");
+    put(5, 0, "营业收入");
+    put(6, 0, "营业成本");
+    put(8, 0, "净利润");
+    return sheet;
+}
+
+bool TestQuarterComparison(const QString& path, BusinessWorkbookReader& reader)
+{
+    QString error;
+    FinancialWorkbook primary;
+    if (!reader.Read(path, primary, error) || primary.SheetCount() != 2) return false;
+    for (const QString& mode : QStringList{"after", "before", "only", "partial", "broken", "duplicate"}) {
+        MemoryReader memory;
+        memory.data.AddSheet(*primary.SheetAt(0));
+        const auto comparison = QuarterComparisonFixture(mode != "partial");
+        if (mode == "before") memory.data.AddSheet(comparison);
+        if (mode != "only") memory.data.AddSheet(*primary.SheetAt(1));
+        if (mode == "broken") memory.data.AddSheet(QuarterComparisonFixture(false));
+        if (mode == "duplicate") memory.data.AddSheet(*primary.SheetAt(1));
+        if (mode != "before") memory.data.AddSheet(comparison);
+        std::vector<QString> paths{path};
+        std::vector<CWBB> reports;
+        bool ok = ParseCWTJ::ParseSelectFiles(paths, reports, error, memory);
+        bool expected = mode == "before" || mode == "after";
+        if (ok != expected || (!ok && !reports.empty())) return false;
+        if (ok && (reports.size() != 1 || reports[0].lrb.djlr_bq != -100
+                   || reports[0].lrb.dglfy_bq != 90)) return false;
+    }
+    return true;
+}
+
 int main(int argc, char** argv)
 {
     QCoreApplication app(argc, argv);
@@ -211,6 +253,11 @@ int main(int argc, char** argv)
     QTemporaryDir dir;
     qputenv("SYY_PDF_PARSER_PATH", app.applicationFilePath().toLocal8Bit());
     BusinessWorkbookReader reader;
+    if (argc < 3 || QString::fromLocal8Bit(argv[2]) == "quarter-matrix") {
+        const QString matrixPath = dir.filePath("quarter-matrix.pdf");
+        QFile marker(matrixPath); marker.open(QIODevice::WriteOnly); marker.close();
+        if (!TestQuarterComparison(matrixPath, reader)) { QTextStream(stderr) << "FAIL quarter-matrix" << endl; return 16; }
+    }
     for (const QString mode : {QString("quarter"), QString("annual-reverse"), QString("missing"),
             QString("split-amounts"), QString("vertical"), QString("composite-alias"), QString("alias-only"), QString("composite-alias-negative"), QString("composite-alias-zero"), QString("composite-alias-similar"), QString("composite-alias-numeric-heading"),
             QString("invalid-date"), QString("missing-date"), QString("conflict-date"), QString("broken")})
