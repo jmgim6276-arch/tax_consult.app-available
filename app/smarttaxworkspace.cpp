@@ -1402,7 +1402,8 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     ApplyPageStyle(m_scenario, category==0 ? QStringLiteral(
         "QTabBar#smartTaxScenario{font-size:14px;}"
         "QTabBar#smartTaxScenario::tab{min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
-        "QTabBar#smartTaxScenario::tab:selected{background:%1;color:%2;border-bottom:%3;}")
+        "QTabBar#smartTaxScenario::tab:selected{background:%1;color:%2;border-bottom:%3;}"
+        "QTabBar#smartTaxScenario::tab:selected:focus{padding:0 5px;border:2px solid #4C8DD9;}")
         .arg(extraTab?QStringLiteral("#EDF4FB"):QStringLiteral("#1768B3"),
              extraTab?QStringLiteral("#164B82"):QStringLiteral("#FFFFFF"),
              extraTab?QStringLiteral("1px solid #C7D9EE"):QStringLiteral("2px solid #8EC9FF")) : QString());

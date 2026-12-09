@@ -4,6 +4,8 @@
 
 从 1210 运行源码 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba` 开始。启动器固定为 `558342977e8db06a01cd421babc1f30ffb23f4f5f9f8988c0efff3db5708d55b`。智能算税按需创建并复用工资及个税面板，常用静态样式集中在 styles.qss。合同编辑器最多保留两个隐藏窗口，移出缓存时只保留本次运行的填写字段，模板哈希改变时丢弃旧草稿。缩略图使用按解码体积计量的 8 MiB 缓存。开发、实测、构建及签发进度见[协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。
 
+年薪筹划页的紧凑选项卡在选中并获得焦点时保留文字空间。在 1248 和 1360 两档窗宽下，实测覆盖 11 个标签的点击、绘制与焦点切换。隔离整合检查点为 `checkpoint/20261209-p14-candidate-source`。
+
 ## 2.0.0.1211 Word 导出专项候选
 
 [协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。来源及回退基线为 1210 的 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba`，本阶段检查点为 `checkpoint/20261209-p14-word-session`，候选标识为 `pending:stable-1211`。64 位 Windows 使用独立写包程序。每次导出拥有独立浏览器上下文和文件目录，连续导出共享空闲最多五分钟的 Edge 进程。
