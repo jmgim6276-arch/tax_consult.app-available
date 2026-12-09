@@ -15,6 +15,10 @@ public:
     // The isolated worker consumes only a frozen presentation snapshot.
     static bool IsWorker(int argc,char** argv);
     static int RunWorker();
+    static int ReplyWorker(const QByteArray& request);
+#ifdef SYY_WORD_X64
+    static void CloseSession();
+#endif
     static void QueueRecovery();
     static bool Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
                         const std::function<bool()>& active,const std::function<bool()>& mayCommit);

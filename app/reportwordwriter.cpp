@@ -8,6 +8,7 @@
 #include <QMap>
 #include <QRegularExpression>
 #include "reportwordarchive.h"
+#include "wordbinaryimages.h"
 #include <QDir>
 #include <QFileInfo>
 #include <QSaveFile>
@@ -181,6 +182,7 @@ private:
 
 class Writer {
     ReportWordArchive& archive;
+    WordBinaryImages* binaryImages;
     QTemporaryFile document;
     DocumentBody body;
     QString rels;
@@ -198,9 +200,18 @@ class Writer {
     bool Image(const QJsonObject& block,bool keepNext=false){
         if(++images>MaxImages){error=QStringLiteral("Word图形超过200幅，未生成不完整报告。");return false;}
         ++sectionImages;
-        const QString encoded=block.value("png").toString();
-        if(!base64Image(encoded)){error=QStringLiteral("Word图形编码无效或超限。");return false;}
-        const QByteArray png=QByteArray::fromBase64(encoded.toLatin1());
+        QByteArray png;
+        if(binaryImages){
+            const auto index=block.value("pngPart");
+            if(block.contains("png")||!index.isDouble()||index.toDouble()!=double(images-1)){
+                error=QStringLiteral("Word图形索引无效。");return false;
+            }
+            png=binaryImages->png(images-1);
+        }else{
+            const QString encoded=block.value("png").toString();
+            if(!base64Image(encoded)){error=QStringLiteral("Word图形编码无效或超限。");return false;}
+            png=QByteArray::fromBase64(encoded.toLatin1());
+        }
         const QSize size=pngSize(png);
         if(!size.isValid()){error=QStringLiteral("Word图形损坏或像素超过上限。");return false;}
         const QString path=QString("media/image%1.png").arg(images),id=QString("rIdImage%1").arg(images);if (!archive.add("word/"+path, png)) {
@@ -277,8 +288,8 @@ class Writer {
         }return true;
     }
 public:
-    Writer(ReportWordArchive& archive, const QString& tempDirectory)
-        : archive(archive), document(QDir(tempDirectory).filePath(".word-xml-XXXXXX")), body(document) {}
+    Writer(ReportWordArchive& archive, const QString& tempDirectory, WordBinaryImages* binary)
+        : archive(archive), binaryImages(binary), document(QDir(tempDirectory).filePath(".word-xml-XXXXXX")), body(document) {}
 
     bool Build(const QJsonObject& snapshot,QString& message){
         if(snapshot.value("schemaVersion").toInt()!=1||!snapshot.value("sections").isArray()||snapshot.value("sections").toArray().isEmpty()
@@ -335,7 +346,7 @@ public:
         if(!error.isEmpty()){message=error;return false;}
         for(const auto& note:snapshot.value("documentNotes").toArray())body+=P(Run(note.toString()),"Context","<w:spacing w:before=\"0\" w:after=\"0\"/>");
         body += Section()+"</w:body></w:document>";
-        if (!body.flush() || !document.flush() || !archive.add("word/document.xml", document)) {
+        if ((binaryImages&&binaryImages->count()!=images) || !body.flush() || !document.flush() || !archive.add("word/document.xml", document)) {
             message = QStringLiteral("Word正文写入失败或报告超限。"); return false;
         }
         QMap<QString,QByteArray> files; // Small, fixed package metadata only.
@@ -358,12 +369,12 @@ public:
     }
 };
 
-bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QString& tempDirectory, qint64& expectedBytes, QString& error, QByteArray* sha256=nullptr)
+bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QString& tempDirectory, qint64& expectedBytes, QString& error, QByteArray* sha256=nullptr,WordBinaryImages* images=nullptr)
 {
     error.clear();
     if (!package.open()) { error=QStringLiteral("无法创建Word输出。"); return false; }
     ReportWordArchive archive(package);
-    Writer writer(archive, tempDirectory);
+    Writer writer(archive, tempDirectory,images);
     if (!writer.Build(snapshot, error)) return false;
     QFile check(package.fileName());
     expectedBytes=package.pos(); // Archive finish left the cursor after the central directory and its end record.
@@ -380,14 +391,14 @@ bool ReportWordWriter::WriteFile(const QJsonObject& snapshot, const QString& pat
     return WriteFile(snapshot,path,error,nullptr);
 }
 
-bool ReportWordWriter::WriteFile(const QJsonObject& snapshot, const QString& path, QString& error, WordPackageProof* proof)
+bool ReportWordWriter::WriteFile(const QJsonObject& snapshot, const QString& path, QString& error, WordPackageProof* proof, WordBinaryImages* images)
 {
     if (proof) *proof=WordPackageProof{};
     const QDir parent = QFileInfo(path).absoluteDir();
     QTemporaryFile package(parent.filePath(".word-zip-XXXXXX"));
     qint64 expectedBytes=0;
     QByteArray digest;
-    if (!buildArchive(snapshot,package,parent.absolutePath(),expectedBytes,error,proof?&digest:nullptr)
+    if (!buildArchive(snapshot,package,parent.absolutePath(),expectedBytes,error,proof?&digest:nullptr,images)
             || !SaveVerifiedPackage(package,expectedBytes,path,error)) return false;
     if (proof) { proof->bytes=expectedBytes; proof->sha256=digest; }
     return true;

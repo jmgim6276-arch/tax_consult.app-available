@@ -2,6 +2,9 @@
     'use strict';
     // Freeze the canvas, CSS bars and HTML labels of one supported report visual.
     window.integratedWordVisuals = {
+        blob(canvas) {
+            return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('无法生成图形')),'image/png'));
+        },
         async capture(root, options = {}) {
             const doc = root.ownerDocument, win = doc.defaultView;
             const bounds = root.getBoundingClientRect(), scale = 2, padding = 2;
@@ -52,7 +55,7 @@
             const context = canvas.getContext('2d');
             context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
             context.scale(scale, scale); context.drawImage(img, 0, 0);
-            return { png: canvas.toDataURL('image/png').split(',')[1], width, height,
+            return { png: window.scmWordBinary ? await this.blob(canvas) : canvas.toDataURL('image/png').split(',')[1], width, height,
                 text: text.join(' ').replace(/\s+/g, ' ').trim() };
         }
     };

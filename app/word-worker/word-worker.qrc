@@ -1,0 +1,4 @@
+<RCC><qresource prefix="/report-center">
+  <file alias="word.js">../report-center-word.js</file>
+  <file alias="word-visuals.js">../report-center-word-visuals.js</file>
+</qresource></RCC>
