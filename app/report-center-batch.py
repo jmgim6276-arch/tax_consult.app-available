@@ -3,6 +3,7 @@
 The caller owns the staging directory for the complete import/generation job.
 Only a fully staged response may be consumed. Failure removes this job's files.
 """
+from itertools import chain
 import hashlib
 import json
 import os
@@ -250,6 +251,21 @@ def read_inspection_cache(previous):
         return {}
 
 
+def pdf_classification_text(page):
+    segments = [segment.get('text', '') for segment in page.get('segments', [])]
+    # PDFium can insert tracking space between glyphs, or split one title
+    # into several segments. Join characters only within one rendered line.
+    titles = {'资产负债表': '资产负债表', '利润表': '利润表', '损益表': '利润表',
+              '现金流量表': '现金流量表', '科目余额表': '科目余额表'}
+    recognized = []
+    for part in chain(segments, (page.get('text', ''),)):
+        for line in part.splitlines():
+            title = titles.get(''.join(line.split()))
+            if title and title not in recognized:
+                recognized.append(title)
+    return '\n'.join(segments + recognized)
+
+
 def inspect_staged(result, runtime, declared_module='', previous_cache=None, progress=None):
     """Use the shipped parsers, keeping full analysis fields in the originals."""
     runtime = Path(runtime)
@@ -260,7 +276,7 @@ def inspect_staged(result, runtime, declared_module='', previous_cache=None, pro
     for index, item in enumerate(result['files']):
         parser = pdf_parser if item['extension'] == '.pdf' else runtime / 'excel-parser.exe'
         if progress:
-            progress('recognize', index, len(result['files']), item.get('sources', ['资料'])[0])
+            progress('recognize', index, len(result['files']))
         request = {'schemaVersion': 1, 'requestId': 'batch-inspect', 'path': item['path']}
         if item['extension'] != '.pdf':
             request['includePresentation'] = True
@@ -288,7 +304,7 @@ def inspect_staged(result, runtime, declared_module='', previous_cache=None, pro
                 # responsible for reconstructing financial tables for analysis.
                     sheets = []
                     for i, page in enumerate(response.get('document', {}).get('pages', [])):
-                        text = '\n'.join(s.get('text', '') for s in page.get('segments', []))
+                        text = pdf_classification_text(page)
                         sheets.append({'name': 'PDF %d' % (i + 1), 'lastRow': 1, 'lastColumn': 1,
                                    'cells': [{'row': 1, 'column': 1, 'text': text}]})
                     workbook = {'sheets': sheets}
@@ -339,7 +355,7 @@ def inspect_staged(result, runtime, declared_module='', previous_cache=None, pro
     result['inspectionMetrics'] = {'files': len(result['files']), 'reused': reused,
                                    'elapsedMs': round((time.perf_counter()-started)*1000, 2)}
     if progress:
-        progress('identity', len(result['files']), len(result['files']), '')
+        progress('identity', len(result['files']), len(result['files']))
     resolve_invoice_directions(result['files'])
     # Equivalence classes have one complete-catalog scope. Raw tax identifiers
     # never enter the UI response; later direction choices use only these states.
@@ -868,7 +884,7 @@ def main():
     request = {}
     try:
         request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode('utf8'))
-        def progress(phase, completed=0, total=0, name=''):
+        def progress(phase, completed=0, total=0):
             if not request.get('progressPath'):
                 return
             target = Path(request['progressPath'])
@@ -877,7 +893,7 @@ def main():
             pending = target.with_suffix('.pending')
             try:
                 pending.write_text(json.dumps({'phase':phase,'completed':completed,'total':total,
-                                          'name':name,'requestId':request.get('requestId','')},ensure_ascii=False),encoding='utf8')
+                                          'requestId':request.get('requestId','')},ensure_ascii=False),encoding='utf8')
                 os.replace(pending,target)
             except OSError:
                 pass  # Progress reporting cannot invalidate readable inputs.
