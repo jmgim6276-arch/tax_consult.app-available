@@ -8,6 +8,8 @@
 
 首轮归档 `84d95f70` 的干净升级在复制只读文件时报 Windows 错误 5。原启动器会在跨路径复制旧内容后对临时副本请求写入。1211 整合封装须传原 1210 签名清单做逐路径兼容检查。组件授权书通过 `third-party/native64/component-licenses.zip` 按原字节交付。恢复路径与回归门禁见 [#174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。
 
+第二轮离线候选标识为 stable-1211-r2，源码检查点为 checkpoint/20261209-p14-frozen-layout-r2。门禁按原 1210 签名清单逐个核对新增和变更的目标路径。
+
 ## 2.0.0.1211 Word 导出专项候选
 
 [协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。来源及回退基线为 1210 的 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba`，本阶段检查点为 `checkpoint/20261209-p14-word-session`，候选标识为 `pending:stable-1211`。64 位 Windows 使用独立写包程序。每次导出拥有独立浏览器上下文和文件目录，连续导出共享空闲最多五分钟的 Edge 进程。
@@ -15,6 +17,8 @@
 隔离冻结样件保留 35 张表和 34 张图，Microsoft Word 16.0 已用只读方式打开。报告写入和进程管理的 Qt 测试分别通过 28 和 40 项。2 秒性能目标仍需验证。下次先在完整候选中加入 64 位运行库，执行 `scripts/check-word-session.py` 并复验业务界面导出。
 
 ## 2.0.0.1211 票据与报表 64 位运行库
+
+冻结 1210 启动器跨路径复用文件时继承只读位。R2 运行库采用微软 14.44.35211 AMD64 原始运行库，并保留完整 wheel 授权文本和命名空间逻辑，打包层单列归集重复许可。
 
 [协调 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。基于 1210 R2 固定源码 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba` 完成独立运行库隔离验收。64 位 Python 与 PDF 辅助程序的来源、组装方式和验收入口见[运行库交付说明](../packaging/windows/runtime64.md)。候选包和渠道以协调侧签发记录为准。
 

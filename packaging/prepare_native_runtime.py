@@ -14,6 +14,8 @@ from urllib.request import urlopen
 import zipfile
 
 from runtime64_notices import collect
+from redist_runtime import install as install_msvc
+from wheel_compatibility import member_overrides
 
 ROOT = Path(__file__).resolve().parent
 LOCK = ROOT / "windows/runtime64-lock.json"
@@ -83,6 +85,7 @@ def python_runtime(archive, out):
 
 def dependency_wheel(wheel, site):
     with zipfile.ZipFile(wheel) as bundle:
+        overrides = member_overrides(bundle)
         for item in bundle.infolist():
             if item.is_dir():
                 continue
@@ -96,7 +99,7 @@ def dependency_wheel(wheel, site):
                 continue
             if path.parts[:3] == ("numpy", "core", "include"):
                 continue
-            write(site / path, bundle.read(item))
+            write(site / path, overrides[item.filename] if item.filename in overrides else bundle.read(item))
 
 
 def pdfium_runtime(archive, native, notices):
@@ -136,10 +139,7 @@ def stage(args):
         notices = program / "third-party/native64"
         site = python / "Lib/site-packages"
         python_runtime(get(lock["python"]), python)
-        approved = args.previous_program / lock["msvcp140"]["source"].removeprefix("program/")
-        if digest(approved) != lock["msvcp140"]["sha256"]:
-            raise ValueError("Unexpected Microsoft runtime in the baseline")
-        shutil.copyfile(approved, python / "msvcp140.dll")
+        install_msvc(get(lock["msvcp140"]), lock["msvcp140"], python, program / "third-party/msvc")
         for wheel in lock["wheels"]:
             dependency_wheel(get(wheel), site)
         write(site / "sitecustomize.py", b"import sys\nsys.dont_write_bytecode = True\n")
