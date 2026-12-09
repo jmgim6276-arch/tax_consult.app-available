@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 1209、1210 亲测反馈的隔离修复
+
+基于 1211 R2 源码 `28f11f74ee08c4ece62f148c5cac12aa86cb9bd1`。在 1209、1210 原版安装向导中，分别观察到安装目录创建 104、101 个与清单逐字节一致的 DLL，临时目录出现 NSIS 的 System.dll、nsDialogs.dll、nsExec.dll。安装向导现在区分校验工具启动失败、文件校验失败和启动器初始化未能运行。三种失败均在登记快捷方式前停止。该改动不改变校验规则或已交付的候选。安装器源码检查点为 `checkpoint/20261209-installer-verification-feedback`，真实 360 规则归属待现场告警对象确认。[协调任务 #175](https://github.com/jmgim6276-arch/caishui-suiyue/issues/175)
+
 ## 2.0.0.1211 P1-4 隔离开发
 
 从 1210 运行源码 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba` 开始。启动器固定为 `558342977e8db06a01cd421babc1f30ffb23f4f5f9f8988c0efff3db5708d55b`。智能算税按需创建并复用工资及个税面板，常用静态样式集中在 styles.qss。合同编辑器最多保留两个隐藏窗口，移出缓存时只保留本次运行的填写字段，模板哈希改变时丢弃旧草稿。缩略图使用按解码体积计量的 8 MiB 缓存。开发、实测、构建及签发进度见[协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。

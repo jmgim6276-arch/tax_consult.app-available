@@ -348,7 +348,11 @@ Section "统一运行环境" Main
   nsExec::ExecToStack '"$PLUGINSDIR\installer-verify.exe" "$INSTDIR"'
   Pop $0
   Pop $1
-  ${If} $0 != "0"
+  ${If} $0 == "error"
+    MessageBox MB_ICONSTOP "安装文件已解压，但未能运行安装校验工具 installer-verify.exe。请将此提示和同一时间的安全软件记录交给客服。" /SD IDOK
+    SetErrorLevel 21
+    Abort
+  ${ElseIf} $0 != "0"
     MessageBox MB_ICONSTOP "安装文件校验失败（$0）。$1$\r$\n安装位置：$INSTDIR" /SD IDOK
     SetErrorLevel 21
     Abort
@@ -357,7 +361,11 @@ Section "统一运行环境" Main
     nsExec::ExecToStack '"$INSTDIR\税参谋2.0.exe" init-install "${ManagedReleaseId}"'
     Pop $0
     Pop $1
-    ${If} $0 != "0"
+    ${If} $0 == "error"
+      MessageBox MB_ICONSTOP "安装文件已校验，但未能运行税参谋启动器完成初始化。请将此提示和同一时间的安全软件记录交给客服。" /SD IDOK
+      SetErrorLevel 24
+      Abort
+    ${ElseIf} $0 != "0"
       MessageBox MB_ICONSTOP "安装文件签名、完整性或启动测试未通过。请保留原版本并联系服务人员。$\r$\n$1" /SD IDOK
       SetErrorLevel 24
       Abort
