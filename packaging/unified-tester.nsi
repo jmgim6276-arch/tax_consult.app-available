@@ -489,7 +489,7 @@ Section "Uninstall"
     ${AndIf} ${FileExists} "$INSTDIR\${GuideName}"
       InitPluginsDir
       File "/oname=$PLUGINSDIR\original-guide.txt" "${ManagedGuideFile}"
-      nsExec::Exec /TIMEOUT=5000 '"$SYSDIR\fc.exe" /B "$INSTDIR\${GuideName}" "$PLUGINSDIR\original-guide.txt"'
+      nsExec::Exec /TIMEOUT=5000 '"$PLUGINSDIR\shortcut-reader.exe" --compare-file "$INSTDIR\${GuideName}" "$PLUGINSDIR\original-guide.txt"'
       Pop $0
       ${If} $0 == "0"
         Delete "$INSTDIR\${GuideName}"

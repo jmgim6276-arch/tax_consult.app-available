@@ -190,8 +190,11 @@ if ($EnableBusinessEngine -and $buildPdfParser) {
     $pdfParserBuild = Join-Path $pdfParserStage 'build'
     [void](New-Item -ItemType Directory -Path $pdfParserSource)
     [void](New-Item -ItemType Directory -Path $pdfParserBuild)
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'pdf-parser\main.cpp') -Destination $pdfParserSource
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'pdf-parser\pdf-parser.pro') -Destination $pdfParserSource
+    foreach ($file in 'main.cpp','extractor.cpp','extractor.h','pdf-parser.pro') {
+        Copy-Item -LiteralPath (Join-Path $repoRoot "pdf-parser\$file") -Destination $pdfParserSource
+    }
+    [void](New-Item -ItemType Directory -Path (Join-Path $pdfParserStage 'packaging'))
+    Copy-Item -Recurse -LiteralPath (Join-Path $repoRoot 'packaging\windows') -Destination (Join-Path $pdfParserStage 'packaging')
     $originalPdfBuildPath = $env:Path
     try {
         $env:Path = "$(Split-Path -Parent $make);$qtBin;$originalPdfBuildPath"

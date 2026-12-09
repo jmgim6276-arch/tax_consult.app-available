@@ -175,6 +175,8 @@ def installer(args, repo):
     launcher = root / '税参谋2.0.exe'
     launcher_version = executable_version(launcher) if launcher.name.casefold() in names else None
     allowed_versions = {'2.0.0.1', '2.0.0.2', '2.0.0.3'} if managed is not None else {VERSION}
+    if managed is not None and tuple(map(int, VERSION.split('.'))) >= (2, 0, 0, 1210):
+        allowed_versions = {'2.0.0.4'}
     if launcher_version not in allowed_versions:
         raise ValueError('Missing or mismatched native program entry')
     args.output.mkdir(parents=True, exist_ok=True)
