@@ -81,6 +81,16 @@ CLI: `Launcher.exe [--root <installation>] stage|status|apply|rollback|launch`.
 applies before starting the app. No command executes an arbitrary manifest-provided
 shell script. Normal first launch does not require the server to be reachable.
 
+## Offline patch publisher
+
+The operator can invoke the pinned account-service checkout's `deploy/produce-release-patches.py`
+through `update-publisher patches <absolute-python> <absolute-script> <options>`. Use
+`--help` for the signed input format, 3–5 recent stable (1–5 test) predecessor directories and signer options.
+Install the server requirements and bsdiff4 1.2.6 in the dedicated offline Python environment.
+Test seeds are accepted only on the test channel. The stable signer receives the key ID and
+payload bytes and returns a 64-byte Ed25519 signature; the publisher consumes no stable seed.
+Keep the installer's signed manifest and receipt together with their corresponding blob pool.
+
 ## Remaining production work
 
 This is not the finished 30,000-account service. Production HTTPS/CDN deployment,

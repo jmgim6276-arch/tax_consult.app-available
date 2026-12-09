@@ -1,5 +1,10 @@
 # 当前版本与下次续做
 
+
+## P1 开发 · 离线补丁发布工具
+
+协调任务 [#172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。发布工具检查点 `checkpoint/20261209-p1-offline-publisher`，起点/回退为 `955b38f31377a9cac985fd675fed83cdf4c43935`。仓库中的开发构建增加离线签发补丁的入口，客户安装包与正式渠道沿用已登记的身份。使用说明见 [updater](../updater/README.md)。下一步由协调侧合入 P1 集成分支，验证完整候选与多版本更新。
+
 ## 2026-12-08 · 1209 桥梁候选源码
 
 [协调任务 #170](https://github.com/jmgim6276-arch/caishui-suiyue/issues/170)。模块检查点为 `checkpoint/20261208-desktop-1209-bridge`，含分析辅助实现的完整构建使用 `checkpoint/20261208-desktop-1209-runtime`。起点及客户运行回退版本均为 1208，源码 `8ef6731ec02398dae3fda15bdb3791197ed91491`，线上账号试用策略保持 off。
