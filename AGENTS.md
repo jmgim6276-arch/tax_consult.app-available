@@ -2,6 +2,8 @@
 
 ## Read first
 
+- For every desktop change, package and release, invoke `shuicanmou-regression-gate` from `.agents/skills/shuicanmou-regression-gate/SKILL.md`. Follow `docs/historical-regression.md` for clone registration, full rerun, and delivery evidence. Report failed and blocked items separately.
+
 - Read `docs/current-version.md` before choosing a worktree/base, building a delivery, opening a PR, resuming work or rolling back; compare its checkpoint with Git and the actual package manifest.
 - Read `docs/module-development-workflow.md` before starting a module task, coordinating shared files or integrating module PRs; use its linked task template and acceptance checklist.
 - Read `CONTEXT.md` when a task changes financial-statement terms, tax-risk rules, thresholds, or report wording.

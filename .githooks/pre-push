@@ -1,0 +1,5 @@
+#!/bin/sh
+# A review branch can carry failing tests. Integration and release refs cannot.
+set -eu
+runner=$(git config --local --get shuicanmou.python) || { echo "Configure the historical regression gate before pushing." >&2; exit 1; }
+exec "$runner" -B scripts/regression_gate_push.py

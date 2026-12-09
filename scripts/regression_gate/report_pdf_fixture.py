@@ -1,0 +1,98 @@
+"""Write a fresh synthetic, selectable CJK PDF. No font file or original PDF is copied."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+
+
+def write_pdf(path, pages):
+    objects = []
+    def add(raw):
+        objects.append(raw)
+        return len(objects)
+    def stream(data):
+        return b"<< /Length " + str(len(data)).encode() + b" >>\nstream\n" + data + b"\nendstream"
+    add(b"<< /Type /Catalog /Pages 2 0 R >>")
+    add(b"")
+    chars = sorted({char for segments in pages for row in segments for char in row["text"]})
+    maps = []
+    for offset in range(0, len(chars), 80):
+        group = chars[offset:offset + 80]
+        pairs = ["<%04X> <%04X>" % (ord(char), ord(char)) for char in group]
+        maps.append(f"{len(pairs)} beginbfchar\n" + "\n".join(pairs) + "\nendbfchar\n")
+    cmap = ("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
+            "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+            "/CMapName /GateUnicode def\n/CMapType 2 def\n"
+            "1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n"
+            + "".join(maps) + "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend").encode()
+    add(stream(cmap))
+    add(b"<< /Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /Identity-H "
+        b"/DescendantFonts [5 0 R] /ToUnicode 3 0 R >>")
+    add(b"<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light /DW 1000 "
+        b"/CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 4 >> >>")
+    ids = []
+    for segments in pages:
+        commands = []
+        for row in segments:
+            text = row['text']
+            font_size = max(1, row['top'] - row['bottom'])
+            scale = (row['right'] - row['left']) * 100 / (len(text) * font_size)
+            commands.append(f"BT /F {font_size:g} Tf {scale:g} Tz 1 0 0 1 {row['left']:g} {row['bottom']:g} Tm <{text.encode('utf-16be').hex()}> Tj ET")
+        content = add(stream("\n".join(commands).encode("ascii")))
+        ids.append(add(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 700 850] /Resources << /Font << /F 4 0 R >> >> /Contents {content} 0 R >>".encode()))
+    objects[1] = ("<< /Type /Pages /Count %d /Kids [%s] >>" % (len(ids), " ".join(f"{i} 0 R" for i in ids))).encode()
+    buf = bytearray(b"%PDF-1.4\n"); offsets = [0]
+    for i, obj in enumerate(objects, 1):
+        offsets.append(len(buf)); buf.extend(f"{i} 0 obj\n".encode() + obj + b"\nendobj\n")
+    start = len(buf)
+    buf.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode())
+    for pos in offsets[1:]:
+        buf.extend(f"{pos:010d} 00000 n \n".encode())
+    buf.extend(f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{start}\n%%EOF\n".encode())
+    path.write_bytes(buf)
+
+
+def physical_cases(runner, folder, fixture_worker, probe):
+    """Exercise the real parser DLL/process rather than the synthetic segment seam alone."""
+    import subprocess
+    from .report_tools import MissingTool
+    env = runner.environment(32)[0]
+    runtime = Path(runner.config.get("runtime", ""))
+    parser_dir = runtime / "runtime/native64"
+    parser = (parser_dir if parser_dir.is_dir() else runtime) / "pdf-parser.exe"
+    if not parser.is_file():
+        raise MissingTool("Configure a real product runtime containing pdf-parser.exe")
+    spec = importlib.util.spec_from_file_location("gate_report_batch", runner.repo / "app/report-center-batch.py")
+    batch = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(batch)
+    batch.configure_invoice_policy(json.loads((runner.repo / "tests/fixtures/invoice-header-policy.json").read_bytes()))
+    env["SYY_PDF_PARSER_PATH"] = str(parser)
+    request = json.dumps({"path": "synthetic-quarter.pdf", "requestId": "gate"}).encode()
+    data = subprocess.run([str(fixture_worker)], input=request, capture_output=True, env=env,
+                          cwd=folder, timeout=15, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    main = [p["segments"] for p in json.loads(data.stdout)["document"]["pages"]]
+    for seg in main[1]:
+        if seg["text"] == "利润表":
+            seg["text"] = "利 润 表"
+    appendix = []
+    for (text, x, y) in [("利润表",130,805),("项目",40,700),("第一季度",110,700),("第二季度",200,700),
+                          ("第三季度",300,700),("第四季度",400,700),("本年累计",500,700),
+                          ("营业收入",40,650),("营业成本",40,620),("净利润",40,600)]:
+        appendix.append(dict(text=text,left=x,right=x+len(text)*9,bottom=y,top=y+9))
+    result = {"parserSha256": hashlib.sha256(parser.read_bytes()).hexdigest()}
+    for label, pages, expected in (("two",main,True),("matrix-first",[main[0],appendix,main[1]],True),
+                                    ("matrix-only",[main[0],appendix],False)):
+        path = folder / ("generated-" + label + ".pdf")
+        write_pdf(path, pages)
+        state = json.loads(runner.execute([probe,path],env=env))
+        result[label] = state
+        if state["pages"] != len(pages) or state["parsed"] != expected or (expected and
+                not (state.get("incomeOracle") and state.get("balanceOracle"))):
+            raise AssertionError(f"Real {label} PDF mismatches independent row/value oracle: {state}")
+        staged = batch.inspect_staged(batch.stage([str(path)], folder), runtime)
+        plan = batch.selection_plan(staged["files"], analysis_roles=["balance", "profit"])
+        state["rolesSelected"] = all(plan["selected"].get(role) == [0] for role in ("balance", "profit"))
+        state["planReady"] = plan["ready"]
+        if expected and not (state["rolesSelected"] and state["planReady"]):
+            raise AssertionError(f"Recognized report failed the report center selection contract: {label}")
+    return result

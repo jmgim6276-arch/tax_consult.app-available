@@ -24,6 +24,10 @@ jobs:
         shell: pwsh
         run: python scripts/check-development-workflow.py
 
+      - name: Reject missing, stale or modified historical regression evidence
+        shell: pwsh
+        run: python -B tests/historical-regression-gate-test.py
+
       - name: Test workflow failure gates
         shell: pwsh
         run: python -m unittest discover -s tests -p development_workflow_test.py -v
