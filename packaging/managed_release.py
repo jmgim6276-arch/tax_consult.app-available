@@ -398,6 +398,11 @@ def seal(args):
         if m["schema"] != 2:
             raise ValueError("Expected managed manifest")
         check_stable_1201(config, env["key_id"], m, args.bootstrap_sha)
+        if env["key_id"] == STABLE_1201_KEY_ID and tuple(map(int, m["version"].split("."))) >= (2, 0, 0, 1211):
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+            from shuicanmou_regression_gate import manifest_program_hash, verify
+            shell = next(f for f in m["files"] if f["path"] == APP)
+            verify(args.regression_receipt, m["source_commit"], shell["sha256"], manifest_program_hash(m["files"]), preseal=True)
         if env["key_id"] == STABLE_1201_KEY_ID and m["sequence"] == 1211:
             from frozen_launcher_compat import check_paths
             prior = getattr(args,"prior_envelope",None)
@@ -441,6 +446,7 @@ def main():
     for n in ("payload","envelope","config","bootstrap","publisher","output"):
         b.add_argument("--"+n, type=Path, required=True)
     b.add_argument("--dpi-receipt", type=Path, help="Windows action-visibility acceptance for this stable desktop")
+    b.add_argument("--regression-receipt", type=Path, help="Historical regression suite receipt for this exact build")
     b.add_argument("--bootstrap-sha", required=True)
     b.add_argument("--prior-envelope", type=Path, help="Pinned source release for the 1210 to 1211 compatibility gate")
     args = parser.parse_args()

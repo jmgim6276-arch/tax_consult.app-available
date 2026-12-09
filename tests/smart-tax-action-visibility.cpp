@@ -102,11 +102,18 @@ QPair<int,int> equityLabelInk(QPushButton* button,bool target) {
     const QRect pixels(QPoint(qCeil(area.x()*scale),qCeil(area.y()*scale)),
                        QSize(qFloor(area.width()*scale),qFloor(area.height()*scale)));
     const auto region=pixels.intersected(image.rect());int count=0,top=image.height(),bottom=-1;
+    if(region.isEmpty())return qMakePair(0,0);
+    const QRgb paper=image.pixel(region.right(),region.top());
     for(int y=region.top();y<=region.bottom();++y)
         for(int x=region.left();x<=region.right();++x) {
             const QRgb color=image.pixel(x,y);
             const bool title=qRed(color)>180 && qGreen(color)>190 && qBlue(color)>210;
-            const bool index=qRed(color)<160 && qGreen(color)<185 && qBlue(color)>qRed(color)+30;
+            // The empty seat's blue-grey numeral is the only artwork in
+            // this dedicated strip. Count the complete antialiased outline
+            // relative to the actual flat fill. A dark-blue-only threshold
+            // drops the thin upper stroke of "4" at fractional DPI.
+            const bool index=qMax(qAbs(qRed(paper)-qRed(color)),
+                                  qMax(qAbs(qGreen(paper)-qGreen(color)),qAbs(qBlue(paper)-qBlue(color))))>=12;
             if(target?title:index){++count;top=qMin(top,y);bottom=qMax(bottom,y);}
         }
     return qMakePair(qRound(count/(scale*scale)),qRound(qMax(0,bottom-top+1)/scale));
@@ -129,6 +136,10 @@ void recordActionFonts(const QString& page,const QString& state,SmartTaxWorkspac
                                                               Qt::AlignCenter,button->text());
         const bool target=button->objectName()=="smartTaxEquityTargetChoice";
         const bool custom=target || button->objectName()=="smartTaxEquitySlot";
+        if(!target && custom && button->text().startsWith("4\n") && state=="initial") {
+            const auto out=qgetenv("VISUAL_EVIDENCE");
+            if(!out.isEmpty())button->grab().save(QDir(QString::fromLocal8Bit(out)).filePath("equity-seat-4.png"));
+        }
         const auto ink=custom?equityLabelInk(button,target):
                               qMakePair(glyphPixels(button,label.size()+QSize(64,44)),0);
         samples.append(QJsonObject{{"custom",custom},{"inkHeight",ink.second},{"scenario",page},{"state",state},{"action",button->objectName()},
@@ -377,7 +388,7 @@ int main(int argc,char** argv)
     HDESK desktop=CreateDesktopW(deskName.c_str(),nullptr,nullptr,0,GENERIC_ALL,nullptr);
     if(!desktop || !SetThreadDesktop(desktop))return 10;
     const int dpi=QByteArray(argv[1]).toInt();
-    if(dpi!=96 && dpi!=144 && dpi!=288)return 2;
+    if(dpi!=96 && dpi!=120 && dpi!=144 && dpi!=288)return 2;
     auto monitor=NativeDisplayProbe::Read();
     const auto host=NativeDisplayProbe::ToJson(monitor);
     for(auto& screen:monitor.monitors)screen.effectiveDpi=dpi;

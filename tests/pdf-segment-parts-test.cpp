@@ -1,6 +1,4 @@
-#define main PdfWorkerMain
-#include "../pdf-parser/main.cpp"
-#undef main
+#include "../pdf-parser/extractor.cpp"
 
 int main(int argc, char** argv)
 {

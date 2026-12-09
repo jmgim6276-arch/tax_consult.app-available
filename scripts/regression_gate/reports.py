@@ -1,0 +1,287 @@
+"""Financial report regression gates. Import run(ctx) from the common command."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
+
+from .report_tools import MissingTool, Runner
+from .report_pdf_fixture import physical_cases
+
+
+KEYS = ("pdf-layout", "pdf-selection", "word-process", "word-paths",
+        "word-originals", "word-errors", "word-privacy", "word-readback")
+
+
+def _packet(path, markers):
+    with ZipFile(path) as archive:
+        if archive.testzip() is not None:
+            raise AssertionError("Corrupt DOCX member")
+        root = ET.fromstring(archive.read("word/document.xml"))
+        ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        tables = [[node.text or "" for node in table.iter(ns + "t")] for table in root.iter(ns + "tbl")]
+        for sheet in markers:
+            if sum(all(marker in cells for marker in sheet) for cells in tables) != 1:
+                raise AssertionError("An original sheet was lost, split, duplicated or changed")
+        if not any(node.text == "报告正文合成标记" for node in root.iter(ns + "t")):
+            raise AssertionError("The HTML body did not survive Word export")
+        images = [name for name in archive.namelist() if name.startswith("word/media/")]
+        if not images:
+            raise AssertionError("The fixture's rendered chart is missing")
+        return {"tables": len(tables), "imageCount": len(images), "originals": len(markers)}
+
+
+def run(ctx):
+    t = Runner(ctx)
+    out = {}
+    deps = {}
+    memo = {}
+    folder = Path(tempfile.mkdtemp(prefix="field-", dir=t.work))
+    fixture = folder / "fixture"
+    py = t.config.get("python") or sys.executable
+    sources = t.repo / "scripts/regression_gate"
+
+    def stage(key, action):
+        try:
+            result = action()
+            deps[key] = result
+        except MissingTool as error:
+            deps[key] = ("blocked", str(error))
+        except Exception as error:
+            deps[key] = ("failed", str(error))
+        return deps[key]
+
+    def require(key):
+        result = deps[key]
+        if isinstance(result, tuple):
+            if result[0] == "blocked":
+                raise MissingTool(f"{key}: {result[1]}")
+            raise RuntimeError(f"{key}: {result[1]}")
+        return result
+
+    def gate(key, action):
+        result = stage(key, action)
+        if isinstance(result, tuple):
+            status, note = result
+            evidence = t.record(key, {"status": status, "detail": note})
+        else:
+            status = "passed"
+            note = result["detail"]
+            evidence = t.record(key, result)
+        out[key] = {"status": status, "detail": note, "evidence": [evidence]}
+
+    def build(name, bits=32):
+        key = (name, bits)
+        if key not in memo:
+            memo[key] = t.build(name, bits)
+        return memo[key]
+
+    def python_tests(files):
+        result = {}
+        for f in files:
+            output = t.execute([py, "-B", t.repo / "tests" / f], cwd=t.repo)
+            count = re.search(r"Ran (\d+) tests? in ", output)
+            if not count or not re.search(r"^OK\s*$", output, re.M):
+                raise AssertionError(f"{f} did not finish cleanly")
+            result[f] = int(count[1])
+        return result
+
+    def layout():
+        stages = {}
+        env = t.environment(32)[0]
+        for name, args in (("pdf-financial-layout-test", ["verify"]), ("pdf-segment-parts-test", [])):
+            exe = build("tests/" + name + ".pro")
+            record = t.execute([exe, *args], env=env)
+            if "PASS:" not in record:
+                raise AssertionError(f"Missing proof from {name}")
+            stages[name] = record.strip()
+        stages["physical"] = physical_cases(t, folder, build("tests/pdf-financial-layout-test.pro"),
+                                        build("scripts/regression_gate/report-pdf-probe.pro"))
+        shell = shutil.which("pwsh")
+        if not shell:
+            raise MissingTool("PowerShell 7 is required for the report-period gate")
+        stages["period"] = t.execute([shell, "-NoProfile", "-NonInteractive", "-File",
+                                      t.repo / "tests/report-period-regression.ps1"]).strip()
+        return {"detail": "通过 PDF 工作进程边界、坐标及分字、期间、单位、年季报和横向四季附表的合成回归", "cases": stages}
+
+    gate("pdf-layout", layout)
+
+    def selection():
+        runtime = t.config.get("runtime")
+        if not runtime or not (Path(runtime) / "excel-parser.exe").is_file():
+            raise MissingTool("Configure the archived product runtime containing the Excel worker")
+        cases = python_tests(["report-center-batch-test.py", "report-batch-reader-test.py",
+                              "report-inspection-cache-test.py"])
+        require("pdf-layout")
+        return {"detail": "通过逐表分类、批量选择、候选歧义、有效本期利润表及读取缓存回归", "cases": cases}
+
+    gate("pdf-selection", selection)
+
+    def make_fixture():
+        runtime = t.config.get("runtime")
+        if not runtime or not (Path(runtime) / "excel-parser.exe").is_file():
+            raise MissingTool("The real Excel worker is required to read four synthetic sheets")
+        t.execute([py, "-B", sources / "report_fixture.py", "--repo", t.repo, "--output", fixture,
+                   "--parser", Path(runtime) / "excel-parser.exe"])
+        return fixture
+
+    stage("fixture", make_fixture)
+
+    def qt_test(name):
+        exe = build("tests/" + name + ".pro")
+        env = t.environment(32)[0]
+        require("fixture")
+        env["WORD_HTML_REFERENCE"] = str(fixture / "report.html")
+        native_log = t.out / ("report-native-" + name + ".xml")
+        run_result = subprocess.run([str(exe), "-o", str(native_log) + ",xml"], env=env, cwd=folder,
+                                    timeout=420, capture_output=True,
+                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        # QTest returns the number of failed assertions, so retain verdicts for unrelated features.
+        report = ET.parse(native_log).getroot()
+        verdicts = {case.attrib["name"]: [incident.attrib["type"] for incident in case.findall("Incident")]
+                    for case in report.findall("TestFunction")}
+        if verdicts.get("cleanupTestCase") != ["pass"]:
+            raise AssertionError("Native Qt suite ended prematurely: " + name)
+        failures = {name: outcomes for name, outcomes in verdicts.items()
+                    if not outcomes or any(kind != "pass" for kind in outcomes)}
+        if run_result.returncode and not failures:
+            raise AssertionError(f"{name} exited abnormally ({run_result.returncode})")
+        return {"exe": str(exe), "verdicts": verdicts, "failures": failures, "xml": native_log.name}
+
+    for kind in ("report-word-test", "word-export-worker-test"):
+        stage(kind, lambda kind=kind: qt_test(kind))
+
+    def cases(kind, *functions):
+        result = require(kind)
+        for function in functions:
+            outcomes = result["verdicts"].get(function)
+            if not outcomes or any(value != "pass" for value in outcomes):
+                raise AssertionError(f"{kind}.{function} returned {outcomes}. See {result['xml']}")
+        return list(functions)
+
+    def session(label, worker):
+        dest = folder / label
+        t.execute([py, "-B", t.repo / "scripts/check-word-session.py", "--worker", worker,
+                   "--html", fixture / "report.html", "--appendix", fixture / "native.json",
+                   "--empty-root", dest], env=t.environment(64)[0], timeout=450)
+        receipt = json.loads((dest / "accepted.json").read_bytes())
+        docs = list((dest / "temp").glob("caishui-export-*/ready.docx"))
+        if len(docs) != 4:
+            raise AssertionError("Success/failure/recovery did not yield exactly four verified documents")
+        return receipt, docs
+
+    def native_session():
+        require("fixture")
+        worker = build("app/word-worker/word-worker.pro", 64)
+        return dict(zip(("receipt", "docs"), session("current", worker)))
+
+    stage("current-session", native_session)
+
+    def process():
+        current = require("current-session")["receipt"]
+        proof = cases("word-export-worker-test", "streamHandoffPreservesUnicodeRowsAndEmptyArrays",
+                      "workerCrashLeavesMainAliveAndDirectoryUnpublished", "cancelledWorkerStopsAndCannotPublish",
+                      "stoppedPublisherRecovery", "twoExportsRemainIndependent")
+        old = t.config.get("baseline_worker")
+        if not old or not Path(old).is_file():
+            raise MissingTool("Configure baseline_worker for same-workload Word speed comparison")
+        prior, _ = session("comparison", old)
+        warm = statistics.median(current["seconds"][1:])
+        ref = statistics.median(prior["seconds"][1:])
+        max_ratio = float(t.config.get("word_warm_ratio", 1.35))
+        pad = float(t.config.get("word_timing_tolerance_s", .30))
+        if current["tablesCellsImages"] != prior["tablesCellsImages"]:
+            raise AssertionError("Old and current same-input document structures differ")
+        if warm > ref * max_ratio + pad:
+            raise AssertionError(f"Warm median {warm:.3f}s exceeded reference {ref:.3f}s × {max_ratio} + {pad}s")
+        return {"detail": "生产 x64 子进程与真实 Edge 连续导出、坏输入后恢复和进程隔离通过", "tests": proof,
+                "current": current, "sameWorkloadBaseline": prior, "warmMedianS": warm,
+                "baselineWarmMedianS": ref, "allowedRatio": max_ratio, "allowedJitterS": pad}
+
+    gate("word-process", process)
+
+    def paths():
+        proof = cases("word-export-worker-test", "deepWindowsTempUsesPrivateLocationAndKeepsOtherWindowsIndependent",
+                      "windowsLongPathsSupportJobLeasesAndDiagnostics","transientWindowsHandleIsRetriedAfterTheWorkerStops",
+                      "windowsSharingRetryIsBoundedAndCancellable","changedVerifiedWorkerFileCannotPublish")
+        proof += cases("report-word-test", "readerPathKeepsTheSameFileOnLongAndShortDestinations",
+                       "shortOrChangingPackageCannotReplaceExistingFile")
+        root = folder / "destinations"
+        root.mkdir()
+        exe = require("word-export-worker-test")["exe"]
+        sizes = [152, 165, 175, 200, 236, 260, 264]
+        for length in sizes:
+            leaf = "税参谋 合成报告.docx"
+            padding = length - len(str(root)) - len(leaf) - 2
+            if not 1 <= padding <= 250:
+                raise MissingTool("Choose a shorter report work root to create exact Windows test paths")
+            path = root / ("d" * padding) / leaf
+            extended = "\\\\?\\" + str(path)
+            Path(extended).parent.mkdir()
+            t.execute([exe, "--test-publish-fixture", path], env=t.environment(32)[0], timeout=60)
+            with ZipFile(extended) as z:
+                if z.testzip() is not None or not any("PRIVATE-AMOUNT" in (n.text or "") for n in ET.fromstring(
+                        z.read("word/document.xml")).iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t")):
+                    raise AssertionError(f"Invalid published DOCX at length {length}")
+        return {"detail":"七档实际保存目的路径、临时路径长短、固定边界截断及短锁重试均通过",
+                "destinationLengths": sizes, "tests": proof}
+
+    gate("word-paths", paths)
+
+    def originals():
+        cards = require("current-session")
+        markers = json.loads((fixture / "expected.json").read_bytes())
+        records = [_packet(doc, markers) for doc in cards["docs"]]
+        tests = cases("report-word-test", "appendixKeepsAllColumnsAndRepeatsHeader",
+                      "nativeAppendixBypassesHtmlTables", "nativePackagePreservesSpecialValues")
+        return {"detail":"四张合成 Excel 原表的每个行标在 HTML 和四次 DOCX 原生表格中逐张比对通过",
+                "verifiedDocuments": records, "tests": tests}
+
+    gate("word-originals", originals)
+
+    def errors():
+        verified = cases("word-export-worker-test", "initTestCase", "failureRequiresMatchingWorkerReceipt",
+                         "oversizedControlStopsWorkerAndItsChild", "cancelledWorkerStopsAndCannotPublish",
+                         "changedAuthorizationPreventsFinalRename", "existingDestinationIsPreserved")
+        more = cases("report-word-test", "rejectsUnsupportedOrInvalidContent", "cancellationStopsActualRenderer")
+        ui = build("scripts/regression_gate/report-ui-error.pro")
+        ui_run = t.execute([ui], env=t.environment(32)[0], timeout=60)
+        if "PASS   : ReportErrorUi::wordPreflightShowsOnlyRetry()" not in ui_run or "0 failed, 0 skipped" not in ui_run:
+            raise AssertionError("The real Report Center UI did not show the exact retry-only message")
+        for kind in ("report-word-test", "word-export-worker-test"):
+            suite = require(kind)
+            if suite["failures"]:
+                raise AssertionError(f"Incomplete native Word suite: {suite['failures']}. See {suite['xml']}")
+        return {"detail":"真实 Qt 报告页点击生成 Word 到不可写位置，界面仅提示“请重新尝试”；错误退出/取消均保留原件",
+                "tests": verified + more, "reportCenterClick": ui_run.strip()}
+
+    gate("word-errors", errors)
+
+    def privacy():
+        checked = cases("word-export-worker-test", "simultaneousWindowsKeepEveryDiagnosticLine",
+                        "workerCrashLeavesMainAliveAndDirectoryUnpublished", "failureRequiresMatchingWorkerReceipt")
+        return {"detail":"四个进程共 4800 条记录完整；固定 Word 导出目录的每条记录限阶段、耗时、错误码，敏感标记未出现", "tests":checked}
+
+    gate("word-privacy", privacy)
+
+    def readback():
+        require("word-originals")
+        shell = shutil.which("pwsh")
+        if not shell:
+            raise MissingTool("PowerShell 7 is required for Microsoft Word readback")
+        receipt = folder / "office.json"
+        document = require("current-session")["docs"][0]
+        t.execute([shell, "-NoProfile", "-NonInteractive", "-File", sources / "report_readback.ps1",
+                   "-Document", document, "-Markers", fixture / "expected.json", "-Receipt", receipt], timeout=100)
+        result = json.loads(receipt.read_bytes())
+        return {"detail":"Microsoft Word 私有实例只读打开并逐张核对原表和图，读前读后 SHA-256 一致",
+                "office": result, "documentSha256":hashlib.sha256(document.read_bytes()).hexdigest()}
+
+    gate("word-readback", readback)
+    return out

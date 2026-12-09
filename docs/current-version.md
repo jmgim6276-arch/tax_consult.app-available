@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 历史回归总校验
+
+在亲测问题集成源码 `f9be24ec524c884ccefd2531c27115bb4e399346` 后加入两端共用的技能与封包检查。测试目标和执行入口见[历史回归总校验](historical-regression.md)。本阶段只交付隔离门禁，实测结果及未验项在[协调任务 #176](https://github.com/jmgim6276-arch/caishui-suiyue/issues/176)登记。
+
+首次自动提交后回归 `51b20bba` 共 32 组，30 组通过，成品七起点升级与 360 默认防护实装待新安装器。离线交付检查已实际拒绝放行。[门禁 PR #289](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/289) 叠加于亲测问题修复 #288。校验流程回退点为 `checkpoint/20261209-historical-regression-gate`，业务构建来源仍为 `b4f099b3`。
+
 ## 1209、1210 亲测反馈的隔离修复
 
 基于 1211 R2 源码 `28f11f74ee08c4ece62f148c5cac12aa86cb9bd1`。在 1209、1210 原版安装向导中，分别观察到安装目录创建 104、101 个与清单逐字节一致的 DLL，临时目录出现 NSIS 的 System.dll、nsDialogs.dll、nsExec.dll。安装向导现在区分校验工具启动失败、文件校验失败和启动器初始化未能运行。三种失败均在登记快捷方式前停止。该改动不改变校验规则或已交付的候选。安装器源码检查点为 `checkpoint/20261209-installer-verification-feedback`，真实 360 规则归属待现场告警对象确认。[协调任务 #175](https://github.com/jmgim6276-arch/caishui-suiyue/issues/175)
