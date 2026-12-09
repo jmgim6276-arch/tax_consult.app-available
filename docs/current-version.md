@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 1210 隔离构建 · Windows 辅助程序
+
+[协调任务 #172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。本分支从 955b38f31377a9cac985fd675fed83cdf4c43935 开发，检查点为 `checkpoint/20261209-p1-windows-helpers`。安装验证、Excel、PDF、票据 PDF 四个辅助程序保留调用者权限，Windows 实测核查版本信息、重定位表与 DEP。升级占用检查以签名清单中登记的可执行文件为范围。卸载内置文件比较保留有修改的说明文件。发布渠道与 1209 交付件保持现状，待固定集成源码后重新构建和整包验收。
+
 ## 2026-12-08 · 1209 桥梁候选源码
 
 [协调任务 #170](https://github.com/jmgim6276-arch/caishui-suiyue/issues/170)。模块检查点为 `checkpoint/20261208-desktop-1209-bridge`，含分析辅助实现的完整构建使用 `checkpoint/20261208-desktop-1209-runtime`。起点及客户运行回退版本均为 1208，源码 `8ef6731ec02398dae3fda15bdb3791197ed91491`，线上账号试用策略保持 off。

@@ -35,6 +35,42 @@ fn installer_reader_uses_authenticated_active_release() {
     fixture.updater.save(&state).unwrap();
     assert!(fixture.updater.installed_release().is_err());
 }
+
+#[cfg(windows)]
+#[test]
+fn owned_worker_fixture() {
+    if std::env::var_os("CAISHUI_TEST_WAIT_FOR_PARENT").is_some() {
+        std::thread::sleep(std::time::Duration::from_secs(30));
+    }
+}
+
+#[cfg(windows)]
+#[test]
+fn worker_ownership_checks_the_signed_executable_path() {
+    use std::process::{Child, Command, Stdio};
+    struct Running(Child);
+    impl Drop for Running {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+    let fixture = Fixture::new();
+    let signed_path = fixture.updater.root.join("versions/r1").join(APP);
+    fs::copy(std::env::current_exe().unwrap(), &signed_path).unwrap();
+    let unrelated_path = fixture.updater.root.join(APP);
+    fs::copy(&signed_path, &unrelated_path).unwrap();
+    let start = |path: &std::path::Path| {
+        Running(Command::new(path).args(["--exact", "owned_worker_fixture"])
+            .env("CAISHUI_TEST_WAIT_FOR_PARENT", "1").stdout(Stdio::null()).spawn().unwrap())
+    };
+    let _other_copy = start(&unrelated_path);
+    fixture.updater.ensure_workers_idle().unwrap();
+    let installed = start(&signed_path);
+    assert!(fixture.updater.ensure_workers_idle().is_err());
+    drop(installed);
+    fixture.updater.ensure_workers_idle().unwrap();
+}
 impl Fixture {
     fn new() -> Self {
         let temp = tempfile::tempdir().unwrap();

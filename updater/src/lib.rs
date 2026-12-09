@@ -169,7 +169,7 @@ impl Updater {
     }
     pub fn ensure_workers_idle(&self) -> Result<()> {
         ensure!(
-            !workers::under(&self.path("versions")?)?,
+            !workers::under(self)?,
             "installed work is still running"
         );
         Ok(())
