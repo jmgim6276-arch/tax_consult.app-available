@@ -253,10 +253,12 @@ def read_inspection_cache(previous):
 def inspect_staged(result, runtime, declared_module='', previous_cache=None, progress=None):
     """Use the shipped parsers, keeping full analysis fields in the originals."""
     runtime = Path(runtime)
+    native = runtime / "runtime" / "native64"
+    pdf_parser = (native if native.is_dir() else runtime) / "pdf-parser.exe"
     cache = read_inspection_cache(previous_cache or {})
     next_cache = {}; parser_hashes = {}; reused = 0; started = time.perf_counter()
     for index, item in enumerate(result['files']):
-        parser = runtime / ('pdf-parser.exe' if item['extension'] == '.pdf' else 'excel-parser.exe')
+        parser = pdf_parser if item['extension'] == '.pdf' else runtime / 'excel-parser.exe'
         if progress:
             progress('recognize', index, len(result['files']), item.get('sources', ['资料'])[0])
         request = {'schemaVersion': 1, 'requestId': 'batch-inspect', 'path': item['path']}

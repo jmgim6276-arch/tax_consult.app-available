@@ -1,4 +1,5 @@
 #pragma once
+#include "pdfhelperpaths.h"
 #include "workauthorization.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -59,9 +60,11 @@ public:
         }
         const QString output=temp->filePath("output");QDir().mkpath(output);
         request.insert("schemaVersion",1);request.insert("requestId",QString::number(id));request.insert("outputDirectory",output);
-        request.insert("batchParser", QCoreApplication::applicationFilePath());
-        request.insert("parser",base.filePath("pdf-parser.exe"));request.insert("runtimeDirectory",base.absolutePath());
-        request.insert("pdfWorker",base.filePath("invoice-processing-pdf-worker.exe"));
+        const QDir helpers = PdfHelperPaths::Directory(base);
+        const QString parser = helpers.filePath("pdf-parser.exe");
+        request.insert("batchParser", helpers == base ? QCoreApplication::applicationFilePath() : parser);
+        request.insert("parser",parser);request.insert("runtimeDirectory",base.absolutePath());
+        request.insert("pdfWorker",helpers.filePath("invoice-processing-pdf-worker.exe"));
         process=new QProcess(this);auto* child=process;
         auto env=QProcessEnvironment::systemEnvironment();env.remove("PYTHONPATH");env.remove("PYTHONHOME");env.insert("PYTHONDONTWRITEBYTECODE","1");child->setProcessEnvironment(env);
         connect(child,&QProcess::started,this,[this,child,request,failed] {

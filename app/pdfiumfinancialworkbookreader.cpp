@@ -1,3 +1,4 @@
+#include "pdfhelperpaths.h"
 #include "pdfiumfinancialworkbookreader.h"
 
 #include <QCoreApplication>
@@ -732,5 +733,5 @@ QString PdfiumFinancialWorkbookReader::ResolveParserPath() const
     const QByteArray configured = qgetenv("SYY_PDF_PARSER_PATH");
     if (!configured.isEmpty())
         return QFileInfo(QString::fromLocal8Bit(configured)).absoluteFilePath();
-    return QCoreApplication::applicationDirPath() + QStringLiteral("/pdf-parser.exe");
+    return PdfHelperPaths::Directory(QDir(QCoreApplication::applicationDirPath())).filePath(QStringLiteral("pdf-parser.exe"));
 }

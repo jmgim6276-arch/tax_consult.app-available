@@ -1,3 +1,4 @@
+#include "pdfhelperpaths.h"
 #include "updateclient.h"
 #include "desktopdeltaui.h"
 #include "winupdatelifecycle.h"
@@ -396,8 +397,11 @@ int UpdateClient::HealthCheck(const QStringList& arguments)
     if (flag < 0 || flag + 1 >= arguments.size() || arguments.at(flag + 1) != QCoreApplication::applicationVersion())
         return 21;
     const QDir installed(QCoreApplication::applicationDirPath());
-    const QStringList required = QStringList() << "excel-parser.exe" << "pdf-parser.exe" << "pdfium.dll"
+    const QStringList required = QStringList() << "excel-parser.exe" << "pdfium.dll"
         << "library/index.json" << "runtime/python/python.exe" << "legacy-ppt.ini";
+    const QDir helpers = PdfHelperPaths::Directory(installed);
+    for (const QString& file : QStringList{"pdf-parser.exe", "invoice-processing-pdf-worker.exe", "pdfium.dll"})
+        if (!QFileInfo(helpers.filePath(file)).isFile()) return 22;
     for (const QString& file : required)
         if (!QFileInfo(installed.filePath(file)).isFile()) return 22;
     // Keep the lists alive: operator<< returns a reference to a temporary, whose

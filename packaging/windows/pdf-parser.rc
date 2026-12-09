@@ -1,3 +1,5 @@
 #define HELPER_DESCRIPTION "税参谋2.0 PDF 报表读取\0"
 #define HELPER_FILENAME "pdf-parser.exe\0"
+#define HELPER_FILE_TUPLE 2,0,0,1211
+#define HELPER_FILE_STRING "2.0.0.1211\0"
 #include "helper-version.rcinc"

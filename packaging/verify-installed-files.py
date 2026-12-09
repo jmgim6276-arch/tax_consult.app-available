@@ -54,7 +54,9 @@ for offset in offsets[1:]:
 data.extend(b'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + str(xref).encode() + b'\n%%EOF\n')
 pdf.write_bytes(data)
 request = {'schemaVersion': 1, 'requestId': 'installer-verification', 'path': str(pdf)}
-worker = subprocess.run([str(root / 'pdf-parser.exe')], input=json.dumps(request).encode(),
+native = root / 'runtime' / 'native64'
+parser = (native if native.is_dir() else root) / 'pdf-parser.exe'
+worker = subprocess.run([str(parser)], input=json.dumps(request).encode(),
                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
                         cwd=str(args.result.parent))
 assert worker.returncode == 0, 'PDF worker failed'
