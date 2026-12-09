@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import struct
 import subprocess
@@ -460,7 +461,11 @@ def native_login(field,key,base,watchers):
     assert b"http://127.0.0.1:19481" in gui.read_bytes()
     root=field.work/"qa-launch";manifest=next((base/"manifests").glob("*.json"))
     m=json.loads(base64.b64decode(json.loads(manifest.read_bytes())["payload"],validate=True))
-    origin=m["release_id"];current="qa-launch-field";m.update(release_id=current,channel="test")
+    origin=m["release_id"];current="qa-launch-field"
+    read_version=runpy.run_path(str(field.repo/"scripts/release-version.py"))["release_version"]
+    version,_=read_version(field.repo)
+    head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=field.repo,text=True).strip()
+    m.update(release_id=current,channel="test",version=version,source_commit=head)
     (root/"manifests").mkdir(parents=True);(root/"feed").mkdir()
     for row in m["files"]:
         rel=row["path"];dest=root/"versions"/current/rel;dest.parent.mkdir(exist_ok=True,parents=True)
