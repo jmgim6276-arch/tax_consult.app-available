@@ -1,5 +1,12 @@
 # 当前版本与下次续做
 
+## 1210 启动器开发检查点
+
+协调任务 [#172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。启动器模块检查点为 `checkpoint/20261209-launcher-v2`，源码与回退起点为 `955b38f31377a9cac985fd675fed83cdf4c43935`。集成目标为 `integrate/p1-1210`，新包及其清单签名状态为待集成。已签发 1209 客户启动器和更新信任配置沿用原记录。
+
+新启动器文件版本 2.0.0.4。隔离测试使用正式发布工具产生的公开 QA 向量验证签名差分和两级回退。初次 Windows 443 规模样件含 5,955 条已签名路径，端到端 4.716 秒，业务进程采用等体量测试样件。证据在 D 盘 `CaishuiDev/p1-1210/launcher-qa/run-20261209-110536-abf06/evidence.json`。下一项验收为真实 1210 业务程序快检、升级耗时与新旧安装交接。
+
+
 ## 2026-12-08 · 1209 桥梁候选源码
 
 [协调任务 #170](https://github.com/jmgim6276-arch/caishui-suiyue/issues/170)。模块检查点为 `checkpoint/20261208-desktop-1209-bridge`，含分析辅助实现的完整构建使用 `checkpoint/20261208-desktop-1209-runtime`。起点及客户运行回退版本均为 1208，源码 `8ef6731ec02398dae3fda15bdb3791197ed91491`，线上账号试用策略保持 off。

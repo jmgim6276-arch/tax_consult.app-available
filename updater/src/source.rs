@@ -2,7 +2,48 @@
 mod desktopdelta;
 #[path = "desktopdelta_http.rs"]
 mod desktopdelta_http;
-pub(crate) use desktopdelta::{confirm_current, stage_v3};
+pub(crate) use desktopdelta::stage_v3;
+pub(crate) struct Confirmation(desktopdelta_http::Feed);
+impl Confirmation {
+    pub fn new(config: &crate::manifest::Config) -> anyhow::Result<Self> {
+        Ok(Self(desktopdelta_http::Feed::new(config)?))
+    }
+    pub fn confirm(
+        &mut self,
+        cfg: &crate::manifest::Config,
+        id: &str,
+        sha: &str,
+        automatic: bool,
+    ) -> anyhow::Result<bool> {
+        desktopdelta::confirm_policy(&self.0, cfg, id, sha, automatic)
+    }
+}
+pub(crate) fn launch_offer(
+    config: &crate::manifest::Config,
+) -> anyhow::Result<Option<(String, u64, String, String)>> {
+    let feed = desktopdelta_http::Feed::new(config)?;
+    let Some(d) = feed.discover(config)? else {
+        return Ok(None);
+    };
+    let (Some(seq), Some(hash), Some("auto")) = (
+        d.sequence,
+        d.manifest_sha256,
+        d.launch_update_policy.as_deref(),
+    ) else {
+        return Ok(None);
+    };
+    anyhow::ensure!(
+        crate::release_id_ok(&d.release_id)
+            && hash.len() == 64
+            && hash
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            && d.version.len() <= 32
+            && d.version.bytes().all(|b| b.is_ascii_digit() || b == b'.'),
+        "invalid release hints"
+    );
+    Ok(Some((d.release_id, seq, hash, d.version)))
+}
 use crate::manifest::{ensure_no_links, matches, Asset, MAX_FEED};
 use anyhow::{ensure, Context, Result};
 use reqwest::{blocking::Client, redirect::Policy, Url};

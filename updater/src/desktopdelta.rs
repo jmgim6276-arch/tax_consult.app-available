@@ -22,17 +22,56 @@ struct Offer {
     receipt: Vec<u8>,
     digest: String,
     bootstrap: String,
+    patches: Option<crate::patch::Index>,
 }
 fn get_offer(feed: &Feed, config: &Config) -> Result<Option<Offer>> {
+    offer_for(feed, config, None)
+}
+fn offer_for(feed: &Feed, config: &Config, active: Option<&[u8]>) -> Result<Option<Offer>> {
     for attempt in 0..2 {
         let Some(d) = feed.discover(config)? else {
             return Ok(None);
         };
+        if d.launch_update_policy.as_deref() == Some("skip") {
+            return Ok(None);
+        }
+        let mut patches = None;
         let pair = (|| -> Result<_> {
-            Ok((
-                feed.metadata(&d.manifest_url)?,
-                feed.metadata(&d.receipt_url)?,
-            ))
+            let raw = feed.metadata(&d.receipt_url)?;
+            let signed = verify_receipt(&raw, config)?;
+            ensure!(
+                signed.release_id == d.release_id
+                    && signed.version == d.version
+                    && d.sequence.is_none_or(|s| s == signed.sequence)
+                    && d.manifest_sha256
+                        .as_ref()
+                        .is_none_or(|s| s == &signed.manifest_sha256)
+                    && d.bootstrap_sha256
+                        .as_ref()
+                        .is_none_or(|s| s == &signed.bootstrap_sha256),
+                "inconsistent release metadata"
+            );
+            if let (Some(_), Some(url)) = (active, &d.patches_url) {
+                patches = feed.metadata(url).ok().and_then(|b| {
+                    crate::patch::Index::read(
+                        &b,
+                        config,
+                        &d.release_id,
+                        signed.sequence,
+                        &signed.manifest_sha256,
+                    )
+                    .ok()
+                });
+            }
+            let restored = patches
+                .as_ref()
+                .zip(active)
+                .and_then(|(p, bytes)| p.restore_manifest(bytes).ok());
+            let bytes = match restored {
+                Some(b) => b,
+                None => feed.metadata(&d.manifest_url)?,
+            };
+            Ok((bytes, raw))
         })();
         let (bytes, raw) = match pair {
             Err(e) if attempt == 0 && e.is::<Expired>() => continue,
@@ -64,18 +103,33 @@ fn get_offer(feed: &Feed, config: &Config) -> Result<Option<Offer>> {
             receipt: raw,
             digest,
             bootstrap: receipt.bootstrap_sha256,
+            patches,
         }));
     }
     bail!("download address expired")
 }
-pub(crate) fn confirm_current(
-    config: &Config,
-    release_id: &str,
-    manifest_sha256: &str,
-) -> Result<bool> {
-    confirm(&Feed::new(config)?, config, release_id, manifest_sha256)
+pub(super) fn confirm(feed: &Feed, config: &Config, id: &str, sha: &str) -> Result<bool> {
+    confirm_policy(feed, config, id, sha, false)
 }
-fn confirm(feed: &Feed, config: &Config, id: &str, sha: &str) -> Result<bool> {
+pub(super) fn confirm_policy(
+    feed: &Feed,
+    config: &Config,
+    id: &str,
+    sha: &str,
+    automatic: bool,
+) -> Result<bool> {
+    let Some(d) = feed.discover(config)? else {
+        return Ok(false);
+    };
+    // Pausing optional updates is reversible. Do not mark this release withdrawn.
+    ensure!(
+        d.launch_update_policy.as_deref() != Some("skip")
+            && (!automatic || d.launch_update_policy.as_deref() == Some("auto")),
+        "automatic activation paused"
+    );
+    if let Some(digest) = d.manifest_sha256 {
+        return Ok(d.release_id == id && digest == sha);
+    }
     Ok(get_offer(feed, config)?.is_some_and(|o| o.manifest.release_id == id && o.digest == sha))
 }
 #[derive(Serialize, Deserialize)]
@@ -146,29 +200,44 @@ fn write_ready(u: &Updater, offer: &Offer) -> Result<()> {
     atomic(&path, &serde_json::to_vec(&ready)?)
 }
 struct Progress {
+    positions: HashMap<String, u64>,
     complete: u64,
     wire: u64,
     total: u64,
     start: Instant,
     last: Option<Instant>,
 }
-impl Progress {
+type Meter = std::sync::Mutex<Progress>;
+struct Transfer<'a> {
+    key: &'a str,
+    size: u64,
+    meter: &'a Meter,
+}
+impl Transfer<'_> {
     fn update(&mut self, position: u64, received: u64, force: bool) {
-        self.wire += received;
+        let mut p = self.meter.lock().unwrap_or_else(|e| e.into_inner());
+        p.positions
+            .insert(self.key.to_owned(), position.min(self.size));
+        p.wire += received;
         if !force
-            && self
-                .last
+            && p.last
                 .is_some_and(|t| t.elapsed() < Duration::from_millis(125))
         {
             return;
         }
-        self.last = Some(Instant::now());
-        let done = self.complete + position;
+        p.last = Some(Instant::now());
+        let done = p.complete + p.positions.values().sum::<u64>();
         println!(
             "{}",
-            serde_json::json!({"status":"downloading","doneBytes":done,"totalBytes":self.total,
-            "receivedBytes":self.wire,"bytesPerSecond":self.wire*1000/self.start.elapsed().as_millis().max(1) as u64})
+            serde_json::json!({"status":"downloading","doneBytes":done,"totalBytes":p.total,
+            "receivedBytes":p.wire,"bytesPerSecond":p.wire*1000/p.start.elapsed().as_millis().max(1) as u64})
         );
+    }
+    fn finish(&mut self) {
+        self.update(self.size, 0, true);
+        let mut p = self.meter.lock().unwrap_or_else(|e| e.into_inner());
+        p.positions.remove(self.key);
+        p.complete += self.size;
     }
 }
 pub(crate) fn stage_v3(u: &Updater) -> Result<&'static str> {
@@ -209,13 +278,13 @@ fn stage_with(u: &Updater, feed: &Feed) -> Result<&'static str> {
         }
     }
     ensure!(state.pending.is_none(), "pending activation");
-    let Some(mut offer) = get_offer(feed, config)? else {
-        return Ok("no-release");
-    };
     let active_bytes = bounded(
         &u.path(&format!("manifests/{}.json", state.active.id))?,
         MAX_FEED,
     )?;
+    let Some(offer) = offer_for(feed, config, Some(&active_bytes))? else {
+        return Ok("no-release");
+    };
     let active = verify(&active_bytes, config, false)?;
     ensure!(
         active.release_id == state.active.id
@@ -260,16 +329,16 @@ fn stage_with(u: &Updater, feed: &Feed) -> Result<&'static str> {
         .iter()
         .map(|f| (f.sha256.as_str(), f))
         .collect();
+    let actual = crate::inventory::Tree::scan(u.path(&format!("versions/{}", active.release_id))?)?;
+    let index =
+        crate::inventory::Index::load(u, &active.release_id, &crate::patch::digest(&active_bytes));
     let mut planned = HashSet::new();
     let mut missing = Vec::new();
     for asset in &offer.manifest.files {
         if old
             .get(asset.path.as_str())
             .is_some_and(|a| a.sha256 == asset.sha256 && a.size == asset.size)
-            && matches(
-                &u.path(&format!("versions/{}/{}", active.release_id, asset.path))?,
-                asset,
-            )?
+            && actual.reusable(asset, index.as_ref())?
         {
             continue;
         }
@@ -308,40 +377,38 @@ fn stage_with(u: &Updater, feed: &Feed) -> Result<&'static str> {
         fs2::available_space(&cache)? >= needed + 64 * 1024 * 1024,
         "insufficient disk space"
     );
-    let mut progress = Progress {
+    let meter = Meter::new(Progress {
+        positions: HashMap::new(),
         complete: 0,
         wire: 0,
         total,
         start: Instant::now(),
         last: None,
+    });
+    // A bounded shared connection pool multiplexes the staged objects. Each worker
+    // owns one digest's temporary files. Large patches have a bounded memory peak.
+    let slots = if missing.iter().any(|a| a.size > 32 * 1024 * 1024) {
+        1
+    } else {
+        3
     };
-    progress.update(0, 0, true);
-    for asset in missing {
-        let path = format!("state/downloads/{}", asset.sha256);
-        let part = u.path(&format!("{path}.part"))?;
-        let etag = u.path(&format!("{path}.etag"))?;
-        let mut refresh = 0;
-        loop {
-            let result = feed.fetch(&offer.discovery, &asset, &part, &etag, &mut |offset, n| {
-                progress.update(offset, n, false)
-            });
-            if result.as_ref().is_err_and(|e| e.is::<Expired>()) && refresh < 1 {
-                let next = get_offer(feed, config)?.context("release withdrawn")?;
-                ensure!(next.digest == offer.digest, "published candidate changed");
-                offer = next;
-                refresh += 1;
-                continue;
-            }
-            result?;
-            break;
+    std::thread::scope(|scope| -> Result<()> {
+        let mut jobs = Vec::new();
+        let (offer, active, meter) = (&offer, &active, &meter);
+        for group in missing.chunks(missing.len().div_ceil(slots).max(1)) {
+            jobs.push(scope.spawn(move || -> Result<()> {
+                for asset in group {
+                    fetch_asset(u, feed, offer, active, asset, meter)?;
+                }
+                Ok(())
+            }));
         }
-        fs::rename(&part, u.path(&format!("{path}.blob"))?)?;
-        if etag.try_exists()? {
-            fs::remove_file(etag)?
+        for job in jobs {
+            job.join()
+                .map_err(|_| anyhow::anyhow!("transfer worker interrupted"))??;
         }
-        progress.complete += asset.size;
-        progress.update(0, 0, true);
-    }
+        Ok(())
+    })?;
     ensure!(
         confirm(feed, config, &id, &offer.digest)?,
         "release no longer published"
@@ -351,11 +418,146 @@ fn stage_with(u: &Updater, feed: &Feed) -> Result<&'static str> {
     write_ready(u, &offer)?;
     println!(
         "{}",
-        serde_json::json!({"status":"ready","manifestSha256":offer.digest,"receivedBytes":progress.wire})
+        serde_json::json!({"status":"ready","manifestSha256":offer.digest,"receivedBytes":meter.lock().unwrap_or_else(|e|e.into_inner()).wire})
     );
     Ok("staged")
 }
 
+fn fetch_asset(
+    u: &Updater,
+    feed: &Feed,
+    offer: &Offer,
+    active: &Manifest,
+    asset: &crate::manifest::Asset,
+    meter: &Meter,
+) -> Result<()> {
+    let path = format!("state/downloads/{}", asset.sha256);
+    let part = u.path(&format!("{path}.part"))?;
+    let etag = u.path(&format!("{path}.etag"))?;
+    let mut progress = Transfer {
+        key: &asset.sha256,
+        size: asset.size,
+        meter,
+    };
+    if !accelerated(u, feed, offer, active, asset, &part, &mut progress)? {
+        let mut transfer = |d: &Discovery| {
+            feed.fetch(d, asset, &part, &etag, &mut |offset, n| {
+                progress.update(offset, n, false)
+            })
+        };
+        if let Err(e) = transfer(&offer.discovery) {
+            if !e.is::<Expired>() {
+                return Err(e);
+            }
+            let refreshed = get_offer(feed, &u.config)?.context("release withdrawn")?;
+            ensure!(
+                refreshed.digest == offer.digest,
+                "published candidate changed"
+            );
+            transfer(&refreshed.discovery)?;
+        }
+    }
+    fs::rename(part, u.path(&format!("{path}.blob"))?)?;
+    if etag.try_exists()? {
+        fs::remove_file(etag)?;
+    }
+    progress.finish();
+    Ok(())
+}
+
+fn accelerated(
+    u: &Updater,
+    feed: &Feed,
+    offer: &Offer,
+    active: &Manifest,
+    asset: &crate::manifest::Asset,
+    output: &Path,
+    progress: &mut Transfer<'_>,
+) -> Result<bool> {
+    use crate::patch::{self, MAX_PATCH_FILE};
+    use std::io::Write;
+    if asset.size > MAX_PATCH_FILE || asset.size == 0 {
+        return Ok(false);
+    }
+    let patch = offer.patches.as_ref().and_then(|set| {
+        set.patches.iter().find(|p| {
+            p.path == asset.path
+                && p.to_size == asset.size
+                && p.to_sha256 == asset.sha256
+                && active.files.iter().any(|old| {
+                    old.path == asset.path && old.size == p.from_size && old.sha256 == p.from_sha256
+                })
+        })
+    });
+    let patched = (|| -> Result<Vec<u8>> {
+        let p = patch.context("no applicable patch")?;
+        let url = feed.object_url(
+            offer
+                .discovery
+                .patch_url_template
+                .as_ref()
+                .context("no patch route")?,
+            "{patch_sha256}",
+            &p.patch_sha256,
+        )?;
+        let part = u.path(&format!("state/downloads/{}.patch.part", p.patch_sha256))?;
+        let tag = u.path(&format!("state/downloads/{}.patch.etag", p.patch_sha256))?;
+        let obj = crate::manifest::Asset {
+            path: asset.path.clone(),
+            size: p.patch_size,
+            sha256: p.patch_sha256.clone(),
+        };
+        feed.fetch_object(url, &obj, &part, &tag, &mut |offset, n| {
+            progress.update(offset, n, false)
+        })?;
+        let old = bounded(
+            &u.version_file(&active.release_id, &asset.path)?,
+            p.from_size,
+        )?;
+        ensure!(patch::digest(&old) == p.from_sha256, "changed patch base");
+        let out = patch::apply(&old, &bounded(&part, p.patch_size)?, asset.size)?;
+        ensure!(
+            patch::digest(&out) == asset.sha256,
+            "reconstructed content mismatch"
+        );
+        Ok(out)
+    })();
+    let out = match patched {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            let Some(template) = offer.discovery.zstd_blob_url_template.as_ref() else {
+                return Ok(false);
+            };
+            let compressed = (|| -> Result<Vec<u8>> {
+                let url = feed.object_url(template, "{sha256}", &asset.sha256)?;
+                let wire = u.path(&format!("state/downloads/{}.zst.part", asset.sha256))?;
+                let tag = u.path(&format!("state/downloads/{}.zst.meta", asset.sha256))?;
+                let data =
+                    feed.compressed(url, asset.size + 128 * 1024, &wire, &tag, &mut |count| {
+                        progress.update(0, count, false)
+                    })?;
+                let decoded = patch::inflate(&data, asset.size).and_then(|out| {
+                    ensure!(
+                        patch::digest(&out) == asset.sha256,
+                        "compressed content mismatch"
+                    );
+                    Ok(out)
+                });
+                let _ = fs::remove_file(&wire);
+                let _ = fs::remove_file(&tag);
+                decoded
+            })();
+            let Ok(bytes) = compressed else {
+                return Ok(false);
+            };
+            bytes
+        }
+    };
+    let mut f = File::create(output)?;
+    f.write_all(&out)?;
+    f.sync_all()?;
+    Ok(true)
+}
 #[cfg(test)]
 #[path = "desktopdelta_tests.rs"]
 mod tests;
