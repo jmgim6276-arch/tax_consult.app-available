@@ -79,6 +79,8 @@ HEADERS += \
     analysisresultwidget.h \
     analysisreview.h \
     financialmetriccard.h \
+    financialmetriclayout.h \
+    reportmotion.h \
     fileslotwidget.h \
     stepindicator.h
 
