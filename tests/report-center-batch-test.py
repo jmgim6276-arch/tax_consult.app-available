@@ -1,8 +1,10 @@
+import io
 import importlib.util
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 spec = importlib.util.spec_from_file_location('batch', Path(__file__).parents[1] / 'app/report-center-batch.py')
@@ -12,6 +14,56 @@ batch.configure_invoice_policy(json.loads((Path(__file__).parent/'fixtures/invoi
 
 
 class BatchStagingTest(unittest.TestCase):
+    def test_pdf_title_spacing_and_segment_boundaries(self):
+        pages = [
+            {'text': '资 产 负 债 表', 'segments': [{'text': '资 产 负 债 表'}]},
+            {'text': '利　润　表', 'segments': [{'text': '利　润　表'}]},
+            {'text': '损 益 表', 'segments': [{'text': '损'}, {'text': '益'}, {'text': '表'}]},
+            {'text': '利\n润\n表', 'segments': [{'text': '利'}, {'text': '润'}, {'text': '表'}]},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'pdf-parser.exe').write_bytes(b'synthetic-worker')
+            result = {'directory': folder, 'files': [
+                {'extension': '.pdf', 'path': 'fixture.pdf', 'sha256': 'fixture', 'sources': ['fixture']}]}
+            response = {'requestId': 'batch-inspect', 'status': 'ok', 'document': {'pages': pages}}
+            with patch.object(batch.subprocess, 'run') as runner:
+                runner.return_value.returncode = 0
+                runner.return_value.stdout = json.dumps(response).encode()
+                batch.inspect_staged(result, root)
+            labels = [s['roles'] for s in result['files'][0]['inspection']['sheets']]
+            self.assertEqual(labels, [['balance'], ['profit'], ['profit'], []])
+            selected = batch.selection_plan(result['files'])['selected']
+            self.assertEqual((selected['balance'], selected['profit']), ([0], [0]))
+
+    def test_progress_file_only_contains_counters_and_phase(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'pdf-parser.exe').write_bytes(b'synthetic-worker')
+            source = root/'CONFIDENTIAL_SYNTHETIC_NAME.pdf'
+            source.write_bytes(b'%PDF-fake')
+            progress = root/'progress.json'
+            request = {'requestId': 'test-request', 'stagingParent': folder, 'progressPath': str(progress),
+                       'runtimeRoot': folder, 'sources': [str(source)], 'invoicePolicy': batch._invoice_policy}
+            snapshots = []
+            replace = batch.os.replace
+            def observe(before, after):
+                replace(before, after)
+                if Path(after) == progress:
+                    snapshots.append(json.loads(progress.read_bytes()))
+            result = {'status':'ok', 'requestId':'batch-inspect', 'document':{'pages':[
+                {'segments':[{'text':'合成说明'}], 'text':'合成说明'}]}}
+            with patch.object(batch.os, 'replace', side_effect=observe), patch.object(batch.subprocess, 'run') as runner, \
+                    patch.object(batch.sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(json.dumps(request).encode()))), \
+                    patch.object(batch.sys, 'stdout', SimpleNamespace(buffer=io.BytesIO())):
+                runner.return_value.returncode = 0
+                runner.return_value.stdout = json.dumps(result).encode()
+                self.assertEqual(batch.main(), 0)
+            self.assertIn('recognize', [row['phase'] for row in snapshots])
+            self.assertTrue(all(set(row) == {'phase','completed','total','requestId'} for row in snapshots))
+            self.assertNotIn('CONFIDENTIAL', json.dumps(snapshots))
+
     def test_empty_company_does_not_take_neighboring_metadata_as_its_name(self):
         metadata=('会小企01表','会小企02表','2026年9月30日','2026-09','单位：元','元','万元','币种：人民币','编制日期：2026-09-30')
         sheets=[{'name':'附件'+str(i),'cells':[{'row':1,'column':1,'text':'科目余额表'},
