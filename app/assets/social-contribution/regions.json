@@ -15,8 +15,8 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 7546.0,
-          "max": 37731.0
+          "min": 7546,
+          "max": 37731
         },
         "housing": {
           "min": 2690.0,
@@ -97,6 +97,15 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 上海；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "全市社保",
+          "url": "https://shanghai.chinatax.gov.cn/bsfw/nszx/hdfk/202609/t481435.html",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -108,12 +117,12 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 7270.0,
-          "max": 36350.0
+          "min": 7270,
+          "max": 36348
         },
         "housing": {
-          "min": 2420.0,
-          "max": 35283.0
+          "min": 2540,
+          "max": 36348
         }
       },
       "rates_percent": {
@@ -190,6 +199,22 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 北京；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "养老、失业、工伤、职工医保（含生育）",
+          "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202608/t20260821_4831679.html",
+          "checkedOn": "2026-12-09"
+        },
+        "housing": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "一般职工；领取基本生活费职工下限1778，另行确定",
+          "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202608/t20260824_4834975.html",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -387,12 +412,12 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 4498.0,
-          "max": 22488.0
+          "min": 4552,
+          "max": 22761
         },
         "housing": {
-          "min": 2210.0,
-          "max": 33555.25
+          "min": 2400,
+          "max": 36072.25
         }
       },
       "rates_percent": {
@@ -469,6 +494,22 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "2026城市补查参考",
         "details": "2026社保年度；2026年度住房公积金下限。\n社保来源：https://rst.hubei.gov.cn/zfxxgk/zc/qtzdgkwj/202610/t20261008_6027858.shtml\n公积金来源：https://gjj.wuhan.gov.cn/hdjl/zcwd/zwzx_content_2024.html?metadataid=69283"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "武汉职工养老、医疗、失业、工伤、生育",
+          "url": "https://www.qiaokou.gov.cn/bsfw/ztfw/sb/shbx/zcwj/202610/t20261028_2869740.shtml",
+          "checkedOn": "2026-12-09"
+        },
+        "housing": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "单位缴存基数",
+          "url": "https://gjj.wuhan.gov.cn/hdjl/zcwd/zwzx_content_2024.html?metadataid=69283",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -484,8 +525,8 @@
           "max": 24762.0
         },
         "housing": {
-          "min": 2490.0,
-          "max": 39900.0
+          "min": 2660,
+          "max": 42400
         }
       },
       "rates_percent": {
@@ -562,6 +603,15 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "2026城市补查参考",
         "details": "江苏2026年度社保；南京2026年度公积金。\n社保来源：https://jshrss.jiangsu.gov.cn/art/2026/10/8/art_77277_11838872.html\n公积金来源：https://gjj.nanjing.gov.cn/zwgk/tzgg/202607/t20260717_5878580.html"
+      },
+      "policy_reference": {
+        "housing": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "一般在职职工缴存基数",
+          "url": "https://gjj.nanjing.gov.cn/zwgk/tzgg/202607/t20260717_5878580.html",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -945,8 +995,8 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 4198.0,
-          "max": 20991.0
+          "min": 4244,
+          "max": 21219
         },
         "housing": {
           "min": 1980.0,
@@ -1027,6 +1077,15 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 山西；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "全省单位职工个人社会保险",
+          "url": "https://shanxi.chinatax.gov.cn/son/detail/jz-11424-522-1824057",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -1782,8 +1841,8 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 4311.0,
-          "max": 21556.0
+          "min": 4354,
+          "max": 21772
         },
         "housing": {
           "min": 2060.0,
@@ -1864,6 +1923,15 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 安徽；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "全省参保职工社会保险",
+          "url": "https://rsj.huaibei.gov.cn/gzdt/gfxwj/58052711.html",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -2061,8 +2129,8 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 4504.0,
-          "max": 22518.0
+          "min": 4573,
+          "max": 22863
         },
         "housing": {
           "min": 2010.0,
@@ -2143,6 +2211,15 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 山东；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "养老、职工医疗、长护、工伤、失业",
+          "url": "https://www.jinan.gov.cn/col/col118356/art/2026/art_9d5e63220137445a87d95453ab6b51b9.html",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -2154,8 +2231,8 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 3831.0,
-          "max": 19155.0
+          "min": 3912,
+          "max": 19560
         },
         "housing": {
           "min": 2100.0,
@@ -2236,6 +2313,15 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 河南；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "养老、医疗、失业、工伤、生育",
+          "url": "https://zgwg.gov.cn/contents/65386/472924.html",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -2433,8 +2519,8 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 4299.0,
-          "max": 21678.0
+          "min": 4552,
+          "max": 22761
         },
         "housing": {
           "min": 2210.0,
@@ -2515,6 +2601,15 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 湖北；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "湖北全省职工养老、医疗（含生育）、失业、工伤；下限4552，旧库湖北行4522有误",
+          "url": "https://www.qiaokou.gov.cn/bsfw/ztfw/sb/shbx/zcwj/202610/t20261028_2869740.shtml",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -2526,8 +2621,8 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 4072.0,
-          "max": 20361.0
+          "min": 4106,
+          "max": 20529
         },
         "housing": {
           "min": 1930.0,
@@ -2608,6 +2703,16 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 湖南；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "养老、失业、工伤及医保（含生育），两份通知分别核对",
+          "url": "https://www.hunan.gov.cn/zqt/zcsd/202608/t20260828_34052545.html",
+          "additionalSource": "https://ybj.hunan.gov.cn/ybj/first113541/f4113601/202608/t20260824_34049618.html",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -2898,8 +3003,8 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 4404.0,
-          "max": 22017.0
+          "min": 4553,
+          "max": 22765
         },
         "housing": {
           "min": 2100.0,
@@ -2980,6 +3085,15 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 重庆；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "养老、失业、工伤、医疗（含生育）",
+          "url": "https://chinajob.mohrss.gov.cn/h5/c/2026-11-16/642272.shtml",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {
@@ -3270,8 +3384,8 @@
       "review_status": "待核实适用期",
       "bases": {
         "social": {
-          "min": 7066.2,
-          "max": 35331.0
+          "min": 7172.4,
+          "max": 35862
         },
         "housing": {
           "min": 2100.0,
@@ -3352,6 +3466,15 @@
         "rates_basis": "restore_0.4.8.1112",
         "origin": "用户提供表格",
         "details": "社保公积金数.xlsx / Sheet1 / 西藏；河北公积金原文2380*，数值按2380，星号保留为原表标注。"
+      },
+      "policy_reference": {
+        "social": {
+          "baseYear": 2026,
+          "unit": "CNY/month",
+          "scope": "自治区社会保险缴费工资",
+          "url": "https://hrss.lasa.gov.cn/rsj/xxyw/202609/f4ff9e663eea434393afd44f3d85c9c8.shtml",
+          "checkedOn": "2026-12-09"
+        }
       }
     },
     {

@@ -1,8 +1,10 @@
 Invoice batch OFD converter — internal local runtime
 
 The wrapper source is InvoiceBatchOfd.java. OFDRW 2.5.1 uses PDFBox 3.0.8 for PDF export.
-The exact 37 runtime JARs, SHA256, Maven coordinates and declared licenses are in
-dependencies.lock.json. Maven's resolved tree and original artifact POM files are
+The Maven JARs, SHA256, Maven coordinates and declared licenses are in
+dependencies.lock.json. The desktop PDF export does not use the optional Batik SVG generator.
+The separately built scm-ofd-font-view.jar includes the OFDRW MIT license and a change notice.
+Maven's original resolved tree and original artifact POM files are
 included under licenses. No iText or PyMuPDF is included. org.json is explicitly
 20240303 (Public Domain), replacing the transitive 20141113 version.
 

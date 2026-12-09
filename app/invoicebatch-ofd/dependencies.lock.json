@@ -15,22 +15,6 @@
   ],
   "artifacts": [
     {
-      "file": "batik-all-1.19.jar",
-      "sha256": "5dc32d73d586b12b6c4a545b83eb537e5e3c2cd820a873730b073b2e94dcf525",
-      "mavenPath": "org/apache/xmlgraphics/batik-all/1.19/batik-all-1.19.jar",
-      "licenses": [
-        {
-          "name": "The Apache Software License, Version 2.0",
-          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
-        }
-      ],
-      "includedNotices": [
-        "META-INF_NOTICE",
-        "META-INF_LICENSE",
-        "org_apache_batik_apps_svgbrowser_resources_LICENSE.icons.txt"
-      ]
-    },
-    {
       "file": "bcpkix-jdk18on-1.85.jar",
       "sha256": "c9f82b2d4e99c4bbdfccf684e52cc06ea06a0b567bfd0d08f9c5a3f417055996",
       "mavenPath": "org/bouncycastle/bcpkix-jdk18on/1.85/bcpkix-jdk18on-1.85.jar",
@@ -494,6 +478,15 @@
         }
       ],
       "includedNotices": []
+    }
+  ],
+  "localAdapters": [
+    {
+      "file": "scm-ofd-font-view.jar",
+      "sha256": "1f62d8fb205263f5a9b72546f99e16dbef713faff7d998ac836505d883acc821",
+      "source": "https://github.com/ofdrw/ofdrw/tree/2.5.1",
+      "license": "MIT",
+      "build": "packaging/ofdrw/build_font_view.py"
     }
   ]
 }

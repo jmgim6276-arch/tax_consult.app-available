@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFile>
 #include <QImage>
+#include <QImageReader>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -36,6 +37,7 @@ class LibraryTest : public QObject
     Q_OBJECT
 private slots:
     void fullMigrationIntegrity();
+    void decodeContractPreviews();
     void safePathsAndCopy();
     void availabilityRefreshesAfterFileChanges();
     void deferredListingLoadsOnFirstShow();
@@ -86,6 +88,29 @@ void LibraryTest::fullMigrationIntegrity()
         QVERIFY(!catalog.Related(scenario).isEmpty());
         for (const LibraryEntry& entry : catalog.Related(scenario)) QVERIFY(catalog.IsAvailable(entry));
     }
+}
+
+void LibraryTest::decodeContractPreviews()
+{
+    LibraryCatalog catalog;
+    QVERIFY(catalog.Load());
+    int previews = 0;
+    for (const LibraryEntry& entry : catalog.Entries()) {
+        if (entry.collection != "contracts" || entry.preview.isEmpty()) continue;
+        ++previews;
+        const QString path = catalog.FilePath(entry.preview);
+        QImageReader reader(path);
+        const QByteArray format = reader.format().toLower();
+        const QImage image = reader.read();
+        QVERIFY2(!image.isNull(), qPrintable(entry.preview));
+        if (entry.preview.startsWith("contract-previews/")) {
+            QCOMPARE(format, QByteArray("jpeg"));
+            QVERIFY(image.width() <= 264);
+            QVERIFY(image.height() <= 426);
+        }
+        QVERIFY(entry.preview != entry.path);
+    }
+    QCOMPARE(previews, 1307);
 }
 
 void LibraryTest::safePathsAndCopy()
