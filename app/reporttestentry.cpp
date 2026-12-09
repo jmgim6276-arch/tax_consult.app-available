@@ -1,3 +1,4 @@
+#include "pdfhelperpaths.h"
 #include "reporttestentry.h"
 #include "mainwindow.h"
 #include "analysisworkspace.h"
@@ -127,7 +128,7 @@ int RunReportTestEntry(QApplication& application)
     const QDir program(QCoreApplication::applicationDirPath());
     // Bind this temporary test to the bundled engines, independent of developer env vars.
     qputenv("SYY_EXCEL_PARSER_PATH", program.filePath("excel-parser.exe").toLocal8Bit());
-    qputenv("SYY_PDF_PARSER_PATH", program.filePath("pdf-parser.exe").toLocal8Bit());
+    qputenv("SYY_PDF_PARSER_PATH", PdfHelperPaths::Directory(program).filePath("pdf-parser.exe").toLocal8Bit());
     qputenv("SYY_LEGACY_PPT_CONFIG", program.filePath("legacy-ppt.ini").toLocal8Bit());
     const QString outputRoot = flag < 0
             ? QDir::cleanPath(program.absoluteFilePath(QStringLiteral("../报告输出")))

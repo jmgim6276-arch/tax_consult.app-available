@@ -1,3 +1,5 @@
 #define HELPER_DESCRIPTION "税参谋2.0 票据 PDF 处理\0"
 #define HELPER_FILENAME "invoice-processing-pdf-worker.exe\0"
+#define HELPER_FILE_TUPLE 2,0,0,1211
+#define HELPER_FILE_STRING "2.0.0.1211\0"
 #include "helper-version.rcinc"
