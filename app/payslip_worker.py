@@ -86,7 +86,8 @@ def simple_xlsx_extent(archive):
 def simple_xlsx(path, parser, archive):
     if not parser or not Path(parser).is_file():
         return None
-    request = json.dumps({'schemaVersion':1, 'requestId':'payslip', 'path':str(path.resolve())}).encode()
+    request = json.dumps({'schemaVersion':1, 'requestId':'payslip', 'path':str(path.resolve()),
+                          'payslipRows':True}).encode()
     try:
         # Let the native parser read while checking independent display metadata.
         # A complex document is sent to the original reader without waiting for
@@ -114,24 +115,33 @@ def simple_xlsx(path, parser, archive):
         if len(sheets)!=1 or (sheets[0]['lastRow'], sheets[0]['lastColumn']) != extent:
             return None
         sheet = sheets[0]
-        rows = [['']*extent[1] for _ in range(extent[0])]
-        for cell in sheet['cells']:
-            kind = cell['type']
-            if kind == 'text':
-                text = cell['text']
-            elif kind == 'number':
-                value = cell['number']
-                if not (-1e15 < value < 1e15):
+        rows = sheet.get('payslipRows')
+        if rows is None:
+            rows = [[None]*extent[1] for _ in range(extent[0])]
+            for cell in sheet['cells']:
+                kind = cell['type']
+                ri, ci = cell['row'], cell['column']
+                if (kind not in ('text', 'number', 'boolean') or type(ri) is not int or type(ci) is not int
+                        or not (1 <= ri <= extent[0] and 1 <= ci <= extent[1])):
                     return None
-                integer = int(value)
-                text = str(integer) if value == integer else str(value)
-            elif kind == 'boolean':
-                text = 'TRUE' if cell['boolean'] else 'FALSE'
-            else:
-                return None
-            if len(text)>4096:
-                raise ValueError('单元格文字超过4096字，请缩短后导入。')
-            rows[cell['row']-1][cell['column']-1] = text
+                rows[ri-1][ci-1] = cell[kind]
+        if not isinstance(rows, list) or len(rows) != extent[0] or any(
+                not isinstance(row, list) or len(row) != extent[1] for row in rows):
+            return None
+        for row in rows:
+            for column, value in enumerate(row):
+                if value is None:
+                    row[column] = ''
+                elif isinstance(value, str):
+                    if len(value) > 4096:
+                        raise ValueError('单元格文字超过4096字，请缩短后导入。')
+                elif isinstance(value, bool):
+                    row[column] = 'TRUE' if value else 'FALSE'
+                elif isinstance(value, (float, int)) and -1e15 < value < 1e15:
+                    integer = int(value)
+                    row[column] = str(integer) if value == integer else str(value)
+                else:
+                    return None
     except (OSError, subprocess.TimeoutExpired, KeyError, IndexError, json.JSONDecodeError):
         return None
     if not any(any(row) for row in rows):

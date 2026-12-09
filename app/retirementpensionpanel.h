@@ -115,13 +115,16 @@ public:
         // while omitting the entire separate pension-base/update row from the UI.
         m_baseLabel=new QLabel(this);m_baseLabel->setObjectName("retirementBaseLabel");m_baseLabel->hide();
         m_base=Money("localBase",QString());m_base->setPlaceholderText(QStringLiteral("填写所选地区上年计发基数"));m_base->setMaximumWidth(210);m_base->hide();
-        auto baseUnit=UnitLabel();baseUnit->setObjectName("retirementBaseUnit");baseUnit->hide();
+        m_baseUnit=UnitLabel();m_baseUnit->setObjectName("retirementBaseUnit");m_baseUnit->hide();
         m_update=new QPushButton(QStringLiteral("更新地区数据"),this);m_update->setObjectName("retirementUpdateData");m_update->setFixedHeight(28);m_update->hide();
         auto settings=new QPushButton(QStringLiteral("更新设置"),this);settings->setObjectName("retirementUpdateSettings");settings->setFixedHeight(28);settings->hide();
         auto amountUnit=new QLabel(QStringLiteral("金额单位"),this);amountUnit->setObjectName("retirementAmountUnitLabel");amountUnit->hide();
         m_unitChoice=new QComboBox(this);m_unitChoice->setObjectName("retirementUnit");m_unitChoice->addItems({QStringLiteral("元"),QStringLiteral("万元")});m_unitChoice->setFixedSize(83,28);m_unitChoice->hide();
         m_dataStatus=new QLabel(this);m_dataStatus->setObjectName("retirementDataStatus");m_dataStatus->setTextFormat(Qt::PlainText);m_dataStatus->setWordWrap(true);
         m_dataStatus->setStyleSheet("color:#526D88;font-size:12px;");m_dataStatus->hide();
+        auto basisInput=new QHBoxLayout;
+        basisInput->addWidget(m_baseLabel);basisInput->addWidget(m_base);basisInput->addWidget(m_baseUnit);
+        basisInput->addStretch();root->addLayout(basisInput);root->addWidget(m_dataStatus);
         auto actions=new QHBoxLayout;actions->setSpacing(18);actions->addStretch();
         m_age=new QPushButton(QStringLiteral("单独测算退休年龄"),this);m_age->setObjectName("retirementCalculateAge");m_age->setFixedSize(180,34);actions->addWidget(m_age);
         m_pension=new QPushButton(QStringLiteral("测算退休时每月能领取的养老金金额"),this);m_pension->setObjectName("retirementCalculatePension");m_pension->setFixedSize(310,34);
@@ -223,7 +226,7 @@ public:
         request->values.insert("insuredYears",m_years->value());
         for(const QString& id:QStringList{"contributionBase","localBase"}) {
             auto edit=qobject_cast<QLineEdit*>(m_fields.value(id));bool ok=false;const double value=edit->text().trimmed().toDouble(&ok);
-            if(!ok || !std::isfinite(value)) {*error=id=="localBase"?QStringLiteral("请填写所选地区对应年度的养老金计发基数。"):QStringLiteral("请填写每月社保缴费基数。");*field=id;return false;}
+            if(!ok || !std::isfinite(value) || (id=="localBase" && value<=0)) {*error=id=="localBase"?QStringLiteral("请填写所选地区对应年度的正数养老金计发基数。"):QStringLiteral("请填写每月社保缴费基数。");*field=id;return false;}
             request->values.insert(id,value);
         }
         return true;
@@ -272,6 +275,9 @@ private:
     {
         m_baseManual=false;
         const auto entry=m_catalog.Find(m_regionName,m_basisYear);
+        const bool manualInput=!entry && !m_regionName.isEmpty();
+        m_baseLabel->setVisible(manualInput);m_base->setVisible(manualInput);
+        m_baseUnit->setVisible(manualInput);m_dataStatus->setVisible(manualInput);
         const QSignalBlocker block(m_base);
         if(entry) {
             m_base->setText(QString::number(entry->cents/(m_unit?1000000.0:100.0),'f',m_unit?6:2));
@@ -280,7 +286,7 @@ private:
             m_dataStatus->setToolTip(entry->source);
         } else {
             m_base->clear();m_dataStatus->setText(m_regionName.isEmpty()?QStringLiteral("选择退休地区后，按测算日期的上年度读取养老金计发基数。"):
-                QStringLiteral("暂无%1的%2年度基数；请更新地区数据，或填写已核实的该年度数值。").arg(m_regionName).arg(m_basisYear));
+                QStringLiteral("%1的%2年度养老金计发基数待核实，请填写已核实的数值。").arg(m_regionName).arg(m_basisYear));
             m_dataStatus->setToolTip(QString());
         }
     }
@@ -320,7 +326,7 @@ private:
     QMap<QString,QWidget*> m_fields;QList<QLabel*> m_units;
     QPushButton *m_region,*m_age,*m_pension,*m_copy,*m_save;
     QSpinBox *m_years,*m_birthYear,*m_birthMonth;QLineEdit *m_contribution,*m_base;
-    QDateEdit* m_date;QComboBox *m_type,*m_unitChoice;QLabel *m_baseLabel,*m_notice,*m_dataStatus;ResultView* m_result;
+    QDateEdit* m_date;QComboBox *m_type,*m_unitChoice;QLabel *m_baseLabel,*m_baseUnit,*m_notice,*m_dataStatus;ResultView* m_result;
     BaseCatalog m_catalog;QUrl m_updateOrigin;QPushButton* m_update;DataTransport* m_updateWorker=nullptr;quint64 m_dataRevision=0;bool m_baseManual=false;
     QString m_regionName,m_mode="retirement-age";int m_basisYear=0,m_unit=0;bool m_active=false;
     SocialContributionRules m_social;

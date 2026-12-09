@@ -1,0 +1,302 @@
+{
+  "social": {
+    "region-001": {
+      "amounts": [
+        7546,
+        37731
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "全市社保",
+      "url": "https://shanghai.chinatax.gov.cn/bsfw/nszx/hdfk/202609/t481435.html"
+    },
+    "region-002": {
+      "amounts": [
+        7270,
+        36348
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "养老、失业、工伤、职工医保（含生育）",
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202608/t20260821_4831679.html"
+    },
+    "region-005": {
+      "amounts": [
+        4552,
+        22761
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "武汉职工养老、医疗、失业、工伤、生育",
+      "url": "https://www.qiaokou.gov.cn/bsfw/ztfw/sb/shbx/zcwj/202610/t20261028_2869740.shtml"
+    },
+    "region-011": {
+      "amounts": [
+        4244,
+        21219
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "全省单位职工个人社会保险",
+      "url": "https://shanxi.chinatax.gov.cn/son/detail/jz-11424-522-1824057"
+    },
+    "region-020": {
+      "amounts": [
+        4354,
+        21772
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "全省参保职工社会保险",
+      "url": "https://rsj.huaibei.gov.cn/gzdt/gfxwj/58052711.html"
+    },
+    "region-023": {
+      "amounts": [
+        4573,
+        22863
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "养老、职工医疗、长护、工伤、失业",
+      "url": "https://www.jinan.gov.cn/col/col118356/art/2026/art_9d5e63220137445a87d95453ab6b51b9.html"
+    },
+    "region-024": {
+      "amounts": [
+        3912,
+        19560
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "养老、医疗、失业、工伤、生育",
+      "url": "https://zgwg.gov.cn/contents/65386/472924.html"
+    },
+    "region-032": {
+      "amounts": [
+        4553,
+        22765
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "养老、失业、工伤、医疗（含生育）",
+      "url": "https://chinajob.mohrss.gov.cn/h5/c/2026-11-16/642272.shtml"
+    },
+    "region-036": {
+      "amounts": [
+        7172.4,
+        35862
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "自治区社会保险缴费工资",
+      "url": "https://hrss.lasa.gov.cn/rsj/xxyw/202609/f4ff9e663eea434393afd44f3d85c9c8.shtml"
+    },
+    "region-027": {
+      "amounts": [
+        4552,
+        22761
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "湖北全省职工养老、医疗（含生育）、失业、工伤；下限4552，旧库湖北行4522有误",
+      "url": "https://www.qiaokou.gov.cn/bsfw/ztfw/sb/shbx/zcwj/202610/t20261028_2869740.shtml"
+    },
+    "region-028": {
+      "amounts": [
+        4106,
+        20529
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "养老、失业、工伤及医保（含生育），两份通知分别核对",
+      "url": "https://www.hunan.gov.cn/zqt/zcsd/202608/t20260828_34052545.html",
+      "additionalSource": "https://ybj.hunan.gov.cn/ybj/first113541/f4113601/202608/t20260824_34049618.html"
+    }
+  },
+  "housing": {
+    "region-002": {
+      "amounts": [
+        2540,
+        36348
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "一般职工；领取基本生活费职工下限1778，另行确定",
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202608/t20260824_4834975.html"
+    },
+    "region-005": {
+      "amounts": [
+        2400,
+        36072.25
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "单位缴存基数",
+      "url": "https://gjj.wuhan.gov.cn/hdjl/zcwd/zwzx_content_2024.html?metadataid=69283"
+    },
+    "region-006": {
+      "amounts": [
+        2660,
+        42400
+      ],
+      "baseYear": 2026,
+      "unit": "CNY/month",
+      "scope": "一般在职职工缴存基数",
+      "url": "https://gjj.nanjing.gov.cn/zwgk/tzgg/202607/t20260717_5878580.html"
+    }
+  },
+  "pension": {
+    "beijing": {
+      "amounts": [
+        12049
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "北京市按月领取基本养老金",
+      "url": "https://www.beijing.gov.cn/cs/gncs/zcwj/202603/t20260327_4568297.html"
+    },
+    "tianjin": {
+      "amounts": [
+        9417
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "天津市职工基本养老金",
+      "url": "https://www.tj.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zdmsxx220316/yl_157354/zcwj_157367/202609/t20260914_7373588.html"
+    },
+    "liaoning-shenyang": {
+      "amounts": [
+        8390
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "沈阳市企业职工",
+      "url": "https://gtm-cn-2r42llmgk0b.liaoning.chinatax.gov.cn/art/2025/9/15/art_5869_7692.html"
+    },
+    "liaoning-dalian": {
+      "amounts": [
+        8956
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "大连市企业职工",
+      "url": "https://gtm-cn-2r42llmgk0b.liaoning.chinatax.gov.cn/art/2025/9/15/art_5869_7692.html"
+    },
+    "liaoning-other": {
+      "amounts": [
+        7346
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "辽宁省企业职工（不含沈阳、大连）",
+      "url": "https://gtm-cn-2r42llmgk0b.liaoning.chinatax.gov.cn/art/2025/9/15/art_5869_7692.html"
+    },
+    "anhui": {
+      "amounts": [
+        7999
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "安徽省退休人员",
+      "url": "https://www.ahlx.gov.cn/OpennessContent/show/3644517.html"
+    },
+    "fujian": {
+      "amounts": [
+        7932
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "福建省城镇职工",
+      "url": "https://rst.fujian.gov.cn/zw/zfxxgk/zfxxgkml/zyywgz/ldgx/202509/t20250922_7013397.htm"
+    },
+    "jiangxi": {
+      "amounts": [
+        7054
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "江西省城镇职工",
+      "url": "https://www.jxln.gov.cn/lnxxxgk/zcwjscbhg/202512/8aa82bef0c2c4fcca30840e9549bc177.shtml"
+    },
+    "guangdong-other": {
+      "amounts": [
+        9493
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "广东省企业职工（不含深圳）",
+      "url": "https://guangdong.chinatax.gov.cn/gdsw/ssfggds/2025-10/27/content_ba2a20bf040648e089f9edf9f557fa2b.shtml"
+    },
+    "shenzhen": {
+      "amounts": [
+        11293
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "深圳市企业职工（机关事业另按省标准）",
+      "url": "https://hrss.sz.gov.cn/zmhd/cjwt/cjwt/shbz/content/post_12493488.html"
+    },
+    "hunan": {
+      "amounts": [
+        7694
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "湖南省企业职工",
+      "url": "https://rst.hunan.gov.cn/rst/xxgk/zcfg/zxzc/202509/t20250922_33809937.html"
+    },
+    "yunnan": {
+      "amounts": [
+        8265
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "云南省新增退休人员",
+      "url": "https://chinajob.mohrss.gov.cn/c/2025-10-20/455966.shtml"
+    },
+    "tibet": {
+      "amounts": [
+        11777
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "西藏自治区城镇职工，2025年待遇计发依据",
+      "url": "https://hrss.al.gov.cn/info/1953/48442.htm"
+    },
+    "qinghai": {
+      "amounts": [
+        9056
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "青海省城镇职工基本养老保险",
+      "url": "https://www.xncb.gov.cn/html/zdmsxx/36718.html"
+    },
+    "ningxia": {
+      "amounts": [
+        8366
+      ],
+      "baseYear": 2025,
+      "unit": "CNY/month",
+      "scope": "宁夏城镇职工养老保险退休人员",
+      "url": "https://hrss.nx.gov.cn/xxgk/zcj/zcfg/shbz/202509/t20250921_5030586.html"
+    }
+  },
+  "socialEvidenceOnly": {
+    "guangdong": {
+      "amounts": [
+        5521,
+        27603
+      ],
+      "unit": "CNY/month",
+      "baseYear": 2026,
+      "scope": "仅企业职工基本养老保险，不用于推导广东各市职工医保",
+      "url": "https://guangdong.chinatax.gov.cn/gdsw/ssfggds/2026-10/08/content_b40dcb7bf605411fbb12e0f81281dc6b.shtml"
+    }
+  },
+  "exceptions": {
+    "shandong": "2025年度企业养老金省级7831元/月明确排除菏泽；现有通用山东入口不自动套用。",
+    "jilin": "2025年全省（不含长春、农垦）87865元/年、长春95739元/年、农垦26681元/年；旧库按整数月金额近似，长春以外选项未区分农垦。",
+    "suzhou": "2026年一般职工下限联动本市社保最低缴费基数，另有低工资经核准例外；不能长期固化为4952。",
+    "shenzhen": "2026年9月起新就业或新调入职工公积金下限2700元，与普通存量年度口径不同。"
+  }
+}

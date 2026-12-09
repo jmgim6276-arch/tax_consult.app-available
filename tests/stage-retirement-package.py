@@ -59,8 +59,8 @@ with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
     'powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0backend-source\\backend\\pensiondata\\start-trial.ps1" -Python "C:\\Users\\Public\\syycszj\\.scratch\\original-tax-20260907\\build\\backend-venv\\Scripts\\python.exe"\n'
     'pause\n', encoding='ascii')
 (output / '退休养老金试用说明.txt').write_text('退休年龄/养老金内部候选，用户尚未验收。\n'
-    '双击START.cmd，进入智能算税→退休年龄/养老金。选择地区后，测算日期2026年对应的2025年计发基数为2025元。\n'
-    '此值来自用户2026-10-14核对原版显示数据，非官方时效核验；其他年度无数据时手工填写已核实值。\n'
+    '双击START.cmd，进入智能算税→退休年龄/养老金。测算日期2026年使用该地区2025年度的计发基数。\n'
+    '已核验地区自动带入，缺少适用依据时请手工填写已核实的该地区、该年度数值。\n'
     '铅笔社保弹窗确认回填所选地区最低缴费基数，可按个人实际调整。清空只清结果。\n'
     '本机后台：双击PENSION_BACKEND.cmd，窗口保持打开。浏览器访问http://127.0.0.1:18772/admin/。\n'
     '随机试用凭证位置由启动窗口提示，仅当前Windows用户可读。37条初始草稿未发布；核对后确认发布。\n'
