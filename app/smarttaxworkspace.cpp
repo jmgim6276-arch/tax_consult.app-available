@@ -2918,10 +2918,10 @@ void SmartTaxWorkspace::ChangeScenario()
         if(sample) input->setAccessibleDescription(QString());
         input->setToolTip(f.hint); input->setMinimumWidth(160); input->setMinimumHeight(34);
         const QString display=sample?SampleFieldLabel(scenario.id,f):f.label+(f.kind==SmartTaxField::Money ? (m_currentUnit==SmartTaxRequest::Yuan ? QStringLiteral("（元）") : QStringLiteral("（万元）")) : QString());
-        QLabel* label=Label(display,"smartTaxFieldLabel",this);
+        QWidget* cell=new QWidget(m_inputForm); cell->setObjectName("smartTaxField_"+f.id);
+        QLabel* label=Label(display,"smartTaxFieldLabel",cell);
         label->setWordWrap(true);
         label->setBuddy(input);
-        QWidget* cell=new QWidget(m_inputForm); cell->setObjectName("smartTaxField_"+f.id);
         if(sample) cell->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
         QVBoxLayout* cellLayout=new QVBoxLayout(cell); cellLayout->setContentsMargins(0,0,0,0); cellLayout->setSpacing(sample?2:6);
         auto inputRow=new QHBoxLayout; inputRow->setSpacing(sample?5:scenario.id=="income-forms"?2:6);
