@@ -398,6 +398,14 @@ def seal(args):
         if m["schema"] != 2:
             raise ValueError("Expected managed manifest")
         check_stable_1201(config, env["key_id"], m, args.bootstrap_sha)
+        if env["key_id"] == STABLE_1201_KEY_ID and m["sequence"] == 1211:
+            from frozen_launcher_compat import check_paths
+            prior = getattr(args,"prior_envelope",None)
+            if not prior or digest(prior) != "742086140e89fdc3a2e659be9240188982e6b236d15ef2a68254072ed6ea7ff7":
+                raise ValueError("Require the original signed 1210 manifest for the 1211 upgrade layout")
+            subprocess.run([args.publisher,"verify","manifest",prior,config],check=True)
+            previous = json.loads(base64.b64decode(json.loads(prior.read_bytes())["payload"],validate=True))
+            check_paths(previous["files"],m["files"])
         if env["key_id"] == STABLE_1201_KEY_ID and tuple(map(int, m["version"].split("."))) >= (2, 0, 0, 1205):
             check_action_visibility(args.dpi_receipt, m)
         rid = m["release_id"]
@@ -434,5 +442,6 @@ def main():
         b.add_argument("--"+n, type=Path, required=True)
     b.add_argument("--dpi-receipt", type=Path, help="Windows action-visibility acceptance for this stable desktop")
     b.add_argument("--bootstrap-sha", required=True)
+    b.add_argument("--prior-envelope", type=Path, help="Pinned source release for the 1210 to 1211 compatibility gate")
     args = parser.parse_args()
     (stage if args.cmd == "stage-managed" else seal)(args)

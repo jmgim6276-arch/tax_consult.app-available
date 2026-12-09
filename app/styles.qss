@@ -838,3 +838,28 @@ QPushButton#accountSecondary:focus { border: 2px solid #4C8DD9; padding: 7px 13p
 QPushButton#accountSecondary:disabled { color: #596572; background: #EEF1F5; }
 QListWidget#accountDevices { border: 1px solid #D6DCE3; color: #1F2933; font-size: 14px; }
 QListWidget#accountDevices::item:selected { color: #185FAF; background: #E8F1FF; }
+
+/* Stable styles shared by smart-tax pages. */
+QFrame#smartTaxHome { background:#EDF4FB;border:0;border-radius:8px; }
+QWidget#smartTaxCategoryGrid { background:transparent; }
+QFrame#annualFrameOuter { background:transparent;border:1px solid #C7D9EE; }
+QFrame#annualFrameInner { background:#FFFFFF;border:1px solid #C7D9EE; }
+QLabel#smartTaxRecordingCategory { color:#164B82;font-size:14px; }
+QWidget#smartTaxFormContents { background:#FFFFFF; }
+QScrollArea#smartTaxFormScroll { background:#FFFFFF;border:0; }
+QPushButton#smartTaxExtraFields { color:#1768B3;text-decoration:underline;font-weight:600;border:0;background:transparent; }
+QLabel#bossIncomeElapsed { color:#1768B3;font-size:12px; }
+QPushButton#smartTaxAnnualMonthly { background:transparent;border:0;color:#1768B3;text-decoration:underline;font-size:13px;font-weight:600;padding:0; }
+QToolButton[taxStyle="fieldHelp"] { background:transparent;border:0;padding:0; }
+QToolButton[taxStyle="requiredHelp"] { background:#D42B48;color:white;border:0;border-radius:8px;font-size:12px;font-weight:bold;padding:0; }
+QLabel[taxStyle="requiredMark"] { color:#E82943;font-size:18px;border:0;background:transparent; }
+QLabel[taxStyle="unit13"] { color:#163A5F;font-size:13px; }
+QLabel[taxStyle="unit"] { color:#163A5F; }
+QPushButton[taxStyle="tutorial"] { background:transparent;border:0;padding:0 2px; }
+QPushButton[taxStyle="tutorial"]:focus { border:1px dotted #1768B3; }
+QFrame[taxStyle="divider"] { color:#C5D5E5; }
+QLabel[taxStyle="profitNote"] { color:#315A80;font-size:12px; }
+QLabel[taxStyle="sectionValue"] { color:#1768B3;font-size:15px;font-weight:600; }
+QPushButton[taxStyle="dualCalculate"] { background:#1768B3;color:#FFFFFF;border:1px solid #1768B3;border-radius:4px;font-size:14px;font-weight:600;min-height:32px; }
+QPushButton[taxStyle="dualClear"] { background:#FFFFFF;color:#164B82;border:1px solid #88AFE0;border-radius:4px;min-height:32px; }
+QPushButton[taxStyle="dualReport"] { color:#1768B3;text-decoration:underline;font-weight:600;border:0;background:transparent;font-size:13px; }

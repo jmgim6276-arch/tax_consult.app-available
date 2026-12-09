@@ -1,6 +1,7 @@
 #ifndef INVOICEPROCESSINGPDFPANEL_H
 #define INVOICEPROCESSINGPDFPANEL_H
 
+#include "pdfhelperpaths.h"
 #include "workauthorization.h"
 #include <QWidget>
 #include <QVBoxLayout>
@@ -369,7 +370,7 @@ private:
         if (IsBusy()) return;
         if (!Allowed()) { status->setText(QStringLiteral("当前账号未授权票据处理，请重新登录后重试。")); return; }
         jobAuthorization = authorization; jobRevision = authorization->Revision();
-        const QString executable = workerPath.isEmpty() ? QDir(QCoreApplication::applicationDirPath()).filePath("invoice-processing-pdf-worker.exe") : workerPath;
+        const QString executable = workerPath.isEmpty() ? PdfHelperPaths::Directory(QDir(QCoreApplication::applicationDirPath())).filePath("invoice-processing-pdf-worker.exe") : workerPath;
         if (!QFileInfo(executable).isFile()) { status->setText(QStringLiteral("PDF 处理组件缺失，请使用完整安装包。")); return; }
         staging.reset(new QTemporaryDir);
         if (!staging->isValid()) { status->setText(QStringLiteral("无法创建临时工作目录。")); staging.reset(); return; }

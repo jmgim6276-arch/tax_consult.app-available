@@ -94,6 +94,13 @@ AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) :
     ShowForm(0); Update();
 }
 
+void AccountLoginDialog::RefreshPublicContent()
+{
+    m_helpPage->RefreshSupportContact();
+    for (auto* widget : findChildren<QWidget*>())
+        if (auto* image=dynamic_cast<AccountPresentation::Image*>(widget)) image->Reload();
+}
+
 void AccountLoginDialog::ShowForm(int index)
 {
     findChild<QWidget*>("accountFormContent")->layout()->setContentsMargins(index==2 ? 16 : 32,index==2 ? 12 : 24,index==2 ? 16 : 32,index==2 ? 12 : 20);

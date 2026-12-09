@@ -1,0 +1,13 @@
+税参谋 2.0 的 64 位离线组件
+
+本目录 runtime64-lock.json 记录实际分发的 Python、PDFium、Python 包和授权文本的上游下载地址及 SHA-256。
+CPython 3.11.18 使用 Astral python-build-standalone 的 MSVC AMD64 构建，采用隔离的 _pth 搜索路径。CPython 及第三方依赖许可证见本目录 standalone-LICENSE* 与 runtime/python/LICENSE.txt。
+https://github.com/astral-sh/python-build-standalone/releases/tag/20261208
+https://www.python.org/downloads/release/python-31118/
+
+PDFium 154.0.8035.0 来自与 32 位预览同一版本的 PDFium 二进制发行，授权见同目录 component-licenses.zip 中的 pdfium/LICENSE 和 pdfium/licenses，可使用 Windows 资源管理器打开。
+https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8035
+
+Qt Core 5.15.2 使用未修改的 Qt 开源代码编译，动态链接，可使用接口兼容版本替换。Qt 的 LGPLv3 授权及相关说明见同目录 component-licenses.zip 的 qt/；MinGW 的许可说明在 mingw/ 下。源码与构建命令在项目的发布资料中提供。
+https://download.qt.io/archive/qt/5.15/5.15.2/submodules/qtbase-everywhere-src-5.15.2.zip
+MinGW-w64 GCC 8.1.0 使用 GCC Runtime Library Exception 3.1。各个 Python 包许可证见 runtime/python/Lib/site-packages 下对应 .dist-info 目录。

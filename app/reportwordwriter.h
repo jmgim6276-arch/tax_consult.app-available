@@ -4,6 +4,7 @@
 #include <QJsonObject>
 #include <QString>
 class QIODevice;
+class WordBinaryImages;
 
 // Sent over the worker's private control pipe after the verified ZIP is committed.
 struct WordPackageProof {
@@ -16,7 +17,7 @@ struct WordPackageProof {
 class ReportWordWriter {
 public:
     static bool WriteFile(const QJsonObject& snapshot, const QString& path, QString& error);
-    static bool WriteFile(const QJsonObject& snapshot, const QString& path, QString& error, WordPackageProof* proof);
+    static bool WriteFile(const QJsonObject& snapshot, const QString& path, QString& error, WordPackageProof* proof, WordBinaryImages* images=nullptr);
     static bool Build(const QJsonObject& snapshot, QByteArray& package, QString& error);
 private:
     friend class ReportWordTest;

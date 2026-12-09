@@ -22,7 +22,6 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPixmap>
-#include <QPixmapCache>
 #include <QDateTime>
 #include <cmath>
 #include <QPushButton>
@@ -63,7 +62,8 @@ QList<LibraryEntry> DownloadListing(const LibraryCatalog& catalog, const QString
     return listing;
 }
 
-QPixmap ContractPicture(const LibraryCatalog& catalog, const LibraryEntry& entry)
+QPixmap ContractPicture(const LibraryCatalog& catalog, const LibraryEntry& entry,
+                        QCache<QString, QPixmap>& cache)
 {
     QString source = catalog.FilePath(entry.preview);
     if (source.isEmpty() && entry.group == QStringLiteral("资料其他"))
@@ -72,11 +72,15 @@ QPixmap ContractPicture(const LibraryCatalog& catalog, const LibraryEntry& entry
     const QFileInfo info(source);
     const QString key = "scm-contract|" + source + "|" + QString::number(info.size())
             + "|" + QString::number(info.lastModified().toMSecsSinceEpoch());
-    QPixmap picture;
-    if (!QPixmapCache::find(key, &picture)) {
-        QImageReader reader(source);
-        picture = QPixmap::fromImage(reader.read());
-        if (!picture.isNull()) QPixmapCache::insert(key, picture);
+    if (const auto* cached = cache.object(key)) return *cached;
+    QImageReader reader(source);
+    const QSize native = reader.size();
+    if (native.width() > 264 || native.height() > 426)
+        reader.setScaledSize(native.scaled(264, 426, Qt::KeepAspectRatio));
+    const QPixmap picture = QPixmap::fromImage(reader.read());
+    if (!picture.isNull()) {
+        const int bytes = picture.width() * picture.height() * qMax(1, picture.depth() / 8);
+        cache.insert(key, new QPixmap(picture), qMax(1, (bytes + 1023) / 1024));
     }
     return picture;
 }
@@ -462,10 +466,7 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
     connect(m_fill,&QPushButton::clicked,this,[this](){
         if(m_authorization && !m_authorization->Allows("contract-library"))return;
         const auto entry=SelectedEntry();if(!entry || !m_catalog.IsAvailable(*entry))return;
-        const auto path=m_catalog.FilePath(entry->path);auto& dialog=m_contractDialogs[path];
-        if(dialog && !dialog->SourceCurrent()){delete dialog;dialog=nullptr;}
-        if(!dialog)dialog=new ContractTemplateDialog(path,m_catalog.Directory(),m_authorization,this);
-        dialog->SetAuthorization(m_authorization);dialog->exec();
+        m_contractDialogs.Open(m_catalog.FilePath(entry->path), m_catalog.Directory(), m_authorization, this);
     });
     connect(back, &QPushButton::clicked, this, &LibraryWorkspace::ShowList);
     connect(all, &QPushButton::clicked, this, [this, allItem]() { m_search->clear(); m_categories->setCurrentItem(allItem); ShowList(); });
@@ -571,7 +572,7 @@ void LibraryWorkspace::ShowContractPage()
     const int first = m_contractPage * pageSize;
     for (int index = first; index < qMin(first + pageSize, m_contractMatches.size()); ++index) {
         const LibraryEntry& entry = m_contractMatches.at(index);
-        QPixmap picture = ContractPicture(m_catalog, entry);
+        QPixmap picture = ContractPicture(m_catalog, entry, m_contractPictures);
         if (picture.isNull()) {
             picture = QPixmap(132, 188);
             picture.fill(QColor("#F3F7FC"));
@@ -636,7 +637,7 @@ void LibraryWorkspace::SelectEntry()
             m_pdfPrevious->setEnabled(false); m_pdfNext->setEnabled(false);
         } else RenderSelectedPdf();
     }
-    const QPixmap picture = ContractPicture(m_catalog, *entry);
+    const QPixmap picture = ContractPicture(m_catalog, *entry, m_contractPictures);
     if (!picture.isNull()) { m_preview->setPixmap(picture.scaled(m_preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation)); m_preview->show(); }
 }
 
@@ -732,6 +733,7 @@ int LibraryWorkspace::VisibleEntryCount() const { return m_files->topLevelItemCo
 
 void LibraryWorkspace::SetAuthorization(WorkAuthorization* authorization)
 {
+    m_contractDialogs.SetAuthorization(authorization, this);
     m_authorization = authorization;
     if (!m_listingPending) SelectEntry();
 }

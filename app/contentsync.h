@@ -10,6 +10,7 @@
 #include <QBuffer>
 #include <QImageReader>
 #include <QEventLoop>
+#include <QLockFile>
 #include <QProgressDialog>
 #include <memory>
 
@@ -46,7 +47,8 @@ inline bool ValidateWorkspaceContent(const ContentCatalog::Snapshot& candidate)
     return schemaOk;
 }
 
-inline bool SyncWorkspaceContent(AccountClient& client,const QString& directory,QString* error,bool publicOnly=false)
+inline bool SyncWorkspaceContent(AccountClient& client,const QString& directory,QString* error,bool publicOnly=false,
+                                 const QString& previousDirectory=QString())
 {
     error->clear();
     const QString scope=publicOnly?QStringLiteral("public"):client.ContentScope();
@@ -78,8 +80,11 @@ inline bool SyncWorkspaceContent(AccountClient& client,const QString& directory,
     if(!fetch(publicOnly?"/api/v2/content/public":"/api/v2/content/manifest",&manifest)) {
         ContentCatalog::Snapshot cached;
         // Explicit denial never authorizes cached server content.
+        QString cacheDirectory=directory;
+        if (!QFile::exists(ContentCatalog::CachePointer(directory,scope)) && !previousDirectory.isEmpty())
+            cacheDirectory=previousDirectory;
         if(manifest.status!=401 && manifest.status!=403 && !client.MustReopen()
-            && ContentCatalog::LoadVerifiedCache(directory,scope,&cached,permissions)
+            && ContentCatalog::LoadVerifiedCache(cacheDirectory,scope,&cached,permissions)
             && (!publicOnly || PublicContentKeysOnly(cached)) && ValidateWorkspaceContent(cached)) {
             ContentCatalog::Current()=cached;
             ContentCatalog::Current().notice=QStringLiteral("资料同步暂不可用，正在使用已校验缓存，版本 %1；本次登录内保持不变。").arg(ContentCatalog::VersionId().left(12));
@@ -103,11 +108,28 @@ inline bool SyncWorkspaceContent(AccountClient& client,const QString& directory,
         if(!ContentCatalog::Available(entry,candidate.selectedOn))continue;
         total+=entry.value("bytes").toInt();
         if(total>128*1024*1024)return unavailable(QStringLiteral("资料总量超过限制。"));
-        QFile cached(directory+"/"+entry.value("sha256").toString());
-        bool valid=cached.open(QIODevice::ReadOnly) && cached.size()==entry.value("bytes").toInt()
-            && QString::fromLatin1(QCryptographicHash::hash(cached.readAll(),QCryptographicHash::Sha256).toHex())==entry.value("sha256").toString();
-        cached.close();
-        if(valid)continue;
+        const QString digest=entry.value("sha256").toString();
+        const auto verified=[&](const QString& source) {
+            QFile file(source+"/"+digest);
+            if (!file.open(QIODevice::ReadOnly) || file.size()!=entry.value("bytes").toInt()) return false;
+            QCryptographicHash hash(QCryptographicHash::Sha256);
+            return hash.addData(&file) && hash.result().toHex()==digest.toLatin1();
+        };
+        if (verified(directory)) continue;
+        // Two windows may select different manifests. Serialize only one immutable blob, never the account session.
+        QLockFile writer(directory+"/"+digest+".lock");
+        QElapsedTimer pending; pending.start();
+        while (!writer.tryLock(0)) {
+            if (writer.error()!=QLockFile::LockFailedError || pending.elapsed()>=30000 || client.MustReopen())
+                return unavailable(QStringLiteral("资料同步暂不可用。"));
+            QEventLoop wait; QTimer::singleShot(100,&wait,&QEventLoop::quit); wait.exec();
+        }
+        if (verified(directory)) continue;
+        // Import exact matching bytes from this window's old cache only after a current authorized manifest names them.
+        if (!previousDirectory.isEmpty() && previousDirectory!=directory && verified(previousDirectory)) {
+            QFile old(previousDirectory+"/"+digest);
+            if (old.open(QIODevice::ReadOnly) && ContentCatalog::SavePayload(directory,entry,old.readAll())) continue;
+        }
         if(!publicOnly && !progress) {
             progress.reset(new QProgressDialog(QStringLiteral("正在升级，请稍候…"),QString(),0,0));
             progress->setObjectName(QStringLiteral("contentUpgradeProgress"));

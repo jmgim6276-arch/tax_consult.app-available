@@ -2,6 +2,7 @@
 #define ACCOUNTLOGINDIALOG_H
 #include <QDialog>
 class AccountClient;
+class AccountWidget;
 class QCheckBox;
 class QLabel;
 class QLineEdit;
@@ -11,12 +12,14 @@ class AccountLoginDialog : public QDialog {
     Q_OBJECT
 public:
     explicit AccountLoginDialog(AccountClient* client, QWidget* parent = nullptr);
+    void RefreshPublicContent();
 private:
     void Update();
     void ShowForm(int index);
     AccountClient* m_client;
     QStackedWidget* m_pages;
-    QWidget *m_loginPage, *m_registerPage, *m_helpPage;
+    QWidget *m_loginPage, *m_registerPage;
+    AccountWidget* m_helpPage;
     QLineEdit *m_phone, *m_password, *m_registerPhone, *m_registerPassword, *m_confirm;
     QLabel* m_status;
     QCheckBox* m_remember;

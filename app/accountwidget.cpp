@@ -51,14 +51,9 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
     auto* contact=new QHBoxLayout(); contact->setSpacing(24);
     auto* contactText=new QVBoxLayout(); contactText->addStretch();
     contactText->addWidget(Text(QStringLiteral("售后联系方式"),"accountSectionTitle",content));
-    const auto support=ContentCatalog::Document("support-config");
-    QStringList contactLines;
-    if(ContentCatalog::Managed("support-config")) {
-        for(const QString& key:{QString("contactText"),QString("phone"),QString("serviceHours"),QString("notice")})
-            if(!support.value(key).toString().isEmpty())contactLines<<support.value(key).toString();
-        if(contactLines.isEmpty())contactLines<<QStringLiteral("客服信息暂不可用，请联系软件提供方。");
-    } else contactLines<<QStringLiteral("扫码联系客服\n开通、续期及账号使用问题均可咨询。");
-    contactText->addWidget(Text(contactLines.join("\n"),"accountDescription",content));
+    m_contactDetails=Text(QString(),"accountDescription",content);
+    contactText->addWidget(m_contactDetails);
+    RefreshSupportContact();
     contactText->addStretch();
     contact->addLayout(contactText,1); contact->addWidget(new AccountPresentation::Image(true,content)); contact->addStretch(); layout->addLayout(contact);
     auto* actions=new QHBoxLayout();
@@ -100,6 +95,18 @@ AccountWidget::AccountWidget(AccountClient* client, QWidget* parent, bool suppor
         if (!path.isEmpty() && !QDesktopServices::openUrl(QUrl::fromLocalFile(path))) m_status->setText(QStringLiteral("文件未能打开，请检查本机对应的文档阅读软件。"));
     });
     Update();
+}
+
+void AccountWidget::RefreshSupportContact()
+{
+    const auto support=ContentCatalog::Document("support-config");
+    QStringList contactLines;
+    if(ContentCatalog::Managed("support-config")) {
+        for(const QString& key:{QString("contactText"),QString("phone"),QString("serviceHours"),QString("notice")})
+            if(!support.value(key).toString().isEmpty())contactLines<<support.value(key).toString();
+        if(contactLines.isEmpty())contactLines<<QStringLiteral("客服信息暂不可用，请联系软件提供方。");
+    } else contactLines<<QStringLiteral("扫码联系客服\n开通、续期及账号使用问题均可咨询。");
+    m_contactDetails->setText(contactLines.join("\n"));
 }
 
 void AccountWidget::UpdateFeedback()

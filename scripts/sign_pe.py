@@ -9,7 +9,7 @@ import subprocess
 from urllib.parse import urlsplit
 
 
-WORKERS = {"excel-parser.exe", "pdf-parser.exe", "invoice-processing-pdf-worker.exe"}
+WORKERS = {"excel-parser.exe", "pdf-parser.exe", "invoice-processing-pdf-worker.exe", "word-export-worker.exe"}
 LEGACY_BOOTSTRAP = "ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76"
 
 

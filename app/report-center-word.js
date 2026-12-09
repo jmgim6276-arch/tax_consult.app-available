@@ -2,6 +2,28 @@
     'use strict';
     const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     const finish = value => {
+        if (window.scmWordBinary) {
+            // Each PNG stays a Blob from the renderer until the native worker
+            // reads that numbered part. No image data or report text goes to CDP.
+            const images = [];
+            for (const section of value.snapshot?.sections || []) {
+                for (const block of section.blocks) {
+                    if (block.kind !== 'image') continue;
+                    if (!block.png || !block.png.size || block.png.size > 18 * 1024 * 1024) throw new Error('图形超限');
+                    block.pngPart = images.push(block.png) - 1;
+                    delete block.png;
+                }
+            }
+            const json = new TextEncoder().encode(JSON.stringify(value));
+            const uint = n => { const b = new ArrayBuffer(4); new DataView(b).setUint32(0,n,true); return b; };
+            const parts = ['SCMWP14\0', uint(json.length), uint(images.length), json];
+            for (const png of images) parts.push(uint(png.size), png);
+            const file = new Blob(parts, {type:'application/octet-stream'});
+            if (json.length>64*1024*1024 || file.size>128*1024*1024) throw new Error('快照超限');
+            const target = document.createElement('a'); target.download='word-parts.dat';
+            target.href=URL.createObjectURL(file); document.body.appendChild(target); target.click();
+            return;
+        }
         const bytes = new TextEncoder().encode(JSON.stringify(value));
         let encoded;
         if (typeof bytes.toBase64 === 'function') {
@@ -106,14 +128,28 @@
             doc.querySelectorAll('details').forEach(n=>n.open=true);
             await doc.fonts.ready;
             const win=frame.contentWindow,images=new Map();
+            // Encode at most three canvases concurrently. Keep layout and the
+            // order of the final image blocks identical to the document.
+            const pending=[];
+            function encode(block,canvas) {
+                pending.push(window.integratedWordVisuals.blob(canvas)
+                    .then(blob=>{block.png=blob;return true;},()=>false));
+            }
+            async function completeImages(){
+                const result=await Promise.all(pending.splice(0));
+                if(result.includes(false))throw new Error('无法生成图形');
+            }
             const chartRoots=Array.from(doc.querySelectorAll('[_echarts_instance_]'));
             for(const root of chartRoots){
                 const chart=win.echarts&&win.echarts.getInstanceByDom(root);
                 if(!chart||chart.getWidth()<=0||chart.getHeight()<=0)throw new Error('图形尚未就绪');
                 chart.setOption({animation:false}, {lazyUpdate:false,silent:true});
                 chart.getZr().flush();
-                const url=chart.getDataURL({type:'png',pixelRatio:2});
-                const block={kind:'image',png:url.split(',')[1],alt:root.getAttribute('aria-label')||'',chartId:root.id,engine:'echarts'};
+                const block={kind:'image',alt:root.getAttribute('aria-label')||'',chartId:root.id,engine:'echarts'};
+                if(window.scmWordBinary){
+                    encode(block,chart.renderToCanvas({pixelRatio:2,backgroundColor:chart.getOption().backgroundColor}));
+                    if(pending.length===3)await completeImages();
+                }else block.png=chart.getDataURL({type:'png',pixelRatio:2}).split(',')[1];
                 images.set(root,block);snapshot.audit.charts.push({section:key,id:root.id,engine:'echarts',width:chart.getWidth(),height:chart.getHeight(),option:chart.getOption()});
             }
             const instances=win.Chart&&win.Chart.instances?Object.values(win.Chart.instances):[];
@@ -135,9 +171,13 @@
                             Math.abs(sweep/(2*Math.PI)-values[0]/total)>0.01 || arc.outerRadius<Math.min(width,height)*0.35)
                         throw new Error('评分环图尚未达到实际得分，未输出不完整图形');
                 }
-                images.set(canvas,{kind:'image',png:chart.toBase64Image('image/png').split(',')[1],alt:'',chartId:canvas.id,engine:'chartjs'});
+                const block={kind:'image',alt:'',chartId:canvas.id,engine:'chartjs'};
+                if(window.scmWordBinary){encode(block,canvas);if(pending.length===3)await completeImages();}
+                else block.png=chart.toBase64Image('image/png').split(',')[1];
+                images.set(canvas,block);
                 snapshot.audit.charts.push({section:key,id:canvas.id,engine:'chartjs',width:chart.width,height:chart.height,data:chart.data});
             }
+            if(pending.length)await completeImages();
             for(const canvas of doc.querySelectorAll('canvas')){
                 if(images.has(canvas)||chartRoots.some(root=>root.contains(canvas)))continue;
                 if(hidden(canvas))continue;

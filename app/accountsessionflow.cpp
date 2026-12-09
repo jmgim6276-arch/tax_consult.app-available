@@ -3,6 +3,7 @@
 #include "accountclient.h"
 #include "payslipaccountservice.h"
 #include "contentsync.h"
+#include "publiccontentrefresh.h"
 #include "accountlogindialog.h"
 #include "businessanalysisadapter.h"
 #include "businessanalysiscontroller.h"
@@ -54,6 +55,7 @@ static int RunSession(QApplication& application, const QUrl& origin,
 {
     const bool oldQuit = application.quitOnLastWindowClosed();
     application.setQuitOnLastWindowClosed(false);
+    PublicContentRefresh publicContent(origin,deviceDirectory+"/public-content",stateDirectory+"/public-content");
     int result = 0;
     for (;;) {
         ContentCatalog::Reset();
@@ -63,13 +65,19 @@ static int RunSession(QApplication& application, const QUrl& origin,
         if (!client.Start()) {
             QMessageBox::information(nullptr,QStringLiteral("账号服务"),client.Message()); result=28; break;
         }
-        QString publicError;
-        SyncWorkspaceContent(client,stateDirectory+"/public-content",&publicError,true);
+        ContentCatalog::Current().allowBundledFallback=false;
         if(application.property("desktopHandoffRequested").toBool())break;
         {
             AccountLoginDialog login(&client);
             login.setProperty("desktopActivationRoot",true);
-            QTimer::singleShot(0,&login,[&login]{DesktopActivation::Present(&login);});
+            QObject::connect(&publicContent,&QThread::finished,&login,[&] {
+                ContentCatalog::Current()=publicContent.result;
+                login.RefreshPublicContent();
+            });
+            QTimer::singleShot(0,&login,[&] {
+                DesktopActivation::Present(&login);
+                if (!publicContent.isRunning()) publicContent.start();
+            });
             if (login.exec()!=QDialog::Accepted) {
                 if (client.MustReopen()) continue;
                 break;
@@ -78,14 +86,14 @@ static int RunSession(QApplication& application, const QUrl& origin,
         if (!client.HasSession() || client.MustReopen()) continue;
         if (!client.BeginLocalWork()) { result=30; break; }
         QString contentError;
-        SyncWorkspaceContent(client,stateDirectory+"/content",&contentError);
+        SyncWorkspaceContent(client,deviceDirectory+"/content",&contentError,false,stateDirectory+"/content");
         if(application.property("desktopHandoffRequested").toBool())break;
         if(client.MustReopen())continue;
         // Nothing in the business workspace exists before verified login.
         // Stack destruction waits for the old worker before another login starts.
         {
             PayslipAccountService payslipService(&client,origin,deviceDirectory+"/payroll-mail");
-            MainWindow window(nullptr,&authorization);
+            MainWindow window(nullptr,&authorization,false,true);
             window.SetAccountClient(&client,&payslipService);
             UpdateClient updateClient(&window, UpdateClient::Lifetime::AccountWorkspace);
             BusinessAnalysisController analysisController(&window,CreateBusinessAnalysisAdapter());
