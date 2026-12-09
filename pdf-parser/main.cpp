@@ -4,5 +4,6 @@
 int main(int argc, char* argv[])
 {
     QCoreApplication app(argc, argv);
-    return ReadInvoicePdfStream(false);
+    const QStringList arguments = app.arguments();
+    return ReadInvoicePdfStream(arguments.size() == 2 && arguments.at(1) == QStringLiteral("--invoice-text-batch"));
 }

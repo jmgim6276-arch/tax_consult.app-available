@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2.0.0.1211 票据与报表 64 位运行库
+
+[协调 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。基于 1210 R2 固定源码 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba` 完成独立运行库隔离验收。64 位 Python 与 PDF 辅助程序的来源、组装方式和验收入口见[运行库交付说明](../packaging/windows/runtime64.md)。候选包和渠道以协调侧签发记录为准。
+
 ## 2.0.0.1210 离线集成候选
 
 [协调任务 #172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。起点为 1209 运行源码 `955b38f31377a9cac985fd675fed83cdf4c43935`。桌面合入 [资料与地区数据 #276](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/276)、[辅助程序 #277](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/277)、[启动器 #278](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/278)、[离线打包工具 #279](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/279) 供隔离验收。分发配套为 [服务端 #173](https://github.com/jmgim6276-arch/caishui-suiyue/pull/173)。
