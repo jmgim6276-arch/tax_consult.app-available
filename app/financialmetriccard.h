@@ -1,173 +1,225 @@
-#ifndef FINANCIALMETRICCARD_H
-#define FINANCIALMETRICCARD_H
+#pragma once
 
 #include "reportmotion.h"
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QProgressBar>
 #include <QToolButton>
 #include <QVBoxLayout>
-#include <QVariant>
 #include <QtMath>
 
-// This widget owns only the illustration column. Label/value/unit are actual
-// sibling widgets, so neither high-DPI painting nor long values can overlap it.
-class FinancialMetricGlyph : public QWidget
+class FinancialArtwork : public QWidget
 {
 public:
-    FinancialMetricGlyph(int index, QColor ink, QWidget* parent)
-        : QWidget(parent), m_ratio(index >= 5), m_ink(ink), m_reveal(this)
+    FinancialArtwork(const QString& id, QSize tile, bool stretch, int frames,
+                     ReportMotion::Reveal& clock, QWidget* parent)
+        : QWidget(parent), m_sheet(id,tile), m_tile(tile), m_stretch(stretch),
+          m_frames(frames), m_clock(clock)
     {
-        setObjectName("financialOverviewGlyph");
-        setFixedSize(32, 32);
         setAttribute(Qt::WA_TransparentForMouseEvents);
-    }
-    void setMetric(double value)
-    {
-        m_target = qBound(0.0, value, 1.0);
-        m_hasValue = true;
-        if (isVisible()) m_reveal.showOnce();
-        update();
-    }
-    void clear()
-    {
-        m_hasValue = false;
-        m_target = 0;
-        m_reveal.finish();
-        update();
+        connect(&clock,&QVariantAnimation::valueChanged,this,QOverload<>::of(&QWidget::update));
     }
 protected:
-    void showEvent(QShowEvent* e) override
-    {
-        QWidget::showEvent(e);
-        if (m_hasValue) m_reveal.showOnce();
-    }
-    void hideEvent(QHideEvent* event) override
-    {
-        m_reveal.finish();
-        QWidget::hideEvent(event);
-    }
     void paintEvent(QPaintEvent*) override
     {
-        QPainter p(this);
-        p.setRenderHint(QPainter::Antialiasing);
-        const QColor track("#D8E2EB");
-        if (m_ratio) {
-            const QRectF ring(3.5, 3.5, 25, 25);
-            p.setPen(QPen(track, 3.1));
-            p.drawEllipse(ring);
-            const qreal arc = 360 * m_target * m_reveal.fraction();
-            if (m_hasValue && arc > 0) {
-                p.setPen(QPen(m_ink, 3.1, Qt::SolidLine, Qt::RoundCap));
-                p.drawArc(ring, 90 * 16, -qRound(arc * 16));
-            }
-        } else {
-            p.setPen(QPen(m_hasValue ? m_ink : track, 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-            const qreal progress = m_hasValue ? m_reveal.fraction() : 0;
-            p.drawRoundedRect(QRectF(5.5, 4.5, 21, 23), 2, 2);
-            p.drawLine(QPointF(10, 10), QPointF(14 + 7 * progress, 10));
-            p.drawLine(QPointF(10, 16), QPointF(13 + 8 * progress, 16));
-            p.drawLine(QPointF(10, 22), QPointF(12 + 4 * progress, 22));
+        QPainter painter(this);
+        QRect area = rect();
+        if (!m_stretch) {
+            area.setSize(m_tile.scaled(size(),Qt::KeepAspectRatio));
+            area.moveCenter(rect().center());
         }
+        m_sheet.paint(painter,area,qMin(m_frames-1,int(m_clock.fraction()*m_frames)));
     }
 private:
-    const bool m_ratio;
-    QColor m_ink;
-    ReportMotion::Reveal m_reveal;
-    bool m_hasValue = false;
-    double m_target = 0;
+    ReportMotion::Artwork m_sheet;
+    QSize m_tile;
+    bool m_stretch;
+    int m_frames;
+    ReportMotion::Reveal& m_clock;
 };
 
 class FinancialMetricCard : public QFrame
 {
 public:
     FinancialMetricCard(int index, const QString& title, QWidget* parent)
-        : QFrame(parent), m_percentage(index >= 5)
+        : QFrame(parent), m_index(index), m_motion(this,index<4?2000:index==4?1800:900),
+          m_counter(this)
     {
         setObjectName("financialOverviewCard");
-        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-        auto* layout = new QVBoxLayout(this);
-        layout->setContentsMargins(9, 6, 9, 6);
-        layout->setSpacing(4);
+        setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+        auto* outer = new QVBoxLayout(this);
+        outer->setContentsMargins(4,3,4,3);
+        outer->setSpacing(1);
         auto* heading = new QHBoxLayout;
-        auto* name = new QLabel(title, this);
-        name->setObjectName("financialOverviewLabel");
-        name->setTextFormat(Qt::PlainText);
-        name->setWordWrap(true);
-        heading->addWidget(name, 1);
-        auto* help = new QToolButton(this);
-        help->setText(QStringLiteral("?"));
-        help->setAccessibleName(title + QStringLiteral("计算口径"));
+        heading->setSpacing(4);
+        m_name = new QLabel(title,this);
+        m_name->setObjectName("financialOverviewLabel");
+        m_name->setTextFormat(Qt::PlainText);
+        m_name->setSizePolicy(QSizePolicy::Maximum,QSizePolicy::Preferred);
+        heading->addWidget(m_name);
+        m_help = new QToolButton(this);
+        m_help->setText(QStringLiteral("?"));
+        m_help->setAccessibleName(title + QStringLiteral("计算口径"));
+        m_help->setFixedSize(15,15);
+        m_help->setStyleSheet("QToolButton{background:#ec3842;color:white;border:0;border-radius:7px;font-size:11px;font-weight:bold;padding:0}");
         const QStringList formulas = {QStringLiteral("利润表本期营业收入"), QStringLiteral("利润表本期营业成本"),
             QStringLiteral("利润表本期税金及附加，不代表全部已缴税款"), QStringLiteral("销售、管理、研发和财务费用合计"),
             QStringLiteral("利润表本期利润总额"), QStringLiteral("营业利润 ÷ 营业收入"),
             QStringLiteral("（营业收入－营业成本）÷ 营业收入"), QStringLiteral("净利润 ÷ 营业收入")};
-        help->setToolTip(formulas.at(index));
-        heading->addWidget(help, 0, Qt::AlignTop);
-        layout->addLayout(heading);
-        layout->addStretch();
-        static const char* const colors[] = {"#1689D1", "#B69B00", "#65B500", "#D4169A",
-                                             "#198287", "#14A108", "#C58100", "#147AFF"};
+        m_help->setToolTip(formulas.at(index));
+        heading->addWidget(m_help,0,Qt::AlignVCenter);
         auto* numbers = new QHBoxLayout;
         numbers->setSpacing(4);
-        m_glyph = new FinancialMetricGlyph(index, QColor(colors[index]), this);
-        numbers->addWidget(m_glyph, 0, Qt::AlignVCenter);
-        numbers->addStretch();
+        numbers->setAlignment(Qt::AlignCenter);
         m_value = new QLabel(this);
         m_value->setObjectName("financialOverviewValue");
+        m_value->setAlignment(Qt::AlignCenter);
         m_unit = new QLabel(this);
         m_unit->setObjectName("financialOverviewUnit");
-        numbers->addWidget(m_value, 0, Qt::AlignBaseline);
-        numbers->addWidget(m_unit, 0, Qt::AlignBaseline);
-        layout->addLayout(numbers);
-        layout->addStretch();
-        m_bar = new QProgressBar(this);
-        m_bar->setObjectName("financialOverviewBar");
-        m_bar->setRange(0, 1000);
-        m_bar->setFixedHeight(6);
-        m_bar->setTextVisible(false);
-        m_bar->setAccessibleName(title);
-        m_bar->setStyleSheet(QStringLiteral("QProgressBar{border:0;background:#E8EDF1;}"
-            "QProgressBar::chunk{background:%1;}").arg(QString::fromLatin1(colors[index])));
-        layout->addWidget(m_bar);
+        static const char* const ink[] = {"#087abd","#8b7200","#3d8600","#c4148d","#ffffff","#118500","#b85c00","#1264cb"};
+        const QString color = QString::fromLatin1(ink[index]);
+        m_value->setStyleSheet("background:transparent;color:"+color+";font-size:25px;font-weight:700");
+        m_unit->setStyleSheet("background:transparent;color:"+color+";font-size:13px");
+        numbers->addWidget(m_value,0,Qt::AlignVCenter);
+        numbers->addWidget(m_unit,0,Qt::AlignVCenter);
+        m_name->setStyleSheet(index==4 ? "background:transparent;color:white;font-size:13px" :
+                                          "background:transparent;color:#363636;font-size:13px");
+        if (index<4) {
+            heading->setContentsMargins(4,0,2,0);
+            heading->addStretch();
+            auto* icon = new FinancialArtwork("icon-"+QString::number(index),QSize(47,37),false,50,m_motion,this);
+            icon->setFixedSize(35,29);
+            icon->setObjectName("financialOverviewIcon");
+            heading->addWidget(icon);
+            outer->addLayout(heading);
+            outer->addLayout(numbers,2);
+            auto* wave = new FinancialArtwork("wave-"+QString::number(index),QSize(243,68),true,50,m_motion,this);
+            wave->setObjectName("financialOverviewGlyph");
+            wave->setMinimumHeight(24);
+            outer->addWidget(wave,2);
+        } else if (index==4) {
+            setStyleSheet("QFrame#financialOverviewCard{background:#44c4c6;border:1px solid #dadada;border-radius:6px}");
+            setToolTip(QStringLiteral("柱形与箭头为利润模块示意图，不代表历史数据或增长趋势。"));
+            heading->setAlignment(Qt::AlignCenter);
+            outer->addLayout(numbers,2);
+            auto* chart = new FinancialArtwork("profit",QSize(199,93),false,60,m_motion,this);
+            chart->setObjectName("financialOverviewGlyph");
+            chart->setMinimumHeight(24);
+            outer->addWidget(chart,4);
+            outer->addLayout(heading);
+        } else {
+            // Both text rows fit inside the circle's inscribed area. Its grey track
+            // and foreground arc are painted strictly outside that reserved box.
+            outer->setAlignment(Qt::AlignCenter);
+            heading->setAlignment(Qt::AlignCenter);
+            outer->addLayout(numbers);
+            outer->addLayout(heading);
+        }
+        m_counter.setDuration(1400);
+        m_counter.setEasingCurve(QEasingCurve::OutCubic);
+        m_counter.setStartValue(0.0);
+        m_counter.setEndValue(1.0);
+        connect(&m_counter,&QVariantAnimation::valueChanged,this,[this](const QVariant& t) {
+            display(m_amount*t.toDouble());
+        });
         Clear();
+    }
+
+    QSize minimumSizeHint() const override
+    {
+        QSize hint=QFrame::minimumSizeHint();
+        if (m_index>=5) {
+            const int d=qCeil(qSqrt(double(hint.width())*hint.width()+double(hint.height())*hint.height())*82/63)+4;
+            hint=hint.expandedTo(QSize(d,d));
+        }
+        return hint;
     }
 
     void Clear()
     {
-        m_glyph->clear();
+        m_counter.stop();
+        m_amount=0;
+        m_targetRatio=0;
+        m_value->setMinimumWidth(0);
         m_value->setText(QStringLiteral("—"));
         m_unit->clear();
         m_value->setToolTip(QString());
-        m_bar->setValue(0);
-        setProperty("hasValue", false);
-        setProperty("targetValue", QVariant());
-        setProperty("displayValue", QVariant());
+        setProperty("hasValue",false);
+        setProperty("targetValue",QVariant());
+        setProperty("displayValue",QVariant());
+        updateGeometry();
+        update();
     }
 
-    void SetValue(double value, bool percentage, const QString& unit)
+    void SetValue(double value,bool percentage,const QString& unit)
     {
-        const double displayed = percentage ? value * 100.0 : value;
-        if (!qIsFinite(displayed)) {
-            Clear();
-            return;
-        }
-        const bool changed = !property("hasValue").toBool() || property("targetValue").toDouble() != value;
-        m_value->setText(QString::number(displayed, 'f', 2));
-        m_unit->setText(percentage ? QStringLiteral("%") : unit);
-        m_value->setToolTip(m_value->text() + m_unit->text());
-        m_bar->setValue(m_percentage ? qRound(qBound(0.0, value, 1.0) * 1000) : 1000);
-        setProperty("hasValue", true);
-        setProperty("targetValue", value);
-        setProperty("displayValue", displayed);
-        if (changed) m_glyph->setMetric(value);
+        const double amount=percentage?value*100.0:value;
+        if (!qIsFinite(amount)) { Clear(); return; }
+        const QString suffix=percentage?QStringLiteral("%"):unit;
+        if (property("hasValue").toBool() && property("targetValue").toDouble()==value &&
+            m_unit->text()==suffix && m_amount==amount) return;
+        m_counter.stop();
+        m_amount=amount;
+        m_targetRatio=qBound(0.0,value,1.0);
+        const QString final=QString::number(amount,'f',2);
+        m_value->ensurePolished();
+        m_value->setMinimumWidth(m_value->fontMetrics().width(final)+2);
+        m_unit->setText(suffix);
+        m_value->setToolTip(final+suffix);
+        setProperty("hasValue",true);
+        setProperty("targetValue",value);
+        // Reserve room for the final digits before the first animation frame.
+        if (isVisible() && ReportMotion::enabled()) {
+            display(0);
+            m_counter.start();
+        } else display(amount);
+        if (isVisible()) m_motion.showOnce();
+        updateGeometry();
+        update();
+    }
+protected:
+    void showEvent(QShowEvent* event) override
+    {
+        QFrame::showEvent(event);
+        m_motion.showOnce();
+    }
+    void hideEvent(QHideEvent* event) override
+    {
+        m_motion.finish();
+        m_counter.stop();
+        if (property("hasValue").toBool()) display(m_amount);
+        QFrame::hideEvent(event);
+    }
+    void paintEvent(QPaintEvent* event) override
+    {
+        QFrame::paintEvent(event);
+        if (m_index<5) return;
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        const qreal diameter=qMin(width(),height())-6;
+        const qreal stroke=diameter*18/164;
+        const qreal size=diameter-stroke;
+        const QRectF ring((width()-size)/2,(height()-size)/2,size,size);
+        p.setPen(QPen(QColor("#dadada"),stroke));
+        p.drawEllipse(ring);
+        const QColor colors[]={QColor("#26d118"),QColor("#f59c0c"),QColor("#0c75f5")};
+        p.setPen(QPen(colors[m_index-5],stroke,Qt::SolidLine,Qt::FlatCap));
+        const qreal ratio=qMin(m_targetRatio,m_motion.fraction());
+        p.drawArc(ring,90*16,-qRound(360*16*ratio));
     }
 private:
-    const bool m_percentage;
+    void display(double amount)
+    {
+        m_value->setText(QString::number(amount,'f',2));
+        setProperty("displayValue",amount);
+    }
+    int m_index;
+    ReportMotion::Reveal m_motion;
+    QVariantAnimation m_counter;
+    QLabel* m_name;
     QLabel* m_value;
     QLabel* m_unit;
-    QProgressBar* m_bar;
-    FinancialMetricGlyph* m_glyph;
+    QToolButton* m_help;
+    double m_amount=0;
+    double m_targetRatio=0;
 };
-#endif

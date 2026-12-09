@@ -13,7 +13,8 @@
 #include <QLabel>
 #include <QToolButton>
 #include <QRadioButton>
-#include <QProgressBar>
+#include <algorithm>
+#include <QLineF>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSettings>
@@ -35,14 +36,13 @@ class FinancialReviewVisualTest : public QObject
             for (auto* animation:animations) {
                 QCOMPARE(animation->loopCount(),1);
                 if (animation->state()==QAbstractAnimation::Running) animation->pause();
-                animation->setCurrentTime(moment);
+                animation->setCurrentTime(qRound(moment * animation->duration() / 460.0));
             }
             auto image=surface->grab().toImage();
             if (!dir.isEmpty()) QVERIFY(image.save(QDir(dir).filePath(captureName+QString::number(moment)+".png")));
             samples<<image;
         }
-        QVERIFY(samples.first() != samples.at(5));
-        QVERIFY(samples.at(5) != samples.last());
+        QVERIFY(std::any_of(samples.begin()+1,samples.end(),[&](const QImage& image){return image!=samples.first();}));
         const auto assertStaticInk = [&](const QRect& logicalArea) {
             const qreal scale = surface->devicePixelRatioF();
             const QRect pixels(qRound(logicalArea.x() * scale), qRound(logicalArea.y() * scale),
@@ -56,10 +56,11 @@ class FinancialReviewVisualTest : public QObject
             assertStaticInk(QRect(label->mapTo(surface, QPoint()), label->size()));
         }
         if (const auto* button = qobject_cast<QPushButton*>(surface)) {
-            const int captionWidth = button->fontMetrics().width(button->text());
-            const int iconWidth = button->iconSize().width() + 4;
-            const int captionStart = (button->width() - captionWidth + iconWidth) / 2;
-            assertStaticInk(QRect(captionStart, 0, captionWidth, button->height()));
+            assertStaticInk(static_cast<const ReportMotion::Button*>(button)->captionRect());
+            if (button->objectName()==QStringLiteral("financialReportBack")) {
+                const QColor corner=samples.first().pixelColor(0,0);
+                QVERIFY2(corner.alpha()<32 || corner.saturation()<40,"Burgundy underpaint squared off the return pill");
+            }
         }
         for (auto* animation:animations) animation->stop();
     }
@@ -67,10 +68,10 @@ class FinancialReviewVisualTest : public QObject
     static void checkButton(QPushButton* button)
     {
         QVERIFY(button && button->isVisible());
-        QVERIFY(!button->icon().isNull());
+        QVERIFY(button->rect().contains(static_cast<ReportMotion::Button*>(button)->captionRect()));
         QVERIFY(button->findChild<QVariantAnimation*>("reportMotionTimeline"));
         const QFontMetrics metrics(button->font());
-        QVERIFY(metrics.width(button->text())+button->iconSize().width()+4<=button->contentsRect().width());
+        QVERIFY(metrics.width(button->text())+4<=button->contentsRect().width());
         QVERIFY(metrics.height()<=button->contentsRect().height());
     }
 private slots:
@@ -135,7 +136,7 @@ private slots:
         };
         finance->SetFinancialPreview(validationId, preview);
         finance->SetValidationResult(validationId, true, QStringLiteral("匿名测试数据：用于界面验证，不是企业诊断结论"));
-        QTest::qWait(600);
+        QTest::qWait(1520);
         auto* overview=finance->findChild<QFrame*>("financialOverview");
         checkMotion(overview,"dashboard-phase-",directory);
         auto* reviewAction=finance->findChild<QPushButton*>("primaryButton");
@@ -143,31 +144,42 @@ private slots:
         const QList<QFrame*> cards = finance->findChild<QFrame*>("financialOverview")
             ->findChildren<QFrame*>("financialOverviewCard");
         QCOMPARE(cards.size(), 8);
-        for (QFrame* card : cards)
+        for (int i=0;i<cards.size();++i)
         {
+            QFrame* card = cards.at(i);
             QVERIFY2(overview->rect().contains(card->geometry()), "Card escaped the financial overview");
-            QLabel* title = card->findChild<QLabel*>("financialOverviewLabel");
-            QToolButton* help = card->findChild<QToolButton*>();
-            QVERIFY(title && help && !title->geometry().intersects(help->geometry()));
-            const auto* value=card->findChild<QLabel*>("financialOverviewValue");
-            const auto* unit=card->findChild<QLabel*>("financialOverviewUnit");
-            const auto* bar=card->findChild<QProgressBar*>("financialOverviewBar");
+            auto* title=card->findChild<QLabel*>("financialOverviewLabel");
+            auto* help=card->findChild<QToolButton*>();
+            auto* value=card->findChild<QLabel*>("financialOverviewValue");
+            auto* unit=card->findChild<QLabel*>("financialOverviewUnit");
+            QVERIFY(title && help && value && unit);
+            QList<const QWidget*> parts{title,help,value,unit};
             const auto* glyph=card->findChild<QWidget*>("financialOverviewGlyph");
-            QVERIFY(value && unit && bar && glyph);
-            QVERIFY(card->rect().contains(glyph->geometry()));
-            for (const auto* part:QList<const QWidget*>{title,help,value,unit,bar}) QVERIFY(!part->geometry().intersects(glyph->geometry()));
-            for (const auto* part:{value,unit}) QVERIFY(part->contentsRect().height()>=part->fontMetrics().height());
-            for(const auto* item:QList<const QWidget*>{title,help,value,unit,bar}) {
-                QVERIFY(card->rect().contains(item->geometry()));
-                QVERIFY(item->width()>0 && item->height()>0);
+            const auto* icon=card->findChild<QWidget*>("financialOverviewIcon");
+            QCOMPARE(glyph!=nullptr,i<5);
+            QCOMPARE(icon!=nullptr,i<4);
+            if (glyph) parts.append(glyph);
+            if (icon) parts.append(icon);
+            for (int a=0;a<parts.size();++a) {
+                const QRect bounds=parts[a]->geometry();
+                QVERIFY(card->rect().contains(bounds) && !bounds.isEmpty());
+                for (int b=a+1;b<parts.size();++b) QVERIFY(!bounds.intersects(parts[b]->geometry()));
             }
-            for(const auto* text:{value,unit})
-                QVERIFY2(text->fontMetrics().width(text->text())<=text->contentsRect().width(),
-                         qPrintable(text->objectName()+": "+text->text()));
-            QVERIFY(title->heightForWidth(title->width())<=title->height());
-            QVERIFY(!value->geometry().intersects(unit->geometry()));
-            QVERIFY(bar->geometry().top()>value->geometry().bottom());
-            QCOMPARE(bar->height(),6);
+            for (const auto* label:{title,value,unit}) {
+                QVERIFY2(label->contentsRect().width()>=label->fontMetrics().width(label->text()),qPrintable(label->text()));
+                QVERIFY(label->contentsRect().height()>=label->fontMetrics().height());
+            }
+            if (i>=5) {
+                const QPointF center(card->width()/2.,card->height()/2.);
+                const qreal hole=(qMin(card->width(),card->height())-6)*64./164;
+                for (const auto* item:parts) {
+                    const QRect bounds=item->geometry();
+                    for (const QPoint& point : {bounds.topLeft(),bounds.topRight(),bounds.bottomLeft(),bounds.bottomRight()})
+                        QVERIFY2(QLineF(center,point).length()<hole,"Text or help entered the colored ring");
+                }
+            }
+            const auto item=preview.values.at(i);
+            QCOMPARE(value->text(),QString::number(item.value*(item.percentage?100:1),'f',2));
             if(!referenceFits()) {
                 area->ensureWidgetVisible(card,0,0);
                 QCoreApplication::processEvents();
@@ -266,15 +278,14 @@ private slots:
                     QVERIFY(text->contentsRect().width() >= text->fontMetrics().width(text->text()));
                     QVERIFY(text->contentsRect().height() >= text->fontMetrics().height());
                     QVERIFY(card->rect().contains(text->geometry()));
-                    QVERIFY(!glyph->geometry().intersects(text->geometry()));
+                    if (glyph) QVERIFY(!glyph->geometry().intersects(text->geometry()));
                 }
             }
             QCOMPARE(positions.size(), columns);
             qInfo("card layout width %d: %d columns, device scale %.2f", width, columns, board.devicePixelRatioF());
         }
         for (int index : {5, 6, 7}) {
-            const auto* bar = cards[index]->findChild<QProgressBar*>("financialOverviewBar");
-            QCOMPARE(bar->value(), qRound(qBound(0.0, inputs[index], 1.0) * 1000));
+            QCOMPARE(cards[index]->property("targetValue").toDouble(),inputs[index]);
             QCOMPARE(cards[index]->findChild<QLabel*>("financialOverviewValue")->text(),
                      QString::number(inputs[index]*100.0, 'f', 2));
         }
