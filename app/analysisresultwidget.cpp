@@ -1,5 +1,6 @@
 #include <QPushButton>
 #include "analysisresultwidget.h"
+#include "reportmotion.h"
 #include "readingview.h"
 
 #include <QComboBox>
@@ -301,7 +302,7 @@ void AnalysisResultWidget::BuildFinancialPage()
     layout->setContentsMargins(10, 10, 10, 8);
     layout->setSpacing(6);
     QHBoxLayout* header = new QHBoxLayout;
-    m_back = new QPushButton(QStringLiteral("返回"), this);
+    m_back = new ReportMotion::Button(QStringLiteral("返回"), ReportMotion::Back, this);
     m_back->setObjectName("financialReportBack");
     m_back->setMinimumSize(124, 30);
     m_company = new QLabel(this);
@@ -401,10 +402,10 @@ void AnalysisResultWidget::BuildFinancialPage()
     layout->addWidget(themes);
     QHBoxLayout* actions = new QHBoxLayout;
     actions->addStretch();
-    m_generate = new QPushButton(QStringLiteral("生成财务状况分析报告"), this);
+    m_generate = new ReportMotion::Button(QStringLiteral("生成财务状况分析报告"), ReportMotion::Financial, this);
     m_generate->setObjectName("exportReportButton");
     m_generate->setMinimumSize(220, 32);
-    m_taxGenerate = new QPushButton(QStringLiteral("生成税务风险评估报告"), this);
+    m_taxGenerate = new ReportMotion::Button(QStringLiteral("生成税务风险评估报告"), ReportMotion::Tax, this);
     m_taxGenerate->setObjectName("exportTaxReportButton");
     m_taxGenerate->setMinimumSize(220, 32);
     actions->addWidget(m_generate);
