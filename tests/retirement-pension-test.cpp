@@ -132,13 +132,27 @@ void RetirementPensionTest::automaticRegionBase()
     RetirementUi::BaseCatalog catalog;QString error,field;QTemporaryDir isolated;
     QVERIFY(catalog.Load(RetirementUi::BaseCatalog::InitialPath(),isolated.filePath("empty.json"),&error));
     panel.show();panel.SetMode("pension");
-    int regionCount=0,manualCount=0;
+    int regionCount=0,manualCount=0,confirmationCount=0;
     for(const auto& row:RetirementUi::RegionRows())for(const auto& name:row.regions) {
         ++regionCount;panel.SetRegion(name);
         const auto entry=catalog.Find(name,2025);
         if(entry){
+            auto confirm=panel.findChild<QPushButton*>("retirementAcceptBasis");
+            auto scope=panel.findChild<QLabel*>("retirementBasisScope");
+            QVERIFY(scope->isVisible());QVERIFY(scope->text().contains(entry->coverage));
+            QCOMPARE(confirm->isVisible(),entry->confirmCoverage);
+            if(entry->confirmCoverage) {
+                ++confirmationCount;
+                QVERIFY(base->text().isEmpty());SmartTaxRequest request;
+                QVERIFY(!panel.Request(&request,&error,&field));QCOMPARE(field,QString("localBase"));
+                if(entry->regionId=="shenzhen") {
+                    QVERIFY(scope->text().contains("9493"));base->setText("9493");
+                    QVERIFY(panel.Request(&request,&error,&field));QCOMPARE(request.values["localBase"],9493.0);
+                }
+                confirm->click();
+            }
             QCOMPARE(base->text().toDouble(),entry->cents/100.0);
-            QVERIFY(!base->isVisible());
+            QCOMPARE(base->isVisible(),entry->confirmCoverage);
             QVERIFY(panel.DataReference().contains(QStringLiteral("数据版本0")));
         }else{
             ++manualCount;QVERIFY(base->isVisible());QVERIFY(base->text().isEmpty());
@@ -150,8 +164,9 @@ void RetirementPensionTest::automaticRegionBase()
             base->setText("6000");QVERIFY(panel.Request(&request,&error,&field));
         }
     }
-    QCOMPARE(regionCount,37);QVERIFY(manualCount>0);
+    QCOMPARE(regionCount,37);QCOMPARE(manualCount,22);QCOMPARE(confirmationCount,5);
     panel.SetRegion(QStringLiteral("北京"));
+    panel.findChild<QPushButton*>("retirementAcceptBasis")->click();
     panel.SetUnit(1);QCOMPARE(base->text().toDouble(),1.2049);panel.SetUnit(0);QCOMPARE(base->text().toDouble(),12049.0);
     base->setText("6000");QVERIFY(panel.DataReference().contains(QStringLiteral("手工填写")));
     panel.findChild<QDateEdit*>("smartTaxInput_asOfDate")->setDate(QDate(2025,10,14));QVERIFY(base->text().isEmpty());
@@ -164,7 +179,9 @@ void RetirementPensionTest::dataUpdateFromServer()
     QSettings preferences;preferences.setValue("pensionData/origin",origin);
     MainWindow window;window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);QVERIFY(workspace->OpenScenario("pension"));
     auto panel=Panel(workspace);panel->findChild<QDateEdit*>("smartTaxInput_asOfDate")->setDate(QDate(2026,10,14));panel->SetRegion(QStringLiteral("辽宁-沈阳"));
-    auto base=panel->findChild<QLineEdit*>("smartTaxInput_localBase");QCOMPARE(base->text().toDouble(),8390.0);
+    auto base=panel->findChild<QLineEdit*>("smartTaxInput_localBase");
+    auto confirm=panel->findChild<QPushButton*>("retirementAcceptBasis");
+    QVERIFY(base->text().isEmpty());confirm->click();QCOMPARE(base->text().toDouble(),8390.0);
     auto update=panel->findChild<QPushButton*>("retirementUpdateData");const auto mode=qgetenv("SYY_PENSION_TEST_MODE");
     update->click();
     if(mode=="stale")base->setText("7777");
@@ -173,6 +190,7 @@ void RetirementPensionTest::dataUpdateFromServer()
     if(mode=="stale" || mode=="leave") {
         QCOMPARE(base->text().toDouble(),mode=="stale"?7777.0:8390.0);QVERIFY(!QFileInfo::exists(RetirementUi::BaseCatalog::CachePath()));return;
     }
+    QVERIFY(base->text().isEmpty());QVERIFY(confirm->isVisible());confirm->click();
     QCOMPARE(base->text().toDouble(),3456.78);QVERIFY(QFileInfo::exists(RetirementUi::BaseCatalog::CachePath()));
     QFile cache(RetirementUi::BaseCatalog::CachePath());QVERIFY(cache.open(QIODevice::ReadOnly));const auto before=cache.readAll();cache.close();
     QTimer::singleShot(0,panel,[panel](){auto dialog=panel->findChild<QInputDialog*>();QVERIFY(dialog);dialog->setTextValue("http://127.0.0.1:1");dialog->accept();});
@@ -231,11 +249,14 @@ void RetirementPensionTest::independentInputsAndErrors()
     panel.SetMode("pension");QVERIFY(!panel.Request(&request,&error,&field));QCOMPARE(field,QString("_retirementRegion"));
     panel.ShowError(error,field);QVERIFY(panel.findChild<QPushButton*>("retirementRegion")->property("inputError").toBool());
     panel.findChild<QDateEdit*>("smartTaxInput_asOfDate")->setDate(QDate(2026,10,14));
-    panel.SetRegion(QStringLiteral("辽宁-沈阳"));QVERIFY(panel.Request(&request,&error,&field));QCOMPARE(request.values.value("localBase"),8390.0);
+    panel.SetRegion(QStringLiteral("辽宁-沈阳"));QVERIFY(!panel.Request(&request,&error,&field));
+    panel.findChild<QPushButton*>("retirementAcceptBasis")->click();
+    QVERIFY(panel.Request(&request,&error,&field));QCOMPARE(request.values.value("localBase"),8390.0);
     QVERIFY(!panel.findChild<QPushButton*>("retirementRegion")->property("inputError").toBool());
     auto base=panel.findChild<QLineEdit*>("smartTaxInput_localBase");base->setText("6000");QVERIFY(panel.Request(&request,&error,&field));
     for(double amount:{0.0,-1.0}) {request.values["localBase"]=amount;QVERIFY(!SmartTaxEngine::Calculate(request).ok);}
-    base->setText("6000");panel.SetRegion(QStringLiteral("北京"));QCOMPARE(base->text().toDouble(),12049.0);
+    base->setText("6000");panel.SetRegion(QStringLiteral("北京"));QVERIFY(base->text().isEmpty());
+    panel.findChild<QPushButton*>("retirementAcceptBasis")->click();QCOMPARE(base->text().toDouble(),12049.0);
     base->setText("6000");auto date=panel.findChild<QDateEdit*>("smartTaxInput_asOfDate");date->setDate(date->date().addYears(1));QVERIFY(base->text().isEmpty());
     auto age=Example("retirement-age");age.values["birthYear"]=2026;age.values["birthMonth"]=9;QVERIFY(!SmartTaxEngine::Calculate(age).ok);
     age.values["asOfDate"]=20230229;QVERIFY(!SmartTaxEngine::Calculate(age).ok);
@@ -292,7 +313,7 @@ void RetirementPensionTest::workspaceResultSaveAndABA()
 {
     MainWindow window;window.resize(1248,828);window.show();auto workspace=window.findChild<SmartTaxWorkspace*>();QVERIFY(workspace);
     QVERIFY(workspace->OpenScenario("pension"));auto panel=Panel(workspace);QVERIFY(panel);Fill(panel,Example("pension"));
-    for(const QString& name:QStringList{"smartTaxInput_localBase","retirementBaseLabel","retirementBaseUnit","retirementUpdateData","retirementUpdateSettings","retirementAmountUnitLabel","retirementUnit","retirementDataStatus"}) {
+    for(const QString& name:QStringList{"retirementUpdateData","retirementUpdateSettings","retirementAmountUnitLabel","retirementUnit","retirementDataStatus"}) {
         auto rowControl=panel->findChild<QWidget*>(name);QVERIFY2(rowControl,qPrintable(name));QVERIFY2(rowControl->isHidden(),qPrintable(name+" remains visible"));
     }
     QVERIFY(panel->findChild<QPushButton*>("retirementRegion")->isVisible());
@@ -335,6 +356,7 @@ void RetirementPensionTest::geometryAndOptionalCapture()
     auto panel=Panel(workspace);Fill(panel,Example("pension"));
     // A region change must load the independently sourced amount for the selected year.
     panel->SetRegion(QStringLiteral("北京"));panel->SetRegion(QStringLiteral("辽宁-沈阳"));
+    panel->findChild<QPushButton*>("retirementAcceptBasis")->click();
     QCOMPARE(panel->findChild<QLineEdit*>("smartTaxInput_localBase")->text().toDouble(),8390.0);
     const QString capture=QString::fromLocal8Bit(qgetenv("SYY_RETIREMENT_CAPTURE_DIR"));if(!capture.isEmpty())QVERIFY(QDir().mkpath(capture));
     for(const QSize size:{QSize(1248,828),QSize(1360,860)}) {

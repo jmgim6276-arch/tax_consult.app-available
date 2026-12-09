@@ -111,8 +111,8 @@ public:
         second->addWidget(m_birthYear);second->addWidget(new QLabel(QStringLiteral("年"),this));second->addWidget(m_birthMonth);second->addWidget(new QLabel(QStringLiteral("月"),this));
         second->addStretch();second->addWidget(new QLabel(QStringLiteral("测算日期"),this));
         m_date=new QDateEdit(QDate::currentDate(),this);m_date->setObjectName("smartTaxInput_asOfDate");m_date->setCalendarPopup(true);m_date->setDisplayFormat("yyyy-MM-dd");m_date->setFixedSize(127,28);m_fields.insert("asOfDate",m_date);second->addWidget(m_date);root->addLayout(second);
-        // Keep the confirmed region/year catalog available to the calculation,
-        // while omitting the entire separate pension-base/update row from the UI.
+        // Unqualified annual data stays automatic. Show inputs when a region
+        // has multiple eligible populations or an applicable value is unknown.
         m_baseLabel=new QLabel(this);m_baseLabel->setObjectName("retirementBaseLabel");m_baseLabel->hide();
         m_base=Money("localBase",QString());m_base->setPlaceholderText(QStringLiteral("填写所选地区上年计发基数"));m_base->setMaximumWidth(210);m_base->hide();
         m_baseUnit=UnitLabel();m_baseUnit->setObjectName("retirementBaseUnit");m_baseUnit->hide();
@@ -124,6 +124,16 @@ public:
         m_dataStatus->setStyleSheet("color:#526D88;font-size:12px;");m_dataStatus->hide();
         auto basisInput=new QHBoxLayout;
         basisInput->addWidget(m_baseLabel);basisInput->addWidget(m_base);basisInput->addWidget(m_baseUnit);
+        m_useBase=new QPushButton(QStringLiteral("确认适用并采用"),this);m_useBase->setObjectName("retirementAcceptBasis");
+        m_useBase->hide();basisInput->addWidget(m_useBase);
+        m_scopeHint=new QLabel(this);m_scopeHint->setObjectName("retirementBasisScope");m_scopeHint->setTextFormat(Qt::PlainText);
+        m_scopeHint->setWordWrap(true);m_scopeHint->hide();root->addWidget(m_scopeHint);
+        connect(m_useBase,&QPushButton::clicked,this,[this](){
+            const auto entry=m_catalog.Find(m_regionName,m_basisYear);
+            if(!entry || !entry->confirmCoverage)return;
+            {const QSignalBlocker block(m_base);m_base->setText(QString::number(entry->cents/(m_unit?1000000.0:100.0),'f',m_unit?6:2));}
+            m_baseManual=false;Changed();
+        });
         basisInput->addStretch();root->addLayout(basisInput);root->addWidget(m_dataStatus);
         auto actions=new QHBoxLayout;actions->setSpacing(18);actions->addStretch();
         m_age=new QPushButton(QStringLiteral("单独测算退休年龄"),this);m_age->setObjectName("retirementCalculateAge");m_age->setFixedSize(180,34);actions->addWidget(m_age);
@@ -181,6 +191,7 @@ public:
     int Unit() const {return m_unit;}
     QString DataReference() const
     {
+        if(m_base->text().trimmed().isEmpty())return {};
         if(m_baseManual)return QStringLiteral("养老金计发基数：%1，%2年度，手工填写。").arg(m_regionName).arg(m_basisYear);
         const auto entry=m_catalog.Find(m_regionName,m_basisYear);
         return entry?QStringLiteral("养老金计发基数：%1，%2年度，%3元/月；数据版本%4；%5；内容SHA256 %6。")
@@ -275,12 +286,23 @@ private:
     {
         m_baseManual=false;
         const auto entry=m_catalog.Find(m_regionName,m_basisYear);
-        const bool manualInput=!entry && !m_regionName.isEmpty();
+        const bool needsConfirmation=entry && entry->confirmCoverage;
+        const bool manualInput=!m_regionName.isEmpty() && (!entry || needsConfirmation);
         m_baseLabel->setVisible(manualInput);m_base->setVisible(manualInput);
-        m_baseUnit->setVisible(manualInput);m_dataStatus->setVisible(manualInput);
+        m_baseUnit->setVisible(manualInput);m_dataStatus->setVisible(!entry && manualInput);
+        m_useBase->setVisible(needsConfirmation);m_scopeHint->setVisible(entry!=nullptr);
         const QSignalBlocker block(m_base);
         if(entry) {
-            m_base->setText(QString::number(entry->cents/(m_unit?1000000.0:100.0),'f',m_unit?6:2));
+            if(needsConfirmation) {
+                m_base->clear();
+                const QString scope=entry->coverage.isEmpty()?QStringLiteral("发布方未单列参保范围，请核对您的参保类型。%1").arg(entry->source):entry->coverage;
+                m_scopeHint->setText(QStringLiteral("%1年度参考值 %2 元/月。%3 确认适用后可采用；也可直接填写已核实的金额。")
+                    .arg(m_basisYear).arg(entry->cents/100.0,0,'f',2).arg(scope));
+            }else {
+                m_base->setText(QString::number(entry->cents/(m_unit?1000000.0:100.0),'f',m_unit?6:2));
+                m_scopeHint->setText(QStringLiteral("%1年度计发基数 %2 元/月。%3").arg(m_basisYear)
+                                     .arg(entry->cents/100.0,0,'f',2).arg(entry->coverage));
+            }
             m_dataStatus->setText(QStringLiteral("%1 · %2年 · %3元/月 · %4").arg(m_regionName).arg(m_basisYear)
                 .arg(entry->cents/100.0,0,'f',2).arg(m_catalog.Version()==0?QStringLiteral("内置原版数据"):QStringLiteral("已发布版本 %1").arg(m_catalog.Version())));
             m_dataStatus->setToolTip(entry->source);
@@ -324,7 +346,8 @@ private:
         Changed();m_notice->setText(QStringLiteral("已回填%1实际社保缴费基数 %2 元；可按实际缴费基数手工调整。").arg(rules.regionName).arg(actualBase,0,'f',2));
     }
     QMap<QString,QWidget*> m_fields;QList<QLabel*> m_units;
-    QPushButton *m_region,*m_age,*m_pension,*m_copy,*m_save;
+    QPushButton *m_region,*m_age,*m_pension,*m_copy,*m_save,*m_useBase;
+    QLabel* m_scopeHint;
     QSpinBox *m_years,*m_birthYear,*m_birthMonth;QLineEdit *m_contribution,*m_base;
     QDateEdit* m_date;QComboBox *m_type,*m_unitChoice;QLabel *m_baseLabel,*m_baseUnit,*m_notice,*m_dataStatus;ResultView* m_result;
     BaseCatalog m_catalog;QUrl m_updateOrigin;QPushButton* m_update;DataTransport* m_updateWorker=nullptr;quint64 m_dataRevision=0;bool m_baseManual=false;

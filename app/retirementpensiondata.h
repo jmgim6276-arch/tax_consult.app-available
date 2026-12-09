@@ -17,7 +17,8 @@
 
 namespace RetirementUi {
 struct BaseEntry {
-    QString regionId,regionName,source,sourceUrl,sourceSha256;
+    QString regionId,regionName,source,sourceUrl,sourceSha256,coverage;
+    bool confirmCoverage=true;
     int year=0;qint64 cents=0;
 };
 struct BaseSnapshot {
@@ -62,6 +63,14 @@ public:
             const auto value=item.toObject();BaseEntry entry;entry.regionId=value.value("regionId").toString();entry.regionName=value.value("regionName").toString();
             const double year=value.value("baseYear").toDouble(-1);const QString amount=value.value("amount").toString();
             entry.source=value.value("source").toString();entry.sourceUrl=value.value("sourceUrl").toString();entry.sourceSha256=value.value("sourceSha256").toString();
+            // Existing published datasets predate the optional coverage fields.
+            // In that case keep their amount available for explicit confirmation.
+            if(value.contains("coverage") || value.contains("confirmCoverage")) {
+                entry.coverage=value.value("coverage").toString().trimmed();
+                if(entry.coverage.isEmpty() || entry.coverage.size()>240 || !value.value("confirmCoverage").isBool())
+                    return fail(QStringLiteral("养老金参保范围数据无效。"));
+                entry.confirmCoverage=value.value("confirmCoverage").toBool();
+            }
             if(!QRegularExpression("^[a-z][a-z0-9-]{0,47}$").match(entry.regionId).hasMatch() || !known.contains(entry.regionName) ||
                 ids.value(known.indexOf(entry.regionName))!=entry.regionId ||
                 !std::isfinite(year) || year<1900 || year>2200 || year!=std::floor(year) ||
