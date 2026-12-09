@@ -6,6 +6,8 @@
 
 年薪筹划页的紧凑选项卡在选中并获得焦点时保留文字空间。在 1248 和 1360 两档窗宽下，实测覆盖 11 个标签的点击、绘制与焦点切换。隔离整合检查点为 `checkpoint/20261209-p14-candidate-source`。
 
+首轮归档 `84d95f70` 的干净升级在复制只读文件时报 Windows 错误 5。原启动器会在跨路径复制旧内容后对临时副本请求写入。1211 整合封装须传原 1210 签名清单做逐路径兼容检查。组件授权书通过 `third-party/native64/component-licenses.zip` 按原字节交付。恢复路径与回归门禁见 [#174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。
+
 ## 2.0.0.1211 Word 导出专项候选
 
 [协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。来源及回退基线为 1210 的 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba`，本阶段检查点为 `checkpoint/20261209-p14-word-session`，候选标识为 `pending:stable-1211`。64 位 Windows 使用独立写包程序。每次导出拥有独立浏览器上下文和文件目录，连续导出共享空闲最多五分钟的 Edge 进程。

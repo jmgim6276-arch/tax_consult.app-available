@@ -8,6 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packaging"))
 from managed_release import check_stable_1201
+from frozen_launcher_compat import check_paths, collect_component_licenses
+from zipfile import ZipFile
 
 SIGNER = "scm-prod-stable-20261130-01"
 BOOT = "ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76"
@@ -16,6 +18,29 @@ PUBLIC = "bpTOLl1QnvluGg/7HmRx5CpSCkrdaxDPyriDrpvXtME="
 
 
 class ContinuityTests(unittest.TestCase):
+    def test_frozen_1210_reads_existing_content_only_at_its_signed_path(self):
+        previous = [{"path":"program/old","sha256":"a"},{"path":"program/keep","sha256":"b"}]
+        check_paths(previous, [previous[1], {"path":"program/old","sha256":"c"}])
+        for target in ([{"path":"program/new","sha256":"a"}],
+                       [previous[1], {"path":"program/another","sha256":"b"}],
+                       [{"path":"program/Old","sha256":"a"}]):
+            with self.assertRaisesRegex(ValueError, "read-only"):
+                check_paths(previous,target)
+
+    def test_component_licenses_round_trip_including_crlf(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root/"original"
+            source.write_bytes(b"copyright\r\n")
+            groups = ("qt","mingw","pdfium")
+            rows = {"program/third-party/native64/"+group+"/LICENSE":source for group in groups}
+            result = collect_component_licenses(rows,root)
+            self.assertEqual(set(result),{"program/third-party/native64/component-licenses.zip"})
+            with ZipFile(next(iter(result.values()))) as archive:
+                self.assertEqual(set(archive.namelist()),{group+"/LICENSE" for group in groups})
+                for name in archive.namelist():
+                    self.assertEqual(archive.read(name),source.read_bytes())
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
