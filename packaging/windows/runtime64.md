@@ -13,7 +13,7 @@
 python packaging/prepare_native_runtime.py --helpers "$build/helpers" --qt "$qtBuild/bin" --qt-source $qtSource --mingw "$mingw/bin" --previous-program $old --cache $cache --output $overlay --fetch
 ```
 
-准备工具在写入前核对所有上游下载的 SHA-256，默认离线。Windows AMD64 CPython 3.11.18 来自 [python-build-standalone](https://github.com/astral-sh/python-build-standalone/releases/tag/20261208)。PDFium 来自 [bblanchon 8035](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8035)，与原版使用相同源码修订。科学计算与 PPT 依赖保留原包版本，采用 PyPI 的对应 AMD64 wheel。Microsoft C++ 运行库采用 CPython 归档内的 VCRuntime 文件及既有 Temurin 归档内的已签名 MSVCP140。来源、哈希和许可证随安装目录交付。
+准备工具在写入前核对所有上游下载的 SHA-256，默认离线。Windows AMD64 CPython 3.11.18 来自 [python-build-standalone](https://github.com/astral-sh/python-build-standalone/releases/tag/20261208)。PDFium 来自 [bblanchon 8035](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8035)，与原版使用相同源码修订。科学计算与 PPT 依赖保留原包版本，采用 PyPI 的对应 AMD64 wheel。Microsoft C++ 运行库采用 CPython 归档内的 VCRuntime 文件及微软固定的 VC++ 14.44.35211 AMD64 可再分发组件内的已签名 MSVCP140。来源、哈希和许可证随安装目录交付。组装后可用资源管理器打开 third-party/native64/component-licenses.zip，按内部原相对位置检查 PDFium、Qt 与 MinGW 授权。三份 wheel 许可证保留完整上游文本；命名空间 .pth 保留原执行行。准备时同步更新 wheel RECORD 的摘要及长度。
 
 ## 合入交付树
 

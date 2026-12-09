@@ -198,11 +198,15 @@
     }
   ],
   "msvcp140": {
-    "file": "msvcp140.dll",
-    "version": "14.40.33810.0",
-    "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde",
-    "source": "program/invoicebatch-ofd/jre/bin/msvcp140.dll",
-    "distribution": "https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21%2B9",
-    "archive_sha256": "98518ecf554465057ee5509462631deeee374bc368c12a411d225cd29381f84b"
+    "file": "VC_redist.14.44.35211.x64.exe",
+    "version": "14.44.35211.0",
+    "url": "https://download.visualstudio.microsoft.com/download/pr/3d45ef10-4d79-4d96-ba6f-3b0615ee9602/CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B/VC_redist.x64.exe",
+    "sha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b",
+    "ux_cab_offset": 479744,
+    "payload_cab_offset": 686152,
+    "minimum_cab_member": "a12",
+    "minimum_cab_sha256": "640aa6c516c72444523b8fbe034db46ff4e118ed02705340e3ccb62d426ff040",
+    "dll_sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+    "license_sha256": "8099dc3cf9502c335da829e5c755948a12e3e6de490eb492a99deb673d883d8b"
   }
 }

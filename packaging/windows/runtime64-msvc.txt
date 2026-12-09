@@ -1,4 +1,4 @@
 Microsoft Visual C++ Runtime (x64). Copyright Microsoft Corporation. All rights reserved.
-Application-local copies for the packaged 64-bit Python. vcruntime140.dll and vcruntime140_1.dll come from the pinned CPython distribution. msvcp140.dll is the Microsoft file in the authenticated Temurin distribution shipped for OFD. See runtime-files.json for checksums.
+Application-local copies for the packaged 64-bit Python. vcruntime140.dll and vcruntime140_1.dll come from the pinned CPython distribution. msvcp140.dll is the original signed AMD64 file in Microsoft Visual C++ 2015-2022 Redistributable 14.44.35211.0. See Microsoft-redistributable-license.rtf. See runtime-files.json for checksums.
 https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution
 https://learn.microsoft.com/en-us/cpp/windows/deployment-in-visual-cpp
