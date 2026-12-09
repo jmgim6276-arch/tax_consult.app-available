@@ -6,6 +6,8 @@
 #include <string>
 #include <cstdio>
 #include <clocale>
+#include <cstring>
+#include <memory>
 struct Entry { const wchar_t* path; unsigned long long bytes; const char* sha; };
 #include "installer-files.h"
 // Resolve the stored target only. Never launch the shortcut or ask Shell to repair it.
@@ -40,8 +42,25 @@ static int shortcutPointsTo(const wchar_t* linkPath, const wchar_t* expected, bo
     return matches ? 0 : 1;
 }
 #include "installer-shell-links.h"
+// Exit zero only after both files have been read to the same end. On any
+// difference or read error the uninstaller preserves the user's guide.
+static int compareFiles(const wchar_t* leftPath, const wchar_t* rightPath) {
+    using File = std::unique_ptr<FILE, decltype(&std::fclose)>;
+    File left(_wfopen(leftPath, L"rb"), &std::fclose);
+    File right(_wfopen(rightPath, L"rb"), &std::fclose);
+    if (!left || !right) return 2;
+    unsigned char a[16384], b[sizeof a];
+    for (;;) {
+        size_t n = std::fread(a, 1, sizeof a, left.get());
+        size_t m = std::fread(b, 1, sizeof b, right.get());
+        if (std::ferror(left.get()) || std::ferror(right.get())) return 2;
+        if (n != m || std::memcmp(a, b, n) != 0) return 1;
+        if (!n) return 0;
+    }
+}
 int wmain(int argc, wchar_t** argv) {
     std::setlocale(LC_CTYPE, "");
+    if (argc == 4 && std::wstring(argv[1]) == L"--compare-file") return compareFiles(argv[2], argv[3]);
     if (argc > 1 && (std::wstring(argv[1]) == L"--install-links" ||
                      std::wstring(argv[1]) == L"--remove-links" || std::wstring(argv[1]) == L"--repair-links")) {
         if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) return 1;

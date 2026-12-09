@@ -73,12 +73,18 @@ private slots:
         const auto old=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");
         struct Restore {QByteArray value;~Restore(){qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",value);}} restore{old};
         qputenv("SYY_SOCIAL_CONTRIBUTION_DATA",QFile::encodeName(QFINDTESTDATA("../app/assets/social-contribution/regions.json")));
+        auto& state=ContentCatalog::Current();
+        struct RestoreDate { QDate& current; QDate old; ~RestoreDate(){current=old;} } date{state.selectedOn,state.selectedOn};
+        state.selectedOn=QDate(2026,12,15);
         QList<SocialContributionRules> rows;QString error;QVERIFY2(SocialContribution::Load(&rows,&error),qPrintable(error));
         const double expected[][2]={{7546,2740},{7270,2540},{5521,2680},{5521,2700},{4552,2400},{5025,2660},{5025,5025},{5122,2660},{5180,2510},{4076,2380},{4244,2150},{4526,2200},{5246,2070},{5058,2380},{4533,2230},{4488.9,2230},{4623,2270},{5025,2660},{5122,2660},{4354,2320},{4579,2195},{3990,2600},{4573,2400},{3912,2350},{5333,2080},{5023,2350},{4552,2400},{4106,2200},{5521,2680},{4204.8,2200},{4952.4,2250},{4553,2330},{4699,2330},{4426.05,2130},{4403,2270},{7172.4,2360},{4737,2376},{4579,2270}};
         QCOMPARE(rows.size(),38);
+        const QSet<int> verifiedSocial{1,2,5,11,20,23,24,27,28,32,36};
+        const QSet<int> verifiedHousing{2,5,6};
         for(int i=0;i<38;++i) {
             QVERIFY(rows[i].hasPlanningDefaults);QVERIFY(rows[i].ReadyToCalculate());
-            QVERIFY(!rows[i].socialReferenceKnown);QVERIFY(!rows[i].housingReferenceKnown);
+            QCOMPARE(rows[i].socialReferenceKnown,verifiedSocial.contains(i+1));
+            QCOMPARE(rows[i].housingReferenceKnown,verifiedHousing.contains(i+1));
             QCOMPARE(rows[i].actualSocialBase,expected[i][0]);QCOMPARE(rows[i].actualHousingBase,expected[i][1]);
             SocialContributionDialog dialog{rows[i]};
             QVERIFY(dialog.findChildren<QComboBox*>().isEmpty());
@@ -90,6 +96,12 @@ private slots:
         QCOMPARE(result.socialBaseCents,qint64(457900));QCOMPARE(result.housingBaseCents,qint64(227000));
         const QString capture=QString::fromLocal8Bit(qgetenv("SYY_SOCIAL_CAPTURE_DIR"));
         if(!capture.isEmpty()) {SocialContributionDialog shown{other};shown.show();QTest::qWait(100);QVERIFY(shown.grab().save(capture+"/other-restored.png"));}
+        state.selectedOn=QDate(2027,1,1);
+        QVERIFY2(SocialContribution::Load(&rows,&error),qPrintable(error));
+        for(const auto& entry:rows) {
+            QVERIFY(!entry.socialReferenceKnown && !entry.housingReferenceKnown);
+            QVERIFY(entry.hasPlanningDefaults && entry.ReadyToCalculate());
+        }
     }
     void cachedPolicyKeepsShippedDefaultsAndWithdrawal() {
         const auto previous=ContentCatalog::Current();const auto old=qgetenv("SYY_SOCIAL_CONTRIBUTION_DATA");

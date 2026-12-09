@@ -23,6 +23,10 @@ contains(CONFIG, report_test_entry) {
 CONFIG += c++11
 
 include(product-version.pri)
+!isEmpty(CAISHUI_BUILD_CHANNEL) {
+    !equals(CAISHUI_BUILD_CHANNEL, stable):!equals(CAISHUI_BUILD_CHANNEL, test): error(Invalid managed build channel)
+    CAISHUI_RELEASE_CHANNEL = $$CAISHUI_BUILD_CHANNEL
+}
 isEmpty(CAISHUI_APP_VERSION): CAISHUI_APP_VERSION = $$CAISHUI_RELEASE_VERSION
 VERSION = $$CAISHUI_APP_VERSION
 VERSION_HEADER_CONTENT = "static const char CAISHUI_VERSION[] = \"$$VERSION\";"

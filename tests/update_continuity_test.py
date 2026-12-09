@@ -33,6 +33,24 @@ class ContinuityTests(unittest.TestCase):
     def test_later_release_can_skip_versions(self):
         self.check()
 
+    def test_change_bootstrap_only_at_full_1210_transition(self):
+        from unittest.mock import patch
+        approved = "a" * 64
+        pin = self.config.with_name("bootstrap.sha256")
+        with patch("managed_release.STABLE_1210_PIN", pin):
+            future = dict(version="2.0.0.1210", sequence=1210)
+            with self.assertRaises(ValueError):
+                self.check(boot=approved, **future)
+            pin.write_text(approved, encoding="ascii")
+            self.check(boot=approved, **future)
+            self.check(boot=approved, version="2.0.0.1211", sequence=1211)
+            self.check(version="2.0.0.1209", sequence=1209)
+            for unexpected in (BOOT, "0" * 64):
+                with self.assertRaises(ValueError):
+                    self.check(boot=unexpected, **future)
+            with self.assertRaises(ValueError):
+                self.check(boot=approved, version="2.0.0.1209", sequence=1209)
+
     def test_installer_rejects_changed_launcher_and_unsupported_metadata(self):
         for change in [dict(boot="a" * 64), dict(schema=3), dict(min_updater=3), dict(sequence=1201)]:
             with self.subTest(change=change), self.assertRaises(ValueError):

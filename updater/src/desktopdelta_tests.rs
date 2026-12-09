@@ -376,3 +376,34 @@ fn staged_from_signed_http_reuses_active_and_cache_refreshes_url_and_rechecks_id
     drop(server);
     assert!(confirm(&feed, &u.config, "r2", &digest).is_err());
 }
+
+#[test]
+fn compressed_resume_requires_the_saved_strong_entity() {
+    let tmp = tempdir().unwrap();
+    let part = tmp.path().join("part");
+    let state = tmp.path().join("etag");
+    fs::write(&part, b"abc").unwrap();
+    fs::write(&state, serde_json::to_vec(&("\"wire-id\"", 6)).unwrap()).unwrap();
+    let server = Server::new(|_, headers, _| {
+        assert!(headers.contains("range: bytes=3-") && headers.contains("if-range: \"wire-id\""));
+        let mut r = response(206, b"def");
+        r.headers = "ETag: \"wire-id\"\r\nContent-Range: bytes 3-5/6\r\n".into();
+        r
+    });
+    let feed = server.feed(1000);
+    let bytes = feed
+        .compressed(feed.url.clone(), 32, &part, &state, &mut |_| {})
+        .unwrap();
+    assert_eq!(bytes, b"abcdef");
+    fs::write(&part, b"ab").unwrap();
+    let changed = Server::new(|_, _, _| {
+        let mut r = response(206, b"cdef");
+        r.headers = "ETag: \"changed\"\r\nContent-Range: bytes 2-5/6\r\n".into();
+        r
+    });
+    let feed = changed.feed(1000);
+    assert!(feed
+        .compressed(feed.url.clone(), 32, &part, &state, &mut |_| {})
+        .is_err());
+    assert_eq!(fs::read(part).unwrap(), b"ab");
+}
