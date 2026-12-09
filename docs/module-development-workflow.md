@@ -152,6 +152,7 @@ Agent按已有授权完成上述改动、测试、提交及交接；用户只对
 - [ ] 有明确合并授权，并记录依赖顺序和实际合入提交；未授权时维持待整合状态。
 - [ ] 对实际整合提交完成适用构建与受影响模块回归；文档-only 阶段明确运行源码未变。
 - [ ] 完整包包括相应资料、worker、Qt／PDFium／PPT 环境和模块外置配置，不只替换 EXE。
+- [ ] 修改财务 PDF 导入、选表或配对时，先运行 `python -B tests/report-center-batch-test.py`。在独立 Windows 构建目录用项目 Qt 工具链对 `tests/pdf-financial-layout-test.pro` 运行 qmake、mingw32-make，再运行 `release\pdf-financial-layout-test.exe verify`。将两者的退出码及合成样例结果记入验收；客户原件与输出内容不得进入回执。
 - [ ] 当前入口、源码／运行 SHA、manifest／EXE 哈希、编译配置和验证证据明确；保留上一个完整包。
 - [ ] 用户验收与尚未验证的环境分别记录；内测通过不作为客户发行、生产部署或全报告等价证明。
 - [ ] 版本文档及 Issue 给出回退与一个具体下一步；清理分支、工作树或旧包另等明确授权。

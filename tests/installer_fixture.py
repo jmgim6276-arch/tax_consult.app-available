@@ -82,6 +82,12 @@ class InstallerSandbox:
         pkg.mkdir(parents=True)
         files = ['packaging/unified-tester.nsi', 'packaging/installer-verifier.cpp',
                  'scripts/installer_verifier.py']
+        verifier_recipe = self.read_source('scripts/installer_verifier.py', rev)
+        if b'installer-verify.rc' in verifier_recipe:
+            files.extend('packaging/windows/' + name for name in
+                         ('installer-verify.rc', 'helper-version.rcinc', 'helper.manifest'))
+        if b'sign_pe.py' in verifier_recipe:
+            files.append('scripts/sign_pe.py')
         if rev:
             tracked = subprocess.check_output(
                 ['git', '-C', str(REPO), 'ls-tree', '--name-only', rev+':packaging'], text=True

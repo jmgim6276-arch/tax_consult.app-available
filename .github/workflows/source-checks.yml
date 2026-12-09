@@ -44,6 +44,10 @@ jobs:
         shell: pwsh
         run: ./tests/report-period-regression.ps1
 
+      - name: Test report selection and progress privacy with synthetic inputs
+        shell: pwsh
+        run: python -B tests/report-center-batch-test.py
+
       - name: Check report output path ownership
         shell: pwsh
         run: ./tests/report-output-path-regression.ps1
