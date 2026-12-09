@@ -111,6 +111,7 @@ class Field:
 
 def ownership(field, key):
     checks = {}
+    icons = {}
     # The test NSIS and its verifier both redirect HKCU to a private hive, and override shell folders.
     for case in ("branded","old-first","new-first","failed-install","branded-seven","branded-seven-custom"):
         dest = field.work / ("ownership-"+case)
@@ -120,7 +121,12 @@ def ownership(field, key):
         assert summary.get("passed") and summary["checks"], f"{case}: expected recorded shell/registry assertions"
         shutil.copyfile(dest/"result.json",field.log/(key+"-"+case+".json"))
         checks[case]=len(summary["checks"])
-    return dict(summary=f"独立 hive、真实 NSIS 合计 {sum(checks.values())} 项，覆盖单入口、两种卸载顺序、失败恢复与七副本混装。",checks=checks)
+        if case=="branded":
+            paths=list(dest.glob("*-2.0.0.1201-setup.exe"))
+            assert len(paths)==1
+            want=brand_images(field)
+            icons={"installer":icon_check(paths[0],want),"uninstaller":icon_check(dest/"custom-new/卸载税参谋2.0.exe",want)}
+    return dict(summary=f"独立 hive、真实 NSIS 合计 {sum(checks.values())} 项，覆盖单入口、两种卸载顺序、失败恢复与七副本混装。",checks=checks,installerUninstallerIcons=icons)
 
 
 def account_retry(field,key):
@@ -179,7 +185,16 @@ def rust_tests(field, key, crate=None):
     mingw = field.path("gxx").parent
     triple = "x86_64-pc-windows-gnu"
     linker = rust.parents[1]/"lib/rustlib"/triple/"bin/self-contained/x86_64-w64-mingw32-gcc.exe"
-    env=dict(field.env,CARGO_HOME=str(field.path("cargo_home")),CARGO_TARGET_DIR=str(Path(field.config.get("work",field.work)).resolve()/"rust-cache"),
+    crate=(crate or field.repo/"updater").resolve()
+    fingerprint=hashlib.sha256()
+    inputs=[p for base in ("src","tests") for p in (crate/base).rglob("*") if p.is_file()]
+    inputs.extend(p for p in crate.iterdir() if p.is_file())
+    for p in sorted(inputs):
+        fingerprint.update(p.relative_to(crate).as_posix().encode()+b"\0"+bytes.fromhex(digest(p)))
+    for p in (rust,rust.with_name("rustc.exe"),mingw/"gcc.exe",linker,field.repo/"app/assets/caishui.ico"):
+        fingerprint.update(p.name.encode()+bytes.fromhex(digest(p)))
+    target=Path(field.config.get("work",field.work)).resolve()/"rust-cache"/fingerprint.hexdigest()[:24]
+    env=dict(field.env,CARGO_HOME=str(field.path("cargo_home")),CARGO_TARGET_DIR=str(target),
              RUSTUP_HOME=str(field.work/"rustup"),CARGO_NET_OFFLINE="true",
              CARGO_BUILD_JOBS="3", CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=str(linker),
              CC_x86_64_pc_windows_gnu=str(mingw/"gcc.exe"),AR_x86_64_pc_windows_gnu=str(mingw/"ar.exe"),
@@ -195,7 +210,16 @@ def rust_tests(field, key, crate=None):
         if row.get("executable") and row.get("profile",{}).get("test"):
             candidates[row["target"]["name"]]=Path(row["executable"])
     assert {"caishui_updater","update_flow"}<=set(candidates),sorted(candidates)
-    return candidates
+    held=field.work/(key+"-native-binaries");held.mkdir()
+    snapshots={}
+    for name,built in candidates.items():
+        exe=held/(name+".exe")
+        shutil.copyfile(built,exe)
+        if digest(exe)!=digest(built):raise RuntimeError("Compilation output changed while pinning "+name)
+        snapshots[name]=exe
+    provenance={"sourceAndToolchain":fingerprint.hexdigest(),"binarySha256":{n:digest(p) for n,p in snapshots.items()}}
+    (field.log/(key+"-rust-inputs.json")).write_text(json.dumps(provenance,indent=2),encoding="utf8")
+    return snapshots
 
 
 def focus(field,key):
@@ -250,7 +274,7 @@ def icon_check(path, expected):
     return {"file":path.name,"sha256":digest(path),"pixelSizes":sorted(k[0] for k in expected)}
 
 
-def brand(field,key):
+def brand_images(field):
     ico=(field.repo/"app/assets/caishui.ico").read_bytes()
     assert struct.unpack_from("<HHH",ico)==(0,1,9)
     want={}
@@ -258,8 +282,22 @@ def brand(field,key):
         w,h,_,_,_,_,size,off=struct.unpack_from("<BBBBHHII",ico,6+16*i)
         want[(w or 256,h or 256)]=hashlib.sha256(ico[off:off+size]).hexdigest()
     assert set(want)=={(n,n) for n in (16,20,24,32,40,48,64,128,256)}
+    return want
+
+
+def brand(field,key):
+    want=brand_images(field)
     checked=[icon_check(field.path(name),want) for name in ("launcher","ui")]
-    return dict(summary="启动器与 Qt 业务程序的 9 种图标尺寸逐个资源字节与品牌 ICO 一致。桌面及卸载入口归属另由 desktop-ownership 实测。",checked=checked)
+    release=field.config.get("candidate") or field.config.get("control_release")
+    if not release:raise MissingFixture("Need a verified control or current release to check the actual full installer icon")
+    # Check the actual setup rather than a renamed synthetic uninstaller or product asset.
+    setup,_,_,_,_=chain_module().release_files(release)
+    checked.append(icon_check(setup,want))
+    wrong=dict(want);wrong[(16,16)]="0"*64
+    try:icon_check(field.path("launcher"),wrong)
+    except AssertionError:pass
+    else:raise AssertionError("Altered smallest brand image was accepted")
+    return dict(summary="启动器、Qt 业务程序与实际双签完整安装器的 9 个图标逐个与品牌 ICO 字节一致。NSIS 卸载器同样由 desktop-ownership 现场生成核验。",checked=checked)
 
 
 def pe(field,key):

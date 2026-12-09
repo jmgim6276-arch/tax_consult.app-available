@@ -72,6 +72,10 @@ def run(ctx):
     nonruntime=("docs/","tests/",".github/",".agents/",".githooks/","scripts/regression_gate/")
     admin={"AGENTS.md","GEMINI.md","packaging/managed_release.py","scripts/install-regression-skill.py",
            "scripts/regression_gate_push.py","scripts/shuicanmou_regression_gate.py"}
+    # Included only in Windows test builds; changes to the including module still require a build.
+    progress=(ctx.repo/"updater/src/progress.rs").read_text(encoding="utf-8")
+    if re.search(r"#\[cfg\(all\(test,\s*windows\)\)\]\s*mod tests;",progress):
+        admin.add("updater/src/progress/tests.rs")
     if ".gitattributes" in files:
         def runtime_attributes(rev):
             raw=subprocess.check_output(["git","-C",ctx.repo,"show",rev+":.gitattributes"])
