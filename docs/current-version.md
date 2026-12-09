@@ -6,6 +6,8 @@
 
 首个 v2 启动器的 PE 版本为 2.0.0.4，固定 SHA-256 见 [启动器指纹](../packaging/stable-1210-bootstrap.sha256)。`CAISHUI_SIGN_MODE=off`，沿用既有 Ed25519 公钥与配置。1209 及之前封包继续按原启动器指纹校验。地区核验覆盖范围及缺项见 [离线组件说明](offline-payload-1210.md)。本阶段的检查点为 `checkpoint/20261209-p1-desktop-integration`，生产发布与 1209 客户端验收分别登记。
 
+封包复测检查点为 `checkpoint/20261209-p1-nsis-temporary-image`。NSIS 使用本次构建的专用临时目录，签名钩子验明临时卸载程序为 Windows 可执行文件。2.0.0.4 启动器继续沿用正式的卸载和说明入口名称。
+
 ## 1210 隔离构建 · Windows 辅助程序
 
 [协调任务 #172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。本分支从 955b38f31377a9cac985fd675fed83cdf4c43935 开发，检查点为 `checkpoint/20261209-p1-windows-helpers`。安装验证、Excel、PDF、票据 PDF 四个辅助程序保留调用者权限，Windows 实测核查版本信息、重定位表与 DEP。升级占用检查以签名清单中登记的可执行文件为范围。卸载内置文件比较保留有修改的说明文件。发布渠道与 1209 交付件保持现状，待固定集成源码后重新构建和整包验收。

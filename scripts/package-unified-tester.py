@@ -3,6 +3,7 @@ import argparse
 import sys
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
@@ -227,10 +228,10 @@ def installer(args, repo):
     log = build / 'compiler.log'
     if managed is not None:
         command.insert(-1, '-DManagedReleaseId=' + managed)
-        supports_guide = launcher_version in {'2.0.0.2', '2.0.0.3'}
+        supports_guide = launcher_version in {'2.0.0.2', '2.0.0.3', '2.0.0.4'}
         if supports_guide:
             command.insert(-1, '-DManagedBootstrapFile=' + str(launcher))
-        branded = launcher_version == '2.0.0.3'
+        branded = launcher_version in {'2.0.0.3', '2.0.0.4'}
         guide_name = '使用说明.txt' if branded else '测试说明.txt'
         guide = f'versions/{managed}/{guide_name}'
         if branded:
@@ -242,7 +243,10 @@ def installer(args, repo):
             if supports_guide:
                 command.insert(-1, '-DManagedGuideSha256=' + sha(checked_path(root, guide)))
     with log.open('wb') as stream:
-        subprocess.run(command, check=True, stdout=stream, stderr=subprocess.STDOUT)
+        nsis_tmp = (build / "nsis-temp").resolve()
+        nsis_tmp.mkdir()
+        env = {**os.environ, "TEMP": str(nsis_tmp), "TMP": str(nsis_tmp), "CAISHUI_NSIS_SIGN_TMP": str(nsis_tmp)}
+        subprocess.run(command, check=True, stdout=stream, stderr=subprocess.STDOUT, env=env)
     if sha(root / 'manifest.json') != args.expected_manifest:
         raise ValueError('Manifest changed during installer build')
     for f in manifest['files']:

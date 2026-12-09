@@ -13,10 +13,28 @@ WORKERS = {"excel-parser.exe", "pdf-parser.exe", "invoice-processing-pdf-worker.
 LEGACY_BOOTSTRAP = "ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76"
 
 
+def nsis_uninstaller(path):
+    tmp = os.environ.get("CAISHUI_NSIS_SIGN_TMP")
+    if not tmp or path.parent != Path(tmp).resolve(strict=True) or path.stat().st_nlink != 1:
+        return False
+    with path.open("rb") as stream:
+        header = stream.read(64)
+        if len(header) != 64 or header[:2] != b"MZ":
+            return False
+        stream.seek(struct.unpack_from("<I", header, 60)[0])
+        coff = stream.read(24)
+        if len(coff) != 24 or coff[:4] != b"PE\0\0":
+            return False
+        flags = struct.unpack_from("<H", coff, 22)[0]
+        return flags & 0x2002 == 2  # executable, not DLL
+
+
 def sign(role, path, verify_only=False):
     mode = os.environ.get("CAISHUI_SIGN_MODE", "off")
     path = Path(path).resolve(strict=True)
-    if path.suffix.casefold() != ".exe" or path.name.casefold() in {"java.exe", "python.exe"}:
+    if role == "uninstaller" and not nsis_uninstaller(path):
+        raise ValueError("Expected an NSIS-generated executable in this private build directory")
+    if (role != "uninstaller" and path.suffix.casefold() != ".exe") or path.name.casefold() in {"java.exe", "python.exe"}:
         raise ValueError("Expected a first-party Windows executable")
     if path.name.casefold() in {"税参谋2.0.exe", "launcher.exe"} and role != "new-bootstrap":
         raise ValueError("Use the dedicated first-build launcher signing step")
