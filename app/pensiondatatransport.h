@@ -10,6 +10,7 @@
 #endif
 #include <windows.h>
 #include <winhttp.h>
+#include "winhttpconnections.h"
 #endif
 
 namespace RetirementUi {
@@ -29,13 +30,11 @@ protected:
         if(!ValidOrigin(m_origin))return;
 #ifdef Q_OS_WIN
         struct Handle {HINTERNET value;explicit Handle(HINTERNET handle):value(handle){}~Handle(){if(value)WinHttpCloseHandle(value);}};
-        const DWORD proxy=m_origin.host()=="127.0.0.1"?WINHTTP_ACCESS_TYPE_NO_PROXY:4;
-        Handle session(WinHttpOpen(L"CaishuiPensionData/1",proxy,WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,0));
-        if(!session.value || !WinHttpSetTimeouts(session.value,5000,5000,5000,5000))return;
-        Handle connection(WinHttpConnect(session.value,reinterpret_cast<LPCWSTR>(m_origin.host().utf16()),INTERNET_PORT(m_origin.port(m_origin.scheme()=="https"?443:80)),0));
-        if(!connection.value)return;
-        Handle request(WinHttpOpenRequest(connection.value,L"GET",L"/api/v1/pension/latest/",nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,m_origin.scheme()=="https"?WINHTTP_FLAG_SECURE:0));
-        if(!request.value)return;
+        const auto connection=HttpConnections::acquire(m_origin,L"CaishuiPensionData/1");
+        if(!connection)return;
+        Handle request(WinHttpOpenRequest(connection->connection,L"GET",L"/api/v1/pension/latest/",nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,m_origin.scheme()=="https"?WINHTTP_FLAG_SECURE:0));
+        if(!request.value || !WinHttpSetTimeouts(request.value,5000,5000,5000,5000))return;
+        HttpConnections::acceptGzip(request.value);
         DWORD redirects=WINHTTP_OPTION_REDIRECT_POLICY_NEVER,cookies=WINHTTP_DISABLE_COOKIES,logon=WINHTTP_AUTOLOGON_SECURITY_LEVEL_HIGH;
         if(!WinHttpSetOption(request.value,WINHTTP_OPTION_REDIRECT_POLICY,&redirects,sizeof(redirects)) ||
             !WinHttpSetOption(request.value,WINHTTP_OPTION_DISABLE_FEATURE,&cookies,sizeof(cookies)) ||

@@ -24,7 +24,7 @@ class MainWindow : public QMainWindow
 
 public:
     explicit MainWindow(QWidget* parent = 0, WorkAuthorization* authorization = nullptr,
-                        bool reportTestOnly = false);
+                        bool reportTestOnly = false, bool accountFirst = false);
     WorkAuthorization* Authorization() const { return m_authorization; }
 #ifdef CAISHUI_ACCOUNT_CLIENT
     void SetAccountClient(class AccountClient* client, class PayslipService* payslipService = nullptr);
@@ -77,6 +77,7 @@ private slots:
 
 private:
     AnalysisWorkspace* FindWorkspace(const QString& moduleId) const;
+    QWidget* EnsureModulePage(const QString& moduleId);
     void ShowAccountPage();
     void OpenReportEntry(const QString& moduleId, const QString& reportId);
     void SetSidebarCollapsed(bool collapsed);
@@ -98,6 +99,10 @@ private:
     QWidget* m_reportCenterPage = nullptr;
     QMap<QString, AnalysisWorkspace*> m_workspaces;
     QMap<QString, QWidget*> m_workspacePages;
+    QMap<QString, AnalysisModuleDefinition> m_definitions;
+#ifdef CAISHUI_ACCOUNT_CLIENT
+    class PayslipService* m_payslipService = nullptr;
+#endif
     WorkAuthorization* m_authorization;
     QWidget* m_accountPage = nullptr;
     QPushButton* m_accountButton = nullptr;

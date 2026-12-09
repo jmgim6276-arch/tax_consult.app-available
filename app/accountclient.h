@@ -24,7 +24,7 @@ public:
     void SetWindowSlot(int slot) { m_windowSlot = slot; }
     bool BeginLocalWork();
     bool HasLocalWork() const { return m_localWork; }
-    bool Busy() const { return m_transport != nullptr || m_verificationRetry.isActive(); }
+    bool Busy() const { return m_transport != nullptr; }
     bool NeedsVerification() const { return m_verificationPending; }
     bool CanRetryNow() const { return m_clock.elapsed() >= m_retryDeadline; }
     bool HasSession() const { return !m_access.isEmpty(); }
@@ -90,9 +90,7 @@ private:
     QString m_pendingPassword;
     AccountTransport* m_transport = nullptr;
     QTimer m_timer;
-    QTimer m_verificationRetry;
     bool m_verificationPending = false;
-    bool m_autoRetryAvailable = false;
     bool m_started = false, m_loggedOut = false;
     bool m_localWork = false;
 };

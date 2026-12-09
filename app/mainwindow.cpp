@@ -200,7 +200,7 @@ QIcon ModuleIcon(const QString& moduleId, const QPalette& palette, QStyle* style
 }
 }
 
-MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool reportTestOnly)
+MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool reportTestOnly, bool accountFirst)
     : QMainWindow(parent),
       m_moduleList(0),
       m_workspaceStack(0),
@@ -349,8 +349,6 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
     m_moduleList->setFixedHeight(m_moduleList->count() * 54 + 8);
 
     if (!reportTestOnly) {
-    m_reportCenterPage = new ReportCenterPage(m_authorization, m_workspaceStack);
-    m_workspaceStack->addWidget(m_reportCenterPage);
 #ifndef CAISHUI_ACCOUNT_CLIENT
     m_accountPage = new QWidget(m_workspaceStack);
     m_accountPage->setObjectName("accountUnavailablePage");
@@ -383,7 +381,7 @@ MainWindow::MainWindow(QWidget* parent, WorkAuthorization* authorization, bool r
         SetSidebarCollapsed(!m_sidebarCollapsed);
     });
 
-    if (m_moduleList->count() > 0)
+    if (!accountFirst && m_moduleList->count() > 0)
         m_moduleList->setCurrentRow(0);
     if (reportTestOnly) {
         setWindowTitle(QStringLiteral("财税报告临时测试"));
@@ -422,20 +420,33 @@ void MainWindow::ApplyReadabilityScale(qreal factor)
 
 void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
 {
-    if (definition.id.isEmpty() || definition.title.isEmpty() || m_workspacePages.contains(definition.id))
+    if (definition.id.isEmpty() || definition.title.isEmpty() || m_definitions.contains(definition.id))
         return;
 
+    m_definitions.insert(definition.id, definition);
+    const QString displayTitle = definition.id == "financial-statements" ? QStringLiteral("财税体检") :
+        definition.id == "purchase-sales-invoices" ? QStringLiteral("票据处理") : definition.title;
+    QListWidgetItem* item = new QListWidgetItem(displayTitle, m_moduleList);
+    item->setData(Qt::UserRole, definition.id);
+    item->setData(Qt::UserRole + 1, displayTitle);
+    item->setSizeHint(QSize(0, definition.workflow == AnalysisModuleDefinition::ResourceLibrary ? 56 : 54));
+    item->setToolTip(definition.description);
+    item->setIcon(ModuleIcon(definition.id, m_moduleList->palette(), style()));
+
+}
+
+QWidget* MainWindow::EnsureModulePage(const QString& moduleId)
+{
+    if (QWidget* existing = m_workspacePages.value(moduleId)) return existing;
+    const auto it = m_definitions.constFind(moduleId);
+    if (it == m_definitions.constEnd()) return nullptr;
+    const auto& definition = it.value();
     if (definition.workflow == AnalysisModuleDefinition::ResourceLibrary) {
         LibraryWorkspace* library = new LibraryWorkspace(definition.id == "tax-library" ? "articles" : "contracts", m_workspaceStack, true);
         library->SetAuthorization(m_authorization);
         m_workspacePages.insert(definition.id, library);
         m_workspaceStack->addWidget(library);
-        const QString title = definition.title;
-        QListWidgetItem* item = new QListWidgetItem(title, m_moduleList);
-        item->setData(Qt::UserRole, definition.id); item->setSizeHint(QSize(0, 56)); item->setToolTip(definition.description);
-        item->setData(Qt::UserRole + 1, title);
-        item->setIcon(ModuleIcon(definition.id, m_moduleList->palette(), style()));
-        return;
+        return library;
     }
 
     QScrollArea* scrollArea = new QScrollArea(m_workspaceStack);
@@ -455,6 +466,8 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
         modulePage = equityPages;
         SmartTaxWorkspace* smartTax = new SmartTaxWorkspace(scrollArea);
         m_smartTax=smartTax;
+        if (property("windowReadabilityFactor").isValid())
+            smartTax->SetDisplayScale(property("windowReadabilityFactor").toDouble());
         connect(smartTax,&SmartTaxWorkspace::ScenarioChanged,this,
             [this, equityPages, scrollArea](const QString& id){
                 equityPages->setCurrentWidget(scrollArea);
@@ -521,7 +534,7 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
                 ShowAccountPage();
                 return;
             }
-            LibraryWorkspace* library = qobject_cast<LibraryWorkspace*>(m_workspacePages.value("contract-library"));
+            LibraryWorkspace* library = qobject_cast<LibraryWorkspace*>(EnsureModulePage("contract-library"));
             if (!library) return;
             library->ShowCategory(category);
             for (int row = 0; row < m_moduleList->count(); ++row)
@@ -530,6 +543,9 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     } else {
         AnalysisWorkspace* workspace = new AnalysisWorkspace(definition, scrollArea);
         workspace->SetAuthorization(m_authorization);
+#ifdef CAISHUI_ACCOUNT_CLIENT
+        if (definition.id == "purchase-sales-invoices") workspace->SetPayslipService(m_payslipService);
+#endif
         scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         scrollArea->setWidget(workspace);
         m_workspaces.insert(definition.id, workspace);
@@ -544,15 +560,7 @@ void MainWindow::RegisterModule(const AnalysisModuleDefinition& definition)
     m_workspacePages.insert(definition.id, modulePage);
     m_workspaceStack->addWidget(modulePage);
 
-    const QString displayTitle = definition.id == "financial-statements" ? QStringLiteral("财税体检") :
-        definition.id == "purchase-sales-invoices" ? QStringLiteral("票据处理") : definition.title;
-    QListWidgetItem* item = new QListWidgetItem(displayTitle, m_moduleList);
-    item->setData(Qt::UserRole, definition.id);
-    item->setData(Qt::UserRole + 1, displayTitle);
-    item->setSizeHint(QSize(0, 54));
-    item->setToolTip(definition.description);
-    item->setIcon(ModuleIcon(definition.id, m_moduleList->palette(), style()));
-
+    return modulePage;
 }
 
 void MainWindow::changeEvent(QEvent* event)
@@ -656,7 +664,7 @@ void MainWindow::ActivateModule(int row)
         ShowAccountPage();
         return;
     }
-    QWidget* page = m_workspacePages.value(moduleId, 0);
+    QWidget* page = EnsureModulePage(moduleId);
     if (page) {
         m_workspaceStack->setCurrentWidget(page);
         m_headerTitle->setText(m_moduleList->item(row)->data(Qt::UserRole + 1).toString());
@@ -669,6 +677,10 @@ void MainWindow::ActivateModule(int row)
 
 void MainWindow::ShowReportCenterPage()
 {
+    if (!m_reportCenterPage) {
+        m_reportCenterPage = new ReportCenterPage(m_authorization, m_workspaceStack);
+        m_workspaceStack->addWidget(m_reportCenterPage);
+    }
     m_workspaceStack->setCurrentWidget(m_reportCenterPage);
     m_moduleList->clearSelection();
     m_headerTitle->setText(QStringLiteral("报告中心"));
@@ -771,6 +783,7 @@ void MainWindow::SetSidebarCollapsed(bool collapsed)
 #ifdef CAISHUI_ACCOUNT_CLIENT
 void MainWindow::SetAccountClient(AccountClient* client, PayslipService* payslipService)
 {
+    m_payslipService = payslipService;
     QScrollArea* scroll = new QScrollArea(m_workspaceStack);
     scroll->setFrameShape(QFrame::NoFrame); scroll->setWidgetResizable(true);
     scroll->setWidget(new AccountWidget(client, scroll));

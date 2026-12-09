@@ -17,6 +17,7 @@
 #endif
 #include <windows.h>
 #include <winhttp.h>
+#include "winhttpconnections.h"
 #endif
 
 namespace {
@@ -130,11 +131,6 @@ bool Step(const QSharedPointer<PayslipWireState>& state,DWORD expected,const std
     return false;
 }
 
-struct InternetHandle {
-    HINTERNET handle;
-    explicit InternetHandle(HINTERNET value):handle(value){}
-    ~InternetHandle(){if(handle)WinHttpCloseHandle(handle);}
-};
 
 void Exchange(const QSharedPointer<PayslipWireState>& state) {
     auto& reply=state->reply;reply.error="network_unknown";
@@ -144,16 +140,14 @@ void Exchange(const QSharedPointer<PayslipWireState>& state) {
     if(!state->complete||!state->closed){reply.error="client_resource_unavailable";return;}
     const bool loopback=state->origin.scheme()=="http"&&state->origin.host()=="127.0.0.1";
     if(!AccountTransport::ValidOrigin(state->origin,loopback)){reply.error="invalid_origin";return;}
-    InternetHandle session(WinHttpOpen(L"CaishuiPayroll/1",loopback?WINHTTP_ACCESS_TYPE_NO_PROXY:4,
-        WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,WINHTTP_FLAG_ASYNC));
-    if(!session.handle||!WinHttpSetTimeouts(session.handle,10000,10000,10000,10000))return;
-    InternetHandle connection(WinHttpConnect(session.handle,reinterpret_cast<LPCWSTR>(state->origin.host().utf16()),
-        INTERNET_PORT(state->origin.port(loopback?80:443)),0));if(!connection.handle)return;
+    const auto connection=HttpConnections::acquire(state->origin,L"CaishuiPayroll/1",true);
+    if(!connection)return;
     const auto kind=state->request.kind;const bool get=kind==PayslipWireRequest::Status||kind==PayslipWireRequest::Query||kind==PayslipWireRequest::QueryByKey;
     const bool upload=kind==PayslipWireRequest::Upload;const QString path=state->request.Path();
-    HINTERNET request=WinHttpOpenRequest(connection.handle,upload?L"PUT":get?L"GET":L"POST",reinterpret_cast<LPCWSTR>(path.utf16()),nullptr,
+    HINTERNET request=WinHttpOpenRequest(connection->connection,upload?L"PUT":get?L"GET":L"POST",reinterpret_cast<LPCWSTR>(path.utf16()),nullptr,
         WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,loopback?0:WINHTTP_FLAG_SECURE);
     if(!request)return;
+    HttpConnections::acceptGzip(request);
     DWORD redirect=WINHTTP_OPTION_REDIRECT_POLICY_NEVER,disable=WINHTTP_DISABLE_COOKIES,autoLogon=WINHTTP_AUTOLOGON_SECURITY_LEVEL_HIGH;
     DWORD_PTR context=reinterpret_cast<DWORD_PTR>(state.data());
     if(!WinHttpSetOption(request,WINHTTP_OPTION_REDIRECT_POLICY,&redirect,sizeof(redirect))
