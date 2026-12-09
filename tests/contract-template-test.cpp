@@ -112,6 +112,43 @@ private slots:
         for(const QSize size:{QSize(960,740),QSize(740,600)}){dialog.resize(size);QTest::qWait(30);QCOMPARE(dialog.size(),size);QVERIFY(dialog.rect().contains(save->mapTo(&dialog,QPoint())));if(qEnvironmentVariableIsSet("SYY_CAPTURE_CONTRACT")){QDir().mkpath("capture");QVERIFY(dialog.grab().save(QString("capture/contract-editor-%1.png").arg(size.width())));}}
         dialog.Clear();QVERIFY(fields->item(0,1)->text().isEmpty());QVERIFY(!save->isEnabled());
     }
+    void evictedEditorRestoresFieldsOnly()
+    {
+        QWidget owner;
+        ContractDialogCache pool;
+        WorkAuthorization authorization(false);
+        const QStringList ids{ "singlesj", "ldht", "lwht" };
+        QStringList paths;
+        for (const auto& id : ids) {
+            const QString path = m_library.filePath(id + "-cache.docx");
+            QVERIFY(QFile::copy(QDir(m_root).filePath(id + ".zip"), path));
+            paths.append(path);
+        }
+        for (int i = 0; i < 90; ++i) {
+            const int page = i % paths.size();
+            QString previous;
+            bool blank = false;
+            bool cleanPreview = false;
+            QTimer::singleShot(0, &owner, [&] {
+                auto* editor = qobject_cast<ContractTemplateDialog*>(QApplication::activeModalWidget());
+                if (!editor) return;
+                auto* fields = editor->findChild<QTableWidget*>("contractFields");
+                if (fields && fields->rowCount() > 1) {
+                    previous = fields->item(0, 1)->text();
+                    blank = fields->item(1, 2)->checkState() == Qt::Checked;
+                    cleanPreview = editor->findChild<QPlainTextEdit*>("contractPreview")->toPlainText().isEmpty();
+                    fields->item(0, 1)->setText(ids.at(page));
+                    fields->item(1, 2)->setCheckState(Qt::Checked);
+                }
+                editor->reject();
+            });
+            pool.Open(paths.at(page), m_library.path(), &authorization, &owner);
+            QVERIFY(cleanPreview);
+            QCOMPARE(previous, i < paths.size() ? QString() : ids.at(page));
+            QCOMPARE(blank, i >= paths.size());
+            QVERIFY(owner.findChildren<ContractTemplateDialog*>().size() <= 2);
+        }
+    }
     void entryContinuityAndRevocation(){
         LibraryWorkspace library("contracts");library.show();auto files=library.findChild<QTreeWidget*>("libraryFiles");QVERIFY(files);QVERIFY(files->topLevelItemCount()>0);files->setCurrentItem(files->topLevelItem(0));
         auto fill=library.findChild<QPushButton*>("libraryFillTemplate");QVERIFY(fill->isEnabled());

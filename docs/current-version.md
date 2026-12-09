@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2.0.0.1211 P1-4 隔离开发
+
+从 1210 运行源码 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba` 开始。启动器固定为 `558342977e8db06a01cd421babc1f30ffb23f4f5f9f8988c0efff3db5708d55b`。智能算税按需创建并复用工资及个税面板，常用静态样式集中在 styles.qss。合同编辑器最多保留两个隐藏窗口，移出缓存时只保留本次运行的填写字段，模板哈希改变时丢弃旧草稿。缩略图使用按解码体积计量的 8 MiB 缓存。开发、实测、构建及签发进度见[协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。
+
 ## 2.0.0.1210 离线集成候选
 
 [协调任务 #172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。起点为 1209 运行源码 `955b38f31377a9cac985fd675fed83cdf4c43935`。桌面合入 [资料与地区数据 #276](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/276)、[辅助程序 #277](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/277)、[启动器 #278](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/278)、[离线打包工具 #279](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/279) 供隔离验收。分发配套为 [服务端 #173](https://github.com/jmgim6276-arch/caishui-suiyue/pull/173)。

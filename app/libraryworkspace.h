@@ -2,8 +2,11 @@
 #define LIBRARYWORKSPACE_H
 
 #include "librarycatalog.h"
+#include "dialogs/contracttemplatedialog.h"
 #include "workauthorization.h"
 #include <QWidget>
+#include <QCache>
+#include <QPixmap>
 #include <QMap>
 #include <memory>
 class LibraryPdfReader;
@@ -53,6 +56,7 @@ private:
     QPushButton *m_previousPage = nullptr, *m_nextPage = nullptr;
     QLabel* m_pageInfo = nullptr;
     QList<LibraryEntry> m_contractMatches;
+    QCache<QString, QPixmap> m_contractPictures{8192}; // KiB of decoded covers.
     int m_contractPage = 0;
     QLabel *m_pdfPage = nullptr, *m_pdfStatus = nullptr;
     QPushButton *m_pdfPrevious = nullptr, *m_pdfNext = nullptr;
@@ -66,6 +70,6 @@ private:
     QStackedWidget* m_pages;
     QTextBrowser* m_reader;
     WorkAuthorization* m_authorization = nullptr;
-    QMap<QString,ContractTemplateDialog*> m_contractDialogs;
+    ContractDialogCache m_contractDialogs;
 };
 #endif

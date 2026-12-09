@@ -16,6 +16,7 @@ public:
     const QList<ContractField>& Fields() const { return m_fields; }
     QString Title() const { return m_title; }
     QString Source() const { return m_source; }
+    QByteArray SourceHash() const { return m_hash; }
     bool SourceCurrent() const;
     bool Fill(const QMap<QString,QString>& values, QByteArray& package,
               QStringList& paragraphs, QString& error) const;

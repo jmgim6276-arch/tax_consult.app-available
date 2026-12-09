@@ -1,12 +1,14 @@
 #ifndef SMARTTAXWORKSPACE_H
 #define SMARTTAXWORKSPACE_H
 #include <QToolButton>
+#include <QHash>
 #include <QElapsedTimer>
 
 #include "smarttaxengine.h"
 #include "salaryraisepanel.h"
 #include "individualcompanypanel.h"
 #include "librarycatalog.h"
+#include "dialogs/contracttemplatedialog.h"
 #include "workauthorization.h"
 #include "bonusplanningstate.h"
 #include "multisourceincomepanel.h"
@@ -37,7 +39,6 @@ class QHideEvent;
 class QShowEvent;
 class QScrollArea;
 class ScenarioHelpDialog;
-class ContractTemplateDialog;
 class QDialog;
 class QVariantAnimation;
 class SalaryMeasurementPanel;
@@ -106,7 +107,9 @@ private slots:
 
 private:
     qreal m_displayScale = 1;
-    SmartTaxScenario CurrentScenario() const;
+    const SmartTaxScenario& CurrentScenario() const;
+    void EnsureSalaryPanel();
+    void EnsureIndividualPanel();
     QString RenderResult(const SmartTaxResult& result,const SmartTaxScenario* reportScenario=nullptr) const;
     void ShowError(const QString& message, const QString& field = QString());
     void OpenCategory(int index);
@@ -228,6 +231,7 @@ private:
     int m_homeScrollPosition = 0;
 
     QList<SmartTaxScenario> m_scenarios;
+    QHash<QString, int> m_scenarioIndex;
     QTabBar* m_scenario;
     QToolButton* m_moreScenarios = nullptr;
     QComboBox* m_unit;
@@ -356,7 +360,7 @@ private:
     QMetaObject::Connection m_authorizationChanged;
     WorkAuthorization* m_authorization = nullptr;
     QMap<QString,ScenarioHelpDialog*> m_helpDialogs;
-    QMap<QString,ContractTemplateDialog*> m_contractDialogs;
+    ContractDialogCache m_contractDialogs;
     QHBoxLayout* m_vatSecondaryRow = nullptr;
     QPushButton* m_vatSecondaryClear = nullptr;
     bool m_fittingVat = false;

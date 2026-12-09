@@ -138,6 +138,11 @@ private:
 };
 
 namespace {
+void ApplyPageStyle(QWidget* widget, const QString& sheet)
+{
+    if (widget->styleSheet() != sheet) widget->setStyleSheet(sheet);
+}
+
 struct TaxCategory
 {
     const char* id;
@@ -877,12 +882,12 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_annualPreviewTimer->setInterval(300);
     connect(m_annualPreviewTimer,&QTimer::timeout,this,&SmartTaxWorkspace::StartAnnualPreview);
     m_scenarios=SmartTaxEngine::Scenarios();
+    for (int i = 0; i < m_scenarios.size(); ++i) m_scenarioIndex.insert(m_scenarios.at(i).id, i);
     QVBoxLayout* pages=new QVBoxLayout(this);
     // Keep the recording's narrow white gutter around the recolored workspace.
     pages->setContentsMargins(1,10,10,10); pages->setSpacing(0);
     m_home=new QFrame(this); m_home->setObjectName("smartTaxHome");
-    m_home->setStyleSheet(QStringLiteral("QFrame#smartTaxHome{background:#EDF4FB;border:0;border-radius:8px;}"
-        "QWidget#smartTaxCategoryGrid{background:transparent;}"));
+
     QVBoxLayout* home=new QVBoxLayout(m_home);
     home->setContentsMargins(86,49,86,59); home->setSpacing(0);
     QHBoxLayout* homeHeader=new QHBoxLayout;
@@ -1016,11 +1021,11 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     pages->addWidget(m_originalHelpFooter);
     m_annualFrameOuter=new QFrame(m_detail);
     m_annualFrameOuter->setObjectName("annualFrameOuter");
-    m_annualFrameOuter->setStyleSheet(QStringLiteral("QFrame#annualFrameOuter{background:transparent;border:1px solid #C7D9EE;}"));
+
     m_annualFrameOuter->setAttribute(Qt::WA_TransparentForMouseEvents);
     m_annualFrameInner=new QFrame(m_detail);
     m_annualFrameInner->setObjectName("annualFrameInner");
-    m_annualFrameInner->setStyleSheet(QStringLiteral("QFrame#annualFrameInner{background:#FFFFFF;border:1px solid #C7D9EE;}"));
+
     m_annualFrameInner->setAttribute(Qt::WA_TransparentForMouseEvents);
     m_annualFrameOuter->hide(); m_annualFrameInner->hide();
     m_detail->installEventFilter(this);
@@ -1041,7 +1046,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     detailHeader->addWidget(m_intermediaryPaymentHost);
     m_intermediaryPaymentHost->hide();
     m_recordingCategory=Label(QStringLiteral("个税测算"),"smartTaxRecordingCategory",m_detail);
-    m_recordingCategory->setStyleSheet(QStringLiteral("color:#164B82;font-size:14px;"));
+
     m_recordingCategory->setGeometry(35,13,120,22);
     m_recordingCategory->hide();
     root->addLayout(detailHeader);
@@ -1085,7 +1090,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_inputTitle=Label(QStringLiteral("计算参数"),"smartTaxSectionTitle",inputPanel); inputLayout->addWidget(m_inputTitle);
     QWidget* formContents=new QWidget(inputPanel);
     formContents->setObjectName("smartTaxFormContents");
-    formContents->setStyleSheet(QStringLiteral("QWidget#smartTaxFormContents{background:#FFFFFF;}"));
+
     auto formContentsLayout=new QVBoxLayout(formContents);
     formContentsLayout->setContentsMargins(0,0,0,0); formContentsLayout->setSpacing(12);
     formContentsLayout->setAlignment(Qt::AlignTop);
@@ -1097,7 +1102,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_materialLinks->hide();
     m_formScroll=new QScrollArea(inputPanel);
     m_formScroll->setObjectName("smartTaxFormScroll");
-    m_formScroll->setStyleSheet(QStringLiteral("QScrollArea#smartTaxFormScroll{background:#FFFFFF;border:0;}"));
+
     m_formScroll->setFrameShape(QFrame::NoFrame);
     m_formScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_formScroll->setWidgetResizable(true);
@@ -1121,11 +1126,11 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_extraFieldsButton=new QPushButton(QStringLiteral("补充条件"),inputPanel);
     m_extraFieldsButton->setObjectName("smartTaxExtraFields");
     m_extraFieldsButton->setFlat(true);
-    m_extraFieldsButton->setStyleSheet(QStringLiteral("QPushButton{color:#1768B3;text-decoration:underline;font-weight:600;border:0;background:transparent;}"));
+
     actions->addWidget(m_extraFieldsButton);
     m_extraFieldsButton->hide();
     m_bossElapsed=Label(QString(),"bossIncomeElapsed",m_actionRowHost);
-    m_bossElapsed->setStyleSheet(QStringLiteral("color:#1768B3;font-size:12px;"));
+
     m_bossElapsed->setFixedWidth(150);actions->addWidget(m_bossElapsed);m_bossElapsed->hide();
     connect(m_extraFieldsButton,&QPushButton::clicked,this,[this](){
         if(m_extraFields) m_extraFields->exec();
@@ -1167,8 +1172,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_resultTitle=Label(QStringLiteral("计算结果"),"smartTaxSectionTitle",resultPanel); resultHeader->addWidget(m_resultTitle,1);
     m_annualMonthly=new QPushButton(QStringLiteral("查看逐月缴税情况"),resultPanel);
     m_annualMonthly->setObjectName("smartTaxAnnualMonthly");
-    m_annualMonthly->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;"
-        "color:#1768B3;text-decoration:underline;font-size:13px;font-weight:600;padding:0;}"));
+
     m_annualMonthly->setCursor(Qt::PointingHandCursor);
     m_annualMonthly->setAccessibleDescription(QStringLiteral("打开逐月测算页面，填写各月工资后查看逐月税额"));
     resultHeader->addWidget(m_annualMonthly);m_annualMonthly->hide();
@@ -1253,26 +1257,6 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
     m_bodyLead=new QWidget(m_detail); m_bodyTrail=new QWidget(m_detail);
     m_bodyLead->setFixedWidth(0); m_bodyTrail->setFixedWidth(0);
     bodyLine->addWidget(m_bodyLead); bodyLine->addWidget(body,1); bodyLine->addWidget(m_bodyTrail);
-    m_salaryPanel=new SalaryMeasurementPanel(m_detail);
-    m_salaryPanel->authorized=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
-    m_salaryPanel->resultChanged=[this](const QString& html){
-        if(CurrentScenario().id!="salary")return;
-        m_resultHtml=html;m_result->setHtml(html);
-        m_export->setEnabled(!html.isEmpty());m_copy->setEnabled(!html.isEmpty());m_openReport->setEnabled(!html.isEmpty());
-    };
-    bodyLine->addWidget(m_salaryPanel,1);m_salaryPanel->hide();
-    m_individualPanel=new IndividualTaxPanel(m_detail);
-    m_individualPanel->authorized=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
-    m_individualPanel->hasArticle=[this](const QString& id){return HasLibraryArticle(id);};
-    m_individualPanel->openArticle=[this](const QString& id){OpenLibraryArticle(id);};
-    m_individualPanel->openBusinessIncome=[this](){OpenScenario("business-income");};
-    m_individualPanel->renderReport=[this](const SmartTaxResult& result,const SmartTaxScenario& scenario){return RenderResult(result,&scenario);};
-    m_individualPanel->resultChanged=[this](){
-        if(!IndividualTaxPanel::Handles(CurrentScenario().id))return;
-        ++m_revision;m_resultHtml=m_individualPanel->ResultHtml();m_result->setHtml(m_resultHtml);
-        m_export->setEnabled(!m_resultHtml.isEmpty());m_copy->setEnabled(!m_resultHtml.isEmpty());m_openReport->setEnabled(!m_resultHtml.isEmpty());
-    };
-    bodyLine->addWidget(m_individualPanel,1);m_individualPanel->hide();
     root->addLayout(bodyLine,1);
     m_basis=Label(QString(),"smartTaxBasis",this); root->addWidget(m_basis);
 
@@ -1415,7 +1399,7 @@ bool SmartTaxWorkspace::OpenScenario(const QString& id)
     }
     m_activeScenarioId=id;
     m_moreScenarios->hide();
-    m_scenario->setStyleSheet(category==0 ? QStringLiteral(
+    ApplyPageStyle(m_scenario, category==0 ? QStringLiteral(
         "QTabBar#smartTaxScenario{font-size:14px;}"
         "QTabBar#smartTaxScenario::tab{min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
         "QTabBar#smartTaxScenario::tab:selected{background:%1;color:%2;border-bottom:%3;}")
@@ -2343,11 +2327,41 @@ SmartTaxWorkspace::~SmartTaxWorkspace()
     delete m_previewDirectory;
 }
 
-SmartTaxScenario SmartTaxWorkspace::CurrentScenario() const
+void SmartTaxWorkspace::EnsureSalaryPanel()
 {
-    for(const SmartTaxScenario& scenario : m_scenarios)
-        if(scenario.id==m_activeScenarioId) return scenario;
-    return SmartTaxScenario();
+    if (m_salaryPanel) return;
+    m_salaryPanel=new SalaryMeasurementPanel(m_detail);
+    m_salaryPanel->authorized=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
+    m_salaryPanel->resultChanged=[this](const QString& html){
+        if(CurrentScenario().id!="salary")return;
+        m_resultHtml=html;m_result->setHtml(html);
+        m_export->setEnabled(!html.isEmpty());m_copy->setEnabled(!html.isEmpty());m_openReport->setEnabled(!html.isEmpty());
+    };
+    m_bodyLineLayout->addWidget(m_salaryPanel,1);m_salaryPanel->hide();
+}
+
+void SmartTaxWorkspace::EnsureIndividualPanel()
+{
+    if (m_individualPanel) return;
+    m_individualPanel=new IndividualTaxPanel(m_detail);
+    m_individualPanel->authorized=[this](){return !m_authorization || m_authorization->Allows("smart-tax");};
+    m_individualPanel->hasArticle=[this](const QString& id){return HasLibraryArticle(id);};
+    m_individualPanel->openArticle=[this](const QString& id){OpenLibraryArticle(id);};
+    m_individualPanel->openBusinessIncome=[this](){OpenScenario("business-income");};
+    m_individualPanel->renderReport=[this](const SmartTaxResult& result,const SmartTaxScenario& scenario){return RenderResult(result,&scenario);};
+    m_individualPanel->resultChanged=[this](){
+        if(!IndividualTaxPanel::Handles(CurrentScenario().id))return;
+        ++m_revision;m_resultHtml=m_individualPanel->ResultHtml();m_result->setHtml(m_resultHtml);
+        m_export->setEnabled(!m_resultHtml.isEmpty());m_copy->setEnabled(!m_resultHtml.isEmpty());m_openReport->setEnabled(!m_resultHtml.isEmpty());
+    };
+    m_bodyLineLayout->addWidget(m_individualPanel,1);m_individualPanel->hide();
+}
+
+const SmartTaxScenario& SmartTaxWorkspace::CurrentScenario() const
+{
+    static const SmartTaxScenario empty;
+    const auto it = m_scenarioIndex.constFind(m_activeScenarioId);
+    return it == m_scenarioIndex.constEnd() ? empty : m_scenarios.at(it.value());
 }
 
 void SmartTaxWorkspace::ChangeScenario()
@@ -2473,7 +2487,7 @@ void SmartTaxWorkspace::ChangeScenario()
     }
     actionLayout->setSpacing(-1);actionLayout->setStretch(0,0);
     for(int i=0;i<actionLayout->count();++i)if(actionLayout->itemAt(i)->spacerItem())actionLayout->setStretch(i,0);
-    m_clearResult->setStyleSheet(QString());
+    ApplyPageStyle(m_clearResult, QString());
     m_actionLead->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred);
     m_form->setAlignment(Qt::AlignTop);
     m_inputForm->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred);
@@ -2688,7 +2702,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_description->setText(QStringLiteral("导入员工收入与扣除项，批量测算工资和年终奖方案"));
         m_description->setAlignment(Qt::AlignHCenter);
     }
-    m_description->setStyleSheet(scenario.id=="salary" || fourForms || multiSource || people || propertySale || dualVat || batch?
+    ApplyPageStyle(m_description, scenario.id=="salary" || fourForms || multiSource || people || propertySale || dualVat || batch?
         QStringLiteral("color:#164B82;font-size:18px;font-weight:700;"):QString());
     const QString sampleStyle=QStringLiteral(
         "QWidget#smartTaxDetail{background:#EDF4FB;color:#163A5F;border-radius:8px;}"
@@ -2712,7 +2726,7 @@ void SmartTaxWorkspace::ChangeScenario()
         "QPushButton#smartTaxClearResult{background:#EEF5FC;color:#1768B3;border:1px solid #C7D9EE;border-radius:4px;min-height:29px;padding:0 16px;font-size:15px;}"
         "QSplitter#smartTaxBodySplitter::handle{background:#FFFFFF;}"
     );
-    m_detail->setStyleSheet(sample || boss?sampleStyle:QString());
+    ApplyPageStyle(m_detail, sample || boss?sampleStyle:QString());
     m_annualMonthly->hide();
     m_breadcrumb->hide();
     const bool salaryCategory=m_categoryIndex==0;
@@ -2720,7 +2734,7 @@ void SmartTaxWorkspace::ChangeScenario()
     m_categoryTitle->setText(sixModes?QStringLiteral("6种模式接收居间费税负水平对比（单位：元）"):
         dualVat?QStringLiteral("一般纳税人企业——增值税税负率控制测算"):
         salaryCategory?QStringLiteral("个税测算"):QString::fromUtf8(categories[m_categoryIndex].title));
-    m_categoryTitle->setStyleSheet(sixModes || dualVat?QStringLiteral("font-size:18px;font-weight:700;color:#164B82;"):
+    ApplyPageStyle(m_categoryTitle, sixModes || dualVat?QStringLiteral("font-size:18px;font-weight:700;color:#164B82;"):
         salaryCategory?QStringLiteral("font-size:14px;font-weight:400;color:#164B82;"):QString());
     m_categoryTitle->setAlignment(sixModes || dualVat?Qt::AlignHCenter:Qt::AlignLeft);
     m_categoryTitle->setVisible(!sample && !salaryCategory && !propertySale && !equity);
@@ -2750,7 +2764,7 @@ void SmartTaxWorkspace::ChangeScenario()
         Qt::NoContextMenu:Qt::CustomContextMenu);
     if(!multiSource && !dualVat) {
         m_resultActionsLayout->insertWidget(2,m_openReport);
-        m_openReport->setStyleSheet(QString());
+        ApplyPageStyle(m_openReport, QString());
         m_openReport->setMinimumHeight(0);
         m_openReport->setMaximumHeight(QWIDGETSIZE_MAX);
     }
@@ -2774,7 +2788,7 @@ void SmartTaxWorkspace::ChangeScenario()
             m_resultActionsLayout->insertWidget(m_resultActionsLayout->indexOf(m_openReport),link);
             m_footerLinks<<link;
         }
-        m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;"
+        ApplyPageStyle(m_openReport, QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;"
             "color:#1768B3;text-decoration:underline;font-weight:600;font-size:12px;padding:0 1px;}"));
         m_openReport->setFixedHeight(22);
         m_openReport->setMaximumWidth(100);
@@ -2835,6 +2849,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_categoryTitle->hide();m_breadcrumb->hide();m_scenario->hide();m_introSpacer->hide();
         m_description->hide();m_supportRow->hide();m_status->hide();
         m_materialMenuButton->hide();m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+        EnsureIndividualPanel();
         if(m_individualPanel->UsesWan())m_individualPanel->ChangeUnit(false);
         m_currentUnit=SmartTaxRequest::Yuan;
         {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(0);}
@@ -2860,6 +2875,7 @@ void SmartTaxWorkspace::ChangeScenario()
         setMinimumHeight(0);m_detail->setMinimumHeight(0);
         m_description->hide();m_supportRow->hide();m_status->hide();
         m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
+        EnsureSalaryPanel();
         m_salaryPanel->ChangeUnit(m_currentUnit==SmartTaxRequest::TenThousandYuan);
         m_inputs=m_salaryPanel->Inputs();m_formScenarioId=scenario.id;
         m_salaryPanel->RefreshArticleAvailability();m_salaryPanel->show();
@@ -2969,7 +2985,7 @@ void SmartTaxWorkspace::ChangeScenario()
                 unit->setObjectName("smartTaxPeopleUnit_"+f.id);
                 inputRow->setSpacing(4);
                 unit->setWordWrap(false);
-                unit->setStyleSheet(QStringLiteral("color:#163A5F;font-size:13px;"));
+                unit->setProperty("taxStyle", "unit13");
                 unit->setFixedWidth(unit->fontMetrics().width(unit->text())+2);
                 inputRow->addWidget(unit);
                 if(f.kind==SmartTaxField::Money)
@@ -2995,7 +3011,7 @@ void SmartTaxWorkspace::ChangeScenario()
                     QLabel* unit=Label(unitText,"smartTaxOriginalUnit",cell);
                     unit->setObjectName("smartTaxOriginalUnit_"+f.id);
                     QFont font=unit->font();font.setPixelSize(12);unit->setFont(font);
-                    unit->setStyleSheet(QStringLiteral("color:#163A5F;"));
+                    unit->setProperty("taxStyle", "unit");
                     unit->setWordWrap(false);unit->setFixedWidth(unit->fontMetrics().width(unitText)+2);
                     unit->setAccessibleName(f.label+QStringLiteral("单位：")+unitText);
                     inputRow->addWidget(unit);
@@ -3021,7 +3037,7 @@ void SmartTaxWorkspace::ChangeScenario()
             if(intermediaryDeduction || intermediarySocial) {
                 help->setText(QString());help->setIcon(FieldIcons::edit());
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
-                help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
+                help->setProperty("taxStyle", "fieldHelp");
                 help->setAccessibleName(intermediarySocial?QStringLiteral("编辑每月社保公积金"):QStringLiteral("编辑月度专项附加扣除"));
                 help->setToolTip(intermediarySocial?QStringLiteral("配置地区社保与公积金"):QStringLiteral("配置月度专项附加扣除"));inputRow->addWidget(help);
                 connect(help,&QToolButton::clicked,this,intermediarySocial?
@@ -3030,7 +3046,7 @@ void SmartTaxWorkspace::ChangeScenario()
             } else if(internetLaborFieldAction) {
                 help->setText(QString());help->setIcon(FieldIcons::edit());
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
-                help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
+                help->setProperty("taxStyle", "fieldHelp");
                 help->setAccessibleName(QStringLiteral("编辑")+f.label);
                 const bool socialAction=f.id=="social";
                 help->setToolTip(socialAction?QStringLiteral("配置地区社保与公积金"):
@@ -3045,7 +3061,7 @@ void SmartTaxWorkspace::ChangeScenario()
             } else if(incomeFormsFieldAction) {
                 help->setText(QString());help->setIcon(FieldIcons::edit());
                 help->setIconSize(QSize(18,18));help->setFixedSize(20,20);
-                help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
+                help->setProperty("taxStyle", "fieldHelp");
                 help->setAccessibleName(QStringLiteral("编辑")+f.label);
                 const bool socialAction=f.id=="social";
                 help->setToolTip(socialAction?QStringLiteral("配置地区社保与公积金"):
@@ -3061,7 +3077,7 @@ void SmartTaxWorkspace::ChangeScenario()
                 help->setText(QString());help->setIcon(edit?FieldIcons::edit():FieldIcons::help());
                 help->setIconSize(peopleFieldAction?QSize(18,18):QSize(20,20));
                 help->setFixedSize(peopleFieldAction?QSize(20,20):QSize(24,28));
-                help->setStyleSheet(QStringLiteral("QToolButton{background:transparent;border:0;padding:0;}"));
+                help->setProperty("taxStyle", "fieldHelp");
                 help->setAccessibleName((edit?QStringLiteral("编辑"):QStringLiteral("查看"))+f.label);
                 const bool socialAction=f.id=="social";
                 const bool deductionAction=f.id=="special";
@@ -3088,7 +3104,7 @@ void SmartTaxWorkspace::ChangeScenario()
                 help->setToolTip(help->accessibleName());
                 if(sample && scenario.id=="invoice-uplift") {
                     help->setFixedSize(17,17);
-                    help->setStyleSheet(QStringLiteral("QToolButton{background:#D42B48;color:white;border:0;border-radius:8px;font-size:12px;font-weight:bold;padding:0;}"));
+                    help->setProperty("taxStyle", "requiredHelp");
                     const int labelStart=choiceGroup?0:25;
                     const int labelEnd=choiceGroup?115:326;
                     const int x=qMin(labelStart+QFontMetrics(label->font()).width(display)+10,labelEnd-17);
@@ -3105,7 +3121,7 @@ void SmartTaxWorkspace::ChangeScenario()
         if(sample && ((scenario.id=="invoice-uplift" && (f.id=="gross" || f.id=="invoiceType" || f.id=="region" || f.id=="burden")) ||
             (scenario.id=="annual-planning" && f.id=="gross"))) {
             QLabel* required=new QLabel(QStringLiteral("*"),cell);
-            required->setStyleSheet(QStringLiteral("color:#E82943;font-size:18px;border:0;background:transparent;"));
+            required->setProperty("taxStyle", "requiredMark");
             required->setFixedSize(12,22);required->move(0,5);required->raise();
         }
         QLabel* error=Label(QString(),"smartTaxInlineError",cell);
@@ -3117,7 +3133,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_detail->setProperty("layoutMode","company-closure");
         m_description->setText(QStringLiteral("中小企业注销要缴哪些税？"));
         m_description->setAlignment(Qt::AlignHCenter);
-        m_description->setStyleSheet(QStringLiteral("color:#164B82;font-size:18px;font-weight:700;"));
+        ApplyPageStyle(m_description, QStringLiteral("color:#164B82;font-size:18px;font-weight:700;"));
         m_form->setSpacing(4);
         QWidget* groups=new QWidget(m_inputForm);groups->setObjectName("companyClosureGroups");
         auto* groupsLayout=new QVBoxLayout(groups);
@@ -3128,8 +3144,7 @@ void SmartTaxWorkspace::ChangeScenario()
         auto tutorial=new QPushButton(QStringLiteral("如何在电子税局下载财务报表"),groups);
         tutorial->setObjectName("closureDownloadTutorial");
         tutorial->setFlat(true);
-        tutorial->setStyleSheet(QStringLiteral("QPushButton{background:transparent;border:0;padding:0 2px;}"
-                                              "QPushButton:focus{border:1px dotted #1768B3;}"));
+        tutorial->setProperty("taxStyle", "tutorial");
         OriginalHelp::Bind(tutorial,"xzbb");
         groupsLayout->addWidget(tutorial,0,Qt::AlignHCenter);
         QWidget* conditions=new QWidget(groups);conditions->setObjectName("companyClosureSection_0");
@@ -3183,7 +3198,7 @@ void SmartTaxWorkspace::ChangeScenario()
             }
             sectionLayout->addWidget(fields,1);groupsLayout->addWidget(section);m_fieldGrids<<grid;
             auto* divider=new QFrame(groups);divider->setFrameShape(QFrame::HLine);
-            divider->setStyleSheet(QStringLiteral("color:#C5D5E5;"));groupsLayout->addWidget(divider);
+            divider->setProperty("taxStyle", "divider");groupsLayout->addWidget(divider);
         }
     } else ArrangeFields();
     if(multiSource) {
@@ -3213,7 +3228,7 @@ void SmartTaxWorkspace::ChangeScenario()
             footerLayout->addWidget(link);m_footerLinks<<link;
         }
         m_form->addWidget(footer);
-        m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-weight:600;font-size:14px;min-height:0;max-height:20px;padding:0;}"));
+        ApplyPageStyle(m_openReport, QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-weight:600;font-size:14px;min-height:0;max-height:20px;padding:0;}"));
         m_openReport->setFixedHeight(20);
         m_form->addWidget(m_openReport,0,Qt::AlignRight);
     }
@@ -3694,7 +3709,7 @@ void SmartTaxWorkspace::ChangeScenario()
             resultOverlay=overlay;
         }
         m_openReport->setText(QStringLiteral("打开股权分析完整报告"));
-        m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;color:#E8F4FF;text-decoration:underline;font-size:13px;padding:0;}"));
+        ApplyPageStyle(m_openReport, QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;color:#E8F4FF;text-decoration:underline;font-size:13px;padding:0;}"));
         m_openReport->setFixedSize(176,20);
         resultOverlay->addWidget(m_openReport);
         QWidget* links=new QWidget(m_inputForm);links->setObjectName("smartTaxEquityFooter");
@@ -3937,10 +3952,7 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
             if(!businessKind.isEmpty())BindBusinessDocument(fill,businessKind);
             else connect(fill,&QPushButton::clicked,this,[this,path](){
                 if(m_authorization && !m_authorization->Allows("contract-library")){ShowError(QStringLiteral("合同资料权限已失效，请重新登录。"));return;}
-                auto& dialog=m_contractDialogs[path];
-                if(dialog && !dialog->SourceCurrent()){delete dialog;dialog=nullptr;}
-                if(!dialog)dialog=new ContractTemplateDialog(path,m_materialCatalog.Directory(),m_authorization,this);
-                dialog->SetAuthorization(m_authorization);dialog->exec();
+                m_contractDialogs.Open(path, m_materialCatalog.Directory(), m_authorization, this);
             });
             m_materialGrid->addWidget(fill,1+index/2,index%2,Qt::AlignLeft);++index;
         }
@@ -3992,7 +4004,7 @@ void SmartTaxWorkspace::ShowInvoiceTaxPanel()
     {const QSignalBlocker blocker(m_unit);m_unit->setCurrentIndex(int(m_currentUnit));}
     UpdateMaterialLinks();
     m_detail->setMinimumHeight(0);setMinimumHeight(0);
-    m_detail->setStyleSheet(QString());m_detail->setProperty("layoutMode","invoice-tax");
+    ApplyPageStyle(m_detail, QString());m_detail->setProperty("layoutMode","invoice-tax");
     m_detail->layout()->setContentsMargins(10,4,10,6);m_detail->layout()->setSpacing(3);
     m_body->hide();m_bodyLead->hide();m_bodyTrail->hide();
     m_categoryTitle->clear();m_categoryTitle->show(); // Keep the existing header's stretch between compact controls.
@@ -4036,7 +4048,7 @@ void SmartTaxWorkspace::ShowProcurementPanel()
     }
     root->setContentsMargins(12,8,12,8);root->setSpacing(5);
     for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
-    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#163A5F;}"));
+    ApplyPageStyle(m_detail, QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#163A5F;}"));
     m_recordingCategory->hide();m_scenario->hide();
     m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();
     m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();
@@ -4110,7 +4122,7 @@ void SmartTaxWorkspace::ShowAffiliationPanel()
     }
     root->setContentsMargins(10,8,10,8);root->setSpacing(0);
     for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
-    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;}"));
+    ApplyPageStyle(m_detail, QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;}"));
     m_detail->setProperty("layoutMode","affiliation");
     m_breadcrumb->hide();m_categoryTitle->hide();m_recordingCategory->hide();m_intermediaryPaymentHost->hide();
     findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
@@ -4127,7 +4139,7 @@ void SmartTaxWorkspace::ShowAffiliationPanel()
 void SmartTaxWorkspace::ShowTaxCostPanel()
 {
     // This page must not inherit a sibling module's host stylesheet on ABA.
-    m_detail->setStyleSheet(QString());
+    ApplyPageStyle(m_detail, QString());
     auto root=qobject_cast<QVBoxLayout*>(m_detail->layout());
     if(!m_taxCostPanel) {
         m_taxCostPanel=new TaxCost::Panel(m_detail);root->addWidget(m_taxCostPanel,1);
@@ -4156,7 +4168,7 @@ void SmartTaxWorkspace::ShowVehicleTradePanel()
     }
     root->setContentsMargins(8,4,8,4);root->setSpacing(0);
     for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
-    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#EDF4FB;color:#163A5F;}"));
+    ApplyPageStyle(m_detail, QStringLiteral("QWidget#smartTaxDetail{background:#EDF4FB;color:#163A5F;}"));
     m_recordingCategory->hide();m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();
     m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();m_scenario->hide();
     findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
@@ -4181,10 +4193,10 @@ void SmartTaxWorkspace::ShowMonthlyPayrollPanel()
     }
     root->setContentsMargins(12,37,12,14);root->setSpacing(6);
     for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
-    m_scenario->setStyleSheet(QStringLiteral("QTabBar#smartTaxScenario{font-size:14px;}"
+    ApplyPageStyle(m_scenario, QStringLiteral("QTabBar#smartTaxScenario{font-size:14px;}"
         "QTabBar#smartTaxScenario::tab{background:#EDF4FB;color:#164B82;border:1px solid #C7D9EE;min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
         "QTabBar#smartTaxScenario::tab:selected{background:#1768B3;color:white;border-bottom:2px solid #8EC9FF;}"));
-    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#163A5F;}"
+    ApplyPageStyle(m_detail, QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#163A5F;}"
         "QTabBar#smartTaxScenario{font-size:14px;}"
         "QTabBar#smartTaxScenario::tab{background:#EDF4FB;color:#164B82;border:1px solid #C7D9EE;min-height:28px;padding:0 6px;margin-right:3px;font-size:14px;}"
         "QTabBar#smartTaxScenario::tab:selected{background:#1768B3;color:white;border-bottom:2px solid #8EC9FF;}"));
@@ -4217,7 +4229,7 @@ void SmartTaxWorkspace::ShowBusinessEntityPanel()
         m_unitLabel,m_unit,m_introSpacer,m_description,m_materialLinks,m_materialMenuButton,m_basis,m_body,m_bodyLead,m_bodyTrail});
     root->setContentsMargins(20,12,20,12);root->setSpacing(0);
     for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
-    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#EDF4FB;color:#163A5F;}"));
+    ApplyPageStyle(m_detail, QStringLiteral("QWidget#smartTaxDetail{background:#EDF4FB;color:#163A5F;}"));
     m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();m_recordingCategory->hide();
     m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();m_scenario->hide();m_moreScenarios->hide();
     findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
@@ -4245,7 +4257,7 @@ void SmartTaxWorkspace::ShowLoanInterestPanel()
     }
     root->setContentsMargins(20,12,20,12);root->setSpacing(0);
     for(int i=0;i<root->count();++i)if(root->itemAt(i)->layout()==m_bodyLineLayout)root->setStretch(i,0);
-    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#164B82;}"));
+    ApplyPageStyle(m_detail, QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#164B82;}"));
     m_annualFrameOuter->hide();m_annualFrameInner->hide();m_annualLinks->hide();m_recordingCategory->hide();
     m_breadcrumb->hide();m_categoryTitle->hide();m_intermediaryPaymentHost->hide();m_scenario->hide();m_moreScenarios->hide();
     findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();
@@ -4282,7 +4294,7 @@ void SmartTaxWorkspace::ShowCapitalReductionPanel()
     m_capitalReductionPanel->show();m_capitalReductionPanel->SetActive(true);
     ++m_revision;m_resultHtml=m_capitalReductionPanel->ResultHtml();
     {const QSignalBlocker blocker(m_unit);m_currentUnit=SmartTaxRequest::Yuan;m_unit->setCurrentIndex(0);}
-    m_detail->setStyleSheet(QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#163A5F;}"));
+    ApplyPageStyle(m_detail, QStringLiteral("QWidget#smartTaxDetail{background:#FFFFFF;color:#163A5F;}"));
     m_detail->setMinimumHeight(0);setMinimumHeight(0);
 }
 
@@ -4397,7 +4409,7 @@ void SmartTaxWorkspace::ArrangeFields()
         deductionGrid->setContentsMargins(0,0,0,0);
         deductionGrid->setHorizontalSpacing(8);deductionGrid->setVerticalSpacing(2);
         m_peopleFormStyle=m_inputForm->styleSheet();
-        m_inputForm->setStyleSheet(QStringLiteral(
+        ApplyPageStyle(m_inputForm, QStringLiteral(
             "QLineEdit{min-height:24px;max-height:24px;padding:0 5px;font-size:14px;}"
             "QLabel#smartTaxFieldLabel{font-size:13px;}"));
         const QMap<QString,QString> labels={
@@ -4496,7 +4508,7 @@ void SmartTaxWorkspace::ArrangeFields()
         sharedTitle->setWordWrap(false);sharedTitle->setMinimumWidth(420);
         sharedHeading->addWidget(sharedTitle);
         sharedHeading->addStretch();
-        m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-weight:600;font-size:13px;padding:0;}"));
+        ApplyPageStyle(m_openReport, QStringLiteral("QPushButton#smartTaxOpenReport{background:transparent;border:0;color:#1768B3;text-decoration:underline;font-weight:600;font-size:13px;padding:0;}"));
         m_openReport->setFixedHeight(17);
         sharedLayout->addLayout(sharedHeading);
         sharedLayout->addWidget(Label(QStringLiteral("增值税税负率＝（销项税额－进项税额）÷ 不含税销售额"),
@@ -4591,14 +4603,14 @@ void SmartTaxWorkspace::ArrangeFields()
                     QStringLiteral("计算当月能够开具的销项发票金额"):
                     QStringLiteral("计算当月能够抵扣的进项税额"),section);
                 m_dualCalculate->setObjectName("smartTaxDualCalculate");
-                m_dualCalculate->setStyleSheet(QStringLiteral("background:#1768B3;color:#FFFFFF;border:1px solid #1768B3;border-radius:4px;font-size:14px;font-weight:600;min-height:32px;"));
+                m_dualCalculate->setProperty("taxStyle", "dualCalculate");
                 m_dualCalculate->setFixedWidth(302);actions->addWidget(m_dualCalculate);
 
                 auto clear=new QPushButton(QStringLiteral("清空结果"),section);
                 secondaryClear=clear;
                 m_vatSecondaryClear=clear;
                 clear->setObjectName("smartTaxDualClear");clear->setFixedWidth(100);
-                clear->setStyleSheet(QStringLiteral("background:#FFFFFF;color:#164B82;border:1px solid #88AFE0;border-radius:4px;min-height:32px;"));
+                clear->setProperty("taxStyle", "dualClear");
                 actions->addWidget(clear);actions->addStretch();layout->addLayout(actions);
             }
             QTextBrowser* browser=nullptr;
@@ -4623,7 +4635,7 @@ void SmartTaxWorkspace::ArrangeFields()
                 m_dualReport=new QPushButton(QStringLiteral("打开本场景完整报告"),section);
                 m_dualReport->setObjectName("smartTaxDualOpenReport");
                 m_dualReport->setFlat(true);m_dualReport->setEnabled(false);
-                m_dualReport->setStyleSheet(QStringLiteral("color:#1768B3;text-decoration:underline;font-weight:600;border:0;background:transparent;font-size:13px;"));
+                m_dualReport->setProperty("taxStyle", "dualReport");
                 m_dualReport->setFixedHeight(17);
                 m_dualReport->hide();
             }
@@ -4841,7 +4853,7 @@ void SmartTaxWorkspace::ArrangeFields()
         m_actionLead->setFixedWidth(20);m_actionGap->setFixedWidth(12);
         m_openReport->setText(QStringLiteral("生成详细算税报告"));
         m_openReport->setFixedSize(170,31);
-        m_openReport->setStyleSheet(QStringLiteral("QPushButton#smartTaxOpenReport{background:#EEF5FC;color:#1768B3;border:1px solid #C7D9EE;border-radius:4px;font-size:15px;padding:0 8px;}"));
+        ApplyPageStyle(m_openReport, QStringLiteral("QPushButton#smartTaxOpenReport{background:#EEF5FC;color:#1768B3;border:1px solid #C7D9EE;border-radius:4px;font-size:15px;padding:0 8px;}"));
         auto actions=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());
         actions->insertWidget(actions->indexOf(m_calculate)+1,m_openReport);
         m_openReport->setEnabled(false);m_openReport->show();
@@ -5047,7 +5059,7 @@ void SmartTaxWorkspace::ArrangeBossIncomeFields()
     m_detail->setProperty("layoutMode","boss-income");
     m_description->setText(QStringLiteral("公司赚钱的情况下，给老板发多少工资合适"));
     m_description->setAlignment(Qt::AlignHCenter);
-    m_description->setStyleSheet(QStringLiteral("color:#164B82;font-size:18px;font-weight:700;"));
+    ApplyPageStyle(m_description, QStringLiteral("color:#164B82;font-size:18px;font-weight:700;"));
     m_detail->layout()->setContentsMargins(35,37,35,20);
     m_detail->layout()->setSpacing(4);
     for(int panel=0;panel<2;++panel) {
@@ -5066,7 +5078,7 @@ void SmartTaxWorkspace::ArrangeBossIncomeFields()
     const auto heading=[this](const QString& text,const QString& name) {
         QLabel* label=Label(text,"smartTaxGroupTitle",m_inputForm);
         label->setObjectName(name);label->setAlignment(Qt::AlignCenter);
-        label->setStyleSheet(QStringLiteral("color:#1768B3;font-size:15px;font-weight:600;"));
+        label->setProperty("taxStyle", "sectionValue");
         m_form->addWidget(label);
     };
     const QMap<QString,QString> labels={
@@ -5104,7 +5116,7 @@ void SmartTaxWorkspace::ArrangeBossIncomeFields()
     };
     heading(QStringLiteral("公司情况"),"bossIncomeCompanyHeading");field("profit");
     auto note=Label(QStringLiteral("以上填写的能赚到的金额，是公司收入扣除掉相应成本费用之后的金额；注意扣除的成本费用，不包含以下人员的工资+年终奖以及社保公积金等公司承担的部分"),"bossIncomeProfitNote",m_inputForm);
-    note->setWordWrap(true);note->setStyleSheet(QStringLiteral("color:#315A80;font-size:12px;"));
+    note->setWordWrap(true);note->setProperty("taxStyle", "profitNote");
     m_form->addWidget(note);field("incomeRate");m_form->addSpacing(4);
     heading(QStringLiteral("领工资人员情况"),"bossIncomePeopleHeading");
     for(const char* id:{"people","social","fund","special"})field(id);
@@ -5312,7 +5324,7 @@ void SmartTaxWorkspace::BuildVehicleRentalPanel()
     m_calculate->setFixedSize(145,32);m_clearResult->setFixedSize(145,32);
     // The global 10px vertical padding leaves only 10px for a 19px font here.
     // BorrowedState restores this local override when leaving vehicle rental.
-    m_calculate->setStyleSheet(QStringLiteral(
+    ApplyPageStyle(m_calculate, QStringLiteral(
         "QPushButton#primaryButton{padding:0 22px;}"
         "QPushButton#primaryButton:focus{padding:0 21px;}"));
     m_calculate->setText(QStringLiteral("测 算"));m_clearResult->setText(QStringLiteral("清空结果"));
@@ -5377,7 +5389,7 @@ void SmartTaxWorkspace::BuildSalaryRaisePanel()
     m_actionLead->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);m_actionGap->setFixedWidth(80);
     auto actions=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());actions->setStretch(0,1);
     for(int i=0;i<actions->count();++i)if(actions->itemAt(i)->spacerItem())actions->setStretch(i,1);
-    m_clearResult->setStyleSheet(QStringLiteral(
+    ApplyPageStyle(m_clearResult, QStringLiteral(
         "QPushButton{background:#FFFFFF;color:#1768B3;border:1px solid #9ABFE5;border-radius:5px;min-height:0;padding:0;font-size:14px;}"
         "QPushButton:hover{background:#EFF6FF;}QPushButton:focus{border:2px solid #1768B3;}"
         "QPushButton:disabled{background:#F7FBFF;color:#6C879F;border-color:#D4E2EF;}"));
@@ -5406,11 +5418,11 @@ void SmartTaxWorkspace::BuildIndividualCompanyPanel()
     findChild<QPushButton*>("smartTaxBack")->hide();m_unitLabel->hide();m_unit->hide();m_unit->setEnabled(false);
     m_categoryTitle->setText(QStringLiteral("查账征收个体户和小规模公司缴税情况对比（单位：元）"));
     m_categoryTitle->setAlignment(Qt::AlignHCenter);
-    m_categoryTitle->setStyleSheet(QStringLiteral("font-size:18px;font-weight:600;color:#164B82;"));
+    ApplyPageStyle(m_categoryTitle, QStringLiteral("font-size:18px;font-weight:600;color:#164B82;"));
     m_openReport->hide();
     m_result->setToolTip(QStringLiteral("右键可复制完整结果或保存测算单"));
     m_calculate->setText(QStringLiteral("计 算"));m_clearResult->setText(QStringLiteral("清空结果"));
-    m_calculate->setStyleSheet(QStringLiteral("QPushButton#primaryButton{padding:0 16px;}"
+    ApplyPageStyle(m_calculate, QStringLiteral("QPushButton#primaryButton{padding:0 16px;}"
         "QPushButton#primaryButton:focus{padding:0 15px;}"));
     m_calculate->setMinimumSize(145,32);m_calculate->setMaximumSize(QWIDGETSIZE_MAX,32);
     m_calculate->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Fixed);m_clearResult->setFixedSize(145,32);
@@ -5418,7 +5430,7 @@ void SmartTaxWorkspace::BuildIndividualCompanyPanel()
     m_actionLead->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);m_actionGap->setFixedWidth(100);
     auto actions=qobject_cast<QHBoxLayout*>(m_actionRowHost->layout());actions->setStretch(0,1);
     for(int i=0;i<actions->count();++i)if(actions->itemAt(i)->spacerItem())actions->setStretch(i,1);
-    m_clearResult->setStyleSheet(QStringLiteral("QPushButton{background:#FFFFFF;color:#1768B3;border:1px solid #9ABFE5;"
+    ApplyPageStyle(m_clearResult, QStringLiteral("QPushButton{background:#FFFFFF;color:#1768B3;border:1px solid #9ABFE5;"
         "border-radius:5px;min-height:0;padding:0;font-size:14px;}QPushButton:hover{background:#EFF6FF;}"));
     }
 void SmartTaxWorkspace::BuildPropertyRentalPanel()
@@ -5448,7 +5460,7 @@ void SmartTaxWorkspace::BuildPropertyRentalPanel()
     for(int i=0;i<2;++i){m_body->widget(i)->layout()->setContentsMargins(10,4,10,4);m_body->widget(i)->layout()->setSpacing(4);}
     m_actionLead->setFixedWidth(0);m_actionGap->setFixedWidth(100);
     m_calculate->setText(QStringLiteral("计算"));m_calculate->setAccessibleName(m_calculate->text());
-    m_calculate->setStyleSheet(QStringLiteral("QPushButton#primaryButton{padding-top:0;padding-bottom:0;}QPushButton#primaryButton:focus{padding-top:0;padding-bottom:0;}"));
+    ApplyPageStyle(m_calculate, QStringLiteral("QPushButton#primaryButton{padding-top:0;padding-bottom:0;}QPushButton#primaryButton:focus{padding-top:0;padding-bottom:0;}"));
     for(QPushButton* button:{m_calculate,m_clearResult})button->setFixedSize(130,32);
     m_resultTitle->setText(QStringLiteral("结果"));
     m_copy->hide();m_export->hide();m_openReport->hide();
@@ -5491,7 +5503,7 @@ void SmartTaxWorkspace::BuildSeverancePanel()
         outer->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     }
     m_detail->setProperty("layoutMode","severance");
-    m_scenario->setStyleSheet(m_scenario->styleSheet()+QStringLiteral(
+    ApplyPageStyle(m_scenario, m_scenario->styleSheet()+QStringLiteral(
         "QTabBar#smartTaxScenario::tab{padding:0 6px;border:1px solid #C7D9EE;}"
         "QTabBar#smartTaxScenario::tab:selected:focus{padding:0 5px;border:2px solid #4C8DD9;}"));
     m_detail->layout()->setContentsMargins(24,37,24,12);m_detail->layout()->setSpacing(6);
@@ -5604,7 +5616,7 @@ void SmartTaxWorkspace::BuildBatchPlanningPanel()
     m_actionLead->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);m_actionGap->hide();
     m_calculate->setText(QStringLiteral("批量测算"));m_calculate->setAccessibleName(m_calculate->text());
     m_export->setText(QStringLiteral("导出 Excel"));m_clearResult->setText(QStringLiteral("清空以上内容"));
-    m_clearResult->setStyleSheet(QStringLiteral("QPushButton#smartTaxClearResult:disabled{background:#E1E5EA;color:#7B8590;border:1px solid #D6DCE3;}"));
+    ApplyPageStyle(m_clearResult, QStringLiteral("QPushButton#smartTaxClearResult:disabled{background:#E1E5EA;color:#7B8590;border:1px solid #D6DCE3;}"));
     for(QPushButton* button:{m_calculate,m_export,m_clearResult})button->setFixedWidth(150);
     RefreshRecordPage();
 }
@@ -7229,7 +7241,7 @@ void SmartTaxWorkspace::UpdatePeopleResultGeometry()
 void SmartTaxWorkspace::RestorePeoplePage()
 {
     m_result->removeEventFilter(this);
-    m_inputForm->setStyleSheet(m_peopleFormStyle);
+    ApplyPageStyle(m_inputForm, m_peopleFormStyle);
     m_result->setVerticalScrollBarPolicy(m_peopleResultVerticalPolicy);
     m_formScroll->setVerticalScrollBarPolicy(m_peopleFormVerticalPolicy);
     m_formScroll->widget()->layout()->setSpacing(m_peopleFormContentsSpacing);
@@ -7408,6 +7420,7 @@ void SmartTaxWorkspace::OpenReport()
 
 void SmartTaxWorkspace::SetAuthorization(WorkAuthorization* authorization)
 {
+    m_contractDialogs.SetAuthorization(authorization, this);
     QObject::disconnect(m_authorizationChanged);
     m_authorization=authorization;
     if(authorization)m_authorizationChanged=authorization->Watch(this,[this]{

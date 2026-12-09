@@ -2,15 +2,16 @@
 #include "workauthorization.h"
 #include <QFileDialog>
 #include <QHeaderView>
+#include <QHideEvent>
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSplitter>
 #include <QTableWidget>
-#include <QTimer>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <algorithm>
 
 ContractTemplateDialog::ContractTemplateDialog(const QString& path,const QString& libraryRoot,
                                              WorkAuthorization* authorization,QWidget* parent)
@@ -119,4 +120,91 @@ void ContractTemplateDialog::Clear()
     QSignalBlocker block(m_fields);
     for(int row=0;row<m_fields->rowCount();++row){m_fields->item(row,1)->setText(QString());m_fields->item(row,1)->setFlags(m_fields->item(row,1)->flags()|Qt::ItemIsEditable);m_fields->item(row,2)->setCheckState(Qt::Unchecked);}
     Invalidate();
+}
+
+void ContractTemplateDialog::hideEvent(QHideEvent* event)
+{
+    QDialog::hideEvent(event);
+    Invalidate();
+}
+
+void ContractDialogCache::ClearDrafts()
+{
+    m_drafts.clear();
+    for (const auto& dialog : m_recent) {
+        if (dialog) dialog->Clear();
+    }
+}
+
+void ContractDialogCache::SetAuthorization(WorkAuthorization* authorization, QWidget* owner)
+{
+    if (authorization == m_authorization) return;
+    QObject::disconnect(m_changed);
+    ClearDrafts();
+    m_authorization = authorization;
+    for (const auto& dialog : m_recent) {
+        if (dialog) dialog->SetAuthorization(authorization);
+    }
+    if (authorization) {
+        m_changed = authorization->Watch(owner, [this] {
+            if (!m_authorization->Allows("contract-library")) ClearDrafts();
+        });
+    }
+}
+
+void ContractDialogCache::Trim()
+{
+    // A nested modal loop can leave more than one live editor visible.
+    while (m_recent.size() > 2) {
+        auto it = std::find_if(m_recent.begin(), m_recent.end(), [](const QPointer<ContractTemplateDialog>& d) {
+            return !d || !d->isVisible();
+        });
+        if (it == m_recent.end()) return;
+        const auto dialog = *it;
+        m_recent.erase(it);
+        if (!dialog) continue;
+        Draft draft;
+        draft.sourceHash = dialog->m_template.SourceHash();
+        bool hasEdits = false;
+        for (int row = 0; row < dialog->m_fields->rowCount(); ++row) {
+            const QString value = dialog->m_fields->item(row, 1)->text();
+            const bool blank = dialog->m_fields->item(row, 2)->checkState() == Qt::Checked;
+            draft.fields.append(qMakePair(value, blank));
+            hasEdits |= !value.isEmpty() || blank;
+        }
+        if (hasEdits && dialog->Allowed())
+            m_drafts.insert(dialog->m_template.Source(), draft);
+        delete dialog.data();
+    }
+}
+
+void ContractDialogCache::Open(const QString& path, const QString& library, WorkAuthorization* authorization, QWidget* owner)
+{
+    SetAuthorization(authorization, owner);
+    if (authorization && !authorization->Allows("contract-library")) return;
+    QPointer<ContractTemplateDialog> editor;
+    for (int i = m_recent.size() - 1; i >= 0; --i) {
+        auto cached = m_recent.at(i);
+        if (!cached) { m_recent.removeAt(i); continue; }
+        if (cached->m_template.Source() != path) continue;
+        if (cached->isVisible()) { cached->raise(); cached->activateWindow(); return; }
+        m_recent.removeAt(i);
+        if (cached->SourceCurrent()) editor = cached;
+        else delete cached.data();
+        break;
+    }
+    if (!editor) {
+        editor = new ContractTemplateDialog(path, library, authorization, owner);
+        const Draft saved = m_drafts.take(path);
+        if (!saved.sourceHash.isEmpty() && saved.sourceHash == editor->m_template.SourceHash() &&
+            saved.fields.size() == editor->m_fields->rowCount()) {
+            for (int i = 0; i < saved.fields.size(); ++i) {
+                editor->m_fields->item(i, 1)->setText(saved.fields[i].first);
+                editor->m_fields->item(i, 2)->setCheckState(saved.fields[i].second ? Qt::Checked : Qt::Unchecked);
+            }
+        }
+    }
+    m_recent.append(editor);
+    editor->exec();
+    if (editor) Trim();
 }
