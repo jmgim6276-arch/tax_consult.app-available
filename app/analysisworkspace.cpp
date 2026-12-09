@@ -12,6 +12,7 @@
 #include "analysisresultwidget.h"
 #include "inlinepreviewwidget.h"
 #include "financialmetriccard.h"
+#include "financialmetriclayout.h"
 
 #include <QEasingCurve>
 #include <QFrame>
@@ -191,9 +192,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         identity->addWidget(m_hideCompany);
         overviewLayout->addLayout(identity);
         m_financialDashboard->setMinimumHeight(368);
-        QGridLayout* cardGrid = new QGridLayout;
-        cardGrid->setContentsMargins(0, 0, 0, 0);
-        cardGrid->setSpacing(6);
+        auto* cardGrid = new FinancialMetricLayout;
         const QStringList labels = QStringList()
             << QStringLiteral("收入金额") << QStringLiteral("成本金额")
             << QStringLiteral("税金金额") << QStringLiteral("费用金额（期间费用）")
@@ -203,8 +202,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         {
             FinancialMetricCard* card = new FinancialMetricCard(index, labels.at(index), m_financialDashboard);
             m_metricCards.append(card);
-            cardGrid->addWidget(card, index / 4, index % 4);
-            cardGrid->setColumnStretch(index % 4, 1);
+            cardGrid->addWidget(card);
         }
         overviewLayout->addLayout(cardGrid, 1);
         UpdateFinancialDashboard(nullptr);
@@ -247,11 +245,12 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     m_statusAnimation->setEasingCurve(QEasingCurve::OutCubic);
 
     if (financialWorkflow)
-        m_generateButton = new QPushButton(QStringLiteral("出具财税分析报告"), this);
-    else
+        m_generateButton = new ReportMotion::Button(QStringLiteral("出具财税分析报告"), ReportMotion::Review, this);
+    else {
         m_generateButton = new QPushButton(QStringLiteral("生成报告"), this);
+        m_generateButton->setIcon(style()->standardIcon(QStyle::SP_DialogSaveButton));
+    }
     m_generateButton->setObjectName("primaryButton");
-    m_generateButton->setIcon(style()->standardIcon(QStyle::SP_DialogSaveButton));
     m_generateButton->setMinimumSize(168, 46);
     m_generateButton->setEnabled(false);
     m_generateButton->setAccessibleDescription(QStringLiteral("文件校验通过后可用"));
@@ -365,7 +364,6 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     if (financialWorkflow)
     {
         actionLayout->addWidget(m_generateButton, 0, 1, Qt::AlignCenter);
-        m_generateButton->setIcon(QIcon());
         m_generateButton->setMinimumSize(220, 34);
     }
     else actionLayout->addWidget(m_generateButton, 0, 2, Qt::AlignRight);
@@ -1162,14 +1160,16 @@ void AnalysisWorkspace::UpdateFinancialDashboard(const AnalysisSummary* summary)
     UpdateFinancialIdentity();
     for (FinancialMetricCard* card : m_metricCards)
     {
-        card->Clear();
+        bool matched = false;
         const QString name = card->findChild<QLabel*>("financialOverviewLabel")->text();
         for (const AnalysisDashboardValue& item : m_financialPreview.values)
         {
             if (item.label != name) continue;
             card->SetValue(item.value, item.percentage, m_financialPreview.amountUnit);
+            matched = true;
             break;
         }
+        if (!matched) card->Clear();
     }
 }
 
