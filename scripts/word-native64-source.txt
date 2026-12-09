@@ -1,0 +1,10 @@
+Word export helper Windows x86-64
+
+The Qt 5.15.2 libraries are dynamically linked, unmodified Qt source.
+Qt source archive: https://download.qt.io/archive/qt/5.15/5.15.2/submodules/qtbase-everywhere-src-5.15.2.zip
+SHA-256: 6bc369d0a9d24f185abcd718ee0f003b8da09ddeef4f90b35088bd46152b7507
+Compiler: MinGW-w64 GCC 8.1.0, x86_64, SEH, POSIX threads.
+Configure: configure.bat -prefix <sdk> -opensource -confirm-license -platform win32-g++ -release -shared -nomake tests -nomake examples -opengl desktop -no-widgets -no-openssl -no-icu -no-dbus -no-angle
+Build qtbase with mingw32-make sub-gui in the configured src build directory.
+Build the helper with this SDK's qmake app/word-worker/word-worker.pro and mingw32-make.
+Qt5Core.dll and Qt5Gui.dll are loaded from runtime/native64. The license texts, third-party attribution files and configure summary accompany them.

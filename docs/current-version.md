@@ -4,6 +4,12 @@
 
 从 1210 运行源码 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba` 开始。启动器固定为 `558342977e8db06a01cd421babc1f30ffb23f4f5f9f8988c0efff3db5708d55b`。智能算税按需创建并复用工资及个税面板，常用静态样式集中在 styles.qss。合同编辑器最多保留两个隐藏窗口，移出缓存时只保留本次运行的填写字段，模板哈希改变时丢弃旧草稿。缩略图使用按解码体积计量的 8 MiB 缓存。开发、实测、构建及签发进度见[协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。
 
+## 2.0.0.1211 Word 导出专项候选
+
+[协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。来源及回退基线为 1210 的 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba`，本阶段检查点为 `checkpoint/20261209-p14-word-session`，候选标识为 `pending:stable-1211`。64 位 Windows 使用独立写包程序。每次导出拥有独立浏览器上下文和文件目录，连续导出共享空闲最多五分钟的 Edge 进程。
+
+隔离冻结样件保留 35 张表和 34 张图，Microsoft Word 16.0 已用只读方式打开。报告写入和进程管理的 Qt 测试分别通过 28 和 40 项。2 秒性能目标仍需验证。下次先在完整候选中加入 64 位运行库，执行 `scripts/check-word-session.py` 并复验业务界面导出。
+
 ## 2.0.0.1210 离线集成候选
 
 [协调任务 #172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。起点为 1209 运行源码 `955b38f31377a9cac985fd675fed83cdf4c43935`。桌面合入 [资料与地区数据 #276](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/276)、[辅助程序 #277](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/277)、[启动器 #278](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/278)、[离线打包工具 #279](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/279) 供隔离验收。分发配套为 [服务端 #173](https://github.com/jmgim6276-arch/caishui-suiyue/pull/173)。

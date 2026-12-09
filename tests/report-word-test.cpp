@@ -11,6 +11,7 @@
 #include "reportwordwriter.h"
 #include "integratedwordrenderer.h"
 #include "wordrenderjob.h"
+#include "wordbinaryimages.h"
 #include "wordexportopenpath.h"
 #include "reportappendixlayout.h"
 
@@ -21,6 +22,28 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void binaryImagesRequireExactFramingAndOrderedPngReferences(){
+        QTemporaryDir dir;QVERIFY(dir.isValid());
+        const auto path=dir.filePath("parts.dat"),doc=dir.filePath("out.docx");
+        QImage image(16,16,QImage::Format_RGB32);image.fill(Qt::red);
+        QByteArray png;QBuffer buffer(&png);QVERIFY(buffer.open(QIODevice::WriteOnly));QVERIFY(image.save(&buffer,"PNG"));
+        QByteArray packet("SCMWP14\0",8);
+        QDataStream data(&packet,QIODevice::Append);data.setByteOrder(QDataStream::LittleEndian);
+        data<<quint32(2)<<quint32(1);data.writeRawData("{}",2);data<<quint32(png.size());data.writeRawData(png.constData(),png.size());
+        auto write=[&](const QByteArray& bytes){QFile f(path);return f.open(QIODevice::WriteOnly|QIODevice::Truncate)&&f.write(bytes)==bytes.size();};
+        QJsonObject metadata;
+        for(const auto& bad:{packet.left(7),packet.left(12),packet.left(packet.size()-1),packet+"x"}){
+            QVERIFY(write(bad));WordBinaryImages reader;QVERIFY(!reader.open(path,metadata));
+        }
+        QVERIFY(write(packet));WordBinaryImages reader;QVERIFY(reader.open(path,metadata));QCOMPARE(reader.count(),1);
+        QCOMPARE(reader.png(0),png);QVERIFY(reader.png(-1).isEmpty());QVERIFY(reader.png(1).isEmpty());
+        QString error;const QJsonObject block{{"kind","image"},{"pngPart",0}};
+        QVERIFY2(ReportWordWriter::WriteFile(Snapshot({block}),doc,error,nullptr,&reader),qPrintable(error));
+        for(const auto& invalid:{QJsonArray{},QJsonArray{block,block},QJsonArray{QJsonObject{{"kind","image"},{"pngPart",0.5}}},
+                  QJsonArray{QJsonObject{{"kind","image"},{"pngPart",1}}},QJsonArray{QJsonObject{{"kind","image"},{"pngPart",0},{"png","unexpected"}}}}){
+            QVERIFY(!ReportWordWriter::WriteFile(Snapshot(invalid),doc,error,nullptr,&reader));
+        }
+    }
     void readerPathKeepsTheSameFileOnLongAndShortDestinations(){
 #ifdef Q_OS_WIN
         QTemporaryDir dir;QVERIFY(dir.isValid());
