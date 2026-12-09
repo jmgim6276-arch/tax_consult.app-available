@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 财税体检 1208 动效对照
+
+按 1208 源码 `8ef6731ec02398dae3fda15bdb3791197ed91491` 复原四组波纹及图标、利润柱箭头、三个百分比圆环和四个报告操作按钮。指标名、读数、单位、按钮文案由 Qt 各绘一次。视觉基准为真实 1208 业务对象在同一批匿名样件上的 Windows 截屏，四档缩放与大金额归入长期门禁。源码检查点为 `checkpoint/20261209-financial-review-1208-parity`，隔离业务程序已验，候选安装包待验。回退到 `36d1b0b2`，下一步核对用户视觉验收结果。[协调任务 #177](https://github.com/jmgim6276-arch/caishui-suiyue/issues/177)
+
 ## 历史回归总校验
 
 在亲测问题集成源码 `f9be24ec524c884ccefd2531c27115bb4e399346` 后加入两端共用的技能与封包检查。测试目标和执行入口见[历史回归总校验](historical-regression.md)。本阶段只交付隔离门禁，实测结果及未验项在[协调任务 #176](https://github.com/jmgim6276-arch/caishui-suiyue/issues/176)登记。

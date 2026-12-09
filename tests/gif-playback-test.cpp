@@ -232,17 +232,36 @@ private slots:
             FinancialMetricCard card(index, "metric", &host);
             auto movie = card.findChild<QMovie*>();
             QVERIFY(!movie);
-            auto* bar = card.findChild<QProgressBar*>("financialOverviewBar");
-            QVERIFY(bar);
+            auto* motion = card.findChild<QVariantAnimation*>("reportMotionTimeline");
+            QVERIFY(motion);
+            card.resize(270,190);
             card.show();
             for (double value : {0., 0.5, 1., 0.25, -0.5, 1.2}) {
                 card.SetValue(value, index >= 5, QStringLiteral("万元"));
-                QCOMPARE(bar->value(), index >= 5 ? qRound(qBound(0.,value,1.)*1000) : 1000);
+                // Complete the real counter and artwork timelines. Read rendered ring
+                // pixels on its midline, outside the live percentage and caption.
+                for (auto* clock : card.findChildren<QVariantAnimation*>())
+                    clock->setCurrentTime(clock->duration());
                 QCOMPARE(card.property("displayValue").toDouble(), index >= 5 ? value*100 : value);
-                QCOMPARE(bar->height(), 6);
+                QCOMPARE(motion->loopCount(), 1);
+                if (index >= 5) {
+                    const QImage image=card.grab().toImage();
+                    const qreal scale=card.devicePixelRatioF();
+                    const qreal radius=(qMin(card.width(),card.height())-6)*73./164;
+                    int colored=0;
+                    for (int degree=0;degree<360;++degree) {
+                        const qreal angle=qDegreesToRadians(degree+0.5);
+                        const int x=qRound((card.width()/2.+radius*qSin(angle))*scale);
+                        const int y=qRound((card.height()/2.-radius*qCos(angle))*scale);
+                        const QColor sample=image.pixelColor(x,y);
+                        if (sample.saturation()>100) ++colored;
+                    }
+                    QVERIFY(qAbs(colored-qRound(360*qBound(0.,value,1.)))<=3);
+                }
             }
             card.Clear();
-            QCOMPARE(bar->value(), 0);
+            QCOMPARE(card.findChild<QLabel*>("financialOverviewValue")->text(),QStringLiteral("—"));
+            QVERIFY(!card.property("targetValue").isValid());
         }
     }
 

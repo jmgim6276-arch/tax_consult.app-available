@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import traceback
 
@@ -235,13 +236,16 @@ def run(ctx):
             logs.extend([small/"qt.log",small/"social-small.json",small/"first-open.png"])
             return "Four effective scales; actual 792x562 first-open, scroll, bidirectional keyboard access, total labels and mouse targets verified.",logs
         def motion():
-            exe=builds[suites[1]].result();logs=[]
+            exe=builds[suites[1]].result()
+            artwork=n.evidence/"1208-artwork.log"
+            n.command([sys.executable,"-B",n.repo/"scripts/build_financial_motion_art.py","--check"],artwork)
+            logs=[artwork]
             for d in (1,1.25,1.5,3):
                 p=n.case("report-"+str(d),exe,scale=d)
                 log=(p/"qt.log").read_text(encoding="utf8",errors="replace")
                 assert "4 passed, 0 failed, 0 skipped" in log and f"device scale {d:.2f}" in log
                 logs.extend([p/"qt.log",p/"dashboard-phase-0.png",p/"dashboard-phase-230.png",p/"dashboard-phase-460.png"])
-            return "8 financial cards, 4 report actions, 11 frames across 4 DPI scales; static caption/amount pixels verified.",logs
+            return "1208 artwork: 8 financial cards, 4 actions, 11 sampled phases at four DPI scales; text pixels, ring clearance and final amounts verified.",logs
         with ThreadPoolExecutor(max_workers=3) as tasks:
             futures=[tasks.submit(observe,k,fn) for k,fn in zip(KEYS,(dpi,footer,social,gif,hot,originals,motion))]
             for task in futures:task.result()
