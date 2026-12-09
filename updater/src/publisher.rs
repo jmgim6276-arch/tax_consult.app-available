@@ -122,6 +122,19 @@ fn run(args: &[String]) -> Result<()> {
     match args.first().map(String::as_str) {
         Some("manifest") => return publish_manifest(args),
         Some("receipt") => return publish_receipt(args),
+        Some("patches") => {
+            ensure!(args.len() >= 4, "patches <absolute-python> <absolute-produce-release-patches.py> <options>");
+            let python = Path::new(&args[1]);
+            let tool = Path::new(&args[2]);
+            ensure!(python.is_absolute() && python.is_file() && tool.is_absolute() && tool.is_file(),
+                "publisher interpreter and tool must be existing absolute paths");
+            // An independently pinned service-side codec is shared with the importer.
+            // The offline publisher passes arguments directly; it does not read the signing seed.
+            let result = Command::new(python).arg("-B").arg(tool).args(&args[3..])
+                .status().context("start offline patch publisher")?;
+            ensure!(result.success(), "patch publisher did not complete");
+            return Ok(());
+        }
         Some("verify") => {
             ensure!(args.len() == 4, "verify <manifest|receipt> <envelope> <config>");
             let config = serde_json::from_slice(&fs::read(&args[3])?)?;

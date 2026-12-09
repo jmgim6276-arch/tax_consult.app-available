@@ -1,0 +1,28 @@
+--- a/org/ofdrw/converter/pdf/write/PdfFontFactory.java
++++ b/org/ofdrw/converter/pdf/write/PdfFontFactory.java
+@@ -311,19 +311,18 @@
+             cidFont.setString(COSName.FONT_FAMILY, descriptor.getFamilyName());
+         }
+-
++
+-        COSStream fontFile;
++        // data is a per-document defensive copy from EmbeddedFontData.getData().
++        // PDF readers and COSWriter own independent read cursors; no writable
++        // stream or native/file handle is shared with another document.
++        org.apache.pdfbox.io.RandomAccessReadBuffer dataBuffer = new org.apache.pdfbox.io.RandomAccessReadBuffer(data);
++        COSStream fontFile = new COSStream(null, new org.apache.pdfbox.io.RandomAccessReadView(dataBuffer, 0, data.length));
+         if (cff) {
+-            fontFile = document.getDocument().createCOSStream();
+             fontFile.setName(COSName.SUBTYPE, "Type1C");
+             fontFile.setInt(COSName.LENGTH1, data.length);
+             fontFile.setItem(COSName.LENGTH2, COSInteger.ZERO);
+             fontFile.setItem(COSName.LENGTH3, COSInteger.ZERO);
+         } else {
+-            fontFile = document.getDocument().createCOSStream();
+             fontFile.setInt(COSName.LENGTH1, data.length);
+-        }
+-        try (java.io.OutputStream out = fontFile.createOutputStream()) {
+-            out.write(data);
+         }
+         fontFileDesc.setItem(COSName.getPDFName(descriptor.getFontFileKey()), fontFile);
+         cidFont.setItem(COSName.FONT_DESC, fontFileDesc);

@@ -27,7 +27,8 @@ public:
     static QString ManagedRoot();
     static int HealthCheck(const QStringList& arguments);
 private:
-    void Check();
+    void Check(bool background = false);
+    bool m_backgroundCheck = false;
     void CheckBridge();
     QProcess* m_bridge=nullptr;
     void ReadProgress();

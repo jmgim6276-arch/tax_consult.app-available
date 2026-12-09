@@ -29,6 +29,8 @@ struct ParseRequest {
     path: String,
     #[serde(default)]
     include_presentation: bool,
+    #[serde(default)]
+    payslip_rows: bool,
 }
 
 #[derive(Serialize)]
@@ -56,7 +58,18 @@ struct SheetResponse {
     last_column: u32,
     cells: Vec<CellResponse>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    payslip_rows: Option<Vec<Vec<PayslipValue>>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     presentation: Option<serde_json::Value>,
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum PayslipValue {
+    Empty,
+    Number(f64),
+    Text(String),
+    Boolean(bool),
 }
 
 #[derive(Serialize)]
@@ -166,7 +179,7 @@ fn parse_request(request: ParseRequest) -> Result<WorkbookResponse, ParserError>
     let path = PathBuf::from(&request.path);
     validate_file(&path)?;
     preflight_ooxml(&path)?;
-    parse_workbook_mode(&path, request.include_presentation)
+    parse_workbook_mode(&path, request.include_presentation, request.payslip_rows)
 }
 
 fn validate_file(path: &Path) -> Result<(), ParserError> {
@@ -419,10 +432,10 @@ fn enforce_dimensions(row: u32, column: u32, range_cells: u64) -> Result<(), Par
 
 #[cfg(test)]
 fn parse_workbook(path: &Path) -> Result<WorkbookResponse, ParserError> {
-    parse_workbook_mode(path, false)
+    parse_workbook_mode(path, false, false)
 }
 
-fn parse_workbook_mode(path: &Path, include_presentation: bool) -> Result<WorkbookResponse, ParserError> {
+fn parse_workbook_mode(path: &Path, include_presentation: bool, payslip_rows: bool) -> Result<WorkbookResponse, ParserError> {
     let mut workbook = open_workbook_auto(path)
         .map_err(|_| ParserError::new("INVALID_WORKBOOK", "无法识别或打开 Excel 工作簿"))?;
     let sheet_names = workbook.sheet_names();
@@ -434,6 +447,7 @@ fn parse_workbook_mode(path: &Path, include_presentation: bool) -> Result<Workbo
         return Err(ParserError::new("RESOURCE_LIMIT", "工作表数量超过上限"));
     }
 
+    let compact_payroll = payslip_rows && !include_presentation && sheet_names.len() == 1;
     let mut sheets = Vec::with_capacity(sheet_names.len());
     let mut total_cells = 0_usize;
     for name in sheet_names {
@@ -442,6 +456,13 @@ fn parse_workbook_mode(path: &Path, include_presentation: bool) -> Result<Workbo
             .map_err(|_| ParserError::new("INVALID_WORKBOOK", "工作表内容无法读取"))?;
         let start = range.start().unwrap_or((0, 0));
         let end = range.end();
+        if compact_payroll && start == (0, 0) && matches!(end, Some((r, c)) if r <= 1000 && c < 200) {
+            if let Some(rows) = compact_payslip_rows(&range) {
+                sheets.push(SheetResponse { name, last_row: range.height() as u32, last_column: range.width() as u32,
+                    cells: Vec::new(), payslip_rows: Some(rows), presentation: None });
+                continue;
+            }
+        }
         let mut cells = Vec::new();
         for (relative_row, relative_column, data) in range.used_cells() {
             total_cells += 1;
@@ -504,9 +525,22 @@ fn parse_workbook_mode(path: &Path, include_presentation: bool) -> Result<Workbo
             }
             Some(serde_json::json!({"visibility":visibility,"dates":dates,"formulas":entries}))
         } else { None };
-        sheets.push(SheetResponse { name, last_row, last_column, cells, presentation });
+        sheets.push(SheetResponse { name, last_row, last_column, cells, payslip_rows: None, presentation });
     }
     Ok(WorkbookResponse { sheets })
+}
+
+// An eligible payroll sheet has at most 1,001 rows and 200 columns. Keep each
+// position, including an empty cell, without repeating row/column in every JSON object.
+fn compact_payslip_rows(range: &calamine::Range<Data>) -> Option<Vec<Vec<PayslipValue>>> {
+    range.rows().map(|row| row.iter().map(|cell| match cell {
+        Data::Empty => Some(PayslipValue::Empty),
+        Data::Bool(value) => Some(PayslipValue::Boolean(*value)),
+        Data::Int(value) => Some(PayslipValue::Number(*value as f64)),
+        Data::Float(value) if value.is_finite() => Some(PayslipValue::Number(*value)),
+        Data::String(value) if value.len() <= MAX_CELL_TEXT_BYTES => Some(PayslipValue::Text(value.clone())),
+        _ => None,
+    }).collect()).collect()
 }
 
 fn map_cell(row: u32, column: u32, data: &Data) -> Result<CellResponse, ParserError> {
@@ -596,6 +630,19 @@ mod tests {
         let text = map_cell(2, 1, &Data::String("匿名科目".to_owned())).unwrap();
         assert_eq!(text.cell_type, "text");
         assert_eq!(text.text.as_deref(), Some("匿名科目"));
+    }
+
+    #[test]
+    fn payroll_matrix_preserves_empty_positions_boolean_and_numeric_text() {
+        let mut range = calamine::Range::new((0, 0), (1, 2));
+        range.set_value((0, 0), Data::String("00007".to_owned()));
+        range.set_value((0, 2), Data::Bool(false));
+        range.set_value((1, 1), Data::Float(-1.25));
+        let values = compact_payslip_rows(&range).unwrap();
+        assert_eq!(serde_json::to_value(values).unwrap(),
+            serde_json::json!([["00007", null, false], [null, -1.25, null]]));
+        range.set_value((1, 1), Data::Error(calamine::CellErrorType::Value));
+        assert!(compact_payslip_rows(&range).is_none());
     }
 
     #[test]

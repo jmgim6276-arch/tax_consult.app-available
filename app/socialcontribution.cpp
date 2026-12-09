@@ -68,6 +68,25 @@ bool ParseRegion(const QJsonObject& object, SocialContributionRules* region, int
         .arg(object.value("source_title").toString(QStringLiteral("录屏转录，非已核验官方政策")))
         .arg(region->effectiveFrom.isEmpty()?QStringLiteral("待核实"):region->effectiveFrom)
         .arg(region->effectiveTo.isEmpty()?QStringLiteral("待核实"):region->effectiveTo);
+    const auto reviewedBases=object.value("policy_reference").toObject();
+    for(const auto& name:{"social","housing"}) {
+        if(!reviewedBases.contains(name))continue;
+        const auto reference=reviewedBases.value(name).toObject();
+        const auto url=QUrl(reference.value("url").toString());
+        const auto checked=QDate::fromString(reference.value("checkedOn").toString(),Qt::ISODate);
+        const int year=reference.value("baseYear").toInt();
+        const auto scope=reference.value("scope").toString();
+        if(!checked.isValid() || checked.year()!=year || scope.isEmpty() || url.scheme()!="https" ||
+                !url.host().endsWith(".gov.cn") || !url.userInfo().isEmpty())return false;
+        const auto date=ContentCatalog::Current().selectedOn;
+        const bool current=date>=checked && date.year()==year;
+        const bool isSocial=QLatin1String(name)==QLatin1String("social");
+        if(isSocial)region->socialReferenceKnown=current;
+        else region->housingReferenceKnown=current;
+        region->sourceDescription+=QStringLiteral("\n%1 · %2年 · %3\n%4")
+            .arg(isSocial?QStringLiteral("社保参考上下限"):QStringLiteral("公积金参考上下限"))
+            .arg(year).arg(scope,url.toString());
+    }
     region->sourceFingerprint=QString::fromLatin1(QCryptographicHash::hash(
         QJsonDocument(object).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
     return region->IsValid();

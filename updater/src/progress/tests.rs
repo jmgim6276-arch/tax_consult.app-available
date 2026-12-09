@@ -42,7 +42,7 @@ unsafe fn progress_controls() -> Option<(HWND, HWND, HWND)> {
         window = FindWindowExW(
             ptr::null_mut(),
             window,
-            w!("STATIC"),
+            w!("ScmNativeUpdateWindowV2"),
             w!("税参谋2.0 · 正在升级"),
         );
         if window.is_null() {
@@ -149,11 +149,19 @@ fn progress_stays_exposed_without_activating_or_repeatedly_raising() {
                 (text(label) == expected && SendMessageW(bar, PBM_GETPOS, 0, 0) == percent as isize)
                     .then_some(())
             });
-            assert_eq!(root_at(point), window, "ordinary window covered active progress");
+            assert_eq!(
+                root_at(point),
+                window,
+                "ordinary window covered active progress"
+            );
             assert_ne!(GetForegroundWindow(), window);
         }
         let styles = GetWindowLongW(window, GWL_EXSTYLE) as u32;
-        assert_ne!(styles & WS_EX_NOACTIVATE, 0, "clicking a status window must not take focus");
+        assert_ne!(
+            styles & WS_EX_NOACTIVATE,
+            0,
+            "clicking a status window must not take focus"
+        );
 
         // A different topmost tool may legitimately cover progress. Reporting again
         // must not reorder the two topmost windows or repeatedly raise our window.

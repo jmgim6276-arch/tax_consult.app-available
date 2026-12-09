@@ -220,7 +220,7 @@ pub fn validate(m: &Manifest, config: &Config, check_expiry: bool) -> Result<()>
     ensure!(m.files.iter().any(|f| f.path == if m.schema == 2 {VERSIONED_APP} else {APP}), "missing application");
     Ok(())
 }
-fn verified_payload(bytes: &[u8], config: &Config) -> Result<Vec<u8>> {
+pub(crate) fn verified_payload(bytes: &[u8], config: &Config) -> Result<Vec<u8>> {
     ensure!(bytes.len() as u64 <= MAX_FEED, "manifest too large");
     let envelope: Envelope = serde_json::from_slice(bytes).context("invalid signed envelope")?;
     let key = config

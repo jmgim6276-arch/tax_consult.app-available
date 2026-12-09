@@ -27,6 +27,13 @@ pub(super) struct Discovery {
     pub blob_url_template: String,
     pub full_installer_url: String,
     pub notes: String,
+    pub sequence: Option<u64>,
+    pub manifest_sha256: Option<String>,
+    pub bootstrap_sha256: Option<String>,
+    pub launch_update_policy: Option<String>,
+    pub patches_url: Option<String>,
+    pub patch_url_template: Option<String>,
+    pub zstd_blob_url_template: Option<String>,
 }
 
 pub(super) struct Feed {
@@ -49,12 +56,29 @@ impl Feed {
                 && url.path() == format!("/api/v3/updates/{}/latest.json", config.channel),
             "invalid update configuration"
         );
-        let client = Client::builder()
+        let builder = Client::builder();
+        // local-source is never enabled in shipped binaries. Isolated QA can
+        // trust its own loopback CA per process without changing Windows trust.
+        #[cfg(feature = "local-source")]
+        let builder = if url.host_str() == Some("localhost")
+            && config.channel == "test"
+            && option_env!("SHUICANMOU_UPDATE_CONFIG_SHA256").is_none()
+        {
+            match std::env::var_os("CAISHUI_QA_LOOPBACK_CA") {
+                Some(path) => builder
+                    .no_proxy()
+                    .tls_certs_only([reqwest::Certificate::from_pem(&fs::read(path)?)?]),
+                None => builder,
+            }
+        } else {
+            builder
+        };
+        let client = builder
             .https_only(true)
             .redirect(reqwest::redirect::Policy::none())
-            .connect_timeout(Duration::from_secs(10))
+            .connect_timeout(Duration::from_secs(2))
             .timeout(Duration::from_secs(180))
-            .user_agent("CaishuiUpdater/3")
+            .user_agent("CaishuiUpdater/4")
             .build()?;
         Ok(Self { url, client })
     }
@@ -71,6 +95,107 @@ impl Feed {
                 .unwrap(),
         }
     }
+    pub fn compressed(
+        &self,
+        url: Url,
+        maximum: u64,
+        part: &Path,
+        metadata: &Path,
+        progress: &mut impl FnMut(u64),
+    ) -> Result<Vec<u8>> {
+        // The compressed wire length is not part of the signed manifest. Reuse
+        // bytes only while the same strong ETag and total representation length hold.
+        let cached = File::open(metadata)
+            .ok()
+            .and_then(|f| serde_json::from_reader::<_, (String, u64)>(f.take(1024)).ok())
+            .filter(|(tag, total)| strong_tag(tag) && *total > 0 && *total <= maximum);
+        let offset = part.metadata().map(|m| m.len()).unwrap_or(0);
+        if cached.as_ref().is_some_and(|(_, total)| offset == *total) {
+            return Ok(fs::read(part)?);
+        }
+        let resume = cached
+            .as_ref()
+            .filter(|(_, total)| offset > 0 && offset < *total);
+        let mut reply = self.get(
+            url.clone(),
+            resume.map(|(e, _)| (offset, e.as_str())),
+            false,
+        )?;
+        if reply.status() == StatusCode::RANGE_NOT_SATISFIABLE {
+            reply = self.get(url, None, false)?;
+        }
+        check_expired(&reply)?;
+        let start = if reply.status() == StatusCode::PARTIAL_CONTENT {
+            let (tag, total) = resume.context("unexpected compressed range")?;
+            ensure!(
+                reply
+                    .headers()
+                    .get(header::ETAG)
+                    .and_then(|v| v.to_str().ok())
+                    == Some(tag.as_str())
+                    && reply
+                        .headers()
+                        .get(header::CONTENT_RANGE)
+                        .and_then(|v| v.to_str().ok())
+                        == Some(format!("bytes {}-{}/{}", offset, total - 1, total).as_str()),
+                "invalid compressed range"
+            );
+            offset
+        } else {
+            ensure!(
+                reply.status() == StatusCode::OK,
+                "unexpected compressed response"
+            );
+            0
+        };
+        let expected = reply.content_length().and_then(|n| n.checked_add(start));
+        ensure!(
+            expected.is_none_or(|n| n <= maximum),
+            "compressed object too large"
+        );
+        let mut output = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(start == 0)
+            .append(start > 0)
+            .open(part)?;
+        if let (Some(tag), Some(total)) = (
+            reply
+                .headers()
+                .get(header::ETAG)
+                .and_then(|v| v.to_str().ok())
+                .filter(|v| strong_tag(v)),
+            expected,
+        ) {
+            crate::atomic(metadata, &serde_json::to_vec(&(tag, total))?)?;
+        } else if metadata.try_exists()? {
+            fs::remove_file(metadata)?;
+        }
+        let mut read = start;
+        let mut buffer = [0u8; 65536];
+        loop {
+            let n = reply
+                .read(&mut buffer)
+                .context("compressed download interrupted")?;
+            if n == 0 {
+                break;
+            }
+            read += n as u64;
+            ensure!(
+                read <= maximum && expected.is_none_or(|len| read <= len),
+                "compressed length exceeded"
+            );
+            output.write_all(&buffer[..n])?;
+            progress(n as u64);
+        }
+        output.sync_all()?;
+        drop(output);
+        ensure!(
+            expected.is_none_or(|len| read == len),
+            "compressed download incomplete"
+        );
+        Ok(fs::read(part)?)
+    }
     fn trusted(&self, value: &str) -> Result<Url> {
         let url = Url::parse(value)?;
         ensure!(
@@ -82,13 +207,16 @@ impl Feed {
         );
         Ok(url)
     }
-    fn get(&self, url: Url, range: Option<(u64, &str)>) -> Result<Response> {
+    fn get(&self, url: Url, range: Option<(u64, &str)>, metadata: bool) -> Result<Response> {
         for attempt in 0..4 {
             let mut request = self
                 .client
                 .get(url.clone())
                 .header(header::CACHE_CONTROL, "no-cache")
-                .header(header::ACCEPT_ENCODING, "identity");
+                .header(
+                    header::ACCEPT_ENCODING,
+                    if metadata { "gzip" } else { "identity" },
+                );
             if let Some((offset, etag)) = range {
                 request = request
                     .header(header::RANGE, format!("bytes={offset}-"))
@@ -105,7 +233,7 @@ impl Feed {
                     .and_then(|v| v.to_str().ok()),
                 attempt,
             );
-            ensure!(attempt < 3 && delay <= 86400, "server busy; retry later");
+            ensure!(attempt < 3 && delay <= 10, "server busy; retry later");
             println!(
                 "{}",
                 serde_json::json!({"status":"retrying","retryAfter":delay})
@@ -119,7 +247,14 @@ impl Feed {
         bail!("server busy; retry later")
     }
     pub fn discover(&self, config: &Config) -> Result<Option<Discovery>> {
-        let r = self.get(self.url.clone(), None)?;
+        let r = self
+            .client
+            .get(self.url.clone())
+            .timeout(Duration::from_secs(3))
+            .header(header::CACHE_CONTROL, "no-cache")
+            .header(header::ACCEPT_ENCODING, "gzip")
+            .send()
+            .context("release discovery unavailable")?;
         if r.status() == StatusCode::NO_CONTENT {
             return Ok(None);
         }
@@ -144,11 +279,39 @@ impl Feed {
         self.trusted(&raw)
     }
     pub fn metadata(&self, url: &str) -> Result<Vec<u8>> {
-        bounded(self.get(self.trusted(url)?, None)?, MAX_FEED)
+        bounded(self.get(self.trusted(url)?, None, true)?, MAX_FEED)
     }
     pub fn fetch(
         &self,
         d: &Discovery,
+        asset: &Asset,
+        part: &Path,
+        etag_file: &Path,
+        progress: &mut impl FnMut(u64, u64),
+    ) -> Result<()> {
+        self.fetch_object(
+            self.blob_url(d, &asset.sha256)?,
+            asset,
+            part,
+            etag_file,
+            progress,
+        )
+    }
+    pub fn object_url(&self, template: &str, placeholder: &str, hash: &str) -> Result<Url> {
+        ensure!(
+            template.matches(placeholder).count() == 1,
+            "invalid object address template"
+        );
+        let value = template.replace(placeholder, hash);
+        ensure!(
+            !value.contains(['{', '}']),
+            "invalid object address template"
+        );
+        self.trusted(&value)
+    }
+    pub fn fetch_object(
+        &self,
+        url: Url,
         asset: &Asset,
         part: &Path,
         etag_file: &Path,
@@ -183,8 +346,7 @@ impl Feed {
             .as_deref()
             .filter(|s| strong_tag(s))
             .unwrap_or(&fallback);
-        let url = self.blob_url(d, &asset.sha256)?;
-        let mut r = self.get(url.clone(), (offset > 0).then_some((offset, tag)))?;
+        let mut r = self.get(url.clone(), (offset > 0).then_some((offset, tag)), false)?;
         if r.status() == StatusCode::RANGE_NOT_SATISFIABLE {
             if matches(part, asset)? {
                 progress(asset.size, 0);
@@ -192,7 +354,7 @@ impl Feed {
             }
             File::create(part)?.sync_all()?;
             offset = 0;
-            r = self.get(url, None)?;
+            r = self.get(url, None, false)?;
         }
         check_expired(&r)?;
         match r.status() {

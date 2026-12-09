@@ -48,7 +48,8 @@ fn run() -> Result<i32> {
             let _running = updater.lock("running", false)?;
             updater.ensure_workers_idle()?;
         }
-        "launch" => return updater.launch(&args),
+        "launch" => return updater.launch_checked(&args),
+        "--skip-update" => return updater.launch_without_update(&args),
         "restart-ready" => {
             anyhow::ensure!(args.len() == 1, "missing restart identity");
             return updater.restart_ready(&args[0]);
@@ -71,10 +72,10 @@ fn main() {
                 use windows_sys::Win32::UI::WindowsAndMessaging::{
                     MessageBoxW, MB_ICONERROR, MB_OK,
                 };
-                let text: Vec<u16> = "软件启动失败。请重新打开；如仍失败，请联系服务人员。\0"
+                let text: Vec<u16> = "软件启动失败。请重新打开；如仍失败，请联系客服。\0"
                     .encode_utf16()
                     .collect();
-                let title: Vec<u16> = "财税分析工具\0".encode_utf16().collect();
+                let title: Vec<u16> = "税参谋2.0\0".encode_utf16().collect();
                 unsafe {
                     MessageBoxW(
                         std::ptr::null_mut(),

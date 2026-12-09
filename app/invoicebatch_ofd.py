@@ -73,6 +73,7 @@ def worker_budget(jobs):
 def batch_convert(java, runtime, temporary, jobs, request, progress):
     def encode(path):
         return base64.b64encode(str(path.resolve()).encode('utf8')).decode('ascii')
+    temporary = temporary.resolve()
     manifest = temporary / 'batch.txt'
     manifest.write_text(''.join(encode(src) + '\t' + encode(dst) + '\n' for src, dst, _ in jobs), encoding='ascii')
     class_dir = Path(__file__).resolve().parent
@@ -80,7 +81,14 @@ def batch_convert(java, runtime, temporary, jobs, request, progress):
         raise ValueError('OFD批量组件缺失，请使用完整安装包')
     # Many-page or large documents may need most of the original JVM heap.
     workers, heap = worker_budget(jobs)
-    classpath = os.pathsep.join(str(p) for p in (class_dir, runtime/'invoicebatch-ofd-1.0.0.jar', runtime/'lib/*'))
+    # The separately licensed adapter operates on the font bytes of one document.
+    # Older complete runtime layouts continue to use the original OFDRW implementation.
+    classpath_entries = [class_dir]
+    font_adapter = runtime / 'scm-ofd-font-view.jar'
+    if font_adapter.is_file():
+        classpath_entries.append(font_adapter)
+    classpath_entries.extend((runtime/'invoicebatch-ofd-1.0.0.jar', runtime/'lib/*'))
+    classpath = os.pathsep.join(str(p) for p in classpath_entries)
     command = [str(java), '-Xmx%dm'%heap, '-Djava.awt.headless=true', '-Djava.io.tmpdir='+str(temporary),
                '-Dfile.encoding=UTF-8', '-cp', classpath, 'ScmOfdBatch', str(manifest), str(workers)]
     if workers > 1:

@@ -1,5 +1,27 @@
 # 当前版本与下次续做
 
+## 2.0.0.1210 离线集成候选
+
+[协调任务 #172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。起点为 1209 运行源码 `955b38f31377a9cac985fd675fed83cdf4c43935`。桌面合入 [资料与地区数据 #276](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/276)、[辅助程序 #277](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/277)、[启动器 #278](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/278)、[离线打包工具 #279](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/279) 供隔离验收。分发配套为 [服务端 #173](https://github.com/jmgim6276-arch/caishui-suiyue/pull/173)。
+
+首个 v2 启动器的 PE 版本为 2.0.0.4，固定 SHA-256 见 [启动器指纹](../packaging/stable-1210-bootstrap.sha256)。`CAISHUI_SIGN_MODE=off`，沿用既有 Ed25519 公钥与配置。1209 及之前封包继续按原启动器指纹校验。地区核验覆盖范围及缺项见 [离线组件说明](offline-payload-1210.md)。本阶段的检查点为 `checkpoint/20261209-p1-desktop-integration`，生产发布与 1209 客户端验收分别登记。
+
+## 1210 隔离构建 · Windows 辅助程序
+
+[协调任务 #172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。本分支从 955b38f31377a9cac985fd675fed83cdf4c43935 开发，检查点为 `checkpoint/20261209-p1-windows-helpers`。安装验证、Excel、PDF、票据 PDF 四个辅助程序保留调用者权限，Windows 实测核查版本信息、重定位表与 DEP。升级占用检查以签名清单中登记的可执行文件为范围。卸载内置文件比较保留有修改的说明文件。发布渠道与 1209 交付件保持现状，待固定集成源码后重新构建和整包验收。
+
+## 1210 启动器开发检查点
+
+协调任务 [#172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。启动器模块检查点为 `checkpoint/20261209-launcher-v2`，源码与回退起点为 `955b38f31377a9cac985fd675fed83cdf4c43935`。集成目标为 `integrate/p1-1210`，新包及其清单签名状态为待集成。已签发 1209 客户启动器和更新信任配置沿用原记录。
+
+新启动器文件版本 2.0.0.4。隔离测试使用正式发布工具产生的公开 QA 向量验证签名差分和两级回退。初次 Windows 443 规模样件含 5,955 条已签名路径，端到端 4.716 秒，业务进程采用等体量测试样件。证据在 D 盘 `CaishuiDev/p1-1210/launcher-qa/run-20261209-110536-abf06/evidence.json`。下一项验收为真实 1210 业务程序快检、升级耗时与新旧安装交接。
+
+
+
+## P1 开发 · 离线补丁发布工具
+
+协调任务 [#172](https://github.com/jmgim6276-arch/caishui-suiyue/issues/172)。发布工具检查点 `checkpoint/20261209-p1-offline-publisher`，起点/回退为 `955b38f31377a9cac985fd675fed83cdf4c43935`。仓库中的开发构建增加离线签发补丁的入口，客户安装包与正式渠道沿用已登记的身份。使用说明见 [updater](../updater/README.md)。下一步由协调侧合入 P1 集成分支，验证完整候选与多版本更新。
+
 ## 2026-12-08 · 1209 桥梁候选源码
 
 [协调任务 #170](https://github.com/jmgim6276-arch/caishui-suiyue/issues/170)。模块检查点为 `checkpoint/20261208-desktop-1209-bridge`，含分析辅助实现的完整构建使用 `checkpoint/20261208-desktop-1209-runtime`。起点及客户运行回退版本均为 1208，源码 `8ef6731ec02398dae3fda15bdb3791197ed91491`，线上账号试用策略保持 off。

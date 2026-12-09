@@ -18,6 +18,7 @@ BASE_SHA = "f6f3b725f482b17313d224feaa1b7779ef702d84dd964a6c13e1fb4f457106c5"
 # binary hash in each delta receipt. Preserve these two shipped byte streams.
 STABLE_1201_CONFIG_SHA = "0914a52a7c7a22aa85b15141a9bc87c71fc56f01af0bc6325ff7da59f22345b1"
 STABLE_1201_BOOT_SHA = "ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76"
+STABLE_1210_PIN = Path(__file__).with_name("stable-1210-bootstrap.sha256")
 STABLE_1201_KEY_ID = "scm-prod-stable-20261130-01"
 BOOT = "税参谋2.0.exe"
 APP = "program/caishui-ui-shell.exe"
@@ -164,8 +165,17 @@ def check_stable_1201(config, signer, manifest, bootstrap_sha):
         return  # Retain the original packaging path for archived releases.
     if signer != STABLE_1201_KEY_ID or digest(config) != STABLE_1201_CONFIG_SHA:
         raise ValueError("Production updates must retain the signing key and configuration trusted by 1201")
-    if bootstrap_sha != STABLE_1201_BOOT_SHA:
-        raise ValueError("Reuse the released 1201 launcher for in-app updates")
+    if version < (2, 0, 0, 1210):
+        if bootstrap_sha != STABLE_1201_BOOT_SHA:
+            raise ValueError("Reuse the released 1201 launcher through the 1209 bridge")
+    else:
+        if not STABLE_1210_PIN.is_file():
+            raise ValueError("Record the independently verified 1210 bootstrap before sealing")
+        expected = STABLE_1210_PIN.read_text(encoding="ascii").strip()
+        if not re.fullmatch("[0-9a-f]{64}", expected) or expected == STABLE_1201_BOOT_SHA or bootstrap_sha != expected:
+            raise ValueError("Reuse the exact frozen 1210 launcher after the B1 transition")
+        if manifest["sequence"] < 1210:
+            raise ValueError("The release sequence predates the 1210 bridge transition")
     if manifest["schema"] != 2 or not 1 <= manifest["min_updater"] <= 2:
         raise ValueError("Update format exceeds the capabilities of the 1201 launcher")
     if version > (2, 0, 0, 1201) and manifest["sequence"] <= 1201:

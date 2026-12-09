@@ -47,6 +47,13 @@
 int main(int argc, char* argv[])
 {
     DesktopCrash::install();
+#ifdef CAISHUI_BUSINESS_ENGINE
+    if (argc == 3 && std::strcmp(argv[1], "--fast-health-check") == 0) {
+        QCoreApplication check(argc, argv);
+        check.setApplicationVersion(QString::fromLatin1(CAISHUI_VERSION));
+        return UpdateClient::HealthCheck(check.arguments());
+    }
+#endif
     if (argc == 2 && std::strcmp(argv[1], "--invoice-text-batch") == 0) {
         QCoreApplication worker(argc, argv);
         return ReadInvoicePdfStream(true);
