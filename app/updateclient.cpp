@@ -93,7 +93,7 @@ UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
         m_button->setEnabled(true);
         if (code != 0 || status != QProcess::NormalExit) {
             m_label->setText(DesktopDelta::Failure(m_failureReason));
-        } else if (m_status == "staged" && !m_candidateDigest.isEmpty()) {
+        } else if (m_status == "staged" && !m_backgroundCheck && !m_candidateDigest.isEmpty()) {
             OfferRestart(m_candidateDigest);
         } else if (m_status == "staged") {
             m_label->setText(QStringLiteral("新版已下载，关闭软件后再次打开即可生效。"));
@@ -101,13 +101,11 @@ UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
             m_label->setText(QStringLiteral("另一个窗口正在确认重启，请稍候。"));
         } else if (m_status == "full-required") {
             m_label->setText(QStringLiteral("正在核对新版安装包，您可以继续使用。"));
-            CheckBridge();
+            if (!m_backgroundCheck) CheckBridge();
         } else if (m_status == "no-release") {
             m_label->setText(QStringLiteral("此渠道暂无已发布版本，可继续使用当前版本。"));
-            CheckBridge();
         } else if (m_status == "current") {
             m_label->setText(QStringLiteral("已是当前发布版本 ") + DisplayVersion(QCoreApplication::applicationVersion()));
-            CheckBridge();
         } else {
             m_label->setText(DesktopDelta::Failure(m_failureReason));
         }
@@ -126,9 +124,8 @@ UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
             if (notice.contains("retained") || notice.contains("recovered") || notice == "rolled back")
                 m_label->setText(QStringLiteral("上次更新未完成，已恢复可用版本 ") + DisplayVersion(QCoreApplication::applicationVersion()));
         }
-        QTimer::singleShot(2500, this, [this]() { Check(); });
         QTimer* timer = new QTimer(this);
-        connect(timer, &QTimer::timeout, this, [this]() { Check(); });
+        connect(timer, &QTimer::timeout, this, [this]() { Check(true); });
         // Spread repeat checks across devices. Server-side jitter and rollout
         // assignment will be integrated with the account service in phase B.
         timer->start(6 * 60 * 60 * 1000 + (QCoreApplication::applicationPid() % 600) * 1000);
@@ -306,10 +303,11 @@ void UpdateClient::CheckBridge()
     m_bridge->start(QCoreApplication::applicationFilePath(), {"--bridge-check"});
 }
 
-void UpdateClient::Check()
+void UpdateClient::Check(bool background)
 {
     if (m_root.isEmpty() || m_bridge || m_process->state() != QProcess::NotRunning) return;
     if (m_restartChoice) return;
+    m_backgroundCheck = background;
     m_candidateDigest.clear(); m_failureReason.clear();
     m_output.clear(); m_status.clear(); m_button->setEnabled(false);
     m_label->setText(QStringLiteral("正在检查并准备更新，可继续分析和导出报告…"));
@@ -393,7 +391,8 @@ void UpdateClient::Restart(const QString& digest)
 
 int UpdateClient::HealthCheck(const QStringList& arguments)
 {
-    const int flag = arguments.indexOf("--update-health-check");
+    const bool fast = arguments.contains("--fast-health-check");
+    const int flag = arguments.indexOf(fast ? "--fast-health-check" : "--update-health-check");
     if (flag < 0 || flag + 1 >= arguments.size() || arguments.at(flag + 1) != QCoreApplication::applicationVersion())
         return 21;
     const QDir installed(QCoreApplication::applicationDirPath());
@@ -408,6 +407,7 @@ int UpdateClient::HealthCheck(const QStringList& arguments)
     for (const QString& type : types)
         for (const QString& theme : themes)
             if (!QFileInfo(installed.filePath("templates/ppt/" + type + "_" + theme + ".pptx")).isFile()) return 23;
+    if (fast) return 0;
     QProcess python;
     python.setWorkingDirectory(installed.absolutePath());
     python.start(installed.filePath("runtime/python/python.exe"), QStringList() << "-B" << "-c"

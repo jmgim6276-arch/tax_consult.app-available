@@ -1,7 +1,10 @@
-mod handoff;
 #[cfg(any(windows, test))]
 mod guide;
+mod handoff;
+mod inventory;
+mod launch_update;
 pub mod manifest;
+mod patch;
 mod progress;
 #[cfg(windows)]
 mod registration;
@@ -258,36 +261,6 @@ impl Updater {
     fn verify_release(&self, release: &Release, expiry: bool) -> Result<()> {
         self.verify_release_progress(release, expiry, |_| {})
     }
-    fn reject_unlisted_files(&self, manifest: &Manifest) -> Result<()> {
-        let base = self.path(&format!("versions/{}", manifest.release_id))?;
-        let expected: HashSet<_> = manifest
-            .files
-            .iter()
-            .map(|f| f.path.to_lowercase())
-            .collect();
-        let mut dirs = vec![base.clone()];
-        while let Some(directory) = dirs.pop() {
-            for entry in fs::read_dir(&directory)? {
-                let path = entry?.path();
-                let relative = path
-                    .strip_prefix(&base)?
-                    .to_str()
-                    .context("invalid installed path")?
-                    .replace('\\', "/");
-                safe_path(&relative)?;
-                if regular(&path)? {
-                    ensure!(
-                        expected.contains(&relative.to_lowercase()),
-                        "unexpected file in signed program"
-                    );
-                } else {
-                    ensure!(path.is_dir(), "unexpected object in signed program");
-                    dirs.push(path);
-                }
-            }
-        }
-        Ok(())
-    }
     fn verify_release_progress(
         &self,
         release: &Release,
@@ -296,7 +269,10 @@ impl Updater {
     ) -> Result<()> {
         let m = self.release_manifest(release, expiry)?;
         if m.schema >= 2 {
-            self.reject_unlisted_files(&m)?;
+            let tree = inventory::Tree::scan(self.path(&format!("versions/{}", release.id))?)?;
+            tree.verify(&m)?;
+            verified(80);
+            return Ok(());
         }
         let mut last = 0;
         for (index, asset) in m.files.iter().enumerate() {
@@ -322,7 +298,8 @@ impl Updater {
             regular(&path)? && fs::metadata(&path)?.len() <= MAX_FEED,
             "invalid initial inventory"
         );
-        let manifest = verify(&fs::read(path)?, &self.config, true)?;
+        let envelope = fs::read(path)?;
+        let manifest = verify(&envelope, &self.config, true)?;
         ensure!(
             id == manifest.release_id && manifest.schema == 2,
             "unexpected initial inventory"
@@ -330,6 +307,13 @@ impl Updater {
         let release = Release::from(&manifest);
         self.verify_release(&release, true)?;
         self.health(&release)?;
+        let root = self.path(&format!("versions/{id}"))?;
+        for asset in &manifest.files {
+            if inventory::immutable(&asset.path) {
+                inventory::protect(&root.join(&asset.path))?;
+            }
+        }
+        inventory::Tree::scan(root)?.save(self, id, patch::digest(&envelope))?;
         if self.path("state/current.json")?.exists() {
             ensure!(
                 self.state()?.active == release,
@@ -482,11 +466,18 @@ impl Updater {
         Ok(())
     }
     fn health(&self, release: &Release) -> Result<()> {
+        self.check_health(release, false)
+    }
+    fn check_health(&self, release: &Release, fast: bool) -> Result<()> {
         let manifest = self.release_manifest(release, false)?;
         let exe = self.version_file(&release.id, entry_path(&manifest))?;
         let mut cmd = Command::new(&exe);
         cmd.current_dir(exe.parent().unwrap())
-            .arg("--update-health-check")
+            .arg(if fast {
+                "--fast-health-check"
+            } else {
+                "--update-health-check"
+            })
             .arg(&release.version);
         cmd.env("QT_QPA_PLATFORM", "offscreen");
         quiet(&mut cmd);
@@ -571,6 +562,7 @@ impl Updater {
             return Ok(());
         }
         let previous = state.previous.clone().context("no previous release")?;
+        self.preserve_old_logs(&previous)?;
         self.verify_release(&previous, false)?;
         self.health(&previous)?;
         state.rejected.push(state.active.id.clone());
@@ -583,15 +575,22 @@ impl Updater {
         Ok(())
     }
     pub fn launch(&self, args: &[String]) -> Result<i32> {
-        self.launch_with_recovery(args, true)
+        self.launch_with_recovery(args, true, true)
     }
-    fn launch_with_recovery(&self, args: &[String], allow_recovery: bool) -> Result<i32> {
+    fn launch_with_recovery(
+        &self,
+        args: &[String],
+        allow_recovery: bool,
+        allow_update: bool,
+    ) -> Result<i32> {
         // A running lease protects the chosen version throughout the child lifetime.
         // Taking it shared lets ordinary launches proceed while another window is open.
         let running = self.lock_file("running")?;
         FileExt::lock_shared(&running)?;
         let snapshot = self.state()?;
-        if snapshot.pending.is_some() || snapshot.staged.is_some() || self.ready_is_new(&snapshot) {
+        if snapshot.pending.is_some()
+            || allow_update && (snapshot.staged.is_some() || self.ready_is_new(&snapshot))
+        {
             FileExt::unlock(&running)?;
             if let Ok(_operation) = self.lock("operation", false) {
                 if let Ok(_exclusive) = self.lock("running", false) {
@@ -604,6 +603,9 @@ impl Updater {
                         self.ensure_workers_idle()?;
                         if current.pending.is_some() {
                             self.recover(&mut current)?;
+                        }
+                        if !allow_update {
+                            return Ok(());
                         }
                         if self.ready_is_new(&current) {
                             if let Some(ready) = self.ready()? {
@@ -650,7 +652,7 @@ impl Updater {
                     && state.previous.is_some()
                     && self.rollback_if_active(Some(&state.active)).is_ok()
                 {
-                    return self.launch_with_recovery(args, false);
+                    return self.launch_with_recovery(args, false, false);
                 }
                 return Err(error).context("application cannot start; recovery attempted");
             }
@@ -667,8 +669,9 @@ impl Updater {
             && state.previous.is_some()
             && self.rollback_if_active(Some(&state.active)).is_ok()
         {
-            return self.launch_with_recovery(args, false);
+            return self.launch_with_recovery(args, false, false);
         }
+        let _ = self.collect_retired();
         Ok(status.code().unwrap_or(1))
     }
     /// Only the explicit restart choice starts this mode. Normal exit and
@@ -750,7 +753,7 @@ impl Updater {
             for asset in &m.files {
                 let file = ensure_no_links(&version_root, &asset.path)?;
                 if matches(&file, asset)? {
-                    fs::remove_file(&file)?;
+                    inventory::remove_managed(&file)?;
                     let mut parent = file.parent();
                     while let Some(directory) = parent {
                         if !directory.starts_with(&version_root) {
@@ -765,6 +768,7 @@ impl Updater {
             }
             fs::remove_file(path)?;
         }
+        self.remove_v2_state()?;
         let cache = self.path("downloads")?;
         if cache.exists() {
             for entry in fs::read_dir(&cache)? {
