@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2.0.0.1213 发布候选
+
+从已通过 CI 的 `3c2be304` 构建，包含加固后的 64 位 Word 导出程序与中文版本资源门禁。复用 1210 冻结启动器。1212 已签候选作为独立升级起点，本次验收增加 1212 的实装、回滚及入口恢复。检查点为 `checkpoint/20261210-desktop-1213-candidate`。生产发布状态与本地候选分开登记。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)
+
 ## Word 导出子进程加固复验
 
 检查点 `checkpoint/20261210-word-worker-versioninfo` 将 windres 的输入编码固定为 UTF-8，并从成品资源校验中文文件说明与产品名。
