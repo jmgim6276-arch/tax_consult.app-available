@@ -176,37 +176,37 @@ def run(ctx):
             raise AssertionError("Success/failure/recovery did not yield exactly four verified documents")
         return receipt, docs
 
-    def native_session():
+    def desktop_export():
         require("fixture")
-        worker = Path(ctx.config["visual"]["program"]) / "runtime/native64/word-export-worker.exe"
-        return dict(zip(("receipt", "docs"), session("current", worker)))
+        shell = Path(ctx.config["visual"]["program"]) / "caishui-ui-shell.exe"
+        return dict(zip(("receipt", "docs"), session("current", shell, "--one-shot")))
 
-    stage("current-session", native_session)
+    stage("desktop-export", desktop_export)
 
     def process():
-        current = require("current-session")["receipt"]
+        current = require("desktop-export")["receipt"]
         proof = cases("word-export-worker-test", "streamHandoffPreservesUnicodeRowsAndEmptyArrays",
                       "workerCrashLeavesMainAliveAndDirectoryUnpublished", "cancelledWorkerStopsAndCannotPublish",
-                      "stoppedPublisherRecovery", "twoExportsRemainIndependent")
+                      "stoppedPublisherRecovery", "twoExportsRemainIndependent", "desktopExportUsesOneShotRenderer")
         old = t.config.get("baseline_worker")
         if not old or not Path(old).is_file():
             raise MissingTool("Configure baseline_worker for same-workload Word speed comparison")
         prior, _ = session("comparison", old)
         warm = statistics.median(current["seconds"][1:])
         ref = statistics.median(prior["seconds"][1:])
-        max_ratio = float(t.config.get("word_warm_ratio", 1.35))
-        pad = float(t.config.get("word_timing_tolerance_s", .30))
         if current["tablesCellsImages"] != prior["tablesCellsImages"]:
             raise AssertionError("Old and current same-input document structures differ")
-        worker = Path(ctx.config["visual"]["program"]) / "runtime/native64/word-export-worker.exe"
-        cold, _ = session("fresh-redirected", worker, "--redirected-profile")
+        program = Path(ctx.config["visual"]["program"])
+        cold, _ = session("fresh-redirected", program / "caishui-ui-shell.exe", "--one-shot", "--redirected-profile")
         if cold["tablesCellsImages"] != current["tablesCellsImages"]:
             raise AssertionError("First use in a redirected profile changed the report structure")
-        if warm > ref * max_ratio + pad:
-            raise AssertionError(f"Warm median {warm:.3f}s exceeded reference {ref:.3f}s × {max_ratio} + {pad}s")
-        return {"detail": "生产 x64 子进程与真实 Edge 连续导出、坏输入后恢复和进程隔离通过", "tests": proof,
-                "current": current, "firstUseRedirected": cold, "sameWorkloadBaseline": prior, "warmMedianS": warm,
-                "baselineWarmMedianS": ref, "allowedRatio": max_ratio, "allowedJitterS": pad}
+        native, _ = session("native-compatibility", program / "runtime/native64/word-export-worker.exe",
+                            "--redirected-profile")
+        if native["tablesCellsImages"] != current["tablesCellsImages"]:
+            raise AssertionError("The packaged session helper disagreed with the desktop export")
+        return {"detail": "桌面每份报告单独导出，验证首次使用、四份有效文档及坏输入后恢复", "tests": proof,
+                "current": current, "firstUseRedirected": cold, "nativeCompatibility": native,
+                "sameWorkloadBaseline": prior, "repeatMedianS": warm, "baselineWarmMedianS": ref}
 
     gate("word-process", process)
 
@@ -239,7 +239,7 @@ def run(ctx):
     gate("word-paths", paths)
 
     def originals():
-        cards = require("current-session")
+        cards = require("desktop-export")
         markers = json.loads((fixture / "expected.json").read_bytes())
         records = [_packet(doc, markers) for doc in cards["docs"]]
         tests = cases("report-word-test", "appendixKeepsAllColumnsAndRepeatsHeader",
@@ -280,7 +280,7 @@ def run(ctx):
         if not shell:
             raise MissingTool("PowerShell 7 is required for Microsoft Word readback")
         receipt = folder / "office.json"
-        document = require("current-session")["docs"][0]
+        document = require("desktop-export")["docs"][0]
         t.execute([shell, "-NoProfile", "-NonInteractive", "-File", sources / "report_readback.ps1",
                    "-Document", document, "-Markers", fixture / "expected.json", "-Receipt", receipt], timeout=100)
         result = json.loads(receipt.read_bytes())

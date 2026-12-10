@@ -80,6 +80,38 @@ private slots:
         QCOMPARE(lastLog()["stage"].toString(),QString("publish"));
         QCOMPARE(lastLog()["error_code"].toString(),QString("ok"));
     }
+#ifdef Q_OS_WIN
+    void desktopExportUsesOneShotRenderer_data(){
+        QTest::addColumn<bool>("sidecarPresent");
+        QTest::newRow("without-native-helper")<<false;
+        QTest::newRow("with-native-helper")<<true;
+    }
+    void desktopExportUsesOneShotRenderer(){
+        QFETCH(bool,sidecarPresent);
+        QTemporaryDir layout;
+        QVERIFY(layout.isValid());
+        const QDir dir(layout.path());
+        const QString shell=dir.filePath("caishui-ui-shell.exe");
+        const QString marker=dir.filePath("session-started");
+        QVERIFY(QFile::copy(QCoreApplication::applicationFilePath(),shell));
+        if(sidecarPresent){
+            QVERIFY(dir.mkpath("runtime/native64"));
+            QVERIFY(QFile::copy(shell,dir.filePath("runtime/native64/word-export-worker.exe")));
+        }
+        QProcess child;
+        auto env=QProcessEnvironment::systemEnvironment();
+        env.insert("PATH",QCoreApplication::applicationDirPath()+";"+env.value("PATH"));
+        env.insert("CASE_WORD_SESSION_MARKER",marker);
+        child.setProcessEnvironment(env);
+        child.start(shell,{"--test-publish-fixture",destination});
+        QVERIFY(child.waitForFinished(180000));
+        QVERIFY2(!QFileInfo::exists(marker),"Desktop tried the persistent renderer");
+        QCOMPARE(child.exitStatus(),QProcess::NormalExit);
+        QCOMPARE(child.exitCode(),0);
+        QZipReader zip(destination);
+        QVERIFY(zip.fileData("word/document.xml").contains("PRIVATE-AMOUNT"));
+    }
+#endif
     void transientWindowsHandleIsRetriedAfterTheWorkerStops(){
 #ifndef Q_OS_WIN
         QSKIP("Windows sharing modes");
@@ -592,6 +624,11 @@ private slots:
 
 int main(int argc,char** argv){
     QCoreApplication app(argc,argv);
+    if(app.arguments().mid(1)==QStringList{"--word-export-session"}){
+        QFile marker(QString::fromLocal8Bit(qgetenv("CASE_WORD_SESSION_MARKER")));
+        if(marker.open(QIODevice::WriteOnly))marker.write("started");
+        return 1;
+    }
     if(argc==2&&app.arguments().at(1)=="--idle-word-test-child"){QThread::sleep(30);return 0;}
     if(argc==2 && app.arguments().at(1)=="--test-startup-recovery"){
         IntegratedWordRenderer::QueueRecovery();

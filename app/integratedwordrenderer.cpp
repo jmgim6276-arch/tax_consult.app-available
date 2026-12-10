@@ -11,9 +11,6 @@
 #include "wordrenderlocation.h"
 #include "wordrendersource.h"
 #include "wordbinaryimages.h"
-#if defined(Q_OS_WIN) && !defined(SYY_WORD_X64)
-#include "wordworkersession.h"
-#endif
 #ifdef SYY_WORD_X64
 #include "wordcdpsession.h"
 #endif
@@ -275,19 +272,6 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         if(!workspace.isValid())return fail(D::Storage);
         QDir job(workspace.path());
         if(!WordExportHandoff::Save(job,html,appendix,active))return fail(active()?D::Storage:D::Cancelled);
-        QByteArray control;int exitCode=0;
-        auto collect=[&](const QByteArray& latest){
-            control+=latest;if(control.size()>100)return false;
-            for(char value:latest){if(value=='R')advance(D::Render);if(value=='P')advance(D::Package);}return true;
-        };
-#if defined(Q_OS_WIN) && !defined(SYY_WORD_X64)
-        if(WordWorkerSession::supported() && (QFileInfo(WordWorkerSession::executable()).isFile() ||
-           QFileInfo(QCoreApplication::applicationFilePath()).fileName().compare("caishui-ui-shell.exe",Qt::CaseInsensitive)==0)){
-            const auto result=WordWorkerSession::exchange(location.path(),job.dirName().toLatin1()+'\n',active,collect,exitCode);
-            if(result!=D::Ok)return fail(result);
-        } else
-#endif
-        {
         QProcess worker;worker.setWorkingDirectory(QCoreApplication::applicationDirPath());
         if (location.usesPrivateFallback()) {
             auto environment = QProcessEnvironment::systemEnvironment();
@@ -304,22 +288,28 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         if(worker.write(message)!=message.size())return fail(D::WorkerStart);
         worker.closeWriteChannel();
         QElapsedTimer total;total.start();
-        auto collectPipe=[&]{
+        QByteArray control;
+        auto collect=[&]{
             if(worker.bytesAvailable()>100-control.size())return false;
-            return collect(worker.read(101-control.size()));
+            const QByteArray latest=worker.read(101-control.size());
+            control+=latest;
+            if(control.size()>100)return false;
+            for(char value:latest){
+                if(value=='R')advance(D::Render);
+                if(value=='P')advance(D::Package);
+            }
+            return true;
         };
         do{
             worker.waitForFinished(100);
-            if(!collectPipe())return fail(D::InvalidPackage);
+            if(!collect())return fail(D::InvalidPackage);
             if(!active())return fail(D::Cancelled);
             if(total.elapsed()>300000)return fail(D::Timeout);
         }while(worker.state()!=QProcess::NotRunning);
-        if(!collectPipe())return fail(D::InvalidPackage);
+        if(!collect())return fail(D::InvalidPackage);
         if(!tree.Stop()||worker.exitStatus()!=QProcess::NormalExit)return fail(D::WorkerExit);
-        exitCode=worker.exitCode();
-        }
-        if(exitCode!=D::Ok){
-            const int code=exitCode;
+        if(worker.exitCode()!=D::Ok){
+            const int code=worker.exitCode();
             const auto reported=QRegularExpression(QStringLiteral("\\A(?:RP|R)?E([1-9][0-9]?)\\r?\\n\\z"))
                                 .match(QString::fromLatin1(control));
             if(!reported.hasMatch()||reported.captured(1).toInt()!=code||code>D::OpenFailed

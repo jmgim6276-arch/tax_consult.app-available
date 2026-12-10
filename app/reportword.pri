@@ -8,4 +8,4 @@ HEADERS += $$PWD/wordexportdiagnostics.h $$PWD/wordexporthandoff.h $$PWD/wordren
 HEADERS += $$PWD/wordexportworkspace.h $$PWD/wordexportlease.h $$PWD/wordexportwindowspath.h $$PWD/wordrenderlocation.h
 HEADERS += $$PWD/wordexportopenpath.h $$PWD/wordpackagepublish.h $$PWD/wordpublishrecovery.h
 HEADERS += $$PWD/wordbinaryimages.h
-win32: HEADERS += $$PWD/wordworkerprocess.h $$PWD/wordworkersession.h $$PWD/wordcdpsession.h
+win32: HEADERS += $$PWD/wordworkerprocess.h $$PWD/wordcdpsession.h

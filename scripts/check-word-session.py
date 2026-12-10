@@ -1,4 +1,4 @@
-"""Exercise the installed 64-bit Word worker with a synthetic frozen report on Windows."""
+"""Verify real Word exporters with the same frozen synthetic report on Windows."""
 import argparse
 import ctypes
 from ctypes import wintypes
@@ -61,7 +61,9 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("worker", "html", "appendix", "empty-root"):
         cli.add_argument("--" + name, required=True, type=Path)
-    cli.add_argument("--test-idle-exit", action="store_true")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--test-idle-exit", action="store_true")
+    mode.add_argument("--one-shot", action="store_true", help="Use the desktop's per-report worker")
     cli.add_argument("--redirected-profile", action="store_true",
                      help="Exercise the first export with fresh, redirected local and roaming app data")
     args = cli.parse_args()
@@ -75,15 +77,17 @@ def main():
         dest.mkdir(parents=True, exist_ok=True)
         env[key] = str(dest)
     worker = args.worker.resolve()
-    process = subprocess.Popen([str(worker), "--word-export-session"], cwd=worker.parent,
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        env=env, creationflags=subprocess.CREATE_NO_WINDOW)
+    process = None
     html = args.html.read_text(encoding="utf-8").encode("utf-16le")
     appendix = appendix_bytes(json.loads(args.appendix.read_bytes()))
     timings = []
     edge = None
     signature = None
     try:
+        if not args.one_shot:
+            process = subprocess.Popen([str(worker), "--word-export-session"], cwd=worker.parent,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                env=env, creationflags=subprocess.CREATE_NO_WINDOW)
         for good in (True, True, False, True, True):
             token = "caishui-export-" + secrets.token_hex(16) + "-" + secrets.token_hex(3)
             job = Path(env["TEMP"]) / token
@@ -91,14 +95,23 @@ def main():
             (job / "input.u16").write_bytes(html if good else "invalid".encode("utf-16le"))
             (job / "appendix.dat").write_bytes(appendix)
             started = time.monotonic()
-            process.stdin.write((token + "\n").encode())
-            process.stdin.flush()
-            timeout = threading.Timer(165, process.kill)
-            timeout.start()
-            try:
-                line = process.stdout.readline(130).strip()
-            finally:
-                timeout.cancel()
+            request = (token + "\n").encode()
+            if args.one_shot:
+                result = subprocess.run([str(worker), "--word-export-worker"], input=request,
+                    cwd=worker.parent, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                    creationflags=subprocess.CREATE_NO_WINDOW, timeout=165)
+                line = result.stdout.strip()
+                if good != (result.returncode == 0):
+                    raise AssertionError("One-shot exit status did not match the expected result")
+            else:
+                process.stdin.write(request)
+                process.stdin.flush()
+                timeout = threading.Timer(165, process.kill)
+                timeout.start()
+                try:
+                    line = process.stdout.readline(130).strip()
+                finally:
+                    timeout.cancel()
             seconds = round(time.monotonic() - started, 3)
             document = job / "ready.docx"
             if not good:
@@ -118,10 +131,11 @@ def main():
                 if min(result) <= 0 or signature is not None and result != signature:
                     raise AssertionError("Report structure changed")
                 signature = result
-            children = edge_children(process.pid)
-            if len(children) != 1 or edge is not None and children != edge:
-                raise AssertionError("Consecutive exports did not retain the same browser")
-            edge = children
+            if process is not None:
+                children = edge_children(process.pid)
+                if len(children) != 1 or edge is not None and children != edge:
+                    raise AssertionError("Consecutive exports did not retain the same browser")
+                edge = children
             timings.append(seconds)
         idle = None
         if args.test_idle_exit:
@@ -130,16 +144,17 @@ def main():
             idle = round(time.monotonic() - started, 3)
             if not 295 <= idle <= 315 or edge_children(process.pid):
                 raise AssertionError("Worker or browser did not expire after five minutes")
-        else:
+        elif process is not None:
             process.stdin.close()
             code = process.wait(timeout=12)
-        if code:
+        if process is not None and code:
             raise AssertionError("Worker did not exit normally")
         (root / "accepted.json").write_text(json.dumps({"workerSha256": hashlib.sha256(worker.read_bytes()).hexdigest(),
-            "tablesCellsImages": signature, "seconds": timings, "browserPID": next(iter(edge)), "idleSeconds": idle},
+            "tablesCellsImages": signature, "seconds": timings, "browserPID": next(iter(edge)) if edge else None,
+            "mode": "one-shot" if args.one_shot else "session", "idleSeconds": idle},
             indent=2), encoding="utf-8")
     finally:
-        if process.poll() is None:
+        if process is not None and process.poll() is None:
             process.kill()
             process.wait(timeout=5)
 
