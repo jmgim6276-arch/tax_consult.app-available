@@ -17,6 +17,8 @@
 
 ## 在两种 Agent 中运行
 
+Word 进程门禁须用真实 Edge 在新建、重定向的用户目录完成第一次导出。该项用同一份匿名输入核对文件长度、SHA-256、ZIP 及表格图片数量，再检查坏输入后的继续导出。正常目录的冷启动与热态速度另行测量。仅在已经成功导出过的用户目录中复测会漏掉首次握手超时。
+
 1212 之后的 Word 安全门禁检查封包待签目录与实际安装目录中的 `program/runtime/native64/word-export-worker.exe`。文件必须为 AMD64，保留版本资源，启用 ASLR、DEP、LAA，含可用的 DIR64 重定位和 ID 1 的 asInvoker 清单。Word 导出与真实 Word 回读也使用同一目录的子进程。CI 对实际编译的 EXE 运行 `python -B tests/word-worker-hardening-test.py <exe>`，逐项破坏样件验证门禁会失败。
 
 可用 `python -B scripts/regression_gate/history.py --ref HEAD --out <D盘新文件.json>` 重建历史索引。首次以 `f9be24e` 为基线查到 810 个可达提交，标题命中修复/回归等词的有 271 个。索引仅保存 SHA、标题内出现的 PR 引用及按变更路径匹配的候选测试组。此索引用于查漏，每条修复的业务行为仍需通过针对性测试证明。

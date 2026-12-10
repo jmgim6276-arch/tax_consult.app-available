@@ -62,12 +62,15 @@ def main():
     for name in ("worker", "html", "appendix", "empty-root"):
         cli.add_argument("--" + name, required=True, type=Path)
     cli.add_argument("--test-idle-exit", action="store_true")
+    cli.add_argument("--redirected-profile", action="store_true",
+                     help="Exercise the first export with fresh, redirected local and roaming app data")
     args = cli.parse_args()
     root = args.empty_root.resolve()
     root.mkdir(parents=True, exist_ok=False)
     env = os.environ.copy()
-    for key, relative in {"TEMP": "temp", "TMP": "temp", "USERPROFILE": "user",
-                          "LOCALAPPDATA": "user/AppData/Local", "APPDATA": "user/AppData/Roaming"}.items():
+    app_data = "redirected" if args.redirected_profile else "user/AppData"
+    for key, relative in {"TEMP": "temp", "TMP": "temp", "TMPDIR": "temp", "USERPROFILE": "user",
+                          "LOCALAPPDATA": app_data + "/Local", "APPDATA": app_data + "/Roaming"}.items():
         dest = root / relative
         dest.mkdir(parents=True, exist_ok=True)
         env[key] = str(dest)

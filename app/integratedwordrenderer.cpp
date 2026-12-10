@@ -124,7 +124,12 @@ bool Convert(const QString& html,QByteArray* package,const QString& target,QStri
     WordBinaryImages images;WordBinaryImages* imageSource=nullptr;
 #ifdef SYY_WORD_X64
     if(!target.isEmpty()){
-        if(!browserSession().render(browser,source,QDir(staging.path()),active)||!images.open(staging.filePath("word-parts.dat"),response))return false;
+        bool handshakeTimeout=false;
+        if(!browserSession().render(browser,source,QDir(staging.path()),active,handshakeTimeout)){
+            if(handshakeTimeout)failure=Timeout;
+            return false;
+        }
+        if(!images.open(staging.filePath("word-parts.dat"),response))return false;
         imageSource=&images;
     }else
 #endif

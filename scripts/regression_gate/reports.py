@@ -165,11 +165,11 @@ def run(ctx):
                 raise AssertionError(f"{kind}.{function} returned {outcomes}. See {result['xml']}")
         return list(functions)
 
-    def session(label, worker):
+    def session(label, worker, *options):
         dest = folder / label
         t.execute([py, "-B", t.repo / "scripts/check-word-session.py", "--worker", worker,
                    "--html", fixture / "report.html", "--appendix", fixture / "native.json",
-                   "--empty-root", dest], env=t.environment(64)[0], timeout=450)
+                   "--empty-root", dest, *options], env=t.environment(64)[0], timeout=450)
         receipt = json.loads((dest / "accepted.json").read_bytes())
         docs = list((dest / "temp").glob("caishui-export-*/ready.docx"))
         if len(docs) != 4:
@@ -198,10 +198,14 @@ def run(ctx):
         pad = float(t.config.get("word_timing_tolerance_s", .30))
         if current["tablesCellsImages"] != prior["tablesCellsImages"]:
             raise AssertionError("Old and current same-input document structures differ")
+        worker = Path(ctx.config["visual"]["program"]) / "runtime/native64/word-export-worker.exe"
+        cold, _ = session("fresh-redirected", worker, "--redirected-profile")
+        if cold["tablesCellsImages"] != current["tablesCellsImages"]:
+            raise AssertionError("First use in a redirected profile changed the report structure")
         if warm > ref * max_ratio + pad:
             raise AssertionError(f"Warm median {warm:.3f}s exceeded reference {ref:.3f}s × {max_ratio} + {pad}s")
         return {"detail": "生产 x64 子进程与真实 Edge 连续导出、坏输入后恢复和进程隔离通过", "tests": proof,
-                "current": current, "sameWorkloadBaseline": prior, "warmMedianS": warm,
+                "current": current, "firstUseRedirected": cold, "sameWorkloadBaseline": prior, "warmMedianS": warm,
                 "baselineWarmMedianS": ref, "allowedRatio": max_ratio, "allowedJitterS": pad}
 
     gate("word-process", process)
