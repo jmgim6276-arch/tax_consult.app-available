@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from sign_pe import WORKERS, sign
+from regression_gate.word_worker_pe import verify_word_worker
 
 
 def prepare(payload, launcher, frozen, require_native64=False):
@@ -23,6 +24,8 @@ def prepare(payload, launcher, frozen, require_native64=False):
     for _, path in files:
         if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
             raise ValueError(f"Expected a private staging copy of {path.name}")
+    if has_native:
+        verify_word_worker(native / "word-export-worker.exe")
     if frozen:
         with launcher.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != frozen:

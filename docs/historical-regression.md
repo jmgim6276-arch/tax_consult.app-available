@@ -17,6 +17,8 @@
 
 ## 在两种 Agent 中运行
 
+1212 之后的 Word 安全门禁检查封包待签目录与实际安装目录中的 `program/runtime/native64/word-export-worker.exe`。文件必须为 AMD64，保留版本资源，启用 ASLR、DEP、LAA，含可用的 DIR64 重定位和 ID 1 的 asInvoker 清单。Word 导出与真实 Word 回读也使用同一目录的子进程。CI 对实际编译的 EXE 运行 `python -B tests/word-worker-hardening-test.py <exe>`，逐项破坏样件验证门禁会失败。
+
 可用 `python -B scripts/regression_gate/history.py --ref HEAD --out <D盘新文件.json>` 重建历史索引。首次以 `f9be24e` 为基线查到 810 个可达提交，标题命中修复/回归等词的有 271 个。索引仅保存 SHA、标题内出现的 PR 引用及按变更路径匹配的候选测试组。此索引用于查漏，每条修复的业务行为仍需通过针对性测试证明。
 
 Windows 使用本机 Python 3.11+。配置文件放在 D 盘仓库之外；顶层用 `visual`、`desktop`、`reports`、`finance` 分别指向只读工具链、程序和 D 盘隔离测试资源，并设 `evidence_root`。这些配置不可指向真实客户档案、生产账号或生产服务。首次接手可读取已配好的 `D:\CaishuiDev\regression-field\local.json`。没有工具链、已安装历史版或可用的 Windows 桌面时，记录缺项。

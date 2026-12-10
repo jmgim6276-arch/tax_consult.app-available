@@ -178,7 +178,7 @@ def run(ctx):
 
     def native_session():
         require("fixture")
-        worker = build("app/word-worker/word-worker.pro", 64)
+        worker = Path(ctx.config["visual"]["program"]) / "runtime/native64/word-export-worker.exe"
         return dict(zip(("receipt", "docs"), session("current", worker)))
 
     stage("current-session", native_session)

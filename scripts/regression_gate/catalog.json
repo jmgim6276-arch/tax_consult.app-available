@@ -27,7 +27,7 @@
     "account-retry": "登录/核验阶段拆分，重试只读核验、保留身份",
     "install-logging": "syylog 不写签名目录，安装错误按阶段分开",
     "startup-io": "区分安装期/启动期 DLL I/O，正常启动零非必要写入；进程最小权限",
-    "pe-mitigations": "自研 PE 按架构验 ASLR/DEP/LAA、VersionInfo、asInvoker",
+    "pe-mitigations": "成品目录的自研 PE 安全标记，Word x64 必验 ASLR、DEP、LAA、真实 DIR64 重定位、版本资源及 asInvoker",
     "update-protocol": "旧签名读取器、升级事务和失败回滚契约的实际执行",
     "update-chain": "成品 1125/1126 整包、1201/1204 增量、1209 桥接、1210 冻结启动器、失败回滚"
   },

@@ -1,7 +1,6 @@
 """Desktop field regression: write a new receipt for every invocation, never reuse old passes."""
 from concurrent.futures import ThreadPoolExecutor
 import base64
-import ctypes
 import hashlib
 import json
 import os
@@ -15,6 +14,9 @@ import sys
 import time
 import uuid
 from xml.etree import ElementTree
+
+from regression_gate.windows_resources import pe_resources
+from regression_gate.word_worker_pe import verify_word_worker
 
 KEYS = ("brand-icons", "desktop-ownership", "update-focus", "update-deferred",
         "account-copy", "account-retry", "install-logging", "startup-io", "pe-mitigations", "update-protocol", "update-chain")
@@ -36,6 +38,7 @@ class Field:
         self.repo = Path(ctx.repo).resolve()
         self.output = Path(ctx.out).resolve()
         self.config = ctx.config.get("desktop", {})
+        self.program = Path(ctx.config["visual"]["program"]).resolve()
         self.id = uuid.uuid4().hex[:10]
         self.work = Path(self.config.get("work", self.output / "desktop-work")).resolve() / self.id
         self.log = self.output / ("desktop-" + self.id)
@@ -232,33 +235,6 @@ def focus(field,key):
     return dict(summary="原生进度窗在后台窗多次上移后仍可见，百分比真实前进，键盘焦点未被进度窗夺取。",testSha256=digest(lib))
 
 
-def pe_resources(path, kind):
-    from ctypes import wintypes as w
-    kernel=ctypes.WinDLL("kernel32",use_last_error=True)
-    pointer=ctypes.c_void_p
-    callback=ctypes.WINFUNCTYPE(w.BOOL,w.HMODULE,pointer,pointer,w.LPARAM)
-    kernel.LoadLibraryExW.argtypes=[w.LPCWSTR,w.HANDLE,w.DWORD];kernel.LoadLibraryExW.restype=w.HMODULE
-    kernel.EnumResourceNamesW.argtypes=[w.HMODULE,pointer,callback,w.LPARAM]
-    kernel.FindResourceW.argtypes=[w.HMODULE,pointer,pointer];kernel.FindResourceW.restype=w.HANDLE
-    kernel.SizeofResource.argtypes=[w.HMODULE,w.HANDLE]
-    kernel.LoadResource.argtypes=[w.HMODULE,w.HANDLE];kernel.LoadResource.restype=w.HANDLE
-    kernel.LockResource.argtypes=[w.HANDLE];kernel.LockResource.restype=pointer
-    kernel.FreeLibrary.argtypes=[w.HMODULE]
-    h=kernel.LoadLibraryExW(str(path),None,2)
-    if not h: raise ctypes.WinError(ctypes.get_last_error())
-    result={}
-    def read_name(module,typ,name,_):
-        handle=kernel.FindResourceW(module,name,typ)
-        n=kernel.SizeofResource(module,handle)
-        address=kernel.LockResource(kernel.LoadResource(module,handle))
-        if address and n:
-            result[name if name<65536 else ctypes.wstring_at(name)]=ctypes.string_at(address,n)
-        return True
-    try:kernel.EnumResourceNamesW(h,kind,callback(read_name),0)
-    finally:kernel.FreeLibrary(h)
-    return result
-
-
 def icon_check(path, expected):
     groups=pe_resources(path,14);individual=pe_resources(path,3);actual=[]
     for data in groups.values():
@@ -304,7 +280,7 @@ def brand(field,key):
 def pe(field,key):
     programs=[field.path("installer_verifier"),field.path("launcher"),field.path("ui")]
     for role in ("pdf-parser.exe","excel-parser.exe","invoice-processing-pdf-worker.exe"):
-        files=list(field.path("program").rglob(role))
+        files=list(field.program.rglob(role))
         if len(files)!=1:raise MissingFixture("Need one installed helper: "+role)
         programs.extend(files)
     result=[]
@@ -324,7 +300,9 @@ def pe(field,key):
             if node is not None:levels.append(node.attrib)
         assert (not is_helper or levels) and all(v.get("level")=="asInvoker" and v.get("uiAccess","false")=="false" for v in levels), f"{p.name} manifest {levels}"
         result.append(dict(role=p.name,sha256=digest(p),requestedLevel=levels,DYNAMIC_BASE=True,DEP=True,relocations=size,helper=is_helper))
-    return dict(summary="四个辅助程序均通过 asInvoker、ASLR/DEP 标志与非空重定位表。另列启动器和业务 EXE 的实读标志、权限清单及重定位长度。",artifacts=result,additionalWithoutRelocations=[r["role"] for r in result if not r["relocations"]])
+    word = field.program / "runtime/native64/word-export-worker.exe"
+    result.append(verify_word_worker(word))
+    return dict(summary="Word x64 子进程另验实际 DIR64 重定位、LAA 和版本资源。五个辅助程序均通过 asInvoker、ASLR/DEP 标志与非空重定位表。另列启动器和业务 EXE 的实读标志、权限清单及重定位长度。",artifacts=result,additionalWithoutRelocations=[r["role"] for r in result if not r["relocations"]])
 
 
 def account_copy(field,key):
