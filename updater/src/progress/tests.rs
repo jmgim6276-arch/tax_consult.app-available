@@ -166,6 +166,19 @@ fn progress_stays_exposed_without_activating_or_repeatedly_raising() {
         // A different topmost tool may legitimately cover progress. Reporting again
         // must not reorder the two topmost windows or repeatedly raise our window.
         assert_ne!(SetWindowPos(cover.0, HWND_TOPMOST, 0, 0, 0, 0, flags), 0);
+        // Promotion to the topmost band can leave a non-activating cover below an
+        // existing topmost window. Establish the intended order of our two HWNDs
+        // before checking whether a subsequent progress update changes it.
+        if root_at(point) != cover.0 {
+            assert_ne!(SetWindowPos(window, cover.0, 0, 0, 0, 0, flags), 0);
+        }
+        assert_eq!(
+            root_at(point),
+            cover.0,
+            "test cover must start above progress"
+        );
+        assert_ne!(GetForegroundWindow(), window);
+        println!("before 100%: cover exposed, progress does not own keyboard focus");
         progress.report(100, "升级完成");
         wait_for(Duration::from_secs(1), || {
             (text(label) == "升级完成　100%" && SendMessageW(bar, PBM_GETPOS, 0, 0) == 100)
@@ -173,6 +186,7 @@ fn progress_stays_exposed_without_activating_or_repeatedly_raising() {
         });
         assert_eq!(root_at(point), cover.0);
         assert_ne!(GetForegroundWindow(), window);
+        println!("after 100%: cover still exposed, progress does not own keyboard focus");
         drop(progress);
         assert_eq!(IsWindow(window), 0);
     }

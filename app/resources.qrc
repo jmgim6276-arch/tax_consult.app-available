@@ -1,4 +1,19 @@
 <RCC>
+    <qresource prefix="/financial-motion">
+        <file alias="back.png">assets/financial-motion/back.png</file>
+        <file alias="dccwtj.png">assets/financial-motion/dccwtj.png</file>
+        <file alias="dcswtj.png">assets/financial-motion/dcswtj.png</file>
+        <file alias="report.png">assets/financial-motion/report.png</file>
+        <file alias="profit.png">assets/financial-motion/profit.png</file>
+        <file alias="icon-0.png">assets/financial-motion/icon-0.png</file>
+        <file alias="wave-0.png">assets/financial-motion/wave-0.png</file>
+        <file alias="icon-1.png">assets/financial-motion/icon-1.png</file>
+        <file alias="wave-1.png">assets/financial-motion/wave-1.png</file>
+        <file alias="icon-2.png">assets/financial-motion/icon-2.png</file>
+        <file alias="wave-2.png">assets/financial-motion/wave-2.png</file>
+        <file alias="icon-3.png">assets/financial-motion/icon-3.png</file>
+        <file alias="wave-3.png">assets/financial-motion/wave-3.png</file>
+    </qresource>
     <qresource prefix="/branding">
         <file alias="caishui.ico">assets/caishui.ico</file>
     </qresource>

@@ -24,6 +24,10 @@ jobs:
         shell: pwsh
         run: python scripts/check-development-workflow.py
 
+      - name: Reject missing, stale or modified historical regression evidence
+        shell: pwsh
+        run: python -B tests/historical-regression-gate-test.py
+
       - name: Test workflow failure gates
         shell: pwsh
         run: python -m unittest discover -s tests -p development_workflow_test.py -v
@@ -43,6 +47,10 @@ jobs:
       - name: Check report-period safeguards
         shell: pwsh
         run: ./tests/report-period-regression.ps1
+
+      - name: Test report selection and progress privacy with synthetic inputs
+        shell: pwsh
+        run: python -B tests/report-center-batch-test.py
 
       - name: Check report output path ownership
         shell: pwsh
@@ -74,3 +82,34 @@ jobs:
       - name: Check modular UI shell
         shell: pwsh
         run: ./tests/ui-shell-regression.ps1
+
+  word-worker-pe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install the matching x64 Qt SDK and MinGW toolchain
+        shell: pwsh
+        run: |
+          python -m pip install aqtinstall==3.1.20
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $sdk = Join-Path $env:RUNNER_TEMP 'qt-word'
+          python -m aqt install-qt windows desktop 5.15.2 win64_mingw81 --archives qtbase -O $sdk
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m aqt install-tool windows desktop tools_mingw qt.tools.win64_mingw810 -O $sdk
+      - name: Build and verify the actual x64 Word export executable
+        shell: pwsh
+        run: |
+          $sdk = Join-Path $env:RUNNER_TEMP 'qt-word'
+          $qt = Join-Path $sdk '5.15.2/mingw81_64/bin'
+          $cc = Join-Path $sdk 'Tools/mingw810_64/bin'
+          $env:PATH = "$cc;$qt;$env:PATH"
+          $build = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP 'word-pe-build')
+          Push-Location $build
+          & "$qt/qmake.exe" "$env:GITHUB_WORKSPACE/app/word-worker/word-worker.pro" -spec win32-g++
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$cc/mingw32-make.exe" -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B "$env:GITHUB_WORKSPACE/tests/word-worker-hardening-test.py" ./release/word-export-worker.exe

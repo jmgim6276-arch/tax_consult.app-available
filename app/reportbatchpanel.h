@@ -51,7 +51,7 @@ protected:
         succeeded=ReportBatchImport::Run(request,runtime,storage,[this]{return Active();},result,error,[this](const QJsonObject& state){
             QString text;const QString phase=state.value("phase").toString();
             if(phase=="staging")text=QStringLiteral("正在读取并核验原文件…");
-            else if(phase=="recognize")text=QStringLiteral("正在识别 %1/%2：%3").arg(state.value("completed").toInt()+1).arg(state.value("total").toInt()).arg(QFileInfo(state.value("name").toString()).fileName());
+            else if(phase=="recognize")text=QStringLiteral("正在识别 %1/%2").arg(state.value("completed").toInt()+1).arg(state.value("total").toInt());
             else if(phase=="identity")text=QStringLiteral("已读取全部文件，正在核对企业与资料期间…");
             else if(phase=="prepare")text=QStringLiteral("正在准备分析资料，全部原表将保留为附件…");
             QMutexLocker lock(&progressMutex);progressText=text;

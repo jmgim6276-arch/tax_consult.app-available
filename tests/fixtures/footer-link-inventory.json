@@ -1,0 +1,301 @@
+{
+  "annual-planning": [
+    ["button", "smartTaxAnnualLink", "签订劳动合同", true],
+    ["button", "smartTaxAnnualLink", "入职流程指引", true],
+    ["button", "smartTaxAnnualLink", "工资只能通过对公发放吗?", true],
+    ["button", "smartTaxAnnualLink", "工资个税如何计算", true],
+    ["button", "smartTaxAnnualLink", "年终奖个税如何计算", true],
+    ["button", "smartTaxAnnualLink", "如何合规发放工资", true]
+  ],
+  "bonus-planning": [
+    ["button", "bonusArticleLink", "年终奖发放5点注意事项", true],
+    ["button", "bonusArticleLink", "年终奖合并与单独计税的区别", true],
+    ["button", "bonusArticleLink", "年终奖何时应合并计税？", true],
+    ["button", "bonusArticleLink", "工资发放波动太大有问题吗？", true]
+  ],
+  "boss-income": [
+    ["button", "bossIncomeArticle_0", "公司利润如何分配?", true],
+    ["button", "bossIncomeArticle_1", "小微企业赚的钱如何分配?", true],
+    ["button", "bossIncomeArticle_2", "一般企业赚的钱如何分配?", true],
+    ["button", "bossIncomeArticle_3", "老板领工资的6个注意事项", true]
+  ],
+  "business-entity": [
+    ["button", "entityReference_0", "经营主体类型有哪些？", true],
+    ["button", "entityReference_1", "公司的3大税种", true],
+    ["button", "entityReference_2", "个体户的2大税种", true],
+    ["button", "entityReference_3", "一般纳税人增值税税率", true],
+    ["button", "entityReference_4", "小规模增值税税率", true]
+  ],
+  "capital-assessment": [
+    ["anchor", "bsjhg", "公司不按时完成实缴的后果是什么？", true],
+    ["anchor", "nxgssj", "哪些公司要完成实缴？", true],
+    ["anchor", "sjsj", "公司注册多长时间内要完成实缴？", true],
+    ["anchor", "zczbje", "注册资本写多少合适？", true]
+  ],
+  "capital-reduction": [
+    ["button", "reductionFooter", "个人股东减资要缴哪些税", true],
+    ["button", "reductionFooter", "法人股东减资要缴哪些税", true],
+    ["button", "reductionFooter", "不能减资的6种情况", true],
+    ["button", "reductionFooter", "查看减资流程", true]
+  ],
+  "company-closure": [
+    ["button", "smartTaxFooterLink", "企业注销流程", true],
+    ["button", "smartTaxFooterLink", "注销要关注哪些财务指标？", true],
+    ["button", "smartTaxFooterLink", "注销债务偿还顺序", true]
+  ],
+  "equity-structure": [
+    ["button", "smartTaxFooterLink", "股权杠杆指什么?", true],
+    ["button", "smartTaxFooterLink", "存在问题的6种股权设计模式", true],
+    ["button", "smartTaxFooterLink", "股权9条生命线", true]
+  ],
+  "income-cost": [
+    ["button", "taxCostMovie_0", "增值税税负率计算方式", true],
+    ["button", "taxCostMovie_1", "企业所得税税负率计算方式", true]
+  ],
+  "income-forms": [
+    ["button", "smartTaxFooterLink", "工资和劳务报酬哪个更省税?", true],
+    ["button", "smartTaxFooterLink", "工资劳务报酬缴税对比", true],
+    ["button", "smartTaxFooterLink", "工资和劳务报酬6大差异", true],
+    ["button", "smartTaxFooterLink", "个体户老板又在其他公司上班，个税如何缴?", true]
+  ],
+  "individual-books": [
+    ["button", "individualArticle", "个体户类型哪里查", true],
+    ["button", "individualArticle", "哪些行业不能注册个体户", true],
+    ["button", "individualArticle", "哪些人不能注册个体户", true],
+    ["button", "individualArticle", "个体户的优势", true],
+    ["button", "individualArticle", "个体户经营风险", true],
+    ["button", "individualArticle", "核定与查账差异", true],
+    ["button", "individualArticle", "核定转查账", true],
+    ["button", "individualHelp", "计税口径与帮助", true],
+    ["button", "individualCostHelp", "成本费用原文", true],
+    ["button", "individualBusinessIncome", "经营所得单项测算", true]
+  ],
+  "individual-company": [
+    ["button", "individualCompanyMaterial", "个体户和公司的区别", true],
+    ["button", "individualCompanyMaterial", "个体户成本费用", true],
+    ["button", "individualCompanyMaterial", "个体户的4大优势", true],
+    ["button", "individualCompanyMaterial", "个体户的4大劣势", true],
+    ["button", "individualCompanyMaterial", "个体户给老板发工资", true],
+    ["anchor", "cygthorgs", "创业到底用个体户还是公司？", true],
+    ["anchor", "gthgsjs", "查账个体户 vs 小规模公司 缴税对比", true],
+    ["anchor", "gthjscgs", "个体户缴税比公司还多？", true]
+  ],
+  "individual-fixed": [
+    ["button", "individualArticle", "个体户类型哪里查", true],
+    ["button", "individualArticle", "哪些行业不能注册个体户", true],
+    ["button", "individualArticle", "哪些人不能注册个体户", true],
+    ["button", "individualArticle", "个体户的优势", true],
+    ["button", "individualArticle", "个体户经营风险", true],
+    ["button", "individualArticle", "核定与查账差异", true],
+    ["button", "individualArticle", "核定转查账", true],
+    ["button", "individualHelp", "计税口径与帮助", true],
+    ["button", "individualCostHelp", "成本费用原文", true],
+    ["button", "individualBusinessIncome", "经营所得单项测算", true]
+  ],
+  "individual-levy": [
+    ["button", "individualArticle", "个体户类型哪里查", true],
+    ["button", "individualArticle", "哪些行业不能注册个体户", true],
+    ["button", "individualArticle", "哪些人不能注册个体户", true],
+    ["button", "individualArticle", "个体户的优势", true],
+    ["button", "individualArticle", "个体户经营风险", true],
+    ["button", "individualArticle", "核定与查账差异", true],
+    ["button", "individualArticle", "核定转查账", true],
+    ["button", "individualHelp", "计税口径与帮助", true],
+    ["button", "individualCostHelp", "成本费用原文", true],
+    ["button", "individualBusinessIncome", "经营所得单项测算", true]
+  ],
+  "individual-profit": [
+    ["button", "individualArticle", "个体户类型哪里查", true],
+    ["button", "individualArticle", "哪些行业不能注册个体户", true],
+    ["button", "individualArticle", "哪些人不能注册个体户", true],
+    ["button", "individualArticle", "个体户的优势", true],
+    ["button", "individualArticle", "个体户经营风险", true],
+    ["button", "individualArticle", "核定与查账差异", true],
+    ["button", "individualArticle", "核定转查账", true],
+    ["button", "individualHelp", "计税口径与帮助", true],
+    ["button", "individualCostHelp", "成本费用原文", true],
+    ["button", "individualBusinessIncome", "经营所得单项测算", true]
+  ],
+  "intermediary": [
+    ["button", "smartTaxFooterLink", "签订居间合同", true],
+    ["button", "smartTaxFooterLink", "居间费合规", true],
+    ["button", "smartTaxFooterLink", "居间费与项目金额比例", true],
+    ["button", "smartTaxFooterLink", "超大居间费如何处理", true],
+    ["button", "smartTaxFooterLink", "公司接收居间费分配方式", true]
+  ],
+  "internet-labor": [
+    ["anchor", "lwbchlw", "哪些属于互联网从业人员从互联网平台取得的收入", true],
+    ["anchor", "lwbchlwss", "从互联网平台取得的收入如何预缴算税？", true],
+    ["anchor", "lwbcyjqt2", "互联网从业人员取得劳务报酬计算个税的 2 个前提", true]
+  ],
+  "invoice-general": [
+    ["button", "invoiceTaxMaterial", "签订销售合同", true],
+    ["button", "invoiceTaxMaterial", "3种企业属性的不同", true],
+    ["button", "invoiceTaxMaterial", "一般纳税人和小规模的区别", true],
+    ["button", "invoiceTaxMaterial", "一般纳税人计算抵扣汇总", true],
+    ["button", "invoiceTaxMaterial", "公司3大税种", true]
+  ],
+  "invoice-small": [
+    ["button", "invoiceTaxMaterial", "签订销售合同", true],
+    ["button", "invoiceTaxMaterial", "3种企业属性的不同", true],
+    ["button", "invoiceTaxMaterial", "一般纳税人和小规模的区别", true],
+    ["button", "invoiceTaxMaterial", "一般纳税人计算抵扣汇总", true],
+    ["button", "invoiceTaxMaterial", "公司3大税种", true]
+  ],
+  "invoice-uplift": [
+    ["button", "invoiceUpliftFooter_0", "生成开票加点合同", false],
+    ["button", "invoiceUpliftFooter_1", "3种企业属性的不同", true],
+    ["button", "invoiceUpliftFooter_2", "增值税税负率计算方法", true],
+    ["button", "invoiceUpliftFooter_3", "毛利率计算方法", true],
+    ["button", "invoiceUpliftFooter_4", "一般纳税人和小规模的区别", true]
+  ],
+  "labor": [
+    ["button", "personalInvoiceReference_labor-contract", "签订劳务合同", true],
+    ["button", "personalInvoiceReference_article-1-16", "工资和劳务报酬6大差异", true],
+    ["button", "personalInvoiceReference_article-1-17", "工资和劳务报酬哪个更省税", true],
+    ["button", "personalInvoiceReference_article-1-18", "劳务报酬如何开票", true],
+    ["button", "personalInvoiceReference_article-1-30-1", "劳务报酬没有发票怎么办", true],
+    ["button", "personalInvoiceReference_article-1-38", "发放劳务报酬的8项证据链", true]
+  ],
+  "labor-net": [
+    ["button", "personalInvoiceReference_labor-contract", "签订劳务合同", true],
+    ["button", "personalInvoiceReference_article-1-16", "工资和劳务报酬6大差异", true],
+    ["button", "personalInvoiceReference_article-1-17", "工资和劳务报酬哪个更省税", true],
+    ["button", "personalInvoiceReference_article-1-18", "劳务报酬如何开票", true],
+    ["button", "personalInvoiceReference_article-1-30-1", "劳务报酬没有发票怎么办", true],
+    ["button", "personalInvoiceReference_article-1-38", "发放劳务报酬的8项证据链", true]
+  ],
+  "labor-payments": [
+    ["button", "personalInvoiceReference_labor-contract", "签订劳务合同", true],
+    ["button", "personalInvoiceReference_article-1-16", "工资和劳务报酬6大差异", true],
+    ["button", "personalInvoiceReference_article-1-17", "工资和劳务报酬哪个更省税", true],
+    ["button", "personalInvoiceReference_article-1-18", "劳务报酬如何开票", true],
+    ["button", "personalInvoiceReference_article-1-30-1", "劳务报酬没有发票怎么办", true],
+    ["button", "personalInvoiceReference_article-1-38", "发放劳务报酬的8项证据链", true]
+  ],
+  "labor-settlement": [
+    ["button", "personalInvoiceReference_labor-contract", "签订劳务合同", true],
+    ["button", "personalInvoiceReference_article-1-16", "工资和劳务报酬6大差异", true],
+    ["button", "personalInvoiceReference_article-1-17", "工资和劳务报酬哪个更省税", true],
+    ["button", "personalInvoiceReference_article-1-18", "劳务报酬如何开票", true],
+    ["button", "personalInvoiceReference_article-1-30-1", "劳务报酬没有发票怎么办", true],
+    ["button", "personalInvoiceReference_article-1-38", "发放劳务报酬的8项证据链", true]
+  ],
+  "loan-corporate": [
+    ["button", "loanFooter_0", "签订借款合同", true],
+    ["button", "loanFooter_1", "企业未实缴对利息支出税前扣除的影响", true],
+    ["button", "loanFooter_2", "老板从公司借款出来的风险", true],
+    ["button", "loanFooter_3", "老板借钱给公司的风险", true]
+  ],
+  "loan-personal": [
+    ["button", "loanFooter_0", "签订借款合同", true],
+    ["button", "loanFooter_1", "企业未实缴对利息支出税前扣除的影响", true],
+    ["button", "loanFooter_2", "老板从公司借款出来的风险", true],
+    ["button", "loanFooter_3", "老板借钱给公司的风险", true]
+  ],
+  "multi-source-income": [
+    ["button", "smartTaxFooterLink", "签订劳务合同", true],
+    ["button", "smartTaxFooterLink", "劳务报酬8项证据链", true],
+    ["button", "smartTaxFooterLink", "工资和劳务报酬6大差异", true],
+    ["button", "smartTaxFooterLink", "一家公司能同时领工资+劳务报酬吗?", true],
+    ["button", "smartTaxFooterLink", "手机上代开劳务报酬发票", true]
+  ],
+  "pension": [
+    ["anchor", "bfgzzjsb", "可以给员工不发工资、只交社保吗？", true],
+    ["anchor", "gjjqzjn", "公积金是强制缴纳的吗？", true],
+    ["anchor", "jdsbjs", "合规降低社保基数的方法", true],
+    ["anchor", "sbbl", "社保缴纳比例", true],
+    ["anchor", "sbdj", "社保断缴的影响有哪些", true],
+    ["anchor", "sbjs", "如何确定社保基数？社保基数一定要以实际工资为准吗？", true],
+    ["anchor", "sbjshave", "哪些收入要计入社保基数", true],
+    ["anchor", "sbjsnothave", "哪些收入不计入社保基数？", true],
+    ["anchor", "sbqzjn", "社保是强制缴纳的吗？", true],
+    ["anchor", "zfgzbjsb", "可以给员工只发工资、不交社保吗？", true],
+    ["anchor", "zgsbvslhjysb", "职工社保和灵活就业社保的区别有哪些", true]
+  ],
+  "people-planning": [
+    ["button", "smartTaxFooterLink", "发工资的8个证据链", true]
+  ],
+  "personal-business": [
+    ["button", "personalInvoiceReference_labor-contract", "签订劳务合同", true],
+    ["button", "personalInvoiceReference_article-1-16", "工资和劳务报酬6大差异", true],
+    ["button", "personalInvoiceReference_article-1-17", "工资和劳务报酬哪个更省税", true],
+    ["button", "personalInvoiceReference_article-1-18", "劳务报酬如何开票", true],
+    ["button", "personalInvoiceReference_article-1-30-1", "劳务报酬没有发票怎么办", true],
+    ["button", "personalInvoiceReference_article-1-38", "发放劳务报酬的8项证据链", true]
+  ],
+  "personal-business-net": [
+    ["button", "personalInvoiceReference_labor-contract", "签订劳务合同", true],
+    ["button", "personalInvoiceReference_article-1-16", "工资和劳务报酬6大差异", true],
+    ["button", "personalInvoiceReference_article-1-17", "工资和劳务报酬哪个更省税", true],
+    ["button", "personalInvoiceReference_article-1-18", "劳务报酬如何开票", true],
+    ["button", "personalInvoiceReference_article-1-30-1", "劳务报酬没有发票怎么办", true],
+    ["button", "personalInvoiceReference_article-1-38", "发放劳务报酬的8项证据链", true]
+  ],
+  "property-rental": [
+    ["button", "propertyRentalFooter_0", "签订租房合同", false],
+    ["button", "propertyRentalFooter_1", "查看完税证明", false],
+    ["button", "propertyRentalFooter_2", "一键生成收据入账", false],
+    ["button", "propertyRentalFooter_3", "查看租房流程", true],
+    ["button", "propertyRentalFooter_4", "租房没有发票怎么办", true],
+    ["button", "propertyRentalFooter_5", "老板能无偿租房给企业吗", true],
+    ["button", "propertyRentalFooter_6", "查看《住房租赁条例》", true]
+  ],
+  "retirement-age": [
+    ["anchor", "bfgzzjsb", "可以给员工不发工资、只交社保吗？", true],
+    ["anchor", "gjjqzjn", "公积金是强制缴纳的吗？", true],
+    ["anchor", "jdsbjs", "合规降低社保基数的方法", true],
+    ["anchor", "sbbl", "社保缴纳比例", true],
+    ["anchor", "sbdj", "社保断缴的影响有哪些", true],
+    ["anchor", "sbjs", "如何确定社保基数？社保基数一定要以实际工资为准吗？", true],
+    ["anchor", "sbjshave", "哪些收入要计入社保基数", true],
+    ["anchor", "sbjsnothave", "哪些收入不计入社保基数？", true],
+    ["anchor", "sbqzjn", "社保是强制缴纳的吗？", true],
+    ["anchor", "zfgzbjsb", "可以给员工只发工资、不交社保吗？", true],
+    ["anchor", "zgsbvslhjysb", "职工社保和灵活就业社保的区别有哪些", true]
+  ],
+  "salary": [
+    ["button", "salaryArticle", "年终奖合并与单独计税的区别", true],
+    ["button", "salaryArticle", "年终奖何时应“合并计税”？", true],
+    ["button", "salaryArticle", "年终奖如何单独计税？", true],
+    ["button", "salaryArticle", "汇算清缴退个税？", true],
+    ["button", "salaryArticle", "汇算清缴补个税？", true]
+  ],
+  "severance": [
+    ["button", "severanceHelp_0", "补偿金免个税?", true],
+    ["button", "severanceHelp_1", "N和N+1指什么?", true],
+    ["button", "severanceHelp_2", "合同到期要给补偿吗?", true],
+    ["button", "severanceHelp_3", "辞退不给补偿金解除流程", true],
+    ["button", "severanceHelp_4", "不胜任工作解除流程", true],
+    ["button", "severanceHelp_5", "客观情况变化解除流程", true]
+  ],
+  "vat-cost": [
+    ["button", "taxCostMovie_0", "增值税税负率计算方式", true],
+    ["button", "taxCostMovie_1", "企业所得税税负率计算方式", true]
+  ],
+  "vat-credit": [
+    ["button", "taxBurdenCalculationHelp", "增值税税负率计算方式", true],
+    ["button", "taxBurdenAbnormalHelp", "税负率异常指什么", true]
+  ],
+  "vat-sales": [
+    ["button", "taxBurdenCalculationHelp", "增值税税负率计算方式", true],
+    ["button", "taxBurdenAbnormalHelp", "税负率异常指什么", true]
+  ],
+  "vehicle-purchase": [
+    ["button", "", "公司买车的注意事项", true],
+    ["button", "vehicleInvoicePreview", "查看买车发票", true],
+    ["button", "", "个人将车辆卖给公司的注意事项", true]
+  ],
+  "vehicle-rental": [
+    ["button", "vehicleRentalLink", "签订租车合同", false],
+    ["button", "vehicleRentalLink", "月租金1000以下写收据入账", false],
+    ["button", "vehicleRentalLink", "月租金定多少合适？", true],
+    ["button", "vehicleRentalLink", "4种私车公用方式的对比", true],
+    ["button", "vehicleRentalLink", "私车公用时哪些费用能在公司报销", true]
+  ],
+  "vehicle-sale": [
+    ["button", "", "公司买车的注意事项", true],
+    ["button", "vehicleInvoicePreview", "查看买车发票", true],
+    ["button", "", "个人将车辆卖给公司的注意事项", true]
+  ]
+}

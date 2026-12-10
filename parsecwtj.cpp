@@ -103,6 +103,36 @@ QString FinancialHeaderCompany(QString text)
     return text.trimmed();
 }
 
+// Some PDF exports include an annual comparison matrix in addition to the
+// ordinary period income statement. Require four distinct columns and YTD on
+// the same header row before treating this sheet as supplementary.
+bool IsQuarterComparisonIncome(const FinancialWorksheet* sheet)
+{
+    const QString numerals = QStringLiteral("一二三四");
+    const QRegExp quarter(QStringLiteral("^第?([一二三四1-4])季度$"));
+    const QRegExp whitespace(QStringLiteral("\\s"));
+    for (int row = 0; row < qMin(12, sheet->lastRow()); ++row)
+    {
+        unsigned mask = 0;
+        bool yearToDate = false;
+        for (int col = 0; col < sheet->lastColumn(); ++col)
+        {
+            QString cell = sheet->readText(row, col);
+            cell.remove(whitespace);
+            if (cell == QStringLiteral("本年累计") || cell == QStringLiteral("本年累计数")
+                    || cell == QStringLiteral("本年累计金额"))
+                yearToDate = true;
+            if (quarter.exactMatch(cell)) {
+                const QChar n = quarter.cap(1).at(0);
+                const int index = n.isDigit() ? n.digitValue() - 1 : numerals.indexOf(n);
+                mask |= 1u << index;
+            }
+        }
+        if (mask == 15 && yearToDate) return true;
+    }
+    return false;
+}
+
 bool HasFinancialAmount(const FinancialWorksheet* sheet, int row, int column)
 {
     if (column < 0) return false;
@@ -354,6 +384,9 @@ bool ParseCWTJ::ParseSelectFiles(vector<QString> &vecFileFullPath,
         }
 
         bool bHaveCWBBSheet = false;
+        bool hasQuarterComparison = false;
+        int ordinaryIncomeSheets = 0;
+        const bool isPdf = strFileName.endsWith(QStringLiteral(".pdf"), Qt::CaseInsensitive);
         QString strSubError;
         CWBB cwbb;
         for (int i=0; i<nSheetCount; ++i) // 检查每一个Sheet页的内容
@@ -368,6 +401,11 @@ bool ParseCWTJ::ParseSelectFiles(vector<QString> &vecFileFullPath,
             case eCWBB_lrb:
             {
                 const bool balance = eType == eCWBB_zcfzb;
+                if (isPdf && !balance && IsQuarterComparisonIncome(sheet)) {
+                    hasQuarterComparison = true;
+                    break;
+                }
+                if (!balance) ++ordinaryIncomeSheets;
                 strSubError.clear();
                 const bool parsed = balance ? GetZCFZB_Content(sheet, cwbb.zcfzb, strSubError)
                                             : GetLRB_Content(sheet, cwbb.lrb, strSubError);
@@ -387,6 +425,12 @@ bool ParseCWTJ::ParseSelectFiles(vector<QString> &vecFileFullPath,
             }
         }
 
+        if (hasQuarterComparison && ordinaryIncomeSheets != 1)
+        {
+            strError = QStringLiteral("季度对照页不能代替本期利润表，请提供唯一一张同期间的标准利润表");
+            vecCWBB.clear();
+            return false;
+        }
         if (!bHaveCWBBSheet)
         {
             strError = strFileName + "\n该文件未包含有效的【资产负债表】或【利润表】内容";

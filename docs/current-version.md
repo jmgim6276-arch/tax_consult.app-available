@@ -1,5 +1,37 @@
 # 当前版本与下次续做
 
+## 2.0.0.1213 发布候选
+
+从已通过 CI 的 `3c2be304` 构建，包含加固后的 64 位 Word 导出程序与中文版本资源门禁。复用 1210 冻结启动器。1212 已签候选作为独立升级起点，本次验收增加 1212 的实装、回滚及入口恢复。检查点为 `checkpoint/20261210-desktop-1213-candidate`。生产发布状态与本地候选分开登记。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)
+
+## Word 导出子进程加固复验
+
+检查点 `checkpoint/20261210-word-worker-versioninfo` 将 windres 的输入编码固定为 UTF-8，并从成品资源校验中文文件说明与产品名。
+
+在已签发的 1212 基线 `6bd155b1` 上修复 64 位 Word 导出子进程的链接配置与权限清单。正式封包前和整包实装后均核对实际文件，检查架构、版本资源、ASLR、DEP、LAA、可用的 x64 重定位及 asInvoker。远端 CI 单独编译并检查 Word 子进程。安装包仍按原 SHA-256 标识，源码变更随下一份独立候选验收。检查点为 `checkpoint/20261210-word-worker-pe`，跟踪见 [协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)。
+
+## 2.0.0.1212 隔离候选
+
+启动自检的测试清单从当前源码读取产品版本，使隔离登录程序与版本检查一致。修正前测试把 1212 程序与 1211 版本相配，启动器按预期拒绝。复验检查点为 `checkpoint/20261210-desktop-1212-startup-gate`。
+
+以 1211 R2 的 `28f11f74` 为起点，依次纳入 #288 的利润表识别与安装提示、#289 的历史回归校验和 #290 已经用户验收的财税体检动效。1212 的安装升级校验在原有七个起点之外增加 1211 R2。沿用 1210 的冻结启动器。源码检查点为 `checkpoint/20261210-desktop-candidate-1212`，回退源码为 `28f11f74`。下一步是核对本次双签成品、安装升级回执与独立 360 实机记录。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)
+
+## 财税体检 1208 动效对照
+
+按 1208 源码 `8ef6731ec02398dae3fda15bdb3791197ed91491` 复原四组波纹及图标、利润柱箭头、三个百分比圆环和四个报告操作按钮。指标名、读数、单位、按钮文案由 Qt 各绘一次。视觉基准为真实 1208 业务对象在同一批匿名样件上的 Windows 截屏，四档缩放与大金额归入长期门禁。源码检查点为 `checkpoint/20261209-financial-review-1208-parity`，隔离业务程序已验，候选安装包待验。回退到 `36d1b0b2`，下一步核对用户视觉验收结果。[协调任务 #177](https://github.com/jmgim6276-arch/caishui-suiyue/issues/177)
+
+## 历史回归总校验
+
+在亲测问题集成源码 `f9be24ec524c884ccefd2531c27115bb4e399346` 后加入两端共用的技能与封包检查。测试目标和执行入口见[历史回归总校验](historical-regression.md)。本阶段只交付隔离门禁，实测结果及未验项在[协调任务 #176](https://github.com/jmgim6276-arch/caishui-suiyue/issues/176)登记。
+
+首次自动提交后回归 `51b20bba` 共 32 组，30 组通过，成品七起点升级与 360 默认防护实装待新安装器。离线交付检查已实际拒绝放行。[门禁 PR #289](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/289) 叠加于亲测问题修复 #288。校验流程回退点为 `checkpoint/20261209-historical-regression-gate`，业务构建来源仍为 `b4f099b3`。
+
+## 1209、1210 亲测反馈的隔离修复
+
+基于 1211 R2 源码 `28f11f74ee08c4ece62f148c5cac12aa86cb9bd1`。在 1209、1210 原版安装向导中，分别观察到安装目录创建 104、101 个与清单逐字节一致的 DLL，临时目录出现 NSIS 的 System.dll、nsDialogs.dll、nsExec.dll。安装向导现在区分校验工具启动失败、文件校验失败和启动器初始化未能运行。三种失败均在登记快捷方式前停止。该改动不改变校验规则或已交付的候选。安装器源码检查点为 `checkpoint/20261209-installer-verification-feedback`，真实 360 规则归属待现场告警对象确认。[协调任务 #175](https://github.com/jmgim6276-arch/caishui-suiyue/issues/175)
+
+同一阶段的财务看板恢复 8 张卡片和 4 个报告按钮的独立无字动效。Windows 100%、125%、150%、300% 四档各验 11 帧，金额及标题区像素保持稳定。报告导入修复同一行带排版空格的表名识别，区分有效标准利润表与横排四季度比较页；缺少唯一有效主表时仍停止。临时识别进度仅传递阶段、计数与请求标识。两种输入四版对照及修复后各 12 次内存业务复验由协调任务记录。源码整合检查点为 `checkpoint/20261209-fieldreport-integrated`。三个组件分别见 [看板 #285](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/285)、[安装器 #286](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/286)、[报表识别 #287](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/287)。
+
 ## 2.0.0.1211 P1-4 隔离开发
 
 从 1210 运行源码 `90ca454168e77bdfbc3434c3dfc8f328fd6a49ba` 开始。启动器固定为 `558342977e8db06a01cd421babc1f30ffb23f4f5f9f8988c0efff3db5708d55b`。智能算税按需创建并复用工资及个税面板，常用静态样式集中在 styles.qss。合同编辑器最多保留两个隐藏窗口，移出缓存时只保留本次运行的填写字段，模板哈希改变时丢弃旧草稿。缩略图使用按解码体积计量的 8 MiB 缓存。开发、实测、构建及签发进度见[协调任务 #174](https://github.com/jmgim6276-arch/caishui-suiyue/issues/174)。
