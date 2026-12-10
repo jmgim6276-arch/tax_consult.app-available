@@ -2,6 +2,8 @@
 
 ## Word 导出子进程加固复验
 
+检查点 `checkpoint/20261210-word-worker-versioninfo` 将 windres 的输入编码固定为 UTF-8，并从成品资源校验中文文件说明与产品名。
+
 在已签发的 1212 基线 `6bd155b1` 上修复 64 位 Word 导出子进程的链接配置与权限清单。正式封包前和整包实装后均核对实际文件，检查架构、版本资源、ASLR、DEP、LAA、可用的 x64 重定位及 asInvoker。远端 CI 单独编译并检查 Word 子进程。安装包仍按原 SHA-256 标识，源码变更随下一份独立候选验收。检查点为 `checkpoint/20261210-word-worker-pe`，跟踪见 [协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)。
 
 ## 2.0.0.1212 隔离候选

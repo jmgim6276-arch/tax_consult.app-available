@@ -40,7 +40,8 @@ def main():
     padding_block = struct.pack("<II", 0, reloc_size) + bytes(reloc_size - 8)
     edits.append(("no usable AMD64 DIR64", first_block, padding_block))
     for marker, encoding, text in [("asInvoker", "utf8", "asInvoker"),
-                                   ("OriginalFilename", "utf-16-le", "word-export-worker.exe")]:
+                                   ("OriginalFilename", "utf-16-le", "word-export-worker.exe"),
+                                   ("Chinese version strings", "utf-16-le", "税参谋 Word 报告导出")]:
         encoded = text.encode(encoding)
         if original.count(encoded) != 1:
             raise AssertionError(f"Expected a unique {marker} resource value")

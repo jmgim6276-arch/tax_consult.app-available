@@ -12,6 +12,8 @@ RC_CODEPAGE = 65001
 DEFINES += SYY_WORD_X64 _WIN32_WINNT=0x0601
 win32: QMAKE_MANIFEST = $$PWD/../../packaging/windows/helper.manifest
 win32-g++ {
+    # qmake writes UTF-8 RC text; windres otherwise uses the Windows locale.
+    QMAKE_RC += --codepage=65001
     # MinGW's PIE link supplies real base relocations. Keep the console CRT entry point.
     QMAKE_LFLAGS += -pie -Wl,-e,mainCRTStartup,--dynamicbase,--high-entropy-va,--nxcompat,--no-insert-timestamp
 }

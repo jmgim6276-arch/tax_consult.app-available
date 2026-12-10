@@ -64,6 +64,8 @@ def verify_word_worker(path):
     version = pe_resources(path, 16).get(1, b"")
     require(b"\xbd\x04\xef\xfe" in version and "word-export-worker.exe".encode("utf-16-le") in version,
             "missing Word worker VersionInfo or OriginalFilename")
+    for text in ("税参谋 Word 报告导出", "税参谋2.0"):
+        require((text + "\0").encode("utf-16-le") in version, "incorrect Chinese version strings")
     return dict(role=path.name, sha256=hashlib.sha256(data).hexdigest(), architecture="AMD64",
                 LAA=True, DYNAMIC_BASE=True, DEP=True, relocations=size, dir64Fixups=fixups,
                 requestedLevel=[levels[0].attrib], versionInfo=True, helper=True)
