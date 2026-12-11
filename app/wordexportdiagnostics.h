@@ -15,14 +15,14 @@
 namespace WordExportDiagnostics {
 enum Stage { Prepare=1, Render, Package, Publish, Open };
 enum Error { Ok=0, Input, Storage, Browser, Conversion, WorkerStart, WorkerExit, Timeout,
-             InvalidPackage, Cancelled, Memory, OpenFailed };
+             InvalidPackage, Cancelled, Memory, OpenFailed, SharingViolation, LockViolation };
 
 inline QString RetryMessage() { return QStringLiteral("请重新尝试"); }
 inline void WriteRecord(Stage stage, qint64 elapsed, Error code) {
     const char* stages[]={"", "prepare","render","package","publish","open"};
     const char* codes[]={"ok","input","storage","browser","conversion","worker_start","worker_exit",
-                         "timeout","invalid_package","cancelled","memory","open_failed"};
-    if(stage<Prepare || stage>Open || code<Ok || code>OpenFailed)return;
+                         "timeout","invalid_package","cancelled","memory","open_failed","win32_sharing_32","win32_lock_33"};
+    if(stage<Prepare || stage>Open || code<Ok || code>LockViolation)return;
     QString root=QProcessEnvironment::systemEnvironment().value("LOCALAPPDATA");
     if(root.isEmpty())root=QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     if(root.isEmpty())return;

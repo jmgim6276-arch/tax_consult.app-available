@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## Word 导出文件占用与临时目录恢复（隔离开发）
+
+临时成品被占用时先等待最多 8 秒。若仍有 Windows 共享冲突、输入和授权仍有效，程序使用原快照在独立任务目录自动重做一次；再次超时即停止。每次保存都保留取消与完整性核验，脱敏日志可区分 Windows 32/33。默认临时目录通过实际写入探测后才使用，自动选择 Edge 时会继续尝试其他合格的已安装副本。这些修改尚未随 1214 分发。检查点 `checkpoint/20261211-word-private-handoff-retry`。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)
+
+## Word 成品交接短时占用修复（隔离开发）
+
+基于 1214 候选 `c7cbba87`。隔离复现表明，临时成品已生成时，第三方短暂独占文件可导致报告中心显示「请重新尝试」且保存目录没有 Word。交接读取对共享冲突最多等待 1.2 秒，并继续执行原有长度、摘要和最终文件校验。原反馈电脑的实际失败阶段待确认。检查点 `checkpoint/20261211-word-report-handoff-lock`。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)
+
 ## 2.0.0.1214 Word 修复候选
 
 本候选基于逐份生成修复提交 63d0b4cd1d1a359971da3874020ba15549ee05ba，复用 1210 冻结启动器。以 1213 作为新增安装升级回归起点，在安装后的报告中心用匿名资料直接生成 Word。检查点为 checkpoint/20261211-desktop-1214-candidate，候选另行验收，生产发布须独立确认。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)

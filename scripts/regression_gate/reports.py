@@ -213,7 +213,9 @@ def run(ctx):
     def paths():
         proof = cases("word-export-worker-test", "deepWindowsTempUsesPrivateLocationAndKeepsOtherWindowsIndependent",
                       "windowsLongPathsSupportJobLeasesAndDiagnostics","transientWindowsHandleIsRetriedAfterTheWorkerStops",
-                      "windowsSharingRetryIsBoundedAndCancellable","changedVerifiedWorkerFileCannotPublish")
+                      "windowsSharingRetryIsBoundedAndCancellable","shortReadLockBetweenWorkerAndPublisher",
+                      "persistentPrivateHandoffRetriesOnce","unusableShortTempUsesPrivateWorkspace","staleEdgeDoesNotHideSupportedInstall",
+                      "changedVerifiedWorkerFileCannotPublish")
         proof += cases("report-word-test", "readerPathKeepsTheSameFileOnLongAndShortDestinations",
                        "shortOrChangingPackageCannotReplaceExistingFile")
         root = folder / "destinations"

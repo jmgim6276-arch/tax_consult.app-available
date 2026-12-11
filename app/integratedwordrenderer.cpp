@@ -42,8 +42,8 @@ namespace {
 QString Digest(const QByteArray& bytes){return QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex());}
 }
 bool IntegratedWordRenderer::Browser(QString& path,QJsonObject& identity,QString& error){
-    path.clear();identity={};error.clear();
-    QStringList candidates;const QString configured=QString::fromLocal8Bit(qgetenv("SYY_WORD_BROWSER_PATH"));
+    const auto env=QProcessEnvironment::systemEnvironment();
+    QStringList candidates;const QString configured=env.value("SYY_WORD_BROWSER_PATH");
     if(!configured.isEmpty())candidates<<configured;
     else{
 #ifdef Q_OS_WIN
@@ -53,12 +53,14 @@ bool IntegratedWordRenderer::Browser(QString& path,QJsonObject& identity,QString
             QSettings settings(key,QSettings::NativeFormat);candidates<<settings.value(".").toString().remove('"');
         }
 #endif
-        for(const char* name:{"ProgramFiles(x86)","ProgramFiles","LOCALAPPDATA"}){
-            const QString root=QString::fromLocal8Bit(qgetenv(name));if(!root.isEmpty())candidates<<QDir(root).filePath("Microsoft/Edge/Application/msedge.exe");
+        for(const char* name:{"ProgramFiles(x86)","ProgramFiles","ProgramW6432","LOCALAPPDATA"}){
+            const QString root=env.value(name);if(!root.isEmpty())candidates<<QDir(root).filePath("Microsoft/Edge/Application/msedge.exe");
         }
     }
-    for(const auto& candidate:candidates)if(QFileInfo(candidate).isFile()){path=QFileInfo(candidate).canonicalFilePath();break;}
-    if(path.isEmpty()){error=QStringLiteral("Word导出需要本机Microsoft Edge，当前未找到可用组件；可以继续生成HTML报告。");return false;}
+    return FindBrowser(candidates,path,identity,error);
+}
+namespace {
+bool supportedEdge(const QString& path,QJsonObject& identity,QString& error) {
 #ifdef Q_OS_WIN
     DWORD ignored=0;const DWORD size=GetFileVersionInfoSizeW(reinterpret_cast<LPCWSTR>(path.utf16()),&ignored);
     if(!size||size>4*1024*1024){error=QStringLiteral("无法核验Word渲染组件身份。");return false;}
@@ -87,6 +89,21 @@ bool IntegratedWordRenderer::Browser(QString& path,QJsonObject& identity,QString
 #else
     error=QStringLiteral("本Word渲染组件仅支持Windows。");return false;
 #endif
+}
+}
+bool IntegratedWordRenderer::FindBrowser(const QStringList& candidates,QString& path,QJsonObject& identity,QString& error) {
+    path.clear();identity={};
+    error=QStringLiteral("Word导出需要本机Microsoft Edge，当前未找到可用组件；可以继续生成HTML报告。");
+    QStringList tried;
+    for(const auto& candidate:candidates){
+        const QFileInfo file(candidate);
+        if(candidate.isEmpty() || !file.isFile())continue;
+        const QString name=file.canonicalFilePath();
+        if(name.isEmpty() || tried.contains(name,Qt::CaseInsensitive))continue;
+        tried.append(name);
+        if(supportedEdge(name,identity,error)){path=name;error.clear();return true;}
+    }
+    return false;
 }
 namespace {
 using namespace WordExportDiagnostics;
@@ -257,8 +274,11 @@ void IntegratedWordRenderer::QueueRecovery() {
     QThreadPool::globalInstance()->start(new RecoverExports);
 #endif
 }
-bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
-                                     const std::function<bool()>& active,const std::function<bool()>& mayCommit) {
+// A retry is safe only before any final output is opened and only after Windows
+// explicitly reported sharing contention on the worker's private completed file.
+static bool PublishOnce(const QString& html,const QJsonArray* appendix,const QString& destination,
+                        const std::function<bool()>& active,const std::function<bool()>& mayCommit,
+                        bool* retryPrivateHandoff) {
     namespace D=WordExportDiagnostics;
     QElapsedTimer elapsed;elapsed.start();D::Stage stage=D::Prepare;
     auto fail=[&](D::Error code){D::Record(stage,elapsed.elapsed(),code);return false;};
@@ -333,7 +353,15 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         QTemporaryDir pending(QFileInfo(destination).absoluteDir().filePath(prefix+"XXXXXX"));
         if(!pending.isValid())return fail(D::Storage);
         QFile output(pending.filePath("report.part"));
-        if(!verified.open(QIODevice::ReadOnly)||proof.bytes<=0||verified.size()!=proof.bytes)return fail(D::InvalidPackage);
+        const auto reading=WordPackagePublish::OpenCompleted(verified,active);
+        if(reading!=D::Ok){
+            if(retryPrivateHandoff && (reading==D::SharingViolation || reading==D::LockViolation)){
+                if(!active() || !mayCommit())return fail(D::Cancelled);
+                *retryPrivateHandoff=true;
+            }
+            return fail(reading);
+        }
+        if(proof.bytes<=0||verified.size()!=proof.bytes)return fail(D::InvalidPackage);
         const auto opened=WordPackagePublish::Open(output,active);
         if(opened!=D::Ok)return fail(opened);
 #ifdef Q_OS_WIN
@@ -360,4 +388,11 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         return true;
     }catch(const std::bad_alloc&){return fail(D::Memory);}
     catch(...){return fail(D::Conversion);}
+}
+
+bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
+                                     const std::function<bool()>& active,const std::function<bool()>& mayCommit) {
+    bool retryPrivateHandoff=false;
+    if(PublishOnce(html,appendix,destination,active,mayCommit,&retryPrivateHandoff))return true;
+    return retryPrivateHandoff && PublishOnce(html,appendix,destination,active,mayCommit,nullptr);
 }
