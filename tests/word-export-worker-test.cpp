@@ -469,9 +469,15 @@ private slots:
         QSKIP("Windows job-object lifetime");
 #endif
     }
+    void shortReadLockBetweenWorkerAndPublisher_data(){
+        QTest::addColumn<int>("holdMs");
+        QTest::newRow("brief scan") << 600;
+        QTest::newRow("several seconds") << 2600;
+    }
     void shortReadLockBetweenWorkerAndPublisher(){
 #ifdef Q_OS_WIN
-        const QString marker=QDir(privateRoot.path()).filePath("ready-path");
+        QFETCH(int,holdMs);
+        const QString marker=QDir(privateRoot.path()).filePath("ready-path-"+QString::number(holdMs));
         qputenv("CASE_WORD_READY_PATH",QFile::encodeName(marker));
         qputenv("CASE_WORKER_FAULT","receipt-held");
         HANDLE peer=INVALID_HANDLE_VALUE;
@@ -479,7 +485,7 @@ private slots:
         QElapsedTimer held;
         const bool saved=publishFixture(destination,[&]{
             if(acquired){
-                if(peer!=INVALID_HANDLE_VALUE && held.elapsed()>=600){
+                if(peer!=INVALID_HANDLE_VALUE && held.elapsed()>=holdMs){
                     CloseHandle(peer);peer=INVALID_HANDLE_VALUE;
                 }
             }else{
@@ -505,6 +511,37 @@ private slots:
         QSKIP("Windows sharing modes");
 #endif
     }
+    void unusableShortTempUsesPrivateWorkspace(){
+#ifdef Q_OS_WIN
+        QTemporaryDir sandbox;QVERIFY(sandbox.isValid());
+        QDir root(sandbox.path());
+        const auto bad=root.filePath("file-in-place-of-temp");
+        QFile keep(bad);QVERIFY(keep.open(QIODevice::WriteOnly));keep.write("keep");keep.close();
+        auto env=QProcessEnvironment::systemEnvironment();
+        env.insert("TEMP",bad);env.insert("TMP",bad);env.insert("LOCALAPPDATA",root.path());env.insert("USERPROFILE",root.path());
+        QProcess child;child.setProcessEnvironment(env);
+        const QString dest=root.filePath("saved.docx");
+        child.start(QCoreApplication::applicationFilePath(),{"--test-publish-fixture",dest});
+        QVERIFY(child.waitForFinished(60000));QCOMPARE(child.exitCode(),0);
+        QZipReader zip(dest);QVERIFY(zip.fileData("word/document.xml").contains("PRIVATE-AMOUNT"));
+        QVERIFY(keep.open(QIODevice::ReadOnly));QCOMPARE(keep.readAll(),QByteArray("keep"));
+#else
+        QSKIP("Windows TEMP fallback");
+#endif
+    }
+    void staleEdgeDoesNotHideSupportedInstall(){
+#ifdef Q_OS_WIN
+        QString valid,path,error;QJsonObject expected,found;
+        QVERIFY(IntegratedWordRenderer::Browser(valid,expected,error));
+        const QString stale=QCoreApplication::applicationFilePath();
+        QVERIFY(!IntegratedWordRenderer::FindBrowser({stale},path,found,error));
+        QVERIFY(path.isEmpty() && found.isEmpty() && !error.isEmpty());
+        QVERIFY(IntegratedWordRenderer::FindBrowser({stale,valid},path,found,error));
+        QCOMPARE(path,valid);QCOMPARE(found,expected);QVERIFY(error.isEmpty());
+#else
+        QSKIP("Windows Edge version resources");
+#endif
+    }
     void windowsSharingRetryIsBoundedAndCancellable(){
 #ifdef Q_OS_WIN
         const QString path=WordExportWindowsPath(QDir(privateRoot.path()).filePath("scan-fixture"));
@@ -520,7 +557,7 @@ private slots:
         QCOMPARE(WordPackagePublish::RetrySharing([&]{return timer.elapsed()<120;},openRead),WordExportDiagnostics::Cancelled);
         QVERIFY(timer.elapsed()<700);
         timer.restart();
-        QCOMPARE(WordPackagePublish::RetrySharing([]{return true;},openRead),WordExportDiagnostics::Storage);
+        QCOMPARE(WordPackagePublish::RetrySharing([]{return true;},openRead),WordExportDiagnostics::SharingViolation);
         QVERIFY(timer.elapsed()>=1200&&timer.elapsed()<3000);
         timer.restart();
         QCOMPARE(WordPackagePublish::RetrySharing([&]{

@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## Word 导出文件占用与临时目录恢复（隔离开发）
+
+已将成品交接时的共享冲突等待延至最多 8 秒，保留取消和完整性核验，脱敏日志可区分 Windows 32/33。默认临时目录通过实际写入探测后才使用，自动选择 Edge 时会继续尝试其他合格的已安装副本。这些修改尚未随 1214 分发。检查点 `checkpoint/20261211-word-export-recovery`。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)
+
 ## Word 成品交接短时占用修复（隔离开发）
 
 基于 1214 候选 `c7cbba87`。隔离复现表明，临时成品已生成时，第三方短暂独占文件可导致报告中心显示「请重新尝试」且保存目录没有 Word。交接读取对共享冲突最多等待 1.2 秒，并继续执行原有长度、摘要和最终文件校验。原反馈电脑的实际失败阶段待确认。检查点 `checkpoint/20261211-word-report-handoff-lock`。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)

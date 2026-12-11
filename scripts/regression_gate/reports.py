@@ -214,6 +214,7 @@ def run(ctx):
         proof = cases("word-export-worker-test", "deepWindowsTempUsesPrivateLocationAndKeepsOtherWindowsIndependent",
                       "windowsLongPathsSupportJobLeasesAndDiagnostics","transientWindowsHandleIsRetriedAfterTheWorkerStops",
                       "windowsSharingRetryIsBoundedAndCancellable","shortReadLockBetweenWorkerAndPublisher",
+                      "unusableShortTempUsesPrivateWorkspace","staleEdgeDoesNotHideSupportedInstall",
                       "changedVerifiedWorkerFileCannotPublish")
         proof += cases("report-word-test", "readerPathKeepsTheSameFileOnLongAndShortDestinations",
                        "shortOrChangingPackageCannotReplaceExistingFile")

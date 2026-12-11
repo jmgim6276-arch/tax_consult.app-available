@@ -4,10 +4,13 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QString>
+#include <QStringList>
 #include <functional>
 #include "wordexportdiagnostics.h"
 
 class IntegratedWordRenderer {
+    friend class WordExportWorkerTest;
+    static bool FindBrowser(const QStringList& candidates, QString& path, QJsonObject& identity, QString& error);
 public:
     // Discovery is explicit: Word needs a supported installed Microsoft Edge.
     // HTML never calls this path. The run owns a new profile and process tree.

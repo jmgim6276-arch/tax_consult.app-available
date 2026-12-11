@@ -5,6 +5,8 @@
 #include <QFileInfo>
 #include <QProcessEnvironment>
 #include <QStringList>
+#include <QTemporaryDir>
+#include <QTemporaryFile>
 #ifdef Q_OS_WIN
 #include "wordexportwindowspath.h"
 #include <windows.h>
@@ -33,6 +35,12 @@ class WordRenderLocation {
     // Edge's file URLs/profile bypass Qt long-path support. Matched Windows probes
     // accept a 152-character root; 165--236 may fail even when all Qt I/O succeeds.
     static bool fitsBrowser(const QString& path) { return path.size() <= 152; }
+    static bool canStage(const QString& path) {
+        QTemporaryDir directory(QDir(path).filePath("caishui-probe-XXXXXX"));
+        if (!directory.isValid()) return false;
+        QTemporaryFile probe(directory.filePath("write-XXXXXX"));
+        return probe.open() && probe.write("x",1)==1 && probe.flush();
+    }
     static bool localDrive(const QString& path) {
         if (path.size() < 3 || !path.at(0).isLetter() || path.at(1) != ':' || path.at(2) != '/')
             return false;
@@ -139,16 +147,18 @@ public:
 #ifdef Q_OS_WIN
         const auto env = QProcessEnvironment::systemEnvironment();
         const QString preferred = QDir::cleanPath(QDir::fromNativeSeparators(temp));
-        if (localDrive(preferred) && fitsBrowser(preferred)) selected = preferred;
+        if (localDrive(preferred) && fitsBrowser(preferred) && (!create || canStage(preferred))) selected = preferred;
         QByteArray sid = currentUser();
         if (sid.isEmpty()) return;
         const bool needsFallback = selected.isEmpty();
         const QString local = QDir::fromNativeSeparators(env.value("LOCALAPPDATA"));
         const QString profile = QDir::fromNativeSeparators(env.value("USERPROFILE"));
         const auto first = openPrivate(local, create && needsFallback, sid.data(), QStringLiteral("税参谋2.0-WordTemp"), localRoot);
-        const auto second = openPrivate(profile, create && needsFallback && first.isEmpty(), sid.data(), QStringLiteral(".税参谋2.0-WordTemp"), profileRoot);
+        const bool useFirst = needsFallback && !first.isEmpty() && (!create || canStage(first));
+        const auto second = openPrivate(profile, create && needsFallback && !useFirst, sid.data(), QStringLiteral(".税参谋2.0-WordTemp"), profileRoot);
         if (needsFallback) {
-            selected = first.isEmpty() ? second : first;
+            if (useFirst) selected=first;
+            else if (!second.isEmpty() && (!create || canStage(second))) selected=second;
             redirected = !selected.isEmpty();
             if (redirected && localDrive(preferred) && ordinaryAncestors(preferred)) otherRoots << preferred;
         }

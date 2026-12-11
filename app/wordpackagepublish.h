@@ -22,15 +22,21 @@ using namespace WordExportDiagnostics;
 
 #ifdef Q_OS_WIN
 template<class Operation>
-inline Error RetrySharing(const std::function<bool()>& active, const Operation& operation) {
+inline Error RetrySharing(const std::function<bool()>& active, const Operation& operation, int timeoutMs=1200) {
     QElapsedTimer elapsed;
     elapsed.start();
+    bool logged=false;
     for (;;) {
         if (!active()) return Cancelled;
         if (operation()) return Ok;
         const auto error=GetLastError();
-        if ((error!=ERROR_SHARING_VIOLATION && error!=ERROR_LOCK_VIOLATION) || elapsed.elapsed()>=1200)
-            return Storage;
+        if (error!=ERROR_SHARING_VIOLATION && error!=ERROR_LOCK_VIOLATION) return Storage;
+        const Error conflict=error==ERROR_SHARING_VIOLATION ? SharingViolation : LockViolation;
+        if (elapsed.elapsed()>=timeoutMs) return conflict;
+        if (!logged) {
+            Record(Publish,elapsed.elapsed(),conflict);
+            logged=true;
+        }
         QThread::msleep(40);
     }
 }
@@ -56,7 +62,7 @@ inline Error OpenCompleted(QFile& file, const std::function<bool()>& active) {
         handle=CreateFileW(reinterpret_cast<LPCWSTR>(path.utf16()),GENERIC_READ,FILE_SHARE_READ,
                            nullptr,OPEN_EXISTING,FILE_FLAG_SEQUENTIAL_SCAN,nullptr);
         return handle!=INVALID_HANDLE_VALUE;
-    });
+    },8000);
     if (result!=Ok) return result;
     return AdoptHandle(file,handle,_O_RDONLY,QIODevice::ReadOnly);
 #else
