@@ -18,8 +18,11 @@ class WordCdpSession {
     int sequence = 0;
 
     bool command(
-        const QString& method, const QJsonObject& params, QJsonObject& result, const QString& session = {})
+        const QString& method, const QJsonObject& params, QJsonObject& result, const QString& session = {},
+        int deadlineMs = 10000, bool* timedOut = nullptr)
     {
+        if (timedOut)
+            *timedOut = false;
         const int id = ++sequence;
         QJsonObject req { { "id", id }, { "method", method }, { "params", params } };
         if (!session.isEmpty())
@@ -30,7 +33,7 @@ class WordCdpSession {
             return false;
         QElapsedTimer timer;
         timer.start();
-        while (timer.elapsed() < 10000) {
+        while (timer.elapsed() < deadlineMs) {
             int end = messages.indexOf('\0');
             if (end < 0) {
                 if (!child.receive(messages, 4 * 1024 * 1024))
@@ -47,6 +50,8 @@ class WordCdpSession {
             result = reply.value("result").toObject();
             return true;
         }
+        if (timedOut)
+            *timedOut = true;
         return false;
     }
     void reset()
@@ -57,11 +62,9 @@ class WordCdpSession {
         executable.clear();
         sequence = 0;
     }
-    bool start(const QString& edge)
+    bool startOnce(const QString& edge, int handshakeMs, bool& handshakeTimeout)
     {
-        if (child.running() && executable == edge)
-            return true;
-        reset();
+        handshakeTimeout = false;
         profile.reset(new WordExportWorkspace(QDir::tempPath()));
         if (!profile->isValid())
             return false;
@@ -74,7 +77,8 @@ class WordCdpSession {
         QJsonObject version, blank;
         // Edge may exit as its last incognito target closes. Keep one explicit,
         // empty default-context tab for the process lifetime. No report is loaded there.
-        if (!child.start(edge, args, profile->path(), true) || !command("Browser.getVersion", {}, version)
+        if (!child.start(edge, args, profile->path(), true)
+            || !command("Browser.getVersion", {}, version, {}, handshakeMs, &handshakeTimeout)
             || !command("Target.createTarget", { { "url", "about:blank" }, { "background", true } }, blank)
             || blank.value("targetId").toString().isEmpty()) {
             reset();
@@ -82,6 +86,17 @@ class WordCdpSession {
         }
         executable = edge;
         return true;
+    }
+    bool start(const QString& edge, bool& handshakeTimeout)
+    {
+        handshakeTimeout = false;
+        if (child.running() && executable == edge)
+            return true;
+        reset();
+        if (startOnce(edge, 10000, handshakeTimeout))
+            return true;
+        // Only retry a slow first handshake. No report has been opened or written yet.
+        return handshakeTimeout && startOnce(edge, 30000, handshakeTimeout);
     }
     bool renderPage(
         const QString& context, const QString& file, const QDir& work, const std::function<bool()>& active)
@@ -155,16 +170,17 @@ public:
         }
         reset();
     }
-    bool render(const QString& edge, const QString& file, const QDir& work, const std::function<bool()>& active)
+    bool render(const QString& edge, const QString& file, const QDir& work, const std::function<bool()>& active,
+        bool& handshakeTimeout)
     {
         QJsonObject out;
-        if (!start(edge))
+        if (!start(edge, handshakeTimeout))
             return false;
         if (!command("Target.createBrowserContext", { { "disposeOnDetach", true } }, out)) {
             // The browser may have exited during an idle interval. No source
             // or destination has been opened, so retry the empty handshake once.
             reset();
-            if (!start(edge) || !command("Target.createBrowserContext", { { "disposeOnDetach", true } }, out)) {
+            if (!start(edge, handshakeTimeout) || !command("Target.createBrowserContext", { { "disposeOnDetach", true } }, out)) {
                 reset();
                 return false;
             }
