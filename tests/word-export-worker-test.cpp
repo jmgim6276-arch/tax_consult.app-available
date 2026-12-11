@@ -511,6 +511,58 @@ private slots:
         QSKIP("Windows sharing modes");
 #endif
     }
+    void persistentPrivateHandoffRetriesOnce_data(){
+        QTest::addColumn<bool>("lockSecond");
+        QTest::addColumn<bool>("stillAuthorized");
+        QTest::newRow("fresh job can save") << false << true;
+        QTest::newRow("second job also locked") << true << true;
+        QTest::newRow("authorization changed") << false << false;
+    }
+    void persistentPrivateHandoffRetriesOnce(){
+#ifdef Q_OS_WIN
+        QFETCH(bool,lockSecond);
+        QFETCH(bool,stillAuthorized);
+        QTemporaryDir testCase(privateRoot.filePath("locks-XXXXXX"));QVERIFY(testCase.isValid());
+        const QString marker=testCase.filePath("ready");
+        qputenv("CASE_WORD_READY_PATH",QFile::encodeName(marker));
+        qputenv("CASE_WORKER_FAULT","receipt-held-separate");
+        QStringList observed;
+        QList<HANDLE> locks;
+        bool notified=true;
+        auto active=[&]{
+            QFile note(marker);
+            if(!note.open(QIODevice::ReadOnly))return true;
+            const QString path=QString::fromUtf8(note.readAll());
+            if(path.isEmpty() || observed.contains(path))return true;
+            if(observed.isEmpty() || lockSecond){
+                auto native=WordExportWindowsPath(path);
+                HANDLE h=CreateFileW(reinterpret_cast<LPCWSTR>(native.utf16()),GENERIC_READ,0,
+                                     nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+                if(h==INVALID_HANDLE_VALUE)return true;
+                locks.append(h);
+            }
+            observed.append(path);
+            QFile ack(QFileInfo(path).dir().filePath("test-locked"));
+            notified=ack.open(QIODevice::WriteOnly);
+            return notified;
+        };
+        const bool saved=IntegratedWordRenderer::Publish(html(),nullptr,destination,active,[&]{return stillAuthorized;});
+        for(HANDLE h:locks)CloseHandle(h);
+        qunsetenv("CASE_WORD_READY_PATH");
+        QVERIFY(notified);
+        QCOMPARE(observed.size(),stillAuthorized?2:1);
+        QCOMPARE(saved,stillAuthorized && !lockSecond);
+        QCOMPARE(QFileInfo::exists(destination),saved);
+        QCOMPARE(lastLog()["error_code"].toString(),saved?QString("ok"):
+                stillAuthorized?QString("win32_sharing_32"):QString("cancelled"));
+        if(saved){
+            QFile report(destination);QVERIFY(report.open(QIODevice::ReadOnly));
+            QCOMPARE(report.readAll(),QByteArray(800000,'a'));
+        }
+#else
+        QSKIP("Windows sharing modes");
+#endif
+    }
     void unusableShortTempUsesPrivateWorkspace(){
 #ifdef Q_OS_WIN
         QTemporaryDir sandbox;QVERIFY(sandbox.isValid());
@@ -781,13 +833,14 @@ int main(int argc,char** argv){
             QFile file(QDir::temp().filePath(job+"/ready.docx"));
             if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size())return 1;
             file.close();
-            if(fault=="receipt-held"){
+            if(fault=="receipt-held" || fault=="receipt-held-separate"){
                 const QString marker=QFile::decodeName(qgetenv("CASE_WORD_READY_PATH"));
                 QSaveFile signal(marker);
                 if(!signal.open(QIODevice::WriteOnly)||signal.write(file.fileName().toUtf8())<=0||!signal.commit())return 1;
                 QElapsedTimer wait;wait.start();
-                while(!QFileInfo::exists(marker+".locked")&&wait.elapsed()<5000)QThread::msleep(10);
-                if(!QFileInfo::exists(marker+".locked"))return 1;
+                const QString ack=fault=="receipt-held" ? marker+".locked" : QFileInfo(file).dir().filePath("test-locked");
+                while(!QFileInfo::exists(ack)&&wait.elapsed()<5000)QThread::msleep(10);
+                if(!QFileInfo::exists(ack))return 1;
             }
             if(fault!="receipt-missing")std::fwrite(proof.constData(),1,proof.size(),stdout);
             return 0;

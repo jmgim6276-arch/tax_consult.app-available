@@ -274,8 +274,11 @@ void IntegratedWordRenderer::QueueRecovery() {
     QThreadPool::globalInstance()->start(new RecoverExports);
 #endif
 }
-bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
-                                     const std::function<bool()>& active,const std::function<bool()>& mayCommit) {
+// A retry is safe only before any final output is opened and only after Windows
+// explicitly reported sharing contention on the worker's private completed file.
+static bool PublishOnce(const QString& html,const QJsonArray* appendix,const QString& destination,
+                        const std::function<bool()>& active,const std::function<bool()>& mayCommit,
+                        bool* retryPrivateHandoff) {
     namespace D=WordExportDiagnostics;
     QElapsedTimer elapsed;elapsed.start();D::Stage stage=D::Prepare;
     auto fail=[&](D::Error code){D::Record(stage,elapsed.elapsed(),code);return false;};
@@ -351,7 +354,13 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         if(!pending.isValid())return fail(D::Storage);
         QFile output(pending.filePath("report.part"));
         const auto reading=WordPackagePublish::OpenCompleted(verified,active);
-        if(reading!=D::Ok)return fail(reading);
+        if(reading!=D::Ok){
+            if(retryPrivateHandoff && (reading==D::SharingViolation || reading==D::LockViolation)){
+                if(!active() || !mayCommit())return fail(D::Cancelled);
+                *retryPrivateHandoff=true;
+            }
+            return fail(reading);
+        }
         if(proof.bytes<=0||verified.size()!=proof.bytes)return fail(D::InvalidPackage);
         const auto opened=WordPackagePublish::Open(output,active);
         if(opened!=D::Ok)return fail(opened);
@@ -379,4 +388,11 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         return true;
     }catch(const std::bad_alloc&){return fail(D::Memory);}
     catch(...){return fail(D::Conversion);}
+}
+
+bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
+                                     const std::function<bool()>& active,const std::function<bool()>& mayCommit) {
+    bool retryPrivateHandoff=false;
+    if(PublishOnce(html,appendix,destination,active,mayCommit,&retryPrivateHandoff))return true;
+    return retryPrivateHandoff && PublishOnce(html,appendix,destination,active,mayCommit,nullptr);
 }
