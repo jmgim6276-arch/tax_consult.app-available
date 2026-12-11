@@ -471,12 +471,14 @@ int main(int argc,char** argv)
                 auto button=space->findChild<QPushButton*>(name);
                 if(!button || !button->isVisible())return 7;
                 const bool vat=id=="vat-credit" || id=="vat-sales";
-                if(vat) {
+                if(!capital) {
                     auto form=space->findChild<QScrollArea*>("smartTaxFormScroll");
+                    ViewportPaintTurn layoutReady(form->viewport());
+                    if(!layoutReady.complete())return 13;
                     ViewportPaintTurn painted(form->viewport());
                     reveal(button);
                     if(!painted.complete())return 13;
-                } else if(!capital)reveal(button);
+                }
                 const bool visible=fullyVisible(button,window,vat?0:3);
                 const int ink=glyphPixels(button,button->size());
                 const int whole=glyphPixels(button,button->size()+QSize(64,32));
