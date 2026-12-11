@@ -101,6 +101,8 @@ def matrix(field,key,release,adapter):
         required.add("1212")
     if m["sequence"] >= 1214:
         required.add("1213")
+    if m["sequence"] >= 1215:
+        required.add("1214")
     assert set(baseline_rules)==required
     for n in sorted(required):
         root=(field.work/"matrix"/n).resolve();root.mkdir(parents=True)

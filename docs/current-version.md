@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2.0.0.1215 完整版候选
+
+基于修复提交 `a32fcbfcdfc9ef53cb4f3239a95e3e89ecbbd577`，包含 Word 导出占用恢复，沿用 1210 冻结启动器。1214 纳入安装升级验证。候选交付后由用户以 360 默认防护实测，生产切换须验证 1209 桥梁与正式新版的更新路径。检查点 `checkpoint/20261211-desktop-1215-candidate`。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)
+
 ## Word 导出文件占用与临时目录恢复（隔离开发）
 
 临时成品被占用时先等待最多 8 秒。若仍有 Windows 共享冲突、输入和授权仍有效，程序使用原快照在独立任务目录自动重做一次；再次超时即停止。每次保存都保留取消与完整性核验，脱敏日志可区分 Windows 32/33。默认临时目录通过实际写入探测后才使用，自动选择 Edge 时会继续尝试其他合格的已安装副本。这些修改尚未随 1214 分发。检查点 `checkpoint/20261211-word-private-handoff-retry`。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)
