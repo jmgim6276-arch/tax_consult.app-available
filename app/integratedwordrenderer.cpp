@@ -333,7 +333,9 @@ bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appen
         QTemporaryDir pending(QFileInfo(destination).absoluteDir().filePath(prefix+"XXXXXX"));
         if(!pending.isValid())return fail(D::Storage);
         QFile output(pending.filePath("report.part"));
-        if(!verified.open(QIODevice::ReadOnly)||proof.bytes<=0||verified.size()!=proof.bytes)return fail(D::InvalidPackage);
+        const auto reading=WordPackagePublish::OpenCompleted(verified,active);
+        if(reading!=D::Ok)return fail(reading);
+        if(proof.bytes<=0||verified.size()!=proof.bytes)return fail(D::InvalidPackage);
         const auto opened=WordPackagePublish::Open(output,active);
         if(opened!=D::Ok)return fail(opened);
 #ifdef Q_OS_WIN

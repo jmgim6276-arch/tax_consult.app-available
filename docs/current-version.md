@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## Word 成品交接短时占用修复（隔离开发）
+
+基于 1214 候选 `c7cbba87`。隔离复现表明，临时成品已生成时，第三方短暂独占文件可导致报告中心显示「请重新尝试」且保存目录没有 Word。交接读取对共享冲突最多等待 1.2 秒，并继续执行原有长度、摘要和最终文件校验。原反馈电脑的实际失败阶段待确认。检查点 `checkpoint/20261211-word-report-handoff-lock`。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)
+
 ## 2.0.0.1214 Word 修复候选
 
 本候选基于逐份生成修复提交 63d0b4cd1d1a359971da3874020ba15549ee05ba，复用 1210 冻结启动器。以 1213 作为新增安装升级回归起点，在安装后的报告中心用匿名资料直接生成 Word。检查点为 checkpoint/20261211-desktop-1214-candidate，候选另行验收，生产发布须独立确认。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178)

@@ -469,6 +469,42 @@ private slots:
         QSKIP("Windows job-object lifetime");
 #endif
     }
+    void shortReadLockBetweenWorkerAndPublisher(){
+#ifdef Q_OS_WIN
+        const QString marker=QDir(privateRoot.path()).filePath("ready-path");
+        qputenv("CASE_WORD_READY_PATH",QFile::encodeName(marker));
+        qputenv("CASE_WORKER_FAULT","receipt-held");
+        HANDLE peer=INVALID_HANDLE_VALUE;
+        bool acquired=false;
+        QElapsedTimer held;
+        const bool saved=publishFixture(destination,[&]{
+            if(acquired){
+                if(peer!=INVALID_HANDLE_VALUE && held.elapsed()>=600){
+                    CloseHandle(peer);peer=INVALID_HANDLE_VALUE;
+                }
+            }else{
+                QFile notification(marker);
+                if(notification.open(QIODevice::ReadOnly)){
+                    const QString path=WordExportWindowsPath(QString::fromUtf8(notification.readAll()));
+                    peer=CreateFileW(reinterpret_cast<LPCWSTR>(path.utf16()),GENERIC_READ,0,
+                                     nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+                    if(peer!=INVALID_HANDLE_VALUE){
+                        acquired=true;held.start();
+                        QFile ack(marker+".locked");if(!ack.open(QIODevice::WriteOnly))return false;
+                    }
+                }
+            }
+            return true;
+        });
+        if(peer!=INVALID_HANDLE_VALUE)CloseHandle(peer);
+        qunsetenv("CASE_WORD_READY_PATH");
+        QVERIFY(acquired);QVERIFY(saved);
+        QFile doc(destination);QVERIFY(doc.open(QIODevice::ReadOnly));
+        QCOMPARE(doc.readAll(),QByteArray(800000,'a'));
+#else
+        QSKIP("Windows sharing modes");
+#endif
+    }
     void windowsSharingRetryIsBoundedAndCancellable(){
 #ifdef Q_OS_WIN
         const QString path=WordExportWindowsPath(QDir(privateRoot.path()).filePath("scan-fixture"));
@@ -708,6 +744,14 @@ int main(int argc,char** argv){
             QFile file(QDir::temp().filePath(job+"/ready.docx"));
             if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size())return 1;
             file.close();
+            if(fault=="receipt-held"){
+                const QString marker=QFile::decodeName(qgetenv("CASE_WORD_READY_PATH"));
+                QSaveFile signal(marker);
+                if(!signal.open(QIODevice::WriteOnly)||signal.write(file.fileName().toUtf8())<=0||!signal.commit())return 1;
+                QElapsedTimer wait;wait.start();
+                while(!QFileInfo::exists(marker+".locked")&&wait.elapsed()<5000)QThread::msleep(10);
+                if(!QFileInfo::exists(marker+".locked"))return 1;
+            }
             if(fault!="receipt-missing")std::fwrite(proof.constData(),1,proof.size(),stdout);
             return 0;
         }
