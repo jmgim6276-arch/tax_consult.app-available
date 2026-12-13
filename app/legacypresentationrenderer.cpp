@@ -95,7 +95,7 @@ bool RenderOne(CWBB report, CWZT_RESULT financial, SWFX_RESULT tax,
     {
         if (QFileInfo::exists(output))
         {
-            error = QStringLiteral("原版 PPT 输出文件已存在，请使用新的报告目录");
+            error = QStringLiteral("PPT 输出文件已存在，请使用新的报告目录");
             return false;
         }
         QTemporaryDir mixed(QDir::tempPath() + QStringLiteral("/caishui-mixed-ppt-XXXXXX"));
@@ -152,12 +152,12 @@ bool RenderOne(CWBB report, CWZT_RESULT financial, SWFX_RESULT tax,
             + themeName + QStringLiteral(".pptx");
     if (themeName.isEmpty() || !QFileInfo(QDir(options.templateDirectory).filePath(templateName)).isFile())
     {
-        error = QStringLiteral("原版 PPT 主题无效或缺少模板：%1").arg(templateName);
+        error = QStringLiteral("PPT 主题无效或缺少模板：%1").arg(templateName);
         return false;
     }
     if (QFileInfo::exists(output))
     {
-        error = QStringLiteral("原版 PPT 输出文件已存在，请使用新的报告目录");
+        error = QStringLiteral("PPT 输出文件已存在，请使用新的报告目录");
         return false;
     }
     QTemporaryDir job(QDir::tempPath() + QStringLiteral("/caishui-legacy-ppt-XXXXXX"));
@@ -166,7 +166,7 @@ bool RenderOne(CWBB report, CWZT_RESULT financial, SWFX_RESULT tax,
             || !QFile::copy(QDir(options.templateDirectory).filePath(templateName),
                           QDir(job.path()).filePath(QStringLiteral("report/tempt/") + templateName)))
     {
-        error = QStringLiteral("无法准备原版 PPT 临时目录或模板");
+        error = QStringLiteral("无法准备 PPT 临时目录或模板");
         return false;
     }
     LegacyPptRuntime::Begin(job.path());
@@ -192,13 +192,13 @@ bool RenderOne(CWBB report, CWZT_RESULT financial, SWFX_RESULT tax,
     QFile check(presentation);
     if (!check.open(QIODevice::ReadOnly) || check.size() < 1024 || check.read(4) != QByteArray("PK\003\004",4))
     {
-        error = QStringLiteral("原版 PPT 运行结束但未产生有效报告");
+        error = QStringLiteral("未能生成有效的 PPT 报告");
         return false;
     }
     check.close();
     if (!QFile::copy(presentation, output))
     {
-        error = QStringLiteral("无法保存原版 PPT 报告");
+        error = QStringLiteral("无法保存 PPT 报告");
         return false;
     }
     return true;
@@ -221,7 +221,7 @@ bool LegacyPresentationRenderer::ReadConfiguration(LegacyPresentationOptions& op
     }
     if (!QFileInfo(path).isFile())
     {
-        error = QStringLiteral("原版 PPT 配置文件不存在");
+        error = QStringLiteral("PPT 配置文件不存在");
         return false;
     }
     QSettings settings(path, QSettings::IniFormat);
@@ -272,7 +272,7 @@ bool LegacyPresentationRenderer::Render(const CWBB& report, const CWZT_RESULT& f
     if (!QFileInfo(options.pythonPath).isFile() || options.timeoutMs <= 0
             || (financialPath.isEmpty() && taxPath.isEmpty()))
     {
-        error = QStringLiteral("原版 PPT Python 运行环境配置无效");
+        error = QStringLiteral("PPT 生成组件配置无效");
         return false;
     }
     if (!financialPath.isEmpty() && !RenderOne(report, financial, tax, true, industry, taxpayerType, enterpriseSize, region,

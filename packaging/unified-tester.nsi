@@ -366,7 +366,7 @@ Section "统一运行环境" Main
       SetErrorLevel 24
       Abort
     ${ElseIf} $0 != "0"
-      MessageBox MB_ICONSTOP "安装文件签名、完整性或启动测试未通过。请保留原版本并联系服务人员。$\r$\n$1" /SD IDOK
+      MessageBox MB_ICONSTOP "安装文件签名、完整性或启动测试未通过。请保留当前版本并联系客服。$\r$\n$1" /SD IDOK
       SetErrorLevel 24
       Abort
     ${EndIf}

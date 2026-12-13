@@ -46,7 +46,7 @@ inline Lesson Content(int topic)
     if(topic==2)return {QStringLiteral("未实缴出资如何影响利息扣除"),QStringLiteral("<a href='https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194060/content.html'>国税函〔2009〕312号</a>"),{
         {QStringLiteral("先看出资期限是否已到"),QStringLiteral("核对规定期限内应缴资本与实际缴纳资本。该规则针对规定期限内未缴足应缴资本的情形，不能仅凭“认缴但未实缴”就判断全部借款利息不得扣除。"),QStringLiteral("期限内应缴资本"),QStringLiteral("实际已缴资本"),QStringLiteral("核对到期差额")},
         {QStringLiteral("识别差额对应的借款利息"),QStringLiteral("企业对外借款中，相当于到期未缴资本差额应计付的利息，应由投资者负担，不能作为企业合理支出在企业所得税前扣除。"),QStringLiteral("到期未缴资本"),QStringLiteral("对应借款利息"),QStringLiteral("识别对应部分")},
-        {QStringLiteral("按期间核算并保留依据"),QStringLiteral("借款余额和未缴资本余额变化时，需要按相关期间核对。测算页保留原版简化模型；实际扣除应结合出资期限、余额变动和利息凭据，不能只看年末一个余额。"),QStringLiteral("各期余额与利息"),QStringLiteral("企业所得税扣除"),QStringLiteral("分期间核对")}
+        {QStringLiteral("按期间核算并保留依据"),QStringLiteral("借款余额和未缴资本余额变化时，需要按相关期间核对。实际扣除应结合出资期限、余额变动和利息凭据，不能只看年末一个余额。"),QStringLiteral("各期余额与利息"),QStringLiteral("企业所得税扣除"),QStringLiteral("分期间核对")}
     }};
     if(topic==3)return {QStringLiteral("老板从公司借款：哪些条件要核对"),QStringLiteral("<a href='https://fgk.chinatax.gov.cn/zcfgk/c102416/c5202842/content.html'>财税〔2003〕158号第二条</a>"),{
         {QStringLiteral("确认是投资者向所投资企业借款"),QStringLiteral("先确认借款人的投资者身份和资金流向。财税〔2003〕158号第二条讨论个人投资者从其投资企业借款，个人独资企业和合伙企业不适用这一条的相同处理。"),QStringLiteral("公司"),QStringLiteral("个人投资者"),QStringLiteral("公司借出资金")},

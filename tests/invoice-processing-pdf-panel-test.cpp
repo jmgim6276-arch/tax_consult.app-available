@@ -291,6 +291,26 @@ private slots:
         panel.StartMerge(swapped); panel.SetAuthorization(&replacement);
         QTRY_VERIFY(!panel.IsBusy()); QVERIFY(!QFileInfo::exists(swapped));
     }
+    void duplicateQueueReviewStaysInline() {
+        QTemporaryDir directory; QVERIFY(directory.isValid());
+        const QString file=directory.filePath("synthetic.pdf");
+        { QPdfWriter writer(file); QPainter painter(&writer); painter.drawText(100,100,"TEST"); }
+        WorkAuthorization auth(false);
+        InvoiceProcessingPdfPanel panel;panel.SetAuthorization(&auth);
+        panel.SetWorkerPath(QString::fromLocal8Bit(qgetenv("INVOICE_TEST_WORKER")));
+        panel.show();panel.SetFiles({file,file});QTRY_VERIFY(!panel.IsBusy());
+        auto* status=panel.findChild<QLabel*>("invoicePdfStatus");
+        QVERIFY(status->text().contains(QStringLiteral("重复 1 个")));
+        QVERIFY(!panel.findChild<QDialog*>("inputFeedback"));
+        panel.findChild<QTableWidget*>("invoiceBatchFilesTable")->selectRow(1);
+        panel.findChild<QPushButton*>("invoiceBatchUp")->click();QTRY_VERIFY(!panel.IsBusy());
+        QVERIFY(status->text().contains(QStringLiteral("重复 1 个")));
+        QVERIFY(!panel.findChild<QDialog*>("inputFeedback"));
+        const QString bad=directory.filePath("broken.pdf");
+        { QFile invalid(bad);QVERIFY(invalid.open(QIODevice::WriteOnly));invalid.write("broken"); }
+        panel.SetFiles({file,bad,file});QTRY_VERIFY(!panel.IsBusy());
+        QVERIFY(panel.findChild<QDialog*>("inputFeedback"));
+    }
     void queueRecoveryOrderingAndDuplicates() {
         QTemporaryDir directory; QVERIFY(directory.isValid());
         const QString first = directory.filePath("first.pdf"), second = directory.filePath("second.pdf"), bad = directory.filePath("broken.pdf");

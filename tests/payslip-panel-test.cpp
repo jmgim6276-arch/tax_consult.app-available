@@ -28,6 +28,20 @@ class PayslipPanelTest : public QObject {
         return {{"key","draft-key"},{"messages",messages},{"sender","system@example.invalid"},{"displayName",QStringLiteral("合成人事")}};
     }
 private slots:
+    void editingKeepsCurrentEmployeeUntilValidationIsRequested(){
+        WorkAuthorization auth(false);PayslipPanel panel;panel.SetAuthorization(&auth);
+        panel.SetRuntime(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_RUNTIME")));panel.show();
+        panel.Load(QString::fromLocal8Bit(qgetenv("PAYSLIP_TEST_FILE")));
+        auto* grid=panel.findChild<QTableWidget*>("payslipTable");QTRY_COMPARE_WITH_TIMEOUT(grid->rowCount(),2,15000);
+        grid->setCurrentCell(1,6);
+        grid->item(0,3)->setText("invalid");
+        grid->item(1,2)->setText(QStringLiteral("匿名乙"));
+        QCOMPARE(grid->currentRow(),1);QCOMPARE(grid->currentColumn(),6);
+        QVERIFY(grid->item(0,4)->data(Qt::UserRole).toBool());
+        QCOMPARE(grid->item(0,0)->checkState(),Qt::Unchecked);
+        grid->setCurrentCell(0,6);panel.findChild<QPushButton*>("payslipPreview")->click();
+        QCOMPARE(grid->currentRow(),0);QCOMPARE(grid->currentColumn(),4);QVERIFY(!grid->isColumnHidden(1));
+    }
     void sendAvailabilityIsVisibleAndRefreshNeverSubmits(){
         class StatusMail:public MockMail {
         public:

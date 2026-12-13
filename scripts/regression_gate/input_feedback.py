@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 
 
@@ -22,6 +23,11 @@ def run(ctx, qt, compiler, build, env, rows):
     started = time.monotonic()
     try:
         work.mkdir(parents=True, exist_ok=True)
+        copy_env = dict(env, SYY_COPY_TEST_PROGRAM=str(ctx.config["visual"]["program"]))
+        with (work / "customer-copy.log").open("wb") as log:
+            copy_check = subprocess.run([sys.executable, "-B", ctx.repo / "tests/customer-copy-test.py"],
+                                        cwd=ctx.repo, env=copy_env, stdout=log, stderr=subprocess.STDOUT, timeout=90)
+        result["customerCopyExit"] = copy_check.returncode
         for phase, cmd in (
                 ("qmake", [qt / "bin/qmake.exe", ctx.repo / "tests/input-feedback-test.pro", "CONFIG+=release"]),
                 ("compile", [compiler / "bin/mingw32-make.exe", "-j3"])):
@@ -51,7 +57,7 @@ def run(ctx, qt, compiler, build, env, rows):
         contract_passed = set(re.findall(rb"PASS\s*:\s*BusinessContractFeedbackTest::(\w+)\(", run_contracts.stdout))
         result["contractExit"] = run_contracts.returncode
         result["contracts"] = sorted(contract_required.intersection(n.decode("ascii") for n in contract_passed))
-        if (tested.returncode == 0 and REQUIRED <= passed and run_contracts.returncode == 0
+        if (copy_check.returncode == 0 and tested.returncode == 0 and REQUIRED <= passed and run_contracts.returncode == 0
                 and len(result["contracts"]) == len(contract_required)):
             status = "passed"
     except (OSError, subprocess.SubprocessError) as exc:

@@ -108,7 +108,7 @@ public:
         auto netActions=new QHBoxLayout;BuildActions(Net,netActions,QStringLiteral("计算税前支付费用"));left->addLayout(netActions);left->addWidget(Browser(Net,110));
         auto right=new QVBoxLayout;right->setSpacing(6);right->addWidget(Heading(QStringLiteral("劳务报酬汇算清缴算税")));
         auto settlementGrid=new QGridLayout;settlementGrid->setColumnMinimumWidth(0,210);settlementGrid->setHorizontalSpacing(8);settlementGrid->setVerticalSpacing(4);
-        AddField(settlementGrid,0,Settlement,"gross",QStringLiteral("全年税前劳务报酬收入（原版）"),QString(),QStringLiteral("元"));
+        AddField(settlementGrid,0,Settlement,"gross",QStringLiteral("全年税前劳务报酬收入"),QString(),QStringLiteral("元"));
         AddField(settlementGrid,1,Settlement,"salaryAnnual",QStringLiteral("全年税前工资收入"),QStringLiteral("0"),QStringLiteral("元"));
         AddField(settlementGrid,2,Settlement,"social",QStringLiteral("每月社保个人承担金额"),QStringLiteral("0"),QStringLiteral("元"));
         AddField(settlementGrid,3,Settlement,"fund",QStringLiteral("每月公积金个人承担金额"),QStringLiteral("0"),QStringLiteral("元"));
@@ -117,7 +117,7 @@ public:
         auto special=EditButton(QStringLiteral("配置专项附加扣除"));special->setObjectName("personalInvoiceDeductionAction");settlementGrid->addWidget(special,4,3);
         right->addLayout(settlementGrid);auto settlementActions=new QHBoxLayout;BuildActions(Settlement,settlementActions,QStringLiteral("计算税费"));right->addLayout(settlementActions);
         right->addWidget(Browser(Settlement,220));
-        auto basis=new QLabel(QStringLiteral("沿用原版汇算模型：一次劳务收入与全年工资比较；不能作为申报汇算税额。"),this);
+        auto basis=new QLabel(QStringLiteral("本页按单次劳务收入与全年工资测算，结果不能作为汇算申报税额。"),this);
         basis->setWordWrap(true);basis->setStyleSheet(QStringLiteral("color:#805500;font-size:12px;"));right->addWidget(basis);
         columns->addLayout(left,1);columns->addLayout(right,1);root->addLayout(columns,1);
         m_materials=new QWidget(this);m_materials->setObjectName("personalInvoiceMaterials");
@@ -315,7 +315,7 @@ private:
         QString html=result.detailHtml;
         if(!html.isEmpty()) {
             // The complete original narrative stays intact; only its wrapper is omitted.
-            html.remove(QRegularExpression(QStringLiteral("<h3[^>]*>原版计算过程与说明</h3>")));
+            html.remove(QRegularExpression(QStringLiteral("<h3[^>]*>计算过程与说明</h3>")));
             html.replace(QStringLiteral("padding:18px;line-height:1.8"),QStringLiteral("padding:0;line-height:1.15"));
         } else {
             QMap<QString,double> rows;for(const auto& row:result.rows)rows[row.id]=row.value;

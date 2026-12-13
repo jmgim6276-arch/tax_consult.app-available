@@ -132,11 +132,11 @@ void LoanInterestTest::independentResultsAndSave()
     p->Calculate(1);QTRY_VERIFY(!p->ResultHtml(1).isEmpty());QCOMPARE(p->ResultHtml(0),first);
     for(int side=0;side<2;++side) {
         const auto original=SmartTaxEngine::Calculate(p->Request(side));
-        const QString heading=QStringLiteral("<h3>原版计算过程与说明</h3>");QVERIFY(original.detailHtml.startsWith(heading));
+        const QString heading=QStringLiteral("<h3>计算过程与说明</h3>");QVERIFY(original.detailHtml.startsWith(heading));
         const QString narrative=original.detailHtml.mid(heading.size());
         QCOMPARE(p->ResultHtml(side),QStringLiteral("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body>")+narrative+QStringLiteral("</body></html>"));
         QCOMPARE(p->findChild<QTextBrowser*>("loanResult_"+QString::number(side))->toPlainText(),Plain(narrative));
-        QVERIFY(!p->ResultHtml(side).contains(QStringLiteral("原版计算过程与说明")));
+        QVERIFY(!p->ResultHtml(side).contains(QStringLiteral("计算过程与说明")));
         auto copy=p->findChild<QPushButton*>("loanCopy_"+QString::number(side));QVERIFY(copy);QVERIFY(copy->isVisible());QVERIFY(copy->isEnabled());
         // Let the previous native clipboard read finish before the next user action.
         QTest::qWait(100);

@@ -711,6 +711,9 @@ QLabel#financialOverviewValue[ratio="true"] { background: transparent; font-size
 QPushButton#financialImportButton { color: white; background: #0074C9; border: none; border-radius: 4px; padding: 4px 14px; font-size: 14px; }
 QPushButton#financialImportButton:hover { background: #0064AF; }
 QPushButton#financialImportButton:focus { border: 2px solid #164C8C; }
+QPushButton#financialSupplementButton { color: #0064AF; background: #F0F7FF; border: 1px solid #A7CAE8; border-radius: 4px; padding: 4px 12px; font-size: 14px; }
+QPushButton#financialSupplementButton:hover { background: #E1F0FF; }
+QPushButton#financialSupplementButton:focus { border: 2px solid #164C8C; }
 QLabel#financialImportInstructions, QLabel#financialImportedFiles { color: #32404E; }
 QGroupBox#reportThemeChoices { border: 1px solid #129AFF; border-radius: 4px; margin-top: 7px; color: #006BE6; }
 QGroupBox#reportThemeChoices::title { subcontrol-origin: margin; subcontrol-position: top center; padding: 0 8px; }

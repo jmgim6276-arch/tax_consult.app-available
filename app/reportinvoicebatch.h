@@ -77,11 +77,9 @@ public:
         }
         if(!active()){error=QStringLiteral("发票导入已取消。");return false;}
         if(purchaseEvidence)*purchaseEvidence=evidence[0];if(salesEvidence)*salesEvidence=evidence[1];
-        if(!importer.AnalyzeRecords(merged[0],merged[1],context,result,error))return false;
-        const int skipped=evidence[0].duplicateRows+evidence[1].duplicateRows;
-        if(skipped)
-            result.invoiceWarning.prepend(QStringLiteral("不同文件有 %1 行完全相同的明细，已合并重叠部分，不重复计入。").arg(skipped));
-        return true;
+        // Evidence counts rows already removed. Only unresolved duplicates
+        // still present in the merged data require a decision before export.
+        return importer.AnalyzeRecords(merged[0],merged[1],context,result,error);
     }
 };
 #endif

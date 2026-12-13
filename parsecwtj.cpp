@@ -234,16 +234,28 @@ QString GetReportPeriodText(const ReportPeriodValue& period)
 // identities, using the same normalization as report-center-batch.py.
 QString HeaderIssuer(const FinancialWorksheet* sheet)
 {
-    const QRegExp label(QStringLiteral("^(?:编制单位|账套名称|企业名称|单位名称)[:：]"));
-    const QRegExp metadata(QStringLiteral("(?:会小企|小企会|会企|企会)\\d+表|(?:单位|日期|期间|报表日期|币种|表号|纳税人识别号|统一社会信用代码)[:：]"));
+    const QRegExp label(QStringLiteral("^(?:编制单位|企业名称|单位名称)[:：]"));
+    const QRegExp accountSet(QStringLiteral("^账套名称[:：]"));
+    const QRegExp metadata(QStringLiteral("(?:会小企|小企会|会企|企会)\\d+表$|(?:金额单位|单位|日期|期间|会计期间|编制日期|报表日期|币种|表号|纳税人识别号|统一社会信用代码)[:：]"));
     QString bareName;
     for (int row = 0; row < qMin(8, sheet->lastRow()); ++row) {
-        bool readNext = false;
+        bool readNext = false, skipAccountValue = false;
         for (int col = 0; col < sheet->lastColumn(); ++col) {
             QString text = sheet->readText(row, col).remove(QRegExp("\\s"));
             if (text.isEmpty()) continue;
             if (text.startsWith("流动资产") || text.contains("营业收入") || text.contains("主营业务收入"))
                 return bareName;
+            // A ledger title may include a local number or year, even for
+            // the same legal entity. Do not compare it to an issuer.
+            if (accountSet.indexIn(text) == 0) {
+                readNext = false;
+                skipAccountValue = text.size() == accountSet.matchedLength();
+                continue;
+            }
+            if (skipAccountValue) {
+                skipAccountValue = false;
+                if (label.indexIn(text) != 0) continue;
+            }
             const bool labeled = readNext || label.indexIn(text) == 0;
             text.remove(label);
             readNext = labeled && text.isEmpty();
@@ -256,7 +268,7 @@ QString HeaderIssuer(const FinancialWorksheet* sheet)
             if (text.isEmpty() || text.contains(QRegExp("[*＊…:：]"))
                 || text.contains("未识别") || text.startsWith("未知")
                 || text == "元" || text == "万元" || text == "人民币" || text == "人民币元" || text == "cny"
-                || text == "资产负债表" || text == "利润表"
+                || text == "资产负债表" || text == "利润表" || text == "项目" || text == "行次"
                 || !text.contains(QRegExp("[a-z一-龥]"))) continue;
             if (labeled) return text;
             if (!text.contains("归属于")) bareName = text;

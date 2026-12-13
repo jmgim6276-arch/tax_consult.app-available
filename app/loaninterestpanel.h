@@ -216,7 +216,7 @@ private:
     QToolButton* Info(const QString& name,int side)
     {
         auto button=new QToolButton(this);button->setObjectName(name);button->setIcon(style()->standardIcon(QStyle::SP_MessageBoxInformation));
-        button->setAccessibleName(QStringLiteral("借款利息原版说明"));button->setToolTip(button->accessibleName());
+        button->setAccessibleName(QStringLiteral("借款利息说明"));button->setToolTip(button->accessibleName());
         connect(button,&QToolButton::clicked,this,[this,side](){
             for(const auto& scenario:SmartTaxEngine::Scenarios())if(scenario.id==(side==0?"loan-personal":"loan-corporate")) {
                 ScenarioHelpDialog dialog(scenario,this);dialog.exec();break;
@@ -253,7 +253,7 @@ private:
             if(!result.ok){Notice(side,result.error);return;}
             m_selected=side;m_results[side]=result;
             QString narrative=result.detailHtml;
-            const QString heading=QStringLiteral("<h3>原版计算过程与说明</h3>");
+            const QString heading=QStringLiteral("<h3>计算过程与说明</h3>");
             if(narrative.startsWith(heading))narrative.remove(0,heading.size());
             m_html[side]=QStringLiteral("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body>")+narrative+QStringLiteral("</body></html>");
             Display(side,narrative);m_copy[side]->setEnabled(true);m_save[side]->setEnabled(true);

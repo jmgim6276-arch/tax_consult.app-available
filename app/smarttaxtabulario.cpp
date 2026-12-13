@@ -40,7 +40,7 @@ bool Convert(const QList<QStringList>& rows,const SmartTaxScenario& scenario,QLi
     if(matchedHeader)*matchedHeader=false;
     int header=-1;QList<int> columns;
     for(int r=0;r<qMin(20,rows.size());++r){QList<int> found;bool complete=true;for(const auto& f:scenario.recordColumns){const auto aliases=Aliases(f);int index=-1;for(int c=0;c<rows[r].size();++c)if(aliases.contains(Key(rows[r][c]))){if(index>=0){complete=false;break;}index=c;}if(index<0)complete=false;found<<index;}if(complete){header=r;columns=found;break;}}
-    if(header<0){error=QStringLiteral("未找到完整且无重复的输入表头。请使用本页模板，或原版批量工资／减资模板；导入金额单位固定为元。");return false;}
+    if(header<0){error=QStringLiteral("未找到完整且无重复的输入表头。请使用本页模板或批量工资／减资模板；导入金额单位固定为元。");return false;}
     if(matchedHeader)*matchedHeader=true;
     for(int row=0;row<=header;++row)for(const QString& cell:rows[row])if(cell.contains(QStringLiteral("万元"))){error=QStringLiteral("输入表标注为万元；请先换算为元后导入。");return false;}
     QList<QMap<QString,double>> parsed;QStringList parsedNames;int nameColumn=-1;for(int c=0;c<rows[header].size();++c)if(QStringList{QStringLiteral("name"),QStringLiteral("\u59d3\u540d"),QStringLiteral("\u540d\u79f0")}.contains(Key(rows[header][c])))nameColumn=c;

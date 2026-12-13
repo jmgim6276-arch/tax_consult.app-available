@@ -206,7 +206,7 @@ public:
     }
     static QString PreviewHtml(QString html,int pixels=14) {
         // Remove only the generic wrapper heading; every historical result paragraph remains verbatim.
-        html.remove(QRegularExpression(QStringLiteral("^\\s*<h3[^>]*>原版计算过程与说明</h3>")));
+        html.remove(QRegularExpression(QStringLiteral("^\\s*<h3[^>]*>计算过程与说明</h3>")));
         html.replace(QRegularExpression(QStringLiteral("<div\\s+style=['\"][^'\"]*['\"]>")),QStringLiteral("<div>"));
         const QPair<const char*,const char*> colors[]={{"#e8e810","#9A5800"},{"#f4550c","#B4233F"},
             {"#01c5e0","#1768B3"},{"#e3dfdc","#164B82"},{"#d87819","#9A5800"},{"#F0F0F0","#164B82"}};

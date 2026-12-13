@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-12-13 客户提示精简与展示文案核对（内部评审，暂停发布）
+
+基线 f12cf38cbc1639414de62a5b8f34809bcbb33d24，检查点 checkpoint/20261213-customer-guidance-review。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178) / [评审 #295](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/295)。分次补表只在按钮标明缺哪张表。跨文件已合并的重叠明细只显示行数，同一文件可疑重复仍须核对。减少报销重复提示并保留工资表编辑焦点。清理面向客户的开发来源说明，保留业务依据、计算条件与风险。将界面、生成文本及随包资料索引的措辞检查纳入输入纠错门禁。仅隔离校验，未更改线上、已交付安装包或客户文档。Word 现场确认、安装验收与用户确认前保持暂停分发。
+
 ## 2026-12-13 财税体检分次补表与输入纠错（内部评审，暂停发布）
 
 基线 7514ab502074bf1e88302f9e7d5c527402863219，检查点 checkpoint/20261213-statement-supplement-review。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178) / [评审 #295](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/295)。同一期间的两表可合在一个文件、同时选两份或在有效单表后补另一份。保留整组替换，校验期间及可明确判断的表头企业。补充财报列、票据、合同及工资表的错误定位和风险确认。普通成功不另弹提示或气泡，保留结果、操作选择和异常处理。公司名不明不能据此确认主体。未改线上，原现场 Word、完整安装与用户确认仍为分发前置条件。

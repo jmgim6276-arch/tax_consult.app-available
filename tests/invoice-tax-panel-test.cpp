@@ -87,7 +87,7 @@ private slots:
             gross->setText(text);panel.Calculate();QVERIFY(panel.ResultHtml().isEmpty());QVERIFY(!panel.findChild<QLabel*>("invoiceTaxStatus")->text().isEmpty());
         }
         gross->setText("113000");cost->setText("200000");panel.Calculate();QTRY_VERIFY(!panel.ResultHtml().isEmpty());
-        QVERIFY(panel.OriginalHtml().contains(QStringLiteral("增值税净额（原版）")));QVERIFY(panel.OriginalHtml().contains(QStringLiteral("-10008.85")));
+        QVERIFY(panel.OriginalHtml().contains(QStringLiteral("增值税净额")));QVERIFY(panel.OriginalHtml().contains(QStringLiteral("-10008.85")));
         panel.SetScenario("invoice-small");gross->setText("5000001");panel.Calculate();QTRY_VERIFY(!panel.findChild<CalculatorController*>()->IsBusy());QVERIFY(panel.ResultHtml().isEmpty());
         gross->setText("100000");panel.Calculate();allowed=false;QTest::qWait(80);QVERIFY(panel.ResultHtml().isEmpty());
         allowed=true;panel.Calculate();QTRY_VERIFY(!panel.ResultHtml().isEmpty());

@@ -146,8 +146,8 @@ QGQDlg::QGQDlg(QWidget* parent) : QDialog(parent), ui(new Ui::QGQDlg)
         QStringList lines = text.split('\n');
         const QStringList presentationHeaders = {
             QStringLiteral("股权分红与转让"),
-            QStringLiteral("按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。"),
-            QStringLiteral("原版计算过程与说明")};
+            QStringLiteral("测算结果仅供参考，请结合实际业务和适用政策复核。"),
+            QStringLiteral("计算过程与说明")};
         while (!lines.isEmpty() && presentationHeaders.contains(lines.first())) lines.removeFirst();
         text = lines.join('\n');
         output->setPlainText(text);

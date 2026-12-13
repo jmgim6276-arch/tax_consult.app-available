@@ -1332,7 +1332,7 @@ void SmartTaxTest::incomeFormsCompleteResults()
             auto browser=workspace->findChild<QTextBrowser*>("smartTaxModeResult"+QString::number(index));QVERIFY(browser);
             QTRY_COMPARE(browser->property("revealProgress").toInt(),100);
             QCOMPARE(browser->toPlainText().simplified(),expected.toPlainText().simplified());
-            QVERIFY(!browser->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+            QVERIFY(!browser->toPlainText().contains(QStringLiteral("计算过程与说明")));
             QCOMPARE(browser->verticalScrollBar()->maximum(),0);
             QCOMPARE(browser->horizontalScrollBar()->maximum(),0);
             QVERIFY2(browser->document()->documentLayout()->documentSize().height()<=browser->viewport()->height()+1,
@@ -2268,7 +2268,7 @@ void SmartTaxTest::annualInlineResult()
     QVERIFY(visible.contains(QStringLiteral("税后")));
     QVERIFY(visible.contains(QStringLiteral("提取利润金额")));
     QVERIFY(visible.contains(QStringLiteral("小微企业")));
-    QVERIFY(!visible.contains(QStringLiteral("原版计算过程与说明")));
+    QVERIFY(!visible.contains(QStringLiteral("计算过程与说明")));
     QVERIFY(workspace->ResultHtml().contains(QStringLiteral("提取的税前利润")));
     QVERIFY(result->document()->size().height()<=result->height());
     QVERIFY(!report->isVisible());
@@ -3118,9 +3118,9 @@ void SmartTaxTest::peopleFullResultFitsViewport()
     QString narrative=oracle.detailHtml;
     narrative.remove(QRegularExpression("<table[^>]*>.*?</table>",QRegularExpression::DotMatchesEverythingOption));
     QTextDocument document;document.setHtml(narrative);
-    QString expected=document.toPlainText();expected.remove(QStringLiteral("原版计算过程与说明"));
+    QString expected=document.toPlainText();expected.remove(QStringLiteral("计算过程与说明"));
     QCOMPARE(result->toPlainText().simplified(),expected.simplified());
-    QVERIFY(!result->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+    QVERIFY(!result->toPlainText().contains(QStringLiteral("计算过程与说明")));
     QVERIFY(result->toPlainText().contains(QStringLiteral("单位承担的社保是个人的2.5倍，公积金与个人承担的相同")));
     QVERIFY(!result->toPlainText().contains(QChar(0x2026)));
     QTRY_VERIFY_WITH_TIMEOUT(table->item(people-1,9) && !table->item(people-1,9)->text().isEmpty(),2000);
@@ -4015,7 +4015,7 @@ void SmartTaxTest::recordingViewportAndResultReveal()
 void SmartTaxTest::sourceInfoDialog()
 {
     const QString cost = SourceInfoDialog::Html("qgthcbdlg");
-    QVERIFY(cost.contains(QStringLiteral("原版历史说明")));
+    QVERIFY(cost.contains(QStringLiteral("不参与本页计算")));
     QVERIFY(cost.contains(QStringLiteral("<h3>原材料成本 ")));
     QVERIFY(cost.contains(QStringLiteral("从事生产加工或贸易的个体户")));
     const QString dividend = SourceInfoDialog::Html("qgqfhzrjsdlg");
@@ -4271,7 +4271,7 @@ void SmartTaxTest::restoredDialogOracle()
         for(auto it=input.begin();it!=input.end();++it) request.values[it.key()]=it.value().toDouble();
         const SmartTaxResult r=SmartTaxEngine::Calculate(request);
         QVERIFY2(r.ok,qPrintable(request.scenarioId+": "+r.error));
-        const QString narrative=r.detailHtml.mid(r.detailHtml.indexOf(QStringLiteral("<h3>原版计算过程与说明</h3>")));
+        const QString narrative=r.detailHtml.mid(r.detailHtml.indexOf(QStringLiteral("<h3>计算过程与说明</h3>")));
         const int start=narrative.indexOf("'>")+2;
         const QString originalText=narrative.mid(start,narrative.size()-start-6);
         const QString digest=QString::fromLatin1(QCryptographicHash::hash(originalText.toUtf8(),QCryptographicHash::Sha256).toHex());
@@ -6021,7 +6021,7 @@ void SmartTaxTest::bossIncomeEmptyLifecycle()
         auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);
         calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
         auto result=workspace->findChild<QTextBrowser*>("smartTaxResult");QVERIFY(result);
-        QVERIFY(!result->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+        QVERIFY(!result->toPlainText().contains(QStringLiteral("计算过程与说明")));
         QVERIFY(result->toPlainText().contains("2735970.00"));
         verifyFields();clear->click();QTest::qWait(80);verifyFields();
         QVERIFY(workspace->ResultHtml().isEmpty());QCOMPARE(input("fund")->text(),QString("500.00"));
@@ -6101,11 +6101,11 @@ void SmartTaxTest::bossIncomeWorkflow()
     for(const char* id:{"profit","people","social","fund","special"})input(id)->setText(QString::number(request.values[id],'f',0));
     const auto expected=SmartTaxEngine::Calculate(request);QVERIFY(expected.ok);
     QTextDocument original;original.setHtml(expected.detailHtml);
-    const QString expectedNarrative=QString(original.toPlainText()).remove(QStringLiteral("原版计算过程与说明"));
+    const QString expectedNarrative=QString(original.toPlainText()).remove(QStringLiteral("计算过程与说明"));
     const auto normalize=[](const QString& value){return value.simplified();};
     calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
     QCOMPARE(normalize(result->toPlainText()),normalize(expectedNarrative));
-    QVERIFY(!result->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+    QVERIFY(!result->toPlainText().contains(QStringLiteral("计算过程与说明")));
     QVERIFY(result->toPlainText().contains(QStringLiteral("最后整体缴税")));
     QVERIFY(workspace->ResultHtml().contains(expected.detailHtml));
     QVERIFY(elapsed->text().startsWith(QStringLiteral("计算耗时：")));
@@ -6181,7 +6181,7 @@ void SmartTaxTest::bossIncomeWorkflow()
         const auto expectedSample=SmartTaxEngine::Calculate(sample);QVERIFY2(expectedSample.ok,qPrintable(expectedSample.error));
         QTextDocument sampleOriginal;sampleOriginal.setHtml(expectedSample.detailHtml);
         calculate->click();QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled() && !workspace->ResultHtml().isEmpty(),60000);
-        QCOMPARE(normalize(result->toPlainText()),normalize(QString(sampleOriginal.toPlainText()).remove(QStringLiteral("原版计算过程与说明"))));
+        QCOMPARE(normalize(result->toPlainText()),normalize(QString(sampleOriginal.toPlainText()).remove(QStringLiteral("计算过程与说明"))));
         if(sampleIndex==0)QVERIFY(result->toPlainText().contains("324403.52"));
         for(const QSize& size:sizes) {
             window.resize(size);QTest::qWait(80);
@@ -6233,7 +6233,7 @@ void SmartTaxTest::severanceOriginalOutputAndLifecycle()
             QStringList parts;QString error;HistoricalSmartTaxDialogs::Severance(original,parts,error);QVERIFY(error.isEmpty());
             QString expected=parts.join('\n');expected.replace(QStringLiteral("所填地区"),workspace->findChild<QComboBox*>("severanceRegion")->currentText());
             QCOMPARE(result->toPlainText().simplified(),QTextDocumentFragment::fromHtml(expected).toPlainText().simplified());
-            QVERIFY(!result->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+            QVERIFY(!result->toPlainText().contains(QStringLiteral("计算过程与说明")));
             auto clear=workspace->findChild<QPushButton*>("smartTaxClearResult");QVERIFY(clear);clear->click();
             QVERIFY(workspace->ResultHtml().isEmpty());QVERIFY(result->toPlainText().isEmpty());
             QCOMPARE(region->currentIndex(),1);QCOMPARE(annual->text().toDouble(),unitIndex?10.248:102480.0);

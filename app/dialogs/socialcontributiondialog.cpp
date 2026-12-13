@@ -260,7 +260,7 @@ void SocialContributionDialog::SelectRegion(QString id,const SocialContributionR
     m_reference->setText(QStringLiteral("参考范围：社保 %1；公积金 %2。\n%3；历史或跨适用期测算须另行核对，详情见查社保基数。")
         .arg(reference(m_draft.socialReferenceKnown,m_draft.socialMin,m_draft.socialMax))
         .arg(reference(m_draft.housingReferenceKnown,m_draft.housingMin,m_draft.housingMax)).arg(m_draft.reviewStatus));
-    if(m_draft.hasPlanningDefaults)m_reference->setText(QStringLiteral("默认值仅供测算参考，请按实际缴费修改。比例沿用原版。\n地区适用范围和来源见“查社保基数”。"));
+    if(m_draft.hasPlanningDefaults)m_reference->setText(QStringLiteral("默认基数和比例仅供测算参考，请按实际缴费情况修改。\n地区适用范围和来源见“查社保基数”。"));
     for(int i=0;i<7;++i)for(int side=0;side<2;++side) {
         QDoubleSpinBox* spin=m_rates[i][side];const QSignalBlocker blocker(spin);
         const auto& r=m_draft.rates[i];

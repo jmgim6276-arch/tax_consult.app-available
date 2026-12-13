@@ -67,8 +67,13 @@ protected:
         if(!Active())return;
         if(request.authorization->Allows("purchase-sales-invoices")&&(!request.purchaseFiles.isEmpty()||!request.salesFiles.isEmpty())){
             InvoiceAnalysisResult result;QString error;
-            ready[2]=ReportInvoiceBatch::Read(request.purchaseFiles,request.salesFiles,request.parameters.Summary(),[this]{return Active();},result,error);reasons[2]=error;
-            if (ready[2]) invoiceWarning=result.invoiceWarning;
+            ReportInvoiceBatch::Evidence purchase,sales;
+            ready[2]=ReportInvoiceBatch::Read(request.purchaseFiles,request.salesFiles,request.parameters.Summary(),[this]{return Active();},result,error,&purchase,&sales);
+            if (ready[2]) {
+                invoiceWarning=result.invoiceWarning;
+                const int skipped=purchase.duplicateRows+sales.duplicateRows;
+                if(skipped)reasons[2]=QStringLiteral("已合并重复%1行").arg(skipped);
+            } else reasons[2]=error;
         }
 #else
         for(int i=0;i<4;++i)reasons[i]=QStringLiteral("需要完整业务版");
@@ -207,14 +212,14 @@ private:
             QString reason;if(!permission)reason=QStringLiteral("无权限");
             else if(i==4)reason=EquityReady()?QStringLiteral("已填写"):QStringLiteral("待填写");
             else if(m_readiness||m_batch->Busy())reason=QStringLiteral("核验中");
-            else if(enabled)reason=QStringLiteral("可生成");
+            else if(enabled)reason=i==2&&!m_reasons[i].isEmpty()?m_reasons[i]:QStringLiteral("可生成");
             else if(!m_reasons[i].isEmpty())reason=m_reasons[i];
             else if(i==2)reason=m_batch->Selection().value("availabilityProblems").toArray().isEmpty()?QStringLiteral("缺进项或销项"):QStringLiteral("发票明细需补充");
             else if(selected.value("balance").toArray().isEmpty())reason=QStringLiteral("缺资产负债表");
             else if(i<2&&selected.value("profit").toArray().isEmpty())reason=QStringLiteral("缺利润表");
             else reason=QStringLiteral("资料待确认");
             QSignalBlocker block(m_groups[i]);m_groups[i]->setEnabled(permission);m_groups[i]->setChecked(permission&&(m_groupChoice[i]==1||(enabled&&m_groupChoice[i]==-1)));
-            const QString shortReason=reason.size()>12?QStringLiteral("资料需补充"):reason;
+            const QString shortReason=reason.size()>12&&!enabled?QStringLiteral("资料需补充"):reason;
             m_groups[i]->setText(titles[i]+QStringLiteral(" · ")+shortReason);m_groups[i]->setToolTip(reason);m_groups[i]->setAccessibleDescription(reason);
         }
         m_equity->setVisible(m_groups[4]->isChecked());

@@ -117,7 +117,7 @@ void IndividualCompanyTest::originalOutputOracle() {
         for(int size:{13,14}) {
             QTextDocument original,preview;original.setHtml(result.detailHtml);
             preview.setHtml(IndividualCompanyPanel::PreviewHtml(result.detailHtml,size));
-            const QString heading=QStringLiteral("原版计算过程与说明\n");
+            const QString heading=QStringLiteral("计算过程与说明\n");
             QVERIFY(original.toPlainText().startsWith(heading));
             QCOMPARE(preview.toPlainText(),original.toPlainText().mid(heading.size()));
         }
@@ -311,7 +311,7 @@ void IndividualCompanyTest::fullResultsFit() {
         Fill(workspace,Reference());calculate->setFocus();QTest::keyClick(calculate,Qt::Key_Space);
         QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
         const auto expected=SmartTaxEngine::Calculate(Reference());QTextDocument original;original.setHtml(expected.detailHtml);
-        const QString heading=QStringLiteral("原版计算过程与说明\n");QCOMPARE(result->toPlainText(),original.toPlainText().mid(heading.size()));
+        const QString heading=QStringLiteral("计算过程与说明\n");QCOMPARE(result->toPlainText(),original.toPlainText().mid(heading.size()));
         QVERIFY2(result->property("individualCompanyPreviewFits").toBool(),qPrintable(QString("reference %1 document=%2 viewport=%3")
             .arg(size.width()).arg(result->document()->size().height()).arg(result->viewport()->height())));
         Capture(&window,QString("reference-%1").arg(size.width()));

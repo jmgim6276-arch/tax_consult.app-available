@@ -641,7 +641,7 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
                     const int bodyEnd = taxHtml.indexOf('>', taxHtml.indexOf(QStringLiteral("<body")));
                     taxHtml.insert(bodyEnd + 1, QStringLiteral(
                             "<p class=\"notice\" data-report-fallback=\"historical-tax\">"
-                            "原版税务版式生成失败，本报告使用通用版式。原因：%1</p>")
+                            "所选税务报告版式生成失败，本报告使用通用版式。原因：%1</p>")
                             .arg(Escape(historicalError)));
                 }
                 if (!WriteHtml(taxHtmlPath, taxHtml, errorMessage)) return false;

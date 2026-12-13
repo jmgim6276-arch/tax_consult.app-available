@@ -140,7 +140,7 @@ public:
 
     static QString Preview(QString html)
     {
-        html.remove(QStringLiteral("<h3>原版计算过程与说明</h3>"));
+        html.remove(QStringLiteral("<h3>计算过程与说明</h3>"));
         html.replace(QStringLiteral("background-color:#050f28;color:#F0F0F0;padding:18px;line-height:1.8"),
             QStringLiteral("color:#164B82"));
         const QPair<const char*,const char*> colors[]={

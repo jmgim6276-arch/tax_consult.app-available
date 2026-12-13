@@ -388,7 +388,7 @@ private:
         int pages; const int count = SelectedCount(&pages);
         return QStringLiteral("合并勾选 %1 个文件、%2 页，排除 %3 项。报销、Excel、图片使用全部导入文件；有错误请先移除或重新导入。最多 200 页 / 100 MB。").arg(count).arg(pages).arg(files.size() - count);
     }
-    QString InspectionProblems() const {
+    QString InspectionProblems(bool& requiresAction) const {
         int invalid=0, duplicates=0, pages=0;
         QSet<QString> seen;
         for(int i=0;i<hashes.size();++i) {
@@ -399,6 +399,7 @@ private:
             pages+=pageCounts.value(i);
         }
         QStringList problems;
+        requiresAction=invalid>0||pages>200;
         if(invalid)problems<<QStringLiteral("无法使用 %1 个，请查看列表中的“不参与”原因，移除或重新导入").arg(invalid);
         if(duplicates)problems<<QStringLiteral("重复 %1 个，默认保留，请核对后移除多余文件").arg(duplicates);
         if(pages>200)problems<<QStringLiteral("共 %1 页，超过每批 200 页，请分批处理").arg(pages);
@@ -457,6 +458,7 @@ private:
             if (id != sequence || current != process) return;
             const QJsonObject result = QJsonDocument::fromJson(current->readAllStandardOutput()).object();
             QString message, inspectionProblems;
+            bool requiresAction=false;
             bool ok = JobAuthorized() && exitStatus == QProcess::NormalExit && code == 0 && result.value("ok").toBool() && result.value("requestId").toString() == QString::number(id);
             if (!JobAuthorized()) message = QStringLiteral("账号授权已失效，未发布输出文件。");
             else if (!ok) {
@@ -489,7 +491,7 @@ private:
                     inspected = true; changingRows = false;
                 }
                 if (inspected) {
-                    inspectionProblems = InspectionProblems();
+                    inspectionProblems = InspectionProblems(requiresAction);
                     message = inspectionProblems.isEmpty() ? SelectionSummary() : inspectionProblems;
                 } else message = QStringLiteral("检查结果无效，请重新检查。");
             } else {
@@ -520,7 +522,7 @@ private:
             current->deleteLater(); process = nullptr; staging.reset(); Refresh(); status->setText(message);
             if (operation == "inspectBatch" && JobAuthorized()) {
                 if (!ok) InputFeedback::Show(this, QStringLiteral("票据读取失败，请确认选择的是可正常打开的 PDF。"));
-                else if (!inspectionProblems.isEmpty()) InputFeedback::Show(this, inspectionProblems);
+                else if (requiresAction) InputFeedback::Show(this, inspectionProblems);
             }
             if (ok && operation != "inspectBatch") {
                 const QString published = lastOutput;

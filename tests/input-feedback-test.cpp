@@ -100,6 +100,7 @@ private slots:
         panel.SetValidationResult(id,false,FinancialImportFeedback::Message(FinancialImportFeedback::Issue::MissingIncome));
         QVERIFY(!generate->isEnabled());
         QVERIFY(add->isVisible() && add->text()==QStringLiteral("补充利润表"));
+        QVERIFY(panel.findChild<QFrame*>("statusBanner")->isHidden());
         QVERIFY(!popup(panel));
         const auto first=id;
         QVERIFY(choose({},true));

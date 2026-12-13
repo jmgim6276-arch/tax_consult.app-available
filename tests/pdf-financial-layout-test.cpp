@@ -266,7 +266,7 @@ FinancialWorksheet EditedSheet(const FinancialWorksheet& source, const QString& 
             QString compact = cell.text;
             compact.remove(QRegExp("\\s"));
             if (removed.contains(compact)) continue;
-            if (compact.startsWith("编制单位")) cell.text = "编制单位：" + issuer;
+            if (compact.startsWith("编制单位")) cell.text = issuer.startsWith("账套名称：") ? issuer : "编制单位：" + issuer;
             copy.SetCell(r, c, cell);
         }
     }
@@ -319,7 +319,11 @@ bool TestImportFeedback(const QString& path, BusinessWorkbookReader& reader)
         || !check(issuer, issuer, {}, {a}, "未识别到【利润表】")
         || !check(issuer, issuer, {}, {b}, "未识别到【资产负债表】")) return false;
     for (const auto& paths : std::vector<std::vector<QString>>{{a,b},{b,a},{both}}) {
-        if (!check(issuer, "合成B测试有限公司", {}, paths, "企业名称不一致")
+        if (!check(issuer + "金额单位：元", issuer, {}, paths, "")
+            || !check("账套名称：001-" + issuer, issuer, {}, paths, "")
+            || !check("项目", issuer, {}, paths, "")
+            || !check("匿名会小企01表研究有限公司", "匿名会小企02表研究有限公司", {}, paths, "企业名称不一致")
+            || !check(issuer, "合成B测试有限公司", {}, paths, "企业名称不一致")
             || !check("合成甲商行", "合成乙商行", {}, paths, "企业名称不一致")
             || !check(issuer, issuer, {"流动资产："}, paths, "流动资产")
             || !check(issuer, issuer, {"流动负债："}, paths, "流动负债")

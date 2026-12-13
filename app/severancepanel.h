@@ -123,7 +123,7 @@ inline QStringList OriginalNotes()
 
 inline QString Preview(QString html,int pixels,bool result)
 {
-    html.remove(QRegularExpression(QStringLiteral("^\\s*<h3[^>]*>原版计算过程与说明</h3>")));
+    html.remove(QRegularExpression(QStringLiteral("^\\s*<h3[^>]*>计算过程与说明</h3>")));
     html.remove(QRegularExpression(QStringLiteral("(?:font-size|line-height|padding|background-color)\\s*:[^;\"']*;?"),QRegularExpression::CaseInsensitiveOption));
     const QMap<QString,QString> colors={
         {"#e8e810",result?"#FFD577":"#1768B3"},

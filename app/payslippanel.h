@@ -179,7 +179,7 @@ private:
     void BuildRows(){
         loading=true;auto h=Headers();grid->clear();grid->setColumnCount(6+h.size());grid->setHorizontalHeaderLabels(QStringList{QStringLiteral("选择"),QStringLiteral("来源行"),QStringLiteral("姓名"),QStringLiteral("邮箱"),QStringLiteral("校验状态"),QStringLiteral("发送状态")}+h);auto rows=Sheet()["rows"].toArray();grid->setRowCount(rows.size());
         for(int r=0;r<rows.size();++r){const auto row=rows[r].toObject();const auto values=row["values"].toArray();for(int c=0;c<grid->columnCount();++c){auto* item=new QTableWidgetItem;item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);grid->setItem(r,c,item);}grid->item(r,0)->setFlags(Qt::ItemIsUserCheckable|Qt::ItemIsEnabled);grid->item(r,0)->setCheckState(Qt::Checked);grid->item(r,1)->setText(QString::number(row["sourceRow"].toInt()));grid->item(r,1)->setData(Qt::UserRole,row["error"]);grid->item(r,2)->setText(values[nameColumn].toString());grid->item(r,3)->setText(values[emailColumn].toString());grid->item(r,2)->setFlags(grid->item(r,2)->flags()|Qt::ItemIsEditable);grid->item(r,3)->setFlags(grid->item(r,3)->flags()|Qt::ItemIsEditable);for(int c=0;c<h.size();++c)grid->item(r,c+6)->setText(values[c].toString());grid->item(r,5)->setText(QStringLiteral("未发送"));}
-        ApplyColumns();grid->setColumnWidth(0,45);grid->setColumnWidth(3,210);grid->setColumnWidth(4,180);loading=false;ValidateRows();Refresh();
+        ApplyColumns();grid->setColumnWidth(0,45);grid->setColumnWidth(3,210);grid->setColumnWidth(4,180);loading=false;ValidateRows(true);Refresh();
     }
     bool Email(const QString& e) const{return e.size()<=254&&QRegularExpression("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}$").match(e).hasMatch();}
     void LocateIssue(int row){
@@ -187,7 +187,7 @@ private:
         grid->setCurrentCell(row,4);
         grid->scrollToItem(grid->item(row,4),QAbstractItemView::PositionAtCenter);
     }
-    void ValidateRows(){loading=true;QMap<QString,int> emails,names;for(int r=0;r<grid->rowCount();++r){emails[grid->item(r,3)->text().trimmed().toLower()]++;names[grid->item(r,2)->text().trimmed()]++;}int valid=0,firstIssue=-1;for(int r=0;r<grid->rowCount();++r){const auto name=grid->item(r,2)->text().trimmed(),email=grid->item(r,3)->text().trimmed();QString issue=grid->item(r,1)->data(Qt::UserRole).toString();if(name.isEmpty())issue=QStringLiteral("缺少姓名");else if(!Email(email))issue=QStringLiteral("邮箱无效");else if(emails[email.toLower()]>1)issue=QStringLiteral("邮箱重复，请核对后排除重复行或修正");else if(names[name]>1)issue=QStringLiteral("同名员工，请逐人核对");const bool block=!grid->item(r,1)->data(Qt::UserRole).toString().isEmpty()||name.isEmpty()||!Email(email);grid->item(r,4)->setText(issue.isEmpty()?QStringLiteral("可发送"):issue);grid->item(r,4)->setData(Qt::UserRole,block);if(block||emails[email.toLower()]>1) {
+    void ValidateRows(bool locateFirst=false){loading=true;QMap<QString,int> emails,names;for(int r=0;r<grid->rowCount();++r){emails[grid->item(r,3)->text().trimmed().toLower()]++;names[grid->item(r,2)->text().trimmed()]++;}int valid=0,firstIssue=-1;for(int r=0;r<grid->rowCount();++r){const auto name=grid->item(r,2)->text().trimmed(),email=grid->item(r,3)->text().trimmed();QString issue=grid->item(r,1)->data(Qt::UserRole).toString();if(name.isEmpty())issue=QStringLiteral("缺少姓名");else if(!Email(email))issue=QStringLiteral("邮箱无效");else if(emails[email.toLower()]>1)issue=QStringLiteral("邮箱重复，请核对后排除重复行或修正");else if(names[name]>1)issue=QStringLiteral("同名员工，请逐人核对");const bool block=!grid->item(r,1)->data(Qt::UserRole).toString().isEmpty()||name.isEmpty()||!Email(email);grid->item(r,4)->setText(issue.isEmpty()?QStringLiteral("可发送"):issue);grid->item(r,4)->setData(Qt::UserRole,block);if(block||emails[email.toLower()]>1) {
             grid->item(r,0)->setCheckState(Qt::Unchecked);
             if (firstIssue<0)firstIssue=r;
         }else ++valid;}
@@ -198,7 +198,7 @@ private:
                 .arg(grid->item(firstIssue,1)->text(),
                      grid->item(firstIssue,1)->data(Qt::UserRole).toString().isEmpty()
                      ?grid->item(firstIssue,4)->text():QStringLiteral("含无效单元格")).arg(grid->rowCount()-valid);
-            LocateIssue(firstIssue);
+            if(locateFirst)LocateIssue(firstIssue);
         }
         status->setText(summary);
     }

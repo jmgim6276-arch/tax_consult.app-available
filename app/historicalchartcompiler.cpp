@@ -635,7 +635,7 @@ bool HistoricalChartCompiler::Compile(const QString& specification, const QByteA
     }
     catch (const std::exception& failure)
     {
-        error = QStringLiteral("原版报告图表转换失败：%1").arg(QString::fromUtf8(failure.what()));
+        error = QStringLiteral("报告图表转换失败：%1").arg(QString::fromUtf8(failure.what()));
         charts.clear(); fragments.clear();
         return false;
     }

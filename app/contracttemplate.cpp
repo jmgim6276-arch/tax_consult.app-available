@@ -73,7 +73,7 @@ bool ContractTemplate::Load(const QString& path, QString& error)
     m_parts.clear();m_fields.clear();m_source.clear();m_title.clear();m_hash.clear();error.clear();
     const QByteArray bytes=Read(path),hash=Hash(bytes);
     const auto definition=Definition(hash);
-    if (definition.isEmpty()) { error=QStringLiteral("模板缺失或版本未核对，请重新复制已支持的原版模板。");return false; }
+    if (definition.isEmpty()) { error=QStringLiteral("模板缺失或格式不匹配，请使用软件随附的模板。");return false; }
     QBuffer buffer;buffer.setData(bytes);buffer.open(QIODevice::ReadOnly);QZipReader zip(&buffer);
     qint64 total=0;
     for (const auto& entry:zip.fileInfoList()) {

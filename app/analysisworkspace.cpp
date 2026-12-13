@@ -481,6 +481,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
     else if (financialWorkflow)
     {
         QHBoxLayout* importRow = new QHBoxLayout;
+        importRow->setSpacing(8);
         QPushButton* importButton = new QPushButton(QStringLiteral("导入财务报表（Excel或PDF格式）"), m_uploadPage);
         importButton->setObjectName("financialImportButton");
         importButton->setMinimumHeight(32);
@@ -703,18 +704,19 @@ void AnalysisWorkspace::SetValidationResult(quint64 requestId,
     else
     {
         m_stepIndicator->SetStage(AllFilesSelected() ? 1 : 0);
-        SetStatus("error",
-                  QStringLiteral("文件校验未通过"),
-                  message.isEmpty() ? QStringLiteral("请检查文件内容后重新选择") : message);
-        // Invoice preview and report validation read the same input independently.
-        // Only the import completion prompts; parameter edits must not repeat it.
-        // A valid single sheet is an intermediate input, not a failed operation.
+        // A single valid statement is a normal step. The supplement button
+        // already names the missing sheet, so do not show another warning.
         if (m_supplement && !m_missingStatement.isEmpty() && SelectedFiles().size() == 1)
-            SetStatus("warning", QStringLiteral("请补充") + m_missingStatement,
-                      QStringLiteral("请选择同一企业、同一期间的另一张表。"));
-        else if (m_financialDashboard && AllFilesSelected())
-            InputFeedback::Show(m_financialDashboard, InputFeedback::Guidance(message,
-                QStringLiteral("该文件加载失败，请检查格式和内容。请导入同一期间的资产负债表和利润表。")));
+            SetStatus("info", QString(), QString());
+        else
+        {
+            SetStatus("error", QStringLiteral("文件校验未通过"),
+                      message.isEmpty() ? QStringLiteral("请检查文件内容后重新选择") : message);
+            // Invoice preview handles its own warning once on import.
+            if (m_financialDashboard && AllFilesSelected())
+                InputFeedback::Show(m_financialDashboard, InputFeedback::Guidance(message,
+                    QStringLiteral("该文件加载失败，请检查格式和内容。请导入同一期间的资产负债表和利润表。")));
+        }
     }
 
     RefreshGenerateButton();

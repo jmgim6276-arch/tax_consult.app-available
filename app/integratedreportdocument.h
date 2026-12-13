@@ -128,8 +128,13 @@ public:
             auto match=context.match(html);
             while(match.hasMatch()){record("requested-equity-parameter-panel",match.captured(0));html.remove(match.capturedStart(),match.capturedLength());match=context.match(html);}
         }else if(id=="closure"){
-            const QString source=QStringLiteral("<p>来源：cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked。保留原版报告逻辑和措辞；未据此核准现行政策或个案适用性。</p>");
-            if(html.contains(source)){record("requested-closure-source-note",source);html.remove(source);}
+            // Older generated reports carry this internal annotation. Keep
+            // policy references, business text and the current review reminder.
+            const QRegularExpression source(QStringLiteral(
+                "<p>来源：cwtjzx\\.cpp::GenerateReport / qzxnewdlg\\.cpp::on_pushButton_calc_clicked。"
+                "保留[^<>。；]*报告逻辑和措辞；未据此核准现行政策或个案适用性。</p>"));
+            const auto match=source.match(html);
+            if(match.hasMatch()){record("requested-closure-source-note",match.captured());html.remove(match.captured());}
         }
         return html;
     }

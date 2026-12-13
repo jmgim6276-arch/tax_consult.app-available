@@ -253,7 +253,7 @@ public:
                 if(m_outputs[id]->text().isEmpty())m_outputs[id]->setText(QStringLiteral("不适用"));
             m_html=renderResult?renderResult(result):QString();
             m_copy->setEnabled(!m_html.isEmpty());m_save->setEnabled(!m_html.isEmpty());
-            m_status->setText(QStringLiteral("计算完成，所有金额均为万元；费率仍为百分比，结果沿用原版测算口径。"));
+            m_status->setText(QStringLiteral("金额单位为万元，费率为百分比。"));
             if(resultChanged)resultChanged(m_html);
             m_animationStep=0;setProperty("animationFinished",m_reduceMotion);if(!m_reduceMotion)m_animation->start();
         });

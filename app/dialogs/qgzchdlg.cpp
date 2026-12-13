@@ -308,7 +308,7 @@ void QGZCHDlg::ShowResult(const SmartTaxResult& result)
     }
     m_updating=false;
     UpdateComputedFields();
-    ui->status->setText(QStringLiteral("测算完成，正在逐字展示。原版计算口径未作政策更新。"));
+    ui->status->setText(QStringLiteral("正在逐字展示测算结果，请按适用期间核对政策。"));
     ui->pushButton_showAll->setEnabled(true);
     m_timer->start(20);
     emit CalculationShown();

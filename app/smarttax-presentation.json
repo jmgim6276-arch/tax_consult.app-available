@@ -1,7 +1,7 @@
 {
   "labor-payments": {
     "tabTitle": "等额多笔", "layout": "compact", "inputTitle": "劳务总额与笔数", "resultTitle": "每笔与汇总税费",
-    "sections": [{"title": "等额发放（原版对照）", "columns": 2, "fields": ["gross", "payments", "region", "surchargeFactor"]}]
+    "sections": [{"title": "等额发放", "columns": 2, "fields": ["gross", "payments", "region", "surchargeFactor"]}]
   },
   "monthly-payroll": {
     "tabTitle": "逐月工资", "layout": "ledger", "inputTitle": "任职与前期累计", "resultTitle": "逐月预扣与到手收入",
@@ -792,7 +792,7 @@
         ]
       }
     ],
-    "description": "选择分红或转让，再填写投资者与被投资主体，查看对应税费和原版分析。"
+    "description": "选择分红或转让，再填写投资者与被投资主体，查看对应税费和分析结果。"
   },
   "capital-assessment": {
     "tabTitle": "出资评估",
@@ -809,7 +809,7 @@
         ]
       }
     ],
-    "description": "选择出资资产的类型，按该资产的出资条件查看原版评估。"
+    "description": "选择出资资产的类型，查看相应的出资条件和评估结果。"
   },
   "invoice-uplift": {
     "tabTitle": "开票加点",

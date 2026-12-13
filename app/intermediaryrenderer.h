@@ -32,17 +32,17 @@ inline QString Render(const QStringList& parts,QString& error)
             const QString name=part.mid(5).section('/',-1);
             QFile file(QDir(AssetDirectory()).filePath(name));
             if(!file.open(QIODevice::ReadOnly)) {
-                error=QStringLiteral("详细报告原版插图缺失：")+name;
+                error=QStringLiteral("详细报告插图缺失：")+name;
                 return QString();
             }
             const QByteArray bytes=file.readAll();
             if(QImage::fromData(bytes,"PNG").isNull()) {
-                error=QStringLiteral("详细报告原版插图无法读取：")+name;
+                error=QStringLiteral("详细报告插图无法读取：")+name;
                 return QString();
             }
             html+="</p><p><img src='data:image/png;base64,"+QString::fromLatin1(bytes.toBase64())+"'></p><p>";
         } else {
-            error=QStringLiteral("详细报告存在未识别的原版内容标记。");
+            error=QStringLiteral("详细报告存在无法识别的内容标记。");
             return QString();
         }
     }

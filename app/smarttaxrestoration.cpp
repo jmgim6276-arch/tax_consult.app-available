@@ -42,8 +42,8 @@ SmartTaxScenario Scenario(const char* id,const char* category,const char* title,
 {
     SmartTaxScenario s; s.id=id; s.category=QString::fromUtf8(category); s.title=QString::fromUtf8(title);
     s.source=QString::fromUtf8(source); s.fields=fields;
-    s.description=QStringLiteral("选择实际业务条件，查看原版完整计算过程和说明。");
-    s.basis=QStringLiteral("按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。");
+    s.description=QStringLiteral("选择实际业务条件，查看计算过程和说明。");
+    s.basis=QStringLiteral("测算结果仅供参考，请结合实际业务和适用政策复核。");
     return s;
 }
 void Row(SmartTaxResult& r,const QString& id,const QString& label,double value,bool percent=false)
@@ -61,7 +61,7 @@ QString TableHtml(const QStringList& headers,const QList<QStringList>& rows)
 void Details(SmartTaxResult& r,const QStringList& text,const QString& error)
 {
     if(!error.isEmpty()) { r.ok=false; r.error=error; r.rows.clear(); r.detailHtml.clear(); return; }
-    r.detailHtml=QStringLiteral("<h3>原版计算过程与说明</h3><div style='background-color:#050f28;color:#F0F0F0;padding:18px;line-height:1.8'>")+text.join("\n")+"</div>";
+    r.detailHtml=QStringLiteral("<h3>计算过程与说明</h3><div style='background-color:#050f28;color:#F0F0F0;padding:18px;line-height:1.8'>")+text.join("\n")+"</div>";
     r.ok=true;
 }
 QString EntityHtml(const QStringList& parts)
@@ -120,13 +120,13 @@ void Internet(const QMap<QString,double>& v,SmartTaxResult& r)
     Row(r,"surcharge",QStringLiteral("全年三项附加税"),cityTotal+educationTotal+localTotal);
     Row(r,"laborPrepaid",QStringLiteral("全年劳务预扣个税"),prepaid);
     Row(r,"salaryPrepaid",QStringLiteral("工资预缴个税测算"),salaryTax);
-    Row(r,"taxable",QStringLiteral("汇算应纳税所得额（原版）"),incomeTotal+salary-deduction);
-    Row(r,"incomeTax",QStringLiteral("年度汇算个税（原版）"),annualTax);
+    Row(r,"taxable",QStringLiteral("汇算应纳税所得额"),incomeTotal+salary-deduction);
+    Row(r,"incomeTax",QStringLiteral("年度汇算个税"),annualTax);
     Row(r,"difference",QStringLiteral("补退个税（正补负退）"),annualTax-prepaid-salaryTax);
     const double totalTax=vatTotal+cityTotal+educationTotal+localTotal+annualTax;
-    Row(r,"tax",QStringLiteral("年度最终税费合计（原版）"),totalTax);
-    Row(r,"net",QStringLiteral("年度工资劳务到手合计（原版）"),total+salary-totalTax-paid);
-    Row(r,"burden",QStringLiteral("综合税负率（原版）"),totalTax/(total+salary)*100,true);
+    Row(r,"tax",QStringLiteral("年度最终税费合计"),totalTax);
+    Row(r,"net",QStringLiteral("年度工资劳务到手合计"),total+salary-totalTax-paid);
+    Row(r,"burden",QStringLiteral("综合税负率"),totalTax/(total+salary)*100,true);
     QMap<QString,double> settlement=v;settlement["gross"]=total;
     QStringList explanation;QString error;HistoricalSmartTaxDialogs::InternetSettlement(settlement,explanation,error);
     Details(r,explanation,error);if(r.ok)r.detailHtml=html+r.detailHtml;
@@ -160,8 +160,8 @@ QList<SmartTaxScenario> SmartTaxRestoration::Scenarios()
     SmartTaxField base=Money("localBase","所选地区上年平均养老金计发基数"); base.hasDefault=false; base.hint=QStringLiteral("请填写实际地区和对应年度的计发基数；此处不预设地区数据。");
     retirement<<Integer("insuredYears","已经参保年限",20,0,80)<<Money("contributionBase","个人当前缴费基数",6000)<<base;
     SmartTaxScenario pension=Scenario("pension","退休年龄/养老金","退休养老金预测","qyljdlg.cpp::on_pushButton_calc_ylj_clicked / InitJFYS",retirement);
-    pension.description=QStringLiteral("填入地区上年计发基数，按原版推算退休年月、基础养老金和个人账户养老金。");
-    pension.basis=QStringLiteral("原版预测模型：计发基数每年增长 3%，个人账户估算乘 0.87；地区上年计发基数由本次输入确定。输出为预测值。"); s<<pension;
+    pension.description=QStringLiteral("填入地区上年计发基数，推算退休年月、基础养老金和个人账户养老金。");
+    pension.basis=QStringLiteral("按本次填写的地区上年计发基数推算。假设计发基数每年增长 3%，个人账户估算值乘以 0.87。结果为预测值。"); s<<pension;
     s<<Scenario("property-sale","个人卖房算税","个人卖房给公司","qmfdlg.cpp::on_pushButton_calc_clicked",
         {Choice("propertyType","房产类型","住宅|非住宅",{0,1}),Date("purchaseDate","个人购房日期",20200101),Date("asOfDate","卖房测算日期"),Choice("onlyHome","个人名下唯一住房","否|是",{0,1}),Region(),
          Choice("priceProof","房屋原价证明","能提供购房发票|经主管税务机关确认的评估价|没有购房发票且未评估",{0,1,2}),Money("salePrice","卖给公司的价格",2000000),Money("originalPrice","购房发票原价或确认的评估价",1200000),Money("deedTax","购房时已缴契税",36000),Number("assessedRate","核定土地增值税税率（%）",5)});
@@ -211,7 +211,7 @@ QList<SmartTaxScenario> SmartTaxRestoration::Scenarios()
     SmartTaxScenario people=Scenario("people-planning","工资个税规划","多人领取收入规划","qgzchdrdlg.cpp::on_pushButton_calc_clicked / CalcDR",annual);
     people.recordColumns={Money("social","每月个人社保",1000),Money("fund","每月个人公积金",500),Money("special","每月专项附加扣除",2000)};
     people.description=QStringLiteral("填写同一笔年收入和 2—5 位领取人的扣除信息。上方社保、公积金及专项扣除用于单人领取的对比方案。");s<<people;
-    SmartTaxScenario batch=Scenario("batch-planning","工资个税规划","批量年薪规划","qgzplchdlg.cpp::CalcGZGS",{Integer("months","全年工资发放月数（原版固定 12）",12,12,12)});
+    SmartTaxScenario batch=Scenario("batch-planning","工资个税规划","批量年薪规划","qgzplchdlg.cpp::CalcGZGS",{Integer("months","全年工资发放月数（固定 12 个月）",12,12,12)});
     batch.recordColumns={Money("gross","个人年收入",300000),Money("social","每月个人社保",1000),Money("fund","每月个人公积金",500),Money("special","每月专项附加扣除",2000)};
     batch.description=QStringLiteral("导入员工收入与扣除项，批量测算工资和年终奖方案；最多 200 人。");s<<batch;
     s<<Scenario("income-forms","工资个税规划","工资、劳务与两类个体户对比","qgsdbcsdlg.cpp::CalcGZ / CalcLWBC / CalcHDGTH / CalcCZGTH",
@@ -225,7 +225,7 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
     QMap<QString,double> v=input;
     QStringList paragraphs; QString error;
     if(id=="equity-income") {
-        if(v["target"]==2 && v["investor"]!=0) { r.error=QStringLiteral("原版只允许自然人投资个人独资企业，请修改主体组合。"); return true; }
+        if(v["target"]==2 && v["investor"]!=0) { r.error=QStringLiteral("被投资主体选择个人独资企业时，请将投资人改为自然人。"); return true; }
         Equity(v,paragraphs,error);
     } else if(id=="capital-assessment") Capital(v,paragraphs,error);
     else if(id=="invoice-uplift") {
@@ -319,7 +319,7 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
         QString html=QStringLiteral("<h3>采购方案对照（元）</h3><table width='1000' border='1' cellspacing='0' cellpadding='6'><tr><th>项目</th>");
         for(const QString& column:columns)html+="<th>"+column+"</th>";html+="</tr>";
         for(int row=0;row<rows.size();++row){html+="<tr><th>"+rows[row]+"</th>";for(int col=2;col<9;++col)html+="<td align='right'"+QString(col==best?" style='background-color:#DDF2E6'":"")+">"+table[row][col].toHtmlEscaped()+"</td>";html+="</tr>";}
-        r.detailHtml=html+"</table>";r.conclusion=best?QStringLiteral("原版比较结果：%1 对应的%2最优。").arg(columns[best-2],v["withSale"]==1?QStringLiteral("老板到手"):QStringLiteral("实际采购支出")):QString();r.ok=true;return true;
+        r.detailHtml=html+"</table>";r.conclusion=best?QStringLiteral("本次比较中，%1 对应的%2最优。").arg(columns[best-2],v["withSale"]==1?QStringLiteral("老板到手"):QStringLiteral("实际采购支出")):QString();r.ok=true;return true;
     }
     else if(id=="individual-company" || id=="intermediary" || id=="boss-income") {
         const double budget=id=="boss-income"?v["profit"]:v["gross"];
@@ -347,7 +347,7 @@ bool SmartTaxRestoration::Calculate(const QString& id,const QMap<QString,double>
         if(!error.isEmpty()){r.error=error;return true;}
         for(int row=0;row<records.size();++row)if(!r.recordNames.value(row).isEmpty())table[row][2]=r.recordNames[row];
         r.capitalReductionTable=table;
-        const QStringList headers=QStringLiteral("序号|身份|股东|投资额|投资比例|实缴额|实缴比例|减资额|实际到手|原版税费判断与说明").split('|');
+        const QStringList headers=QStringLiteral("序号|身份|股东|投资额|投资比例|实缴额|实缴比例|减资额|实际到手|税费判断与说明").split('|');
         QString html=QStringLiteral("<h3>逐股东减资结果（元）</h3><table width='1000' border='1' cellspacing='0' cellpadding='6'><tr>");
         for(const QString& header:headers)html+="<th>"+header+"</th>";html+="</tr>";
         for(int i=0;i<table.size();++i){html+="<tr>";for(const QString& cell:table[i])html+="<td>"+cell.toHtmlEscaped().replace("\n","<br>")+"</td>";html+="</tr>";}

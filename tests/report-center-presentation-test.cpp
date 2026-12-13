@@ -1,9 +1,24 @@
 #include <QtTest>
 #include "integratedreportdocument.h"
+#include "intermediaryrenderer.h"
 
 class ReportCenterPresentationTest:public QObject {
     Q_OBJECT
 private slots:
+    void keepsBusinessReferencesAndReviewReminder(){
+        const QString advice=QStringLiteral("<p>各项测算仅供参考，请结合实际业务和适用政策复核。</p>");
+        const QString reference=QStringLiteral("<p>来源：企业提供的原版合同附件。</p>");
+        const QString html=QStringLiteral("<section id='smart-tax-context'>")+reference+advice+"</section>";
+        QJsonArray changes;
+        QCOMPARE(IntegratedReportDocument::AudienceCopy("closure",html,&changes),html);
+        QVERIFY(changes.isEmpty());
+    }
+    void intermediaryErrorsUseCustomerLanguage(){
+        QString error;
+        QVERIFY(IntermediaryReport::Render(QStringList{"<unsupported>example"},error).isEmpty());
+        QVERIFY(!error.isEmpty());
+        QVERIFY(!error.contains(QStringLiteral("原版")));
+    }
     void removesOnlyRequestedAggregateContent(){
         const QString provenance=QStringLiteral("来源：cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked。保留原版报告逻辑和措辞；未据此核准现行政策或个案适用性。");
         const QString closure=QStringLiteral("<html><head></head><body><p>原科目建议保留</p><section class='smart-tax-context' id='smart-tax-context'><h2>本次分析参数与口径</h2><p>科目口径保留</p><p>%1</p></section></body></html>").arg(provenance);

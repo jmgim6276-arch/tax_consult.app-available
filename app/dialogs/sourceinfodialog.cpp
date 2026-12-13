@@ -66,10 +66,10 @@ QJsonObject Source(const QString& id)
 QString SourceInfoDialog::Html(const QString& sourceId)
 {
     const QJsonObject source = Source(sourceId);
-    if (source.isEmpty() || Title(sourceId).isEmpty()) return QStringLiteral("<p>未找到可核验的原始说明。</p>");
-    QString html = QStringLiteral("<h2>%1</h2><p>来源：原版 %2。</p>"
-        "<p>以下为原版历史说明，尚未逐条核对现行政策；不参与本页计算。</p>")
-        .arg(Title(sourceId).toHtmlEscaped(), source.value("source").toString().toHtmlEscaped());
+    if (source.isEmpty() || Title(sourceId).isEmpty()) return QStringLiteral("<p>暂未找到相关说明。</p>");
+    QString html = QStringLiteral("<h2>%1</h2>"
+        "<p>以下说明仅供参考，不参与本页计算。请按适用期间核对政策。</p>")
+        .arg(Title(sourceId).toHtmlEscaped());
     QFile labelsFile(ExternalHelpAssets::path(":/smart-tax/source-hover.json"));
     QHash<QString,QString> labels;
     if (labelsFile.open(QIODevice::ReadOnly)) {
@@ -84,7 +84,7 @@ QString SourceInfoDialog::Html(const QString& sourceId)
         const QJsonValue value = entries.at(i);
         const QJsonObject entry = value.toObject();
         const QString original=entry.value("text").toString();
-        const QString title=labels.value(entry["field"].toString(),QStringLiteral("原版提示 %1").arg(i+1));
+        const QString title=labels.value(entry["field"].toString(),QStringLiteral("提示 %1").arg(i+1));
         html += QStringLiteral("<h3>%1</h3><p>%2</p>")
             .arg(SourceHoverText::definition(title,original), original.toHtmlEscaped().replace('\n', "<br>"));
     }
@@ -136,14 +136,14 @@ SourceInfoDialog::SourceInfoDialog(const QString& sourceId, QWidget* parent) : Q
     auto searchRow = new QHBoxLayout;
     auto label = new QLabel(QStringLiteral("查找说明"), this);
     m_search = new QLineEdit(this); m_search->setObjectName("sourceInfoSearch");
-    m_search->setAccessibleName(QStringLiteral("在原版说明中查找文字"));
+    m_search->setAccessibleName(QStringLiteral("在说明中查找文字"));
     auto next = new QPushButton(QStringLiteral("下一个"), this);
     searchRow->addWidget(label); searchRow->addWidget(m_search, 1); searchRow->addWidget(next);
     label->setVisible(hasText); m_search->setVisible(hasText); next->setVisible(hasText);
     layout->addLayout(searchRow);
     m_text = new QTextBrowser(this); m_text->setObjectName("sourceInfoText");
     m_text->setOpenExternalLinks(false); m_text->setHtml(Html(sourceId));
-    m_text->setAccessibleName(QStringLiteral("原版历史说明正文"));
+    m_text->setAccessibleName(QStringLiteral("说明正文"));
     layout->addWidget(m_text, 1);
     auto buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
     buttons->button(QDialogButtonBox::Close)->setText(QStringLiteral("关闭"));

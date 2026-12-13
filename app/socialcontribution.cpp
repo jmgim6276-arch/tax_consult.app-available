@@ -110,7 +110,7 @@ bool ApplyPlanningDefaults(const QJsonObject& object, SocialContributionRules* r
     region->useActualBases=true;region->hasPlanningDefaults=true;
     region->actualSocialBase=social;region->actualHousingBase=housing;
     for(auto& rate:region->rates)rate.employeeKnown=rate.employerKnown=true;
-    region->sourceDescription+=QStringLiteral("\n\n测算默认值（用户确认，非全险种法定标准）：社保 %1、公积金 %2 元/月。\n比例按原版保留，可手动调整。\n%3\n%4")
+    region->sourceDescription+=QStringLiteral("\n\n测算参考值（非全险种法定标准）：社保 %1、公积金 %2 元/月。\n缴费比例可手动调整。\n%3\n%4")
         .arg(social).arg(housing).arg(defaults.value("origin").toString()).arg(defaults.value("details").toString());
     region->sourceFingerprint=QString::fromLatin1(QCryptographicHash::hash(
         (region->sourceFingerprint+QString::fromUtf8(QJsonDocument(defaults).toJson(QJsonDocument::Compact))).toUtf8(),QCryptographicHash::Sha256).toHex());

@@ -28,12 +28,14 @@ int main(int argc,char** argv) {
         const bool integrated=ReportInvoiceBatch::Read({args[2]}, {},QString(),[]{return true;},batch,error);
         const bool mixedBatch=!integrated&&error.contains(QStringLiteral("不同企业"))&&batch.purchaseRecords.isEmpty();
         InvoiceAnalysisResult overlap;
-        const bool combined=ReportInvoiceBatch::Read({args[2],args[2]}, {},QString(),[]{return true;},overlap,error);
+        ReportInvoiceBatch::Evidence evidence;
+        const bool combined=ReportInvoiceBatch::Read({args[2],args[2]}, {},QString(),[]{return true;},overlap,error,&evidence);
         const auto preview=InvoiceProcessingPreview(single);
         const QJsonObject response{{"single",standalone},{"batch",integrated},{"mixed",mixed},{"mixedBatch",mixedBatch},
             {"rows",single.purchase.rowCount},{"tickets",single.purchase.invoiceCount},{"batchRows",batch.purchase.rowCount},
             {"previewRows",preview.purchaseRows.size()},{"singleWarning",preview.invoiceWarning},{"batchWarning",batch.invoiceWarning},
-            {"overlap",combined&&overlap.purchase.amount==single.purchase.amount&&overlap.invoiceWarning.contains(QStringLiteral("不重复计入"))},
+            {"overlap",combined&&overlap.purchase.amount==single.purchase.amount&&evidence.duplicateRows==single.purchase.rowCount
+                &&overlap.invoiceWarning==single.invoiceWarning},
             {"amount",single.purchase.amount},{"batchAmount",batch.purchase.amount}};
         output<<QJsonDocument(response).toJson(QJsonDocument::Compact);return 0;
     }

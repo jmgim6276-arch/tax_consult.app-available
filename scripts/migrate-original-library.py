@@ -29,7 +29,7 @@ TEMPLATE_NAMES = {
     'jz': '企业减资原表', 'gk': '建筑业挂靠原表', 'lwbc': '劳务报酬原表',
     'fpdc': '发票导出原表', 'fpdzdmx': '电子发票单明细原表', 'fpdzmxs': '电子发票多明细原表',
     'fplsdmx': '发票联式单明细原表', 'fplsmxs': '发票联式多明细原表',
-    'mailset': '邮件设置原版说明', 'spzsbg': '商品知识报告原表',
+    'mailset': '邮件设置说明', 'spzsbg': '商品知识报告原表',
 }
 for direction, label in [('h', '横版'), ('v', '竖版')]:
     TEMPLATE_NAMES['bxd_' + direction] = '费用报销单（' + label + '）'
@@ -144,7 +144,7 @@ def migrate(source, downloads, output, decoded=None):
                         continue
                     entry(extracted, member_path.stem, '补充资料', title,
                           'htxx/' + relative.as_posix() + '::' + member.filename,
-                          note='收录于“' + title + '”原版资料包')
+                          note='收录于“' + title + '”资料包')
 
     for original in sorted((source / 'hts').iterdir()):
         if not original.is_file() or original.name.startswith('~$'):
@@ -154,12 +154,12 @@ def migrate(source, downloads, output, decoded=None):
         title = TEMPLATE_NAMES.get(original.stem, original.stem)
         destination = 'templates/' + title + '.' + extension
         write(destination, data)
-        note = '原版表格，按文件原有口径填写。' if extension in ('xls', 'xlsx') else '原版模板，可打开或另存为副本。'
+        note = '请按表格中的填写要求录入。' if extension in ('xls', 'xlsx') else '可打开或另存为副本。'
         if original.suffix == '.zip':
-            note = '原版合同填充模板；保留原占位字段，当前不自动代填。'
+            note = '请在模板中填写合同信息。'
         if original.stem == 'gzzycs':
-            note = '仅保留原始表格；逐月专用计算源码仍缺失。'
-        entry(destination, title, '原版模板', '原版合同与报表模板', 'hts/' + original.name,
+            note = '此模板仅供填写。'
+        entry(destination, title, '内置模板', '合同与报表模板', 'hts/' + original.name,
               TEMPLATE_SCENARIOS.get(original.stem, []), note)
 
     categories = {str(number): name for name, number, subnumber, filename in articles if str(subnumber) == '0'}
@@ -177,13 +177,13 @@ def migrate(source, downloads, output, decoded=None):
                 'path': html_path, 'status': 'source-required', 'sourcePackage': raw_path,
                 'sourceFilename': filename, 'sourceSha256': files[raw_path],
                 'order': int(number) * 1000 + int(subnumber),
-                'note': '已保存原版资料包；正文需原软件导出后接入。'}
+                'note': '暂无可阅读的正文。'}
         exported = decoded / filename if decoded else None
         if exported and (exported / 'index.html').is_file():
             for file in exported.rglob('*'):
                 if file.is_file():
                     write('articles/' + filename + '/' + file.relative_to(exported).as_posix(), file.read_bytes())
-            item.update(status='ready', sha256=files[html_path], note='原版文章，按原文口径阅读。')
+            item.update(status='ready', sha256=files[html_path], note='')
         elif exported and (exported / 'index.pdf').is_file():
             data = (exported / 'index.pdf').read_bytes()
             if not data.startswith(b'%PDF-'):

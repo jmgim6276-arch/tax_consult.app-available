@@ -108,7 +108,7 @@ private slots:
             if (object["scenario"] != "equity-income") continue;
             const auto request = Request(object["input"].toObject());
             const auto result = SmartTaxEngine::Calculate(request); QVERIFY2(result.ok, qPrintable(result.error));
-            const QString narrative = result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>原版计算过程与说明</h3>")));
+            const QString narrative = result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>计算过程与说明</h3>")));
             const int start = narrative.indexOf("'>") + 2;
             const QString text = narrative.mid(start, narrative.size() - start - 6);
             QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256).toHex()), object["sha256"].toString());
@@ -142,8 +142,8 @@ private slots:
         QVERIFY(!dialog.findChild<QWidget*>("calculatorPage_dividend"));
         QVERIFY(!dialog.findChild<QTabWidget*>()->tabBar()->isVisible());
         for (const QString& removed : {QStringLiteral("股权分红与转让"),
-             QStringLiteral("按提供的原版源码恢复各分支；报告内原版表述和适用条件需结合本次业务复核。"),
-             QStringLiteral("原版计算过程与说明")}) {
+             QStringLiteral("测算结果仅供参考，请结合实际业务和适用政策复核。"),
+             QStringLiteral("计算过程与说明")}) {
             QVERIFY(html.contains(removed)); QVERIFY(!output->toPlainText().contains(removed));
         }
         auto numeric = output->document()->find(QStringLiteral("20%"));
