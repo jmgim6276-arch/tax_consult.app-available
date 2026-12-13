@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-12-13 2.0.0.1216 异机测试安装包（内部测试，暂停发布）
+
+基线 c82bd0d9eadc1c07c5f14450331648cced06c7ed，检查点 checkpoint/20261213-installer-1216。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178) / [评审 #295](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/295)。仅提高内部测试构建号，重新构建主程序和 64 位 Word 进程，沿用冻结的 1210 启动器。使用已复核的资料索引和展示文案。内置邮件设置说明的文档标题与文件名统一，保持 24 页正文、渲染和布局不变，避免旧启动器对同内容跨路径复用的限制。独立核对全量文件和公司签名后供用户异机实装，优先复验 Word 直接生成、图表边缘及 360 默认防护。最终版本升级回滚及用户确认前不分发。
+
 ## 2026-12-13 常规操作静默与预览复核（内部评审，暂停发布）
 
 基线 c24a45eab495798eff99b9d7737ddab89b519a21，检查点 checkpoint/20261213-quiet-actions-review。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178) / [评审 #295](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/295)。取消复制、清空、切换名称显示及自动打开成功时的重复状态文字。保留错误、读屏状态、结果数量和文件位置。资料预览测试按 264 × 426 的边界核对等比例缩放、顺序和像素，未改变预览图片或绘制方式。未发版，分发前置条件不变。
