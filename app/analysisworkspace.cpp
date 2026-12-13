@@ -335,7 +335,7 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
             UpdateFinancialIdentity();
             m_resultPage->SetCompanyHidden(hidden);
             m_generatedFile.clear();
-            m_resultPage->SetExportStatus(QStringLiteral("名称显示设置已更新，请生成所需报告。"));
+            m_resultPage->SetExportStatus(QString());
         });
         connect(m_resultPage, &AnalysisResultWidget::CompanyHiddenChanged, m_hideCompany, &QCheckBox::setChecked);
     }
@@ -1368,8 +1368,7 @@ void AnalysisWorkspace::SetExportReady(quint64 requestId, const QString& path)
                   m_reportReady ? QStringLiteral("报告已生成") : QStringLiteral("报告预览不可用"),
                   m_reportReady ? QStringLiteral("下方可快速预览；全屏查看简报与导出选项，浏览器查看完整图表。") : error);
         if (inlineExport)
-            m_resultPage->SetExportStatus(m_reportReady
-                ? QStringLiteral("财务 HTML 已生成。可继续选择其他报告与格式。") : error);
+            m_resultPage->SetExportStatus(m_reportReady ? QString() : error);
     }
     RefreshGenerateButton();
     if (!inlineExport) OpenGeneratedReport();
@@ -1384,7 +1383,7 @@ void AnalysisWorkspace::OpenGeneratedReport()
         return;
     }
     if (QDesktopServices::openUrl(QUrl::fromLocalFile(m_generatedFile)))
-        m_resultPage->SetExportStatus(QStringLiteral("已生成并调用默认程序打开：%1").arg(QFileInfo(m_generatedFile).fileName()));
+        m_resultPage->SetExportStatus(QString());
     else
         m_resultPage->SetExportStatus(QStringLiteral("报告已生成，未能自动打开。请在保存位置手动打开文件。\n%1").arg(QDir::toNativeSeparators(m_generatedFile)));
 }

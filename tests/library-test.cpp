@@ -338,9 +338,17 @@ void LibraryTest::otherMaterialPreviews()
             QCOMPARE(item->data(Qt::UserRole).toString(), order.at(index));
             const auto entry = catalog.Find(order.at(index++));
             const QString relative = entry->preview.isEmpty() ? "first-pages/"+entry->id+".png" : entry->preview;
-            const QPixmap expected(catalog.FilePath(relative));
+            QImageReader reference(catalog.FilePath(relative));
+            const QSize native = reference.size();
+            QVERIFY2(native.isValid(), qPrintable(relative));
+            const QSize bounded = native.boundedTo(QSize(264,426));
+            const QSize expectedSize = native == bounded ? native : native.scaled(bounded, Qt::KeepAspectRatio);
+            const QImage actual = item->data(Qt::UserRole+1).value<QPixmap>().toImage();
+            QCOMPARE(actual.size(), expectedSize);
+            if (native != expectedSize) reference.setScaledSize(expectedSize);
+            const QPixmap expected = QPixmap::fromImage(reference.read());
             QVERIFY2(!expected.isNull(), qPrintable(relative));
-            QCOMPARE(item->data(Qt::UserRole+1).value<QPixmap>().toImage(), expected.toImage());
+            QCOMPARE(actual, expected.toImage());
         }
         if (!next->isEnabled()) break;
         next->click();

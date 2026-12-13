@@ -41,6 +41,22 @@ class CustomerCopy(unittest.TestCase):
                     issues.append(path.relative_to(ROOT).as_posix())
         self.assertEqual(sorted(issues), [])
 
+
+    def test_no_success_only_notices(self):
+        retired = {
+            "analysisworkspace.cpp": ("名称显示设置已更新", "财务 HTML 已生成", "已生成并调用默认程序打开"),
+            "smarttaxworkspace.cpp": ("已清空当前结果", "已复制当前测算结果", "模板已保存", "测算单已保存"),
+            "libraryworkspace.cpp": ("副本已保存",),
+            "payslippanel.h": ("本批已清空", "工资条已保存至"),
+            "capitalreductionpanel.cpp": ("测算结果已清空",),
+            "updateclient.cpp": ("版本和显示信息已复制",),
+        }
+        for name, messages in retired.items():
+            text = (ROOT / "app" / name).read_text("utf-8-sig")
+            for message in messages:
+                with self.subTest(file=name, message=message):
+                    self.assertFalse(message in text, msg=name + " still reports routine success")
+
     def test_template_migration(self):
         for script in ("migrate-original-library", "package-capital-assessment", "package-loan-interest-80",
                        "stage-affiliation-package"):

@@ -1,5 +1,9 @@
 # 当前版本与下次续做
 
+## 2026-12-13 常规操作静默与预览复核（内部评审，暂停发布）
+
+基线 c24a45eab495798eff99b9d7737ddab89b519a21，检查点 checkpoint/20261213-quiet-actions-review。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178) / [评审 #295](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/295)。取消复制、清空、切换名称显示及自动打开成功时的重复状态文字。保留错误、读屏状态、结果数量和文件位置。资料预览测试按 264 × 426 的边界核对等比例缩放、顺序和像素，未改变预览图片或绘制方式。未发版，分发前置条件不变。
+
 ## 2026-12-13 客户提示精简与展示文案核对（内部评审，暂停发布）
 
 基线 f12cf38cbc1639414de62a5b8f34809bcbb33d24，检查点 checkpoint/20261213-customer-guidance-review。[协调任务 #178](https://github.com/jmgim6276-arch/caishui-suiyue/issues/178) / [评审 #295](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/295)。分次补表只在按钮标明缺哪张表。跨文件已合并的重叠明细只显示行数，同一文件可疑重复仍须核对。减少报销重复提示并保留工资表编辑焦点。清理面向客户的开发来源说明，保留业务依据、计算条件与风险。将界面、生成文本及随包资料索引的措辞检查纳入输入纠错门禁。仅隔离校验，未更改线上、已交付安装包或客户文档。Word 现场确认、安装验收与用户确认前保持暂停分发。

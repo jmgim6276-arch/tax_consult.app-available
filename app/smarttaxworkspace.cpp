@@ -1319,24 +1319,23 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
             m_openReport->setEnabled(false);m_export->setEnabled(false);
             m_copy->setEnabled(false);m_clearResult->setEnabled(false);
             SetResultAppearance(m_result,false);m_result->clear();
-            static_cast<ResultBrowser*>(m_result)->SetNotice(
-                QStringLiteral("结果已清空。输入参数仍保留。"));
-            m_status->setText(QStringLiteral("已清空当前结果，输入参数仍保留。"));
+            static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
+            m_result->setAccessibleDescription(QStringLiteral("结果已清空。输入参数仍保留。"));
+            m_status->clear();
             return;
         }
         InvalidateResult();
         if(IsSampleScenario(CurrentScenario().id)) {
             const QString notice=QStringLiteral("结果已清空。输入参数仍保留，点击“%1”重新测算。")
                 .arg(m_calculate->text());
-            static_cast<ResultBrowser*>(m_result)->SetNotice(
-                CurrentScenario().id=="annual-planning"?QString():notice);
-            if(CurrentScenario().id=="annual-planning")m_result->setAccessibleDescription(notice);
+            static_cast<ResultBrowser*>(m_result)->SetNotice(QString());
+            m_result->setAccessibleDescription(notice);
         }
-        m_status->setText(QStringLiteral("已清空当前结果，输入参数仍保留。"));
+        m_status->clear();
     });
     connect(m_openReport,&QPushButton::clicked,this,&SmartTaxWorkspace::OpenReport);
     connect(m_copy,&QPushButton::clicked,this,[this]() {
-        if(!m_resultHtml.isEmpty()) { QApplication::clipboard()->setText(m_result->toPlainText()); m_status->setText(QStringLiteral("已复制当前测算结果。")); }
+        if(!m_resultHtml.isEmpty()) QApplication::clipboard()->setText(m_result->toPlainText());
     });
     m_result->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_result,&QTextBrowser::customContextMenuRequested,this,[this,reset](const QPoint& position) {
@@ -4706,7 +4705,8 @@ void SmartTaxWorkspace::ArrangeFields()
                 m_dualResultHtml.clear();m_dualReport->setEnabled(false);
                 auto browser=static_cast<ResultBrowser*>(m_dualResult);
                 browser->FinishReveal();browser->clear();SetResultAppearance(browser,false);
-                browser->SetNotice(QStringLiteral("结果已清空。输入参数仍保留。"));
+                browser->SetNotice(QString());
+                browser->setAccessibleDescription(QStringLiteral("结果已清空。输入参数仍保留。"));
             });
         connect(m_dualReport,&QPushButton::clicked,this,[this](){
             if(m_dualResultHtml.isEmpty())return;
@@ -5601,7 +5601,7 @@ void SmartTaxWorkspace::BuildBatchPlanningPanel()
         QSaveFile file(path);
         if(bytes.isEmpty() || !file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit())
             ShowError(QStringLiteral("模板保存失败：")+(error.isEmpty()?file.errorString():error));
-        else m_status->setText(QStringLiteral("模板已保存；填写前 5 列后导入。"));
+        else m_status->setText(QStringLiteral("请填写前 5 列后导入。"));
     });
     connect(m_recordImport,&QPushButton::clicked,this,[this](){
         const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("导入批量工资输入表（元）"),QString(),
@@ -5744,12 +5744,12 @@ bool SmartTaxWorkspace::StartRecordImport(const QString& path)
                 m_records->setUpdatesEnabled(true);
             }
             RefreshRecordPage();Invalidate();m_records->verticalScrollBar()->setValue(0);
-            m_status->setText(QStringLiteral("已导入 %1 人；请核对前 5 列后点击“批量测算”。").arg(worker->records.size()));
+            m_status->setText(QStringLiteral("共 %1 人，请核对前 5 列后点击“批量测算”。").arg(worker->records.size()));
             worker->deleteLater();return;
         }
         m_records->setRowCount(0);
         for(int row=0;row<worker->records.size();++row){AddRecord();for(int c=0;c<scenario.recordColumns.size();++c){const auto& f=scenario.recordColumns[c];const double value=worker->records[row][f.id];if(QComboBox* combo=qobject_cast<QComboBox*>(m_records->cellWidget(row,c)))combo->setCurrentIndex(combo->findData(value));else m_records->item(row,c)->setText(QString::number(value/(f.kind==SmartTaxField::Money && m_currentUnit==SmartTaxRequest::TenThousandYuan?10000:1),'f',m_currentUnit==SmartTaxRequest::Yuan?2:6));}m_records->item(row,scenario.recordColumns.size())->setText(worker->names.value(row));}
-        m_status->setText(QStringLiteral("已导入 %1 行，请核对后开始计算。").arg(worker->records.size()));worker->deleteLater();
+        m_status->setText(QStringLiteral("共 %1 行，请核对后开始计算。").arg(worker->records.size()));worker->deleteLater();
     });m_importWorker->start();return true;
 }
 
@@ -6997,7 +6997,7 @@ void SmartTaxWorkspace::CalculationFinished()
         m_batchSummary->setText(QStringLiteral("年收入合计：%1 元　个税合计：%2 元　税后到手合计：%3 元　综合税率：%4%")
             .arg(gross,0,'f',2).arg(tax,0,'f',2).arg(net,0,'f',2).arg(gross>0?tax/gross*100:0,0,'f',2));
         m_export->setEnabled(true);m_clearResult->setEnabled(true);
-        m_status->setText(QStringLiteral("已完成 %1 人测算；结果在后 5 列，可导出 Excel。").arg(result.batchRows.size()));return;
+        m_status->setText(QStringLiteral("共 %1 人，测算结果在后 5 列，可导出 Excel。").arg(result.batchRows.size()));return;
     }
     if(CurrentScenario().id=="annual-planning")UpdateAnnualComputedFields();
     if(CurrentScenario().id=="people-planning" && m_records) {
@@ -7389,7 +7389,7 @@ void SmartTaxWorkspace::Export()
     if(!SaveResult(path,&error)) {
         m_status->setText(QStringLiteral("测算单保存失败：")+error); return;
     }
-    m_status->setText(QStringLiteral("测算单已保存：")+QDir::toNativeSeparators(path));
+    m_status->setText(QDir::toNativeSeparators(path));
 }
 
 void SmartTaxWorkspace::OpenReport()

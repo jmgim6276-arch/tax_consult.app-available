@@ -182,7 +182,7 @@ void CapitalReductionPanel::SetRecords(const QList<QMap<QString,double>>& record
     if(records.size()>SmartTaxEngine::RecordLimit("capital-reduction")||(!names.isEmpty()&&names.size()!=records.size())){m_status->setText(QStringLiteral("股东记录数量不符合原模型要求；原输入已保留。"));return;}
     m_records=records;m_names=names;while(m_names.size()<m_records.size())m_names<<QString();Invalidate();Refresh();
 }
-void CapitalReductionPanel::ClearResult() {Invalidate(QStringLiteral("测算结果已清空，股东输入保留。"));Refresh();}
+void CapitalReductionPanel::ClearResult() {Invalidate();m_status->clear();Refresh();}
 void CapitalReductionPanel::ClearInputs()
 {
     if(!Authorized()||m_records.isEmpty())return;

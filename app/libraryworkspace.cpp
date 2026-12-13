@@ -707,7 +707,7 @@ void LibraryWorkspace::SaveEntry()
     if (destination.isEmpty()) return;
     QString error;
     if (!LibraryCatalog::SaveCopy(source, destination, &error)) m_note->setText(error);
-    else m_note->setText(QStringLiteral("副本已保存：") + QDir::toNativeSeparators(destination));
+    else m_note->setText(QDir::toNativeSeparators(destination));
 }
 
 void LibraryWorkspace::ShowList()
