@@ -90,6 +90,16 @@ def _check_invoice_volume(ctx, qt, compiler, build, env, rows):
                             [compiler/"bin/mingw32-make.exe", "-j3"]):
                     subprocess.run(cmd, cwd=work, env=worker_env, stdout=stream, stderr=subprocess.STDOUT,
                                    timeout=300, check=True)
+                # Import totals alone did not catch the historical plot builder
+                # copying every previously seen invoice number for each line.
+                render = work/"charts"
+                render.mkdir()
+                for cmd in ([qt/"bin/qmake.exe", ctx.repo/"tests/invoice-render-volume.pro", "CONFIG+=release"],
+                            [compiler/"bin/mingw32-make.exe", "-j3"]):
+                    subprocess.run(cmd, cwd=render, env=worker_env, stdout=stream, stderr=subprocess.STDOUT,
+                                   timeout=300, check=True)
+                detail["chartMilliseconds"] = int(subprocess.check_output(
+                    [render/"release/invoice-render-volume.exe"], cwd=render, env=worker_env, timeout=30))
             stage = work/"release"
             for item in ("payslip-deps", "runtime/python"):
                 shutil.copytree(program/item, stage/item)
@@ -103,6 +113,8 @@ def _check_invoice_volume(ctx, qt, compiler, build, env, rows):
                 detail["counts"] = json.loads(result.stdout)
             if not result.returncode and detail.get("counts", {}).get("batchStatus") == "recognized":
                 detail["status"] = "passed"
+    except subprocess.TimeoutExpired:
+        detail.update(status="failed", reason="Volume validation exceeded its deadline")
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
         detail.update(status="failed" if isinstance(exc, subprocess.CalledProcessError) else "blocked",
                       reason=type(exc).__name__)
