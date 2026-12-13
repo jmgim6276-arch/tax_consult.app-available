@@ -3,7 +3,7 @@
 #include <QByteArray>
 #include <QDir>
 #include <QFileInfo>
-#include <QProcessEnvironment>
+#include "wordedgeenvironment.h"
 #include <QStringList>
 #include <QVector>
 #include <windows.h>
@@ -126,7 +126,7 @@ public:
         for (const auto& a : arguments)
             parts << quote(a);
         auto command = parts.join(' ').toStdWString();
-        auto env = QProcessEnvironment::systemEnvironment();
+        auto env = devtools ? WordEdgeEnvironment() : QProcessEnvironment::systemEnvironment();
         env.insert("TEMP", tempRoot);
         env.insert("TMP", tempRoot);
         auto entries = env.toStringList();

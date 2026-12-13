@@ -146,10 +146,11 @@
                 chart.setOption({animation:false}, {lazyUpdate:false,silent:true});
                 chart.getZr().flush();
                 const block={kind:'image',alt:root.getAttribute('aria-label')||'',chartId:root.id,engine:'echarts'};
+                const plot=window.integratedWordVisuals.plot(chart,win.echarts);
                 if(window.scmWordBinary){
-                    encode(block,chart.renderToCanvas({pixelRatio:2,backgroundColor:chart.getOption().backgroundColor}));
+                    encode(block,plot);
                     if(pending.length===3)await completeImages();
-                }else block.png=chart.getDataURL({type:'png',pixelRatio:2}).split(',')[1];
+                }else block.png=plot.toDataURL('image/png').split(',')[1];
                 images.set(root,block);snapshot.audit.charts.push({section:key,id:root.id,engine:'echarts',width:chart.getWidth(),height:chart.getHeight(),option:chart.getOption()});
             }
             const instances=win.Chart&&win.Chart.instances?Object.values(win.Chart.instances):[];

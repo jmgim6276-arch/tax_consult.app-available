@@ -24,6 +24,7 @@ struct IntegratedReportAttachment {
     QString path, name, module, originalPath, snapshotHash;
     QStringList originalPaths;
     bool invoice = false;
+    qint64 invoiceAppendixCells = 0;
 };
 
 struct IntegratedReportRequest {

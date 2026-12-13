@@ -64,4 +64,50 @@ def run(ctx):
                {"tests":names,"timeMs":times,"exit":result.returncode,"seconds":round(time.monotonic()-start,2)})
     except (OSError, subprocess.SubprocessError) as exc:
         record("tax-upper-bounds","blocked","Qt build or test could not complete",{"reason":type(exc).__name__})
+    _check_invoice_volume(ctx, qt, compiler, build, env, rows)
+    from . import input_feedback
+    input_feedback.run(ctx, qt, compiler, build, env, rows)
     return rows
+
+
+def _check_invoice_volume(ctx, qt, compiler, build, env, rows):
+    """Exercise both invoice paths against copied components of the candidate."""
+    import shutil
+    import tempfile
+    row = rows["input-pipeline"]
+    receipt = "invoice-volume.json"
+    detail = {"status": "blocked"}
+    try:
+        program = Path(ctx.config["visual"]["program"]).resolve()
+        if build.resolve().drive.upper() != "D:" or build.resolve().is_relative_to(program):
+            raise ValueError("Independent D-drive scratch required")
+        with tempfile.TemporaryDirectory(dir=build, prefix="invoice-") as folder:
+            work = Path(folder)
+            worker_env = dict(env, TMP=str(work), TEMP=str(work), TMPDIR=str(work), PYTHONDONTWRITEBYTECODE="1")
+            worker_env.pop("SYY_EXCEL_PARSER_PATH", None)
+            with (ctx.out/"invoice-build.log").open("wb") as stream:
+                for cmd in ([qt/"bin/qmake.exe", ctx.repo/"tests/invoice-sheet-policy-probe.pro", "CONFIG+=release"],
+                            [compiler/"bin/mingw32-make.exe", "-j3"]):
+                    subprocess.run(cmd, cwd=work, env=worker_env, stdout=stream, stderr=subprocess.STDOUT,
+                                   timeout=300, check=True)
+            stage = work/"release"
+            for item in ("payslip-deps", "runtime/python"):
+                shutil.copytree(program/item, stage/item)
+            for item in ("excel-parser.exe", "Qt5Core.dll", "libgcc_s_dw2-1.dll", "libstdc++-6.dll", "libwinpthread-1.dll"):
+                shutil.copy2(program/item, stage/item)
+            result = subprocess.run([stage/"runtime/python/python.exe", "-I", "-B", "-S",
+                                     ctx.repo/"tests/invoice-volume-test.py", stage/"invoice-sheet-policy-probe.exe"],
+                                    cwd=work, env=worker_env, capture_output=True, timeout=400)
+            detail.update(status="failed", exit=result.returncode)
+            if result.stdout:
+                detail["counts"] = json.loads(result.stdout)
+            if not result.returncode and detail.get("counts", {}).get("batchStatus") == "recognized":
+                detail["status"] = "passed"
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        detail.update(status="failed" if isinstance(exc, subprocess.CalledProcessError) else "blocked",
+                      reason=type(exc).__name__)
+    (ctx.out / receipt).write_text(json.dumps(detail, indent=2), encoding="utf8")
+    row["evidence"].append(receipt)
+    row["detail"] += "; 50,001 invoices, matching totals, 200,001 lines and cross-file overlap: " + detail["status"]
+    if detail["status"] != "passed" and row["status"] != "failed":
+        row["status"] = detail["status"]

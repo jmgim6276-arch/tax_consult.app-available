@@ -527,13 +527,6 @@ QPushButton#exportReportButton:disabled {
     border-color: #D4D9DF;
 }
 
-QToolTip {
-    color: #FFFFFF;
-    background: #26313C;
-    border: 1px solid #26313C;
-    padding: 5px 7px;
-}
-
 QWidget#smartTaxWorkspace { background: #FFFFFF; color: #163A5F; }
 QFrame#smartTaxHome { background: #FFFFFF; border: none; }
 QLabel#smartTaxHomeTitle { color: #17212B; font-size: 30px; font-weight: 700; }

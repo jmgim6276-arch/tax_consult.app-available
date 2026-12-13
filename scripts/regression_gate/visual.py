@@ -137,7 +137,8 @@ def run(ctx):
         n=Native(ctx)
     except Exception as error:
         return {k:{"status":"blocked","detail":f"Native visual environment: {error}","evidence":[]} for k in KEYS}
-    suites=["smart-tax-action-visibility","financial-review-visual-test","gif-playback-test","social-actual-bases-test","visual-history"]
+    suites=["smart-tax-action-visibility","financial-review-visual-test","gif-playback-test","social-actual-bases-test","visual-history",
+            "adaptive-window-tooltip"]
     results={}
     def observe(key, fn):
         try:
@@ -151,8 +152,18 @@ def run(ctx):
         builds={stem:pool.submit(n.compile,stem) for stem in suites}
         def dpi():
             exe=builds[suites[0]].result()
+            window_test=builds["adaptive-window-tooltip"].result()
             paths=[]; nums=[]; failures=[]; cases={}
             for dpi in (96,120,144,288):
+                try:
+                    out=n.case(f"window-{dpi}",window_test,[str(dpi),"{out}"])
+                    receipt=out/"policy.json"
+                    window=json.loads(receipt.read_bytes())
+                    assert window["passed"] and window["dpi"]==dpi
+                    for name in ("standard","scoped","inline","clicked","rich","maximized","monitorNotification","restored","fullscreen"):
+                        assert window[name]["passed"],name
+                    paths.extend([receipt,*sorted(out.glob("*.png"))])
+                except Exception as error: failures.append(f"window-{dpi}: {error}")
                 for large in ((False,True) if dpi in (144,288) else (False,)):
                     label=f"dpi-{dpi}-"+("4k" if large else "host")
                     args=[str(dpi),"{out}"]+(["--4k-workarea"] if large else [])
@@ -174,7 +185,7 @@ def run(ctx):
             # unused widget font can differ from the painted font by design.
             gate.ACTION_GATE_CASES=(*gate.ACTION_GATE_CASES,"120-host")
             gate.check_action_readability(cases)
-            return f"{sum(nums)} native observations in {len(nums)} work areas, four effective DPI scales; click and glyph checks.",paths
+            return f"{sum(nums)} native observations in {len(nums)} work areas, four effective DPI scales; click, glyph, native maximize, restore, fullscreen and tooltip checks.",paths
         def gif():
             exe=builds[suites[2]].result();p=n.case("gif-native",exe,timeout=900)
             log=(p/"qt.log").read_text(encoding="utf-8",errors="replace")

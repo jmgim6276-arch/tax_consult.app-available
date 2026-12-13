@@ -71,6 +71,7 @@ class FinancialWorkbookReader
 {
 public:
     virtual ~FinancialWorkbookReader();
+    virtual bool ResourceLimited() const { return false; }
 
     // Blocking Interface. Callers must keep this work off the UI thread.
     virtual bool Read(const QString& filePath,

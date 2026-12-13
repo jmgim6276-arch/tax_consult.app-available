@@ -9,3 +9,4 @@ HEADERS += ../app/invoiceimportcontroller.h
 win32-g++: QMAKE_CXXFLAGS += -finput-charset=UTF-8 -fexec-charset=UTF-8
 
 DEFINES += INVOICE_POLICY_AVAILABLE
+RESOURCES += ../app/reportcenter.qrc

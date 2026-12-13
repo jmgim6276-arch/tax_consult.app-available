@@ -167,9 +167,16 @@ def run(ctx):
 
     def session(label, worker, *options):
         dest = folder / label
+        session_env = t.environment(64)[0]
+        # Compare the normal cold start on both builds. Explicitly reproduce
+        # the Windows compatibility marker on current fresh-profile paths.
+        if "--redirected-profile" in options:
+            session_env["__COMPAT_LAYER"] = "DetectorsAppHealth"
+        elif session_env.get("__COMPAT_LAYER", "").lower() == "detectorsapphealth":
+            session_env.pop("__COMPAT_LAYER")
         t.execute([py, "-B", t.repo / "scripts/check-word-session.py", "--worker", worker,
                    "--html", fixture / "report.html", "--appendix", fixture / "native.json",
-                   "--empty-root", dest, *options], env=t.environment(64)[0], timeout=450)
+                   "--empty-root", dest, *options], env=session_env, timeout=450)
         receipt = json.loads((dest / "accepted.json").read_bytes())
         docs = list((dest / "temp").glob("caishui-export-*/ready.docx"))
         if len(docs) != 4:
@@ -244,9 +251,15 @@ def run(ctx):
         cards = require("desktop-export")
         markers = json.loads((fixture / "expected.json").read_bytes())
         records = [_packet(doc, markers) for doc in cards["docs"]]
-        tests = cases("report-word-test", "appendixKeepsAllColumnsAndRepeatsHeader",
+        tests = cases("report-word-test", "invoiceAppendixRequiresExplicitChoiceForOversize",
+                      "appendixKeepsAllColumnsAndRepeatsHeader",
                       "nativeAppendixBypassesHtmlTables", "nativePackagePreservesSpecialValues")
-        return {"detail":"四张合成 Excel 原表的每个行标在 HTML 和四次 DOCX 原生表格中逐张比对通过",
+        image_python = t.config.get("image_python", sys.executable)
+        edges = json.loads(t.execute([image_python, "-B", sources / "word_edges.py",
+                          "--fixture", fixture, "--scratch", folder / "edge-markers",
+                          "--worker", Path(ctx.config["visual"]["program"]) / "caishui-ui-shell.exe"],
+                          env=t.environment(32)[0], timeout=190))
+        return {"detail":"四张原表核对及 Word 内嵌图片四边、图外长标签像素校验通过", "edges":edges,
                 "verifiedDocuments": records, "tests": tests}
 
     gate("word-originals", originals)

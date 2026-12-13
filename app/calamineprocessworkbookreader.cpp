@@ -48,6 +48,7 @@ bool CalamineProcessWorkbookReader::Read(const QString& filePath,
                                          FinancialWorkbook& workbook,
                                          QString& errorMessage)
 {
+    m_resourceLimited = false;
     workbook = FinancialWorkbook();
     errorMessage.clear();
 
@@ -108,6 +109,7 @@ bool CalamineProcessWorkbookReader::Read(const QString& filePath,
         {
             process.kill();
             process.waitForFinished();
+            m_resourceLimited = true;
             errorMessage = QStringLiteral("Excel 解析组件返回结果超过安全上限");
             return false;
         }
@@ -122,6 +124,7 @@ bool CalamineProcessWorkbookReader::Read(const QString& filePath,
     }
     if (responseBytes.isEmpty() || responseBytes.size() > kMaximumResponseBytes)
     {
+        m_resourceLimited = responseBytes.size() > kMaximumResponseBytes;
         errorMessage = QStringLiteral("Excel 解析组件返回了空结果或超限结果");
         return false;
     }
@@ -143,6 +146,7 @@ bool CalamineProcessWorkbookReader::Read(const QString& filePath,
     if (response.value(QStringLiteral("status")).toString() != QStringLiteral("ok"))
     {
         const QJsonObject error = response.value(QStringLiteral("error")).toObject();
+        m_resourceLimited = error.value(QStringLiteral("code")).toString() == QStringLiteral("RESOURCE_LIMIT");
         const QString message = error.value(QStringLiteral("message")).toString();
         errorMessage = message.isEmpty() ? QStringLiteral("Excel 工作簿解析失败") : message;
         return false;

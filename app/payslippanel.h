@@ -1,5 +1,6 @@
 #pragma once
 #include "workauthorization.h"
+#include "inputfeedback.h"
 #include "payslipservice.h"
 #include "payslipmaileditor.h"
 #include "paysliptaskview.h"
@@ -71,7 +72,13 @@ public:
     void SetService(PayslipService* value){++epoch;service=value;task->SetDispatch(value?PayslipTaskView::Dispatch([this](const QString& action,const QJsonObject& data,const PayslipService::Reply& done){Call(action,data,done);}):PayslipTaskView::Dispatch());CheckService(false);}
     bool Busy() const{return process||networkBusy||task->Busy();}
     void Load(const QString& path){
-        if(OperationBusy()||!Allowed())return;const auto frozen=Capture();
+        if(path.isEmpty()||OperationBusy()||!Allowed())return;
+        const auto suffix=QFileInfo(path).suffix().toLower();
+        if(suffix!="xlsx" && suffix!="xls"){
+            InputFeedback::Show(this, QStringLiteral("请选择 Excel 工资条文件（XLS、XLSX），首行为列名，每人一行。"));
+            return;
+        }
+        const auto frozen=Capture();
         if(!book.isEmpty() && QMessageBox::question(this,QStringLiteral("替换当前工资表"),QStringLiteral("重新导入将替换本批数据，是否继续？"))!=QMessageBox::Yes)return;
         RunFrozen({{"operation","load"},{"path",path}},frozen,[this](const QJsonObject& result){++epoch;ResetMail();if(rebuilding)displayName->setText(task->OriginalDisplayName());book=result;loadedRevision=auth->Revision();loading=true;sheets->clear();for(const auto& s:book["sheets"].toArray())sheets->addItem(s.toObject()["name"].toString());loading=false;ChooseMapping();});
     }
@@ -135,7 +142,38 @@ private:
     }
     void ChooseMapping(){
         ++epoch;const auto h=Headers();if(h.isEmpty())return;nameColumn=h.count(QStringLiteral("姓名"))==1?h.indexOf(QStringLiteral("姓名")):-1;emailColumn=h.count(QStringLiteral("邮箱"))==1?h.indexOf(QStringLiteral("邮箱")):-1;
-        if(nameColumn<0||emailColumn<0){QDialog pick(this);pick.setWindowTitle(QStringLiteral("选择姓名和邮箱列"));auto* l=new QFormLayout(&pick);QComboBox names,emails;for(int i=0;i<h.size();++i){const QString label=QString::number(i+1)+" · "+h[i];names.addItem(label);emails.addItem(label);}l->addRow(QStringLiteral("姓名列"),&names);l->addRow(QStringLiteral("邮箱列"),&emails);QDialogButtonBox buttons(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);l->addRow(&buttons);connect(&buttons,&QDialogButtonBox::accepted,&pick,&QDialog::accept);connect(&buttons,&QDialogButtonBox::rejected,&pick,&QDialog::reject);dialog=&pick;if(pick.exec()!=QDialog::Accepted||names.currentIndex()==emails.currentIndex()){grid->clear();grid->setRowCount(0);status->setText(QStringLiteral("请选择不同的姓名列和邮箱列。"));Refresh();return;}nameColumn=names.currentIndex();emailColumn=emails.currentIndex();}
+        if(nameColumn<0||emailColumn<0){
+            QDialog pick(this);
+            pick.setWindowTitle(QStringLiteral("选择姓名和邮箱列"));
+            auto* l=new QFormLayout(&pick);
+            QComboBox names,emails;
+            for(int i=0;i<h.size();++i){
+                const QString label=QString::number(i+1)+" · "+h[i];
+                names.addItem(label);emails.addItem(label);
+            }
+            names.setCurrentIndex(nameColumn);
+            emails.setCurrentIndex(emailColumn);
+            l->addRow(QStringLiteral("姓名列"),&names);
+            l->addRow(QStringLiteral("邮箱列"),&emails);
+            QDialogButtonBox buttons(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
+            l->addRow(&buttons);
+            connect(&buttons,&QDialogButtonBox::accepted,&pick,[&]{
+                if(names.currentIndex()<0 || emails.currentIndex()<0 || names.currentIndex()==emails.currentIndex()){
+                    InputFeedback::Show(&pick, QStringLiteral("请分别选择姓名列和邮箱列，两列不能相同。"));
+                    return;
+                }
+                pick.accept();
+            });
+            connect(&buttons,&QDialogButtonBox::rejected,&pick,&QDialog::reject);
+            dialog=&pick;
+            const auto frozen=Capture();
+            if(pick.exec()!=QDialog::Accepted||!Current(frozen)){
+                grid->clear();grid->setRowCount(0);
+                if(Current(frozen))status->setText(QStringLiteral("已取消选列，请重新选择工资条文件。"));
+                Refresh();return;
+            }
+            nameColumn=names.currentIndex();emailColumn=emails.currentIndex();
+        }
         columns.clear();shown.clear();for(int i=0;i<h.size();++i)shown<<i;customColumns=shown;columns=shown;BuildRows();
     }
     void BuildRows(){
@@ -152,14 +190,21 @@ private:
         for(int i=0;i<shown.size();++i){const int logical=shown[i]+6;grid->horizontalHeader()->moveSection(grid->horizontalHeader()->visualIndex(logical),6+i);}
     }
     void ChooseColumns(bool){
-        if(OperationBusy()||book.isEmpty())return;
+        if(OperationBusy()||!Allowed())return;
+        if(book.isEmpty()){
+            InputFeedback::Show(this, QStringLiteral("还未选择有效的工资条文件。请先点击“选择工资条文件”导入 Excel 表格。"));
+            return;
+        }
         QDialog pick(this);pick.setObjectName("payslipColumnsDialog");pick.setWindowTitle(QStringLiteral("设置显示及附件列"));auto* layout=new QVBoxLayout(&pick);
         auto* note=new QLabel(QStringLiteral("勾选的列同时显示在表格和员工附件中；姓名、邮箱始终用于识别收件人。"),&pick);note->setWordWrap(true);layout->addWidget(note);
         QListWidget list;list.setObjectName("payslipColumnList");list.setDragDropMode(QAbstractItemView::InternalMove);
         const auto headers=Headers();QList<int> order=shown;for(int i=0;i<headers.size();++i)if(!order.contains(i))order<<i;
         for(int i:order){auto* item=new QListWidgetItem(headers[i],&list);item->setData(Qt::UserRole,i);item->setCheckState(shown.contains(i)?Qt::Checked:Qt::Unchecked);}layout->addWidget(&list);
         QDialogButtonBox buttons(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);buttons.button(QDialogButtonBox::Ok)->setText(QStringLiteral("确定"));buttons.button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));layout->addWidget(&buttons);
-        connect(&buttons,&QDialogButtonBox::accepted,&pick,[&]{for(int i=0;i<list.count();++i)if(list.item(i)->checkState()==Qt::Checked){pick.accept();return;}});
+        connect(&buttons,&QDialogButtonBox::accepted,&pick,[&]{
+            for(int i=0;i<list.count();++i)if(list.item(i)->checkState()==Qt::Checked){pick.accept();return;}
+            InputFeedback::Show(&pick, QStringLiteral("请至少选择一列工资条内容。"));
+        });
         connect(&buttons,&QDialogButtonBox::rejected,&pick,&QDialog::reject);dialog=&pick;const auto frozen=Capture();
         if(pick.exec()!=QDialog::Accepted||!Current(frozen))return;
         ++epoch;shown.clear();for(int i=0;i<list.count();++i)if(list.item(i)->checkState()==Qt::Checked)shown<<list.item(i)->data(Qt::UserRole).toInt();

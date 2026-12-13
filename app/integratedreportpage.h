@@ -1,6 +1,7 @@
 #ifndef INTEGRATEDREPORTPAGE_H
 #define INTEGRATEDREPORTPAGE_H
 #include "integratedreportgenerator.h"
+#include "wordinvoiceappendix.h"
 #include "wordexportopenpath.h"
 #include "fileslotwidget.h"
 #include "analysisparameterswidget.h"
@@ -288,6 +289,7 @@ private:
             attachment.snapshotHash=file.value("sha256").toString();
             const auto names=file.value("sources").toArray();attachment.name=names.isEmpty()?QStringLiteral("资料"):names[0].toString();
             attachment.invoice=file.value("inspection").toObject().contains("invoice");
+            attachment.invoiceAppendixCells=WordInvoiceAppendix::Cells(file.value("inspection").toObject());
             attachment.module=attachment.invoice?"purchase-sales-invoices":"financial-statements";request.attachments<<attachment;
             const auto info=file.value("inspection").toObject();for(const auto& company:info.value("companies").toArray())if(!company.toString().isEmpty())request.sourceCompanies<<company.toString();
         }
@@ -334,7 +336,7 @@ private:
             if(!task->draft.error.isEmpty()){m_lastFailure=true;m_saveFailure=task->savePreflightFailure;m_message->setText(task->request.format=="docx"?WordExportDiagnostics::RetryMessage():task->draft.error);UpdateActions();return;}
             if(!task->draft.confirmationReasons.isEmpty()){
                 const auto request=task->request;const auto draft=task->draft;
-                auto* confirmation=new QMessageBox(QMessageBox::Question,QStringLiteral("核对企业与资料期间"),draft.confirmationReasons.join("\n\n")+QStringLiteral("\n\n确认用于同一份综合报告吗？"),QMessageBox::Yes|QMessageBox::Cancel,this);
+                auto* confirmation=new QMessageBox(QMessageBox::Question,QStringLiteral("核对报告资料"),draft.confirmationReasons.join("\n\n")+QStringLiteral("\n\n确认用于同一份综合报告吗？"),QMessageBox::Yes|QMessageBox::Cancel,this);
                 confirmation->setObjectName("integratedPeriodConfirmation");confirmation->setDefaultButton(QMessageBox::Cancel);confirmation->setAttribute(Qt::WA_DeleteOnClose);confirmation->setWindowModality(Qt::WindowModal);
                 connect(confirmation,&QMessageBox::finished,this,[this,request,draft,sequence](int answer){
                     if(answer!=QMessageBox::Yes){m_message->setText(QStringLiteral("已取消，未保存综合报告。"));return;}

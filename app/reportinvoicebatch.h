@@ -37,7 +37,6 @@ public:
             QMap<QByteArray,QSet<QByteArray>> currentLines;
             for(const auto& row:records){
                 ++evidence.sourceRows;
-                if(evidence.sourceRows>200000){error=QStringLiteral("同方向发票合计超过20万行，请缩小资料范围。");output.clear();return false;}
                 const QString id=row.Identity();
                 const QString header=Normalize(row.sellerTaxId)+"|"+Normalize(row.buyerTaxId)+"|"+row.issueDate;
                 if(!id.isEmpty()&&id!="/"){
@@ -45,6 +44,7 @@ public:
                         error=QStringLiteral("同一发票在不同资料中的购销方或日期冲突，请核对文件版本。");output.clear();return false;
                     }identities[id]=header;
                 }
+                if(inputs.size()==1)continue; // No cross-file overlaps. Still validate every invoice header.
                 // Keep legitimate repeated lines within each source. Across
                 // overlapping files retain the largest multiplicity, not one
                 // row per invoice number (an invoice can contain many lines).
@@ -52,6 +52,7 @@ public:
                 if(!id.isEmpty()&&id!="/")currentLines[LineIdentity(row)].insert(key);
                 if(ordinal>seen.value(key))output.append(row);else ++evidence.duplicateRows;
             }
+            if(inputs.size()==1)output=records;
             for(auto it=currentLines.begin();it!=currentLines.end();++it){
                 const auto prior=priorLines.value(it.key());
                 // A partial export can add genuine lines. Replacing a line's
@@ -80,11 +81,12 @@ public:
                 groups[side]<<rows;evidence[side].files<<QFileInfo(path).fileName();
             }
             if(!Merge(groups[side],merged[side],evidence[side],error))return false;
+            groups[side].clear();
         }
         // Stronger combination guard is private to this new batch path. A
         // majority identity must not conceal minority records of another firm.
         QSet<QString> ids,names,knownNames,unidentifiedNames;
-        for(int side=0;side<2;++side)for(const auto& row:merged[side]){
+        for(int side=0;side<2;++side)for(const auto& row:qAsConst(merged[side])){
             const QString id=Normalize(side==0?row.buyerTaxId:row.sellerTaxId);
             const QString name=Normalize(side==0?row.buyerName:row.sellerName);
             if(!id.isEmpty())ids.insert(id);if(!name.isEmpty())names.insert(name);

@@ -2,6 +2,7 @@
 #define INTEGRATEDREPORTGENERATOR_H
 
 #include "integratedreportdocument.h"
+#include "wordinvoiceappendix.h"
 #include "integratedreportblocks.h"
 #include "reportappendixlayout.h"
 #include "historicalreportblocks.h"
@@ -104,7 +105,7 @@ class IntegratedReportGenerator {
         for(const auto& owner:request.shareholders)owners.append(QJsonObject{{"type",owner.type},{"share",owner.share},{"gp",owner.generalPartner},{"slot",owner.slotIndex}});
         fields["owners"]=owners;
         fields["purchaseFiles"]=QJsonArray::fromStringList(request.purchaseFiles);fields["salesFiles"]=QJsonArray::fromStringList(request.salesFiles);
-        QJsonArray attachments;for(const auto& item:request.attachments)attachments.append(QJsonObject{{"path",item.path},{"name",item.name},{"module",item.module},{"original",item.originalPath},{"originalPaths",QJsonArray::fromStringList(item.originalPaths)},{"invoice",item.invoice},{"snapshotHash",item.snapshotHash}});
+        QJsonArray attachments;for(const auto& item:request.attachments)attachments.append(QJsonObject{{"path",item.path},{"name",item.name},{"module",item.module},{"original",item.originalPath},{"originalPaths",QJsonArray::fromStringList(item.originalPaths)},{"invoice",item.invoice},{"invoiceAppendixCells",double(item.invoiceAppendixCells)},{"snapshotHash",item.snapshotHash}});
         fields["attachments"]=attachments;QJsonObject sources;for(auto it=request.sourceFingerprints.begin();it!=request.sourceFingerprints.end();++it)sources[it.key()]=it.value();fields["sourceFingerprints"]=sources;
         return QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(fields).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
     }
@@ -481,7 +482,8 @@ public:
         QStringList allFiles;
         if(request.attachments.isEmpty()){for(const QString& path:request.financialFiles+request.invoiceFiles)if(!path.isEmpty()&&!allFiles.contains(path))allFiles<<path;}
         else for(const auto& item:request.attachments)if(!item.path.isEmpty()&&!allFiles.contains(item.path))allFiles<<item.path;
-        int goodFiles=0,failedFiles=0;
+        int goodFiles=0,failedFiles=0,largeInvoices=0;
+        WordInvoiceAppendix::Budget invoiceBudget;
         std::unique_ptr<WordRenderLocation> wordLocation;
         std::unique_ptr<WordExportWorkspace> wordWorkspace;
         QProcessEnvironment wordEnvironment;
@@ -495,6 +497,21 @@ public:
             if(request.format=="docx"){
                 appendix.nativeWordBlocks.append(QJsonObject{{"kind","heading"},{"level",2},{"text",name},{"anchor",""}});
                 appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",role}});
+            }
+            // The analysis has already consumed every row. Never silently cut
+            // a source file at the Word table boundary. Publish() enforces the
+            // same explicit, cancel-by-default confirmation as other exceptions.
+            if (request.format=="docx" && draft.checkedFiles.contains(path) && !unavailable.contains(path)) {
+                qint64 cells=0;
+                for (const auto& item:request.attachments)
+                    if (item.path==path && item.invoice) cells=item.invoiceAppendixCells;
+                if (!invoiceBudget.include(cells)) {
+                    const auto notice=QStringLiteral("本份发票原表未嵌入 Word，请在原 Excel 文件中查看完整明细。");
+                    appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",notice}});
+                    attachment+="<p>"+notice+"</p></section>";
+                    ++largeInvoices;
+                    continue;
+                }
             }
             if (request.format=="docx" && !wordWorkspace && draft.checkedFiles.contains(path) && !unavailable.contains(path)) {
                 wordLocation.reset(new WordRenderLocation);
@@ -562,10 +579,15 @@ public:
             attachment+="</section>";
             if(attachment.size()>60*1024*1024){draft.error=QStringLiteral("完整附件超过支持范围，请缩小明细范围后重试。");return draft;}
         }
+        if (largeInvoices) {
+            draft.confirmationReasons<<QStringLiteral("有 %1 份发票原表过大。继续后，Word 不附这部分原表，进销项分析的计算范围不变，完整明细请查看原 Excel。").arg(largeInvoices);
+        }
         attachment+="</body></html>";
         if(!allFiles.isEmpty()){
-            appendix.html=attachment;appendix.status=goodFiles?(failedFiles?"partial":"ready"):"error";
+            appendix.html=attachment;
+            appendix.status=largeInvoices?"partial":(goodFiles?(failedFiles?"partial":"ready"):"error");
             appendix.message=QStringLiteral("完整读取 %1 / %2 个文件；%3 个文件未能展示，原因列于附件。").arg(goodFiles).arg(allFiles.size()).arg(failedFiles);
+            if (largeInvoices) appendix.message+=QStringLiteral("另有 %1 份发票原表过大，未嵌入本报告。").arg(largeInvoices);
         }else appendix.message=QStringLiteral("本次未上传数据文件，股权信息为手工填写。");
         if(!allFiles.isEmpty())draft.sections<<appendix;
         const QMap<QString,bool> selected{{"summary",request.includeFinancial},{"financial",request.includeFinancial},

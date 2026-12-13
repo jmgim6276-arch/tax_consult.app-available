@@ -1,4 +1,5 @@
 #include "monthlypayrollpanel.h"
+#include "inputfeedback.h"
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QScrollBar>
@@ -96,7 +97,13 @@ MonthlyPayrollPanel::MonthlyPayrollPanel(MonthlyEmployeePayroll::BasicMode mode,
     connect(clearGross,&QPushButton::clicked,this,[this](){ClearColumn(6);});
     connect(clearNet,&QPushButton::clicked,this,[this](){ClearColumn(7);});
     connect(clearAll,&QPushButton::clicked,this,&MonthlyPayrollPanel::ClearAll);
-    connect(m_calculate,&QPushButton::clicked,this,[this](){Calculate();});
+    connect(m_calculate,&QPushButton::clicked,this,[this](){
+        if (!Authorized() || m_import) return;
+        if (!Calculate())
+            InputFeedback::Show(this, m_cells.isEmpty()
+                ? QStringLiteral("请先导入综合所得申报数据，或在表格中右键添加员工并填写工资。")
+                : m_status->text());
+    });
     connect(m_importButton,&QPushButton::clicked,this,[this](){
         if(!Authorized())return;
         const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("导入员工前期申报数据"),QString(),QStringLiteral("Excel 文件 (*.xls *.xlsx)"));
@@ -212,7 +219,11 @@ bool MonthlyPayrollPanel::StartImport(const QString& path)
         m_import=nullptr;m_importButton->setEnabled(true);m_calculate->setEnabled(true);
         if(revision!=m_revision || !m_active || !Authorized()){m_export->setEnabled(m_result.ok && Authorized());worker->deleteLater();return;}
         if(worker->ok)SetInputs(worker->inputs);
-        else {m_status->setText(QStringLiteral("导入失败，原数据保留：")+worker->error);m_export->setEnabled(m_result.ok);}
+        else {
+            m_status->setText(QStringLiteral("导入失败，原数据保留：")+worker->error);
+            m_export->setEnabled(m_result.ok);
+            InputFeedback::Show(this, QStringLiteral("申报数据未导入，原数据已保留。请核对综合所得申报表的表头和行列格式。"));
+        }
         worker->deleteLater();
     });worker->start();return true;
 }

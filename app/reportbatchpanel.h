@@ -1,6 +1,7 @@
 #ifndef REPORTBATCHPANEL_H
 #define REPORTBATCHPANEL_H
 #include "reportbatchimport.h"
+#include "inputfeedback.h"
 #include "reportbatchnotes.h"
 #include <QSignalBlocker>
 #include "workauthorization.h"
@@ -171,14 +172,19 @@ class ReportBatchPanel : public QWidget {
         job->authorization=authorization;job->revision=authorization->Revision();job->requiredModules=modules;
         job->storage=scan?std::make_shared<QTemporaryDir>():storage;Refresh();if(changed)changed();
         connect(job,&QThread::finished,this,[this,job,scan,nextSources]{
-            task=nullptr;const bool accepted=job->succeeded&&job->Active();const auto completedRoles=job->request.value("analysisRoles").toArray();
+            task=nullptr;const bool active=job->Active();const bool accepted=job->succeeded&&active;const auto completedRoles=job->request.value("analysisRoles").toArray();
             if(accepted){
                 reviewDraft=QJsonObject();
                 if(scan){catalog=job->result;catalog["replaced"]=!job->request.value("preserveChoices").toBool();storage=job->storage;sources=nextSources;choices=job->result.value("choices").toObject();}
                 else if(job->result.contains("files")){catalog["files"]=job->result.value("files");choices=job->result.value("choices").toObject();}
                 selection=job->result.value("selection").toObject();
                 localNotes.Reconcile(catalog.value("files").toArray(),selection.value("excluded").toArray(),scan&&!job->request.value("preserveChoices").toBool());
-            }else error=!job->Active()?QStringLiteral("导入已取消或授权已改变，未采用本次结果。"):job->error;
+            }else {
+                error=!active?QStringLiteral("导入已取消或授权已改变，未采用本次结果。"):job->error;
+                if (scan && active && !reviewDialog)
+                    InputFeedback::Show(this, InputFeedback::Guidance(error,
+                        QStringLiteral("资料未导入。请检查文件是否能打开，选择 Excel 或可选中文字的 PDF 后重试。")));
+            }
             job->deleteLater();Refresh();if(changed)changed();
             if(accepted&&!catalog.isEmpty()&&completedRoles!=analysisRoles)
                 QTimer::singleShot(0,this,[this]{Run(QJsonObject{{"action","select"},{"files",catalog.value("files")},{"choices",choices}},false);});
@@ -248,6 +254,12 @@ class ReportBatchPanel : public QWidget {
         auto* layout=new QVBoxLayout(dialog);layout->setContentsMargins(18,16,18,16);layout->setSpacing(10);
         auto* heading=new QLabel(QStringLiteral("识别完成，只需确认以下资料"),dialog);heading->setObjectName("reportReviewHeading");layout->addWidget(heading);
         auto* instruction=new QLabel(QStringLiteral("其余资料已自动处理，原表保留在附件。"),dialog);
+        for (const auto& file : catalog.value("files").toArray()) {
+            if (file.toObject().value("status").toString() == "error") {
+                instruction->setText(QStringLiteral("有资料读取失败。请查看下方原因，移除出错文件，检查文件格式和内容后重新上传。"));
+                break;
+            }
+        }
         instruction->setWordWrap(true);layout->addWidget(instruction);
         const auto problems=selection.value("problems").toArray();QSet<QString> pendingRoles;QSet<int> pendingFiles;
         for(const auto& value:problems){const auto problem=value.toObject();const auto role=problem.value("role").toString();if(role=="balance"||role=="profit"){pendingRoles.insert(role);continue;}if(!problem.value("direction").toString().isEmpty())continue;if(problem.contains("file"))pendingFiles.insert(problem.value("file").toInt());for(const auto& i:problem.value("candidates").toArray())pendingFiles.insert(i.toInt());}
@@ -429,7 +441,7 @@ public:
         for(const auto& index:indices)if(index.toInt()>=0&&index.toInt()<files.size())paths<<files[index.toInt()].toObject().value("path").toString();return paths;
     }
     void ImportSources(const QStringList& paths,bool replace=true){
-        if(task)return;QStringList next=replace?paths:sources+paths;next.removeDuplicates();
+        if(task||paths.isEmpty())return;QStringList next=replace?paths:sources+paths;next.removeDuplicates();
         QStringList names;for(const auto& path:paths)names<<QFileInfo(path).fileName().left(60);
         importFeedback=names.size()==1?QStringLiteral("已加入：%1").arg(names.first()):QStringLiteral("已加入 %1 份资料").arg(names.size());
         if(names.size()==1)for(const auto& title:QStringList{QStringLiteral("资产负债表"),QStringLiteral("利润表"),QStringLiteral("现金流量表"),QStringLiteral("科目余额表")})if(names.first().contains(title)){importFeedback+=QStringLiteral(" · 疑似%1，正在核验内容").arg(title);break;}
