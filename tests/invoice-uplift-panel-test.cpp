@@ -52,7 +52,7 @@ QString Text(const QString& html)
 
 QString OriginalText(QString detail)
 {
-    detail.remove(QStringLiteral("<h3>原版计算过程与说明</h3>"));
+    detail.remove(QStringLiteral("<h3>计算过程与说明</h3>"));
     return Text(detail);
 }
 }
@@ -86,7 +86,7 @@ void InvoiceUpliftPanelTest::completeOriginalOracle()
         for(auto it=input.begin();it!=input.end();++it)request.values[it.key()]=it.value().toDouble();
         const auto result=SmartTaxEngine::Calculate(request);
         QVERIFY2(result.ok,qPrintable(result.error));
-        const QString narrative=result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>原版计算过程与说明</h3>")));
+        const QString narrative=result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>计算过程与说明</h3>")));
         const int start=narrative.indexOf("'>")+2;
         const QString original=narrative.mid(start,narrative.size()-start-6);
         const QString hash=QString::fromLatin1(QCryptographicHash::hash(original.toUtf8(),QCryptographicHash::Sha256).toHex());
@@ -201,7 +201,7 @@ void InvoiceUpliftPanelTest::vatReferenceLifecycle()
 void InvoiceUpliftPanelTest::previewPaletteContract()
 {
     const QString blueSample=QStringLiteral(
-        "<h3>原版计算过程与说明</h3><div style='background-color:#103D6B;"
+        "<h3>计算过程与说明</h3><div style='background-color:#103D6B;"
         "border:1px solid #1768B3;color:#F7FBFF;padding:18px;line-height:150%'>"
         "<p><span style='color:#FFFFFF'>原文金额</span>"
         "<span style='color:#8DE5F4'>蓝色说明</span></p></div>");

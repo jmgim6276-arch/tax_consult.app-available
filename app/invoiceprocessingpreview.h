@@ -5,6 +5,7 @@
 inline InvoicePreviewData InvoiceProcessingPreview(const InvoiceAnalysisResult& result)
 {
     InvoicePreviewData preview;
+    preview.invoiceWarning = result.invoiceWarning;
     preview.purchaseCount = result.purchaseRecords.size();
     preview.salesCount = result.salesRecords.size();
     for (int direction = 0; direction < 2; ++direction)

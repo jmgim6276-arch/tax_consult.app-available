@@ -205,7 +205,7 @@ private:
         if(m_results[mode].ok){
             QTextDocument document;document.setHtml(m_results[mode].detailHtml);QTextTable* original=nullptr;
             for(QTextFrame* frame:document.rootFrame()->childFrames())if(auto table=qobject_cast<QTextTable*>(frame)){original=table;break;}
-            if(!original||original->rows()!=m_tables[mode]->rowCount()+1||original->columns()!=8){m_results[mode]=SmartTaxResult();error=QStringLiteral("原版采购结果表结构不完整，请保留输入并反馈。");}
+            if(!original||original->rows()!=m_tables[mode]->rowCount()+1||original->columns()!=8){m_results[mode]=SmartTaxResult();error=QStringLiteral("采购测算结果不完整，请保留输入并联系客服。");}
             else for(int row=0;row<m_tables[mode]->rowCount();++row)for(int col=2;col<9;++col){const QTextTableCell cell=original->cellAt(row+1,col-1);
                 if(row>0){auto cursor=cell.firstCursorPosition();cursor.setPosition(cell.lastCursorPosition().position(),QTextCursor::KeepAnchor);m_tables[mode]->item(row,col)->setText(cursor.selectedText());}
                 if(row==m_tables[mode]->rowCount()-1&&cell.format().background().color()==QColor("#DDF2E6"))m_tables[mode]->item(row,col)->setBackground(QColor("#DDF2E6"));}

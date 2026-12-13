@@ -39,20 +39,22 @@ inline bool InvoiceBatchReimbursementSettings(QWidget* parent,QJsonObject& setti
 inline QString InvoiceBatchCompanyKey(const QString& value) {
     QString key;for(const QChar c:value.normalized(QString::NormalizationForm_KC))if(!c.isSpace())key+=c;return key;
 }
-inline QStringList InvoiceBatchCompanies(const QJsonArray& records,QStringList& labels) {
+inline QStringList InvoiceBatchCompanies(const QJsonArray& records,QStringList& labels,QStringList* buyerIds=nullptr) {
     QStringList names,keys,ids;labels.clear();
     for(const auto& value:records){
         const auto fields=value.toObject().value("fields").toObject();const QString name=fields.value("buyer").toString().trimmed();
-        const QString key=InvoiceBatchCompanyKey(name),id=InvoiceBatchCompanyKey(fields.value("buyerId").toString());
+        const QString key=InvoiceBatchCompanyKey(name),id=InvoiceBatchCompanyKey(fields.value("buyerId").toString()).toUpper();
         if(key.isEmpty())continue;
         bool found=false;for(int i=0;i<keys.size();++i)if(keys[i]==key&&ids[i]==id){found=true;break;}
         if(!found){names.append(name);keys.append(key);ids.append(id);}
     }
     for(int i=0;i<names.size();++i){QString label=names[i];if(keys.count(keys[i])>1)label+=QStringLiteral("（税号：")+(ids[i].isEmpty()?QStringLiteral("未识别"):ids[i])+QStringLiteral("）");labels.append(label);}
+    if(buyerIds)*buyerIds=ids;
     return names;
 }
-inline bool InvoiceBatchChooseCompany(QWidget* parent,const QStringList& companies,QString& company,const QStringList& labels=QStringList()) {
-    if(companies.size()==1){company=companies.first();return true;}
+inline bool InvoiceBatchChooseCompany(QWidget* parent,const QStringList& companies,QString& company,const QStringList& labels=QStringList(),int* selected=nullptr) {
+    if(selected)*selected=-1;
+    if(companies.size()==1){company=companies.first();if(selected)*selected=0;return true;}
     if(companies.isEmpty())return true;
     QDialog dialog(parent);dialog.setObjectName("invoiceBatchCompanyDialog");dialog.setWindowTitle(QStringLiteral("请选择报销企业主体"));dialog.resize(620,360);
     auto* layout=new QVBoxLayout(&dialog);auto* note=new QLabel(QStringLiteral("票据包含多个购买方，请选择报销单抬头。全部导入票据仍计入金额；双击企业名称即可选择。"));note->setWordWrap(true);layout->addWidget(note);
@@ -61,7 +63,41 @@ inline bool InvoiceBatchChooseCompany(QWidget* parent,const QStringList& compani
     auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("选择"));buttons->button(QDialogButtonBox::Ok)->setEnabled(false);buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));layout->addWidget(buttons);
     QObject::connect(table,&QTableWidget::itemSelectionChanged,&dialog,[table,buttons]{buttons->button(QDialogButtonBox::Ok)->setEnabled(table->currentRow()>=0);});
     QObject::connect(table,&QTableWidget::cellDoubleClicked,&dialog,[&dialog](int,int){dialog.accept();});QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
-    if(dialog.exec()!=QDialog::Accepted||table->currentRow()<0)return false;company=companies[table->currentRow()];return true;
+    if(dialog.exec()!=QDialog::Accepted||table->currentRow()<0)return false;
+    company=companies[table->currentRow()];if(selected)*selected=table->currentRow();return true;
+}
+
+// Recompute on the reviewed snapshot: the worker's original warnings may be
+// stale after manual edits. A duplicate by both hash and number counts once.
+inline QString InvoiceBatchReimbursementWarning(const QJsonArray& records, const QString& company,
+                                                const QString& buyerId, bool reimbursed)
+{
+    const QString selected = InvoiceBatchCompanyKey(company);
+    QSet<QString> hashes;
+    QSet<QPair<QString, QString>> numbers;
+    int others = 0, missing = 0, duplicates = 0;
+    for (const auto& value : records) {
+        const auto record = value.toObject();
+        const auto fields = record.value("fields").toObject();
+        const auto buyer = InvoiceBatchCompanyKey(fields.value("buyer").toString());
+        const auto id = InvoiceBatchCompanyKey(fields.value("buyerId").toString()).toUpper();
+        if (buyer.isEmpty()) ++missing;
+        else if (buyer != selected || id != buyerId) ++others;
+        const auto hash = record.value("sha256").toString();
+        const auto identity = qMakePair(InvoiceBatchCompanyKey(fields.value("code").toString()),
+                                        InvoiceBatchCompanyKey(fields.value("number").toString()));
+        if (hashes.contains(hash) || numbers.contains(identity)) ++duplicates;
+        if (!hash.isEmpty()) hashes.insert(hash);
+        if (!identity.second.isEmpty()) numbers.insert(identity);
+    }
+    QStringList problems;
+    if (others) problems << QStringLiteral("其他购买方 %1 张").arg(others);
+    if (missing) problems << QStringLiteral("购买方未识别 %1 张").arg(missing);
+    if (duplicates) problems << QStringLiteral("疑似重复 %1 张").arg(duplicates);
+    if (reimbursed) problems << QStringLiteral("本批已标记为已报销");
+    if (problems.isEmpty()) return QString();
+    return QStringLiteral("本次共 %1 张，%2。继续生成将全部计入报销金额。若需排除，请返回列表移除相应票据。")
+            .arg(records.size()).arg(problems.join(QStringLiteral("，")));
 }
 
 inline QList<QPair<QString,QString>> InvoiceBatchFields(bool items=false) {

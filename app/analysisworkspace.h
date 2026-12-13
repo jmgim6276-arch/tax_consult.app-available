@@ -72,6 +72,7 @@ signals:
 
 private slots:
     void HandleFileChanged();
+    void ApplyFinancialSelection(QStringList paths, bool supplement);
     void HandleParametersChanged();
     void HandleGenerateClicked();
     void HandleReportThemeChanged();
@@ -92,6 +93,7 @@ private:
     void UpdateFinancialDashboard(const AnalysisSummary* summary);
     void UpdateFinancialIdentity();
     void ImportFinancialFiles();
+    void UpdateImportedFiles();
     void RequestInvoiceImport();
 
 private:
@@ -150,6 +152,9 @@ private:
     FinancialPreviewData m_financialPreview;
     QCheckBox* m_hideCompany = 0;
     QLabel* m_importedFiles = 0;
+    QPushButton* m_supplement = nullptr;
+    QString m_missingStatement;
+    QString m_invoiceWarning;
     QString m_analysisId;
     QString m_generatedFile;
     QString m_pendingFormat;

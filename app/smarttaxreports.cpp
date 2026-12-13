@@ -119,7 +119,7 @@ SmartTaxResult SmartTaxReports::Generate(const SmartTaxRequest& request,SmartTax
         const bool companyRules=v["targetType"]==0 || allLimited;
         // Preserve the original caller's all-LP fallback to company-rule analysis.
         if(v["targetType"]==1 && allLimited)
-            result.notes<<QStringLiteral("原版在所有合伙人均为 LP 时使用公司股权分析分支；此分支不证明该合伙结构有效。");
+            result.notes<<QStringLiteral("全部合伙人均为 LP 时，按公司股权结构分析。结果不能证明该合伙结构有效。");
         if(v["targetType"]==1 && request.shareholders.size()==1)
             return Error(result,QStringLiteral("合伙企业请填写至少两位合伙人。"),"shareholders");
         HistoricalEquitySource source;
@@ -136,7 +136,7 @@ SmartTaxResult SmartTaxReports::Generate(const SmartTaxRequest& request,SmartTax
             "surplusReserve","retainedProfit","totalAssets","totalLiabilities"};
         double b[18]; for(int i=0;i<18;++i) b[i]=v[keys[i]];
         if(b[16]<=0 || b[17]<=0)
-            return Error(result,QStringLiteral("原版注销报告要求资产合计、负债合计均大于 0；零负债企业暂不适用此原版入口。"),b[16]<=0?"totalAssets":"totalLiabilities");
+            return Error(result,QStringLiteral("生成注销报告时，资产合计和负债合计均须大于 0。零负债企业暂不适用。"),b[16]<=0?"totalAssets":"totalLiabilities");
         HistoricalClosureSource source;
         if(!source.GenerateReport(b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8],b[9],b[10],b[11],b[12],b[13],b[14],b[15],b[16],b[17],
             static_cast<ENUM_CWBB_QYLX>(v["taxpayer"]),static_cast<ENUM_CWBB_QYSX>(v["enterprise"]),
@@ -146,8 +146,8 @@ SmartTaxResult SmartTaxReports::Generate(const SmartTaxRequest& request,SmartTax
             row.value=b[i]; result.rows<<row;
         }
         result.conclusion=QStringLiteral("企业注销清账分析报告已生成，按本次余额展示科目清理方案。");
-        result.notes<<QStringLiteral("报告中的处置价格、回收比例等部分数值由原版构造为示例；不同方案互斥，不能将其税额直接相加。")
-                    <<QStringLiteral("仅含所列常用科目；总额使用本次输入值，不自动补平资产负债表。固定资产余额不超过 10 元时，原版不生成该章节。");
+        result.notes<<QStringLiteral("报告中的处置价格、回收比例等部分数值为示例；不同方案互斥，不能将其税额直接相加。")
+                    <<QStringLiteral("仅含所列常用科目；总额使用本次输入值，不自动补平资产负债表。固定资产余额不超过 10 元时，报告不显示该章节。");
     }
     if(!Render(specification,body,result.reportHtml,error)) return Error(result,error);
     QString context=QStringLiteral("<section class='smart-tax-context' id='smart-tax-context'><h2>本次分析参数与口径</h2><p>%1</p>").arg(result.basis.toHtmlEscaped());
@@ -165,7 +165,7 @@ SmartTaxResult SmartTaxReports::Generate(const SmartTaxRequest& request,SmartTax
         context+=QStringLiteral("<tr><td>第 %1 号股东</td><td>%2，%3%%4</td></tr>").arg(reportSlots[i]+1)
             .arg(types.value(owner.type),QString::number(owner.share,'f',2),v["targetType"]==1 ? (owner.generalPartner?QStringLiteral("，GP 普通合伙人"):QStringLiteral("，LP 有限合伙人")):QString());
     }
-    context+=QStringLiteral("</table><p>来源：%1。保留原版报告逻辑和措辞；未据此核准现行政策或个案适用性。</p></section>").arg(result.source.toHtmlEscaped());
+    context+=QStringLiteral("</table><p>各项测算仅供参考，请结合实际业务和适用政策复核。</p></section>");
     result.reportHtml.insert(result.reportHtml.lastIndexOf(QStringLiteral("</body>")),context);
     result.ok=true;
     return result;

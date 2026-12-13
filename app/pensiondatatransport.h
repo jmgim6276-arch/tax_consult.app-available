@@ -42,12 +42,12 @@ protected:
         if(isInterruptionRequested() || !WinHttpSendRequest(request.value,L"Accept: application/json\r\n",DWORD(-1),WINHTTP_NO_REQUEST_DATA,0,0,0) || !WinHttpReceiveResponse(request.value,nullptr))return;
         DWORD response=0,size=sizeof(response);
         if(!WinHttpQueryHeaders(request.value,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,WINHTTP_HEADER_NAME_BY_INDEX,&response,&size,WINHTTP_NO_HEADER_INDEX))return;
-        status=int(response);if(status!=200){error=status==404?QStringLiteral("后台尚未发布数据，已保留原版本。"):QStringLiteral("后台返回错误（%1），已保留原版本。").arg(status);return;}
+        status=int(response);if(status!=200){error=status==404?QStringLiteral("后台尚未发布数据，仍使用当前数据。"):QStringLiteral("后台返回错误（%1），仍使用当前数据。").arg(status);return;}
         QElapsedTimer timer;timer.start();
         while(!isInterruptionRequested()) {
             char buffer[8192];DWORD read=0;if(!WinHttpReadData(request.value,buffer,sizeof(buffer),&read))return;
             if(!read){error.clear();return;}
-            if(bytes.size()+int(read)>BaseCatalog::MaximumBytes || timer.elapsed()>20000){bytes.clear();error=QStringLiteral("更新数据过大或超时，已保留原版本。");return;}
+            if(bytes.size()+int(read)>BaseCatalog::MaximumBytes || timer.elapsed()>20000){bytes.clear();error=QStringLiteral("更新数据过大或超时，仍使用当前数据。");return;}
             bytes.append(buffer,int(read));
         }
 #endif

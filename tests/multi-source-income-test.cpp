@@ -50,7 +50,7 @@ SmartTaxRequest Request(const QJsonObject& input)
 QString ExpectedNarrative(const QString& original)
 {
     QString plain=QTextDocumentFragment::fromHtml(original).toPlainText();
-    const QString heading=QStringLiteral("原版计算过程与说明\n");
+    const QString heading=QStringLiteral("计算过程与说明\n");
     if(plain.startsWith(heading))plain.remove(0,heading.size());
     return plain;
 }
@@ -148,7 +148,7 @@ void MultiSourceIncomeTest::originalCompleteOutput()
                  ExpectedNarrative(result.detailHtml));
         QVERIFY(MultiSourceIncomePanel::FitResult(&preview,result.detailHtml));
         QCOMPARE(preview.toPlainText(),ExpectedNarrative(result.detailHtml));
-        QVERIFY(!preview.toPlainText().contains(QStringLiteral("原版计算过程与说明")));
+        QVERIFY(!preview.toPlainText().contains(QStringLiteral("计算过程与说明")));
         QCOMPARE(preview.verticalScrollBar()->maximum(),0);
         ++compared;
     }
@@ -488,8 +488,8 @@ void MultiSourceIncomeTest::mainWindowFullTextAndVisibility()
         QTRY_VERIFY_WITH_TIMEOUT(calculate->isEnabled(),30000);QVERIFY(!workspace->ResultHtml().isEmpty());
         QTest::qWait(30);
         QCOMPARE(browser->toPlainText(),ExpectedNarrative(expected.detailHtml));
-        QVERIFY(!browser->toPlainText().contains(QStringLiteral("原版计算过程与说明")));
-        QVERIFY(report->isHidden());QVERIFY(workspace->ResultHtml().contains(QStringLiteral("原版计算过程与说明")));
+        QVERIFY(!browser->toPlainText().contains(QStringLiteral("计算过程与说明")));
+        QVERIFY(report->isHidden());QVERIFY(workspace->ResultHtml().contains(QStringLiteral("计算过程与说明")));
         QCOMPARE(browser->property("revealProgress").toInt(),100);QVERIFY(browser->property("multiSourcePreviewFits").toBool());
         QCOMPARE(browser->verticalScrollBar()->maximum(),0);QCOMPARE(browser->horizontalScrollBar()->maximum(),0);
         QCOMPARE(form->verticalScrollBar()->maximum(),0);QCOMPARE(outer->verticalScrollBar()->maximum(),0);

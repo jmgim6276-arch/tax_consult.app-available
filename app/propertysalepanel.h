@@ -26,7 +26,7 @@ namespace PropertySaleUi {
 
 inline QString Preview(QString html)
 {
-    html.remove(QStringLiteral("<h3>原版计算过程与说明</h3>"));
+    html.remove(QStringLiteral("<h3>计算过程与说明</h3>"));
     html.remove(QRegularExpression(QStringLiteral("(?:background-color|padding|line-height)\\s*:[^;\"']*;?"),
         QRegularExpression::CaseInsensitiveOption));
     html.replace(QStringLiteral("<p>"),QStringLiteral("<p style='margin:1px 0;line-height:115%'>"));

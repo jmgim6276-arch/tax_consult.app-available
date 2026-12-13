@@ -71,7 +71,7 @@ bool LegacyPptRuntime::AddMatplotlib(const std::vector<QString>& lines, QString&
     GetFilePath(QStringLiteral("chart-"), path);
     if (!Save(path, script.toUtf8()))
     {
-        error = QStringLiteral("无法写入原版 PPT 图表任务");
+        error = QStringLiteral("无法写入 PPT 图表任务");
         return false;
     }
     chartScripts.append(path);
@@ -87,7 +87,7 @@ bool LegacyPptRuntime::Execute(const QString& python, const QString& presentatio
     if (!Save(QDir(jobDirectory).filePath(QStringLiteral("scripts.json")),
               QJsonDocument(scripts).toJson()))
     {
-        error = QStringLiteral("无法写入原版 PPT 任务清单");
+        error = QStringLiteral("无法写入 PPT 任务清单");
         return false;
     }
     // Only scripts produced from compiled, source-controlled generators are run.
@@ -113,7 +113,7 @@ bool LegacyPptRuntime::Execute(const QString& python, const QString& presentatio
     const QString driverPath = QDir(jobDirectory).filePath(QStringLiteral("run.py"));
     if (!Save(driverPath, driver))
     {
-        error = QStringLiteral("无法写入原版 PPT 执行任务");
+        error = QStringLiteral("无法写入 PPT 执行任务");
         return false;
     }
     QProcess process;
@@ -129,7 +129,7 @@ bool LegacyPptRuntime::Execute(const QString& python, const QString& presentatio
                   << QStringLiteral("utf8") << driverPath);
     if (!process.waitForStarted(5000))
     {
-        error = QStringLiteral("原版 PPT Python 运行环境无法启动");
+        error = QStringLiteral("PPT 生成组件无法启动");
         return false;
     }
     QElapsedTimer timer;
@@ -147,7 +147,7 @@ bool LegacyPptRuntime::Execute(const QString& python, const QString& presentatio
         {
             process.kill();
             process.waitForFinished(5000);
-            error = QStringLiteral("原版 PPT 生成超过运行时间或输出限制");
+            error = QStringLiteral("PPT 生成超时或输出量超过限制");
             return false;
         }
     }
@@ -156,7 +156,7 @@ bool LegacyPptRuntime::Execute(const QString& python, const QString& presentatio
             || !output.contains("LEGACY_PPT_OK"))
     {
         // Driver diagnostics contain exception class, basename and line only.
-        error = QStringLiteral("原版 PPT 生成失败：%1").arg(QString::fromUtf8(output.left(2048)).trimmed());
+        error = QStringLiteral("PPT 生成失败：%1").arg(QString::fromUtf8(output.left(2048)).trimmed());
         return false;
     }
     return true;

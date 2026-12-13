@@ -88,7 +88,7 @@ bool HistoricalTaxPresentationCharts::Gauge(const TaxPresentationChartModel& mod
 bool HistoricalTaxPresentationCharts::AppendGauge(const QByteArray& png,PresentationTemplatePlan& plan,QString& error)
 {
     error.clear();const QImage image=QImage::fromData(png,"PNG");
-    if(image.size()!=QSize(640,480)){error=QStringLiteral("税务仪表图尺寸与原版不符");return false;}
+    if(image.size()!=QSize(640,480)){error=QStringLiteral("税务仪表图尺寸与报告模板不符");return false;}
     PresentationTemplateImage gauge;gauge.slide=101;gauge.name=QStringLiteral("fs.png");gauge.png=png;
     // Original InsertPng(95,-16,260) emits Cm(2.37), Cm(-0.4), Cm(6.47).
     gauge.x=237*3600;gauge.y=-40*3600;gauge.height=647*3600;

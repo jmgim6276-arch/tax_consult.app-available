@@ -21,6 +21,7 @@ struct InvoicePreviewData
     int salesCount = 0;
     QVector<QStringList> purchaseRows;
     QVector<QStringList> salesRows;
+    QString invoiceWarning;
 };
 
 struct FinancialPreviewData

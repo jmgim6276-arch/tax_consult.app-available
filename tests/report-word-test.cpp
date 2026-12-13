@@ -14,6 +14,7 @@
 #include "wordbinaryimages.h"
 #include "wordexportopenpath.h"
 #include "reportappendixlayout.h"
+#include "wordinvoiceappendix.h"
 
 class ReportWordTest:public QObject {
     Q_OBJECT
@@ -22,6 +23,24 @@ class ReportWordTest:public QObject {
             {"sections",QJsonArray{QJsonObject{{"title",QStringLiteral("测试章节")},{"blocks",blocks}}}}};
     }
 private slots:
+    void invoiceAppendixRequiresExplicitChoiceForOversize(){
+        using namespace WordInvoiceAppendix;
+        const QJsonObject info{{"roles",QJsonArray{"invoice"}},
+            {"invoice",QJsonObject{{"tables",QJsonArray{QJsonObject{{"rowCount",50001}}}}}}};
+        QCOMPARE(Cells(info),qint64(50002*11));
+        auto mixed=info;
+        mixed["roles"]=QJsonArray{"profit","invoice"};
+        QCOMPARE(Cells(mixed),qint64(0));
+        QCOMPARE(Cells(QJsonObject()),qint64(0));
+        Budget budget;
+        QVERIFY(budget.include(80000));
+        QVERIFY(budget.include(20000));
+        QVERIFY(!budget.include(11));
+        QVERIFY(budget.include(0));
+        Budget large;
+        QVERIFY(!large.include(Cells(info)));
+        QVERIFY(large.include(80000));
+    }
     void binaryImagesRequireExactFramingAndOrderedPngReferences(){
         QTemporaryDir dir;QVERIFY(dir.isValid());
         const auto path=dir.filePath("parts.dat"),doc=dir.filePath("out.docx");

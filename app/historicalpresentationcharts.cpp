@@ -46,7 +46,7 @@ bool HistoricalPresentationCharts::BuildOverview(CWBB& report, HistoricalOvervie
         CWTJ_Base::GetRandom4ColorStr(a,b,c,d,chart.dark);
         palette << a << b << c << d;
     }
-    if (palette.size() != 4) { error = QStringLiteral("原版图表需要四个配色值"); return false; }
+    if (palette.size() != 4) { error = QStringLiteral("图表需要四个配色值"); return false; }
     for (const QString& value : palette)
         if (!QColor(value).isValid()) { error = QStringLiteral("图表配色无效"); return false; }
     PresentationChartSeries initial, ending;
@@ -68,7 +68,7 @@ bool HistoricalPresentationCharts::BuildOverview(CWBB& report, HistoricalOvervie
         ending.name = CWTJ_Base::GetZCFZB_SQName(report.zcfzb.strQMName);
         const bool assets = kind == HistoricalOverviewChart::Assets;
         if (!assets && kind != HistoricalOverviewChart::Liabilities)
-        { error = QStringLiteral("未知原版概览图类型"); return false; }
+        { error = QStringLiteral("无法识别概览图类型"); return false; }
         chart.categories = assets ? QStringList{QStringLiteral("资产合计"),QStringLiteral("流动资产合计"),QStringLiteral("非流动资产合计")}
                                   : QStringList{QStringLiteral("负债合计"),QStringLiteral("流动负债合计"),QStringLiteral("非流动负债合计")};
         chart.title = (assets ? QStringLiteral("资产") : QStringLiteral("负债")) + initial.name + QStringLiteral("和") + ending.name + QStringLiteral("对比情况");
@@ -322,10 +322,10 @@ bool HistoricalPresentationCharts::AppendOverviewImage(HistoricalOverviewChart k
     error.clear();
     if (kind != HistoricalOverviewChart::Assets && kind != HistoricalOverviewChart::Liabilities
             && kind != HistoricalOverviewChart::Profit)
-    { error = QStringLiteral("未知原版概览图类型"); return false; }
+    { error = QStringLiteral("无法识别概览图类型"); return false; }
     QImage image;
     if (!image.loadFromData(png, "PNG") || image.width() <= 0 || image.height() <= 0)
-    { error = QStringLiteral("原版概览图 PNG 无效"); return false; }
+    { error = QStringLiteral("概览图图片无效"); return false; }
     const bool profit = kind == HistoricalOverviewChart::Profit;
     // Centimetre hundredths emitted by the original InsertPng calls:
     // (118,122,405) -> (2.94,3.04,10.08); (50,130,600) -> (1.24,3.24,14.94).

@@ -251,7 +251,7 @@ void OriginalHelp::Bind(QPushButton* button, const QString& id)
 OriginalHelp::Footer::Footer(QWidget* parent) : QTextBrowser(parent)
 {
     setObjectName("originalHelpFooter");
-    setAccessibleName(QStringLiteral("原版动图"));
+    setAccessibleName(QStringLiteral("教学动图"));
     setStyleSheet("QTextBrowser#originalHelpFooter{background:transparent;border:0;padding:0;}");
     setFrameShape(QFrame::NoFrame);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -364,7 +364,7 @@ void OriginalHelp::Open(const QString& id, QWidget* parent)
     auto canvas = new Canvas(row, Resource(row), document, dialog);
     QSize size = canvas->imageSize();
     if (size.isEmpty()) {
-        layout->addWidget(new QLabel(QStringLiteral("原版素材暂不可用。"), dialog));
+        layout->addWidget(new QLabel(QStringLiteral("教学动图暂不可用。"), dialog));
         canvas->hide();
     } else {
         const QSize minimum = canvas->minimumDocumentCanvas();

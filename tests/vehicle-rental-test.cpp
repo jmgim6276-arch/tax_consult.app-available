@@ -136,7 +136,7 @@ void VehicleRentalTest::completeResultAndAba()
             calculate->click();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
             QTextDocument original;original.setHtml(expected.detailHtml);
             QString originalText=original.toPlainText();
-            const QString heading=QStringLiteral("原版计算过程与说明");
+            const QString heading=QStringLiteral("计算过程与说明");
             QVERIFY(originalText.startsWith(heading));originalText.remove(0,heading.size());
             QCOMPARE(result->toPlainText().trimmed(),originalText.trimmed());
             QTemporaryDir output;QString error;QVERIFY(workspace->SaveResult(output.filePath("result.html"),&error));

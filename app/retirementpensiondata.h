@@ -92,7 +92,7 @@ public:
         const bool initialOk=Read(initial,&seed,&seedError);
         const bool cacheExists=QFileInfo::exists(cache),cacheOk=cacheExists && Read(cache,&cached,&cacheError) && cached.version>0;
         if(cacheOk && (!initialOk || cached.version>=seed.version)){m_snapshot=cached;return true;}
-        if(initialOk){m_snapshot=seed;if(cacheExists && error)*error=QStringLiteral("缓存未通过校验，已使用内置原版数据。");return true;}
+        if(initialOk){m_snapshot=seed;if(cacheExists && error)*error=QStringLiteral("缓存未通过校验，已使用内置数据。");return true;}
         if(error)*error=cacheExists?cacheError:seedError;return false;
     }
     bool Apply(const QByteArray& bytes,const QString& cache,QString* error)
@@ -105,7 +105,7 @@ public:
         if(!QDir().mkpath(QFileInfo(cache).absolutePath())){if(error)*error=QStringLiteral("无法创建地区数据缓存目录。");return false;}
         QSaveFile file(cache);
         if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()) {
-            if(error)*error=QStringLiteral("地区数据保存失败，已保留原版本。");return false;
+            if(error)*error=QStringLiteral("地区数据保存失败，仍使用当前数据。");return false;
         }
         m_snapshot=candidate;return true;
     }

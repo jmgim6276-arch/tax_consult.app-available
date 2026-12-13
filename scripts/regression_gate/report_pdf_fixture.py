@@ -95,4 +95,14 @@ def physical_cases(runner, folder, fixture_worker, probe):
         state["planReady"] = plan["ready"]
         if expected and not (state["rolesSelected"] and state["planReady"]):
             raise AssertionError(f"Recognized report failed the report center selection contract: {label}")
+    for label, pages in (("balance", [main[0]]), ("income", [main[1]])):
+        write_pdf(folder / (label + ".pdf"), pages)
+    for names, ok in [(("balance",), False), (("income",), False), (("balance", "income"), True),
+                      (("income", "balance"), True), (("balance", "balance"), False), (("income", "income"), False)]:
+        files = [folder / (name + ".pdf") for name in names]
+        state = json.loads(runner.execute([probe, *files], env=env))
+        result["split-" + "-".join(names)] = state
+        if state["pages"] != len(names) or state["parsed"] != ok or (ok and
+                not (state.get("incomeOracle") and state.get("balanceOracle"))):
+            raise AssertionError(f"Split PDF selection mismatch: {names} {state}")
     return result

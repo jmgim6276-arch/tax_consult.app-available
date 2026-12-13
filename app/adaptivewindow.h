@@ -14,6 +14,9 @@
 #include <QVBoxLayout>
 #include <QWindow>
 #include <functional>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
 
 namespace AdaptiveWindow {
 // A hidden page must not determine the current page's minimum canvas.
@@ -50,8 +53,22 @@ inline QRect AvailableClient(QWidget* window)
     return screen->availableGeometry().adjusted(border, title + border, -border, -border);
 }
 
+// Qt 5.9 can deliver a native maximize resize before QWidget::isMaximized()
+// changes. Refitting then applies a normal window's title-bar inset to the
+// maximized frame and leaves a strip of desktop visible above it.
+inline bool SystemManaged(QWidget* window)
+{
+    if (window->isMaximized() || window->isFullScreen() || window->isMinimized()) return true;
+#ifdef Q_OS_WIN
+    const auto hwnd = reinterpret_cast<HWND>(window->internalWinId());
+    if (hwnd && (IsZoomed(hwnd) || IsIconic(hwnd))) return true;
+#endif
+    return false;
+}
+
 inline void FitInto(QWidget* window, const QSize& preferred, const QRect& area)
 {
+    if (SystemManaged(window)) return;
     window->setMinimumSize(qMin(360, area.width()), qMin(240, area.height()));
     window->resize(preferred.boundedTo(area.size()));
     window->move(area.topLeft() + QPoint((area.width() - window->width()) / 2, (area.height() - window->height()) / 2));
@@ -79,7 +96,7 @@ public:
         auto observe = [this](QScreen* screen) {
             connect(screen, &QScreen::availableGeometryChanged, this, [this](const QRect&) {
                 for (auto* window : QApplication::topLevelWidgets()) {
-                    if (!window->isVisible() || window->isMaximized() || window->isFullScreen() ||
+                    if (!window->isVisible() || SystemManaged(window) ||
                         (!qobject_cast<QDialog*>(window) && !qobject_cast<QMainWindow*>(window))) continue;
                     const QRect area=m_workArea(window);
                     if (!area.contains(window->geometry())) FitInto(window,window->size(),area);
@@ -92,6 +109,16 @@ public:
 protected:
     bool eventFilter(QObject* object, QEvent* event) override {
         auto* window = qobject_cast<QWidget*>(object);
+        // A field's inline QSS outranks the application stylesheet and is
+        // inherited by its tip. Apply the rule to the tip itself, including
+        // when Qt reuses it for a new field with a different local style.
+        if (window && window->windowType()==Qt::ToolTip &&
+            (event->type()==QEvent::Polish || event->type()==QEvent::StyleChange || event->type()==QEvent::Show)) {
+            const auto style=QStringLiteral("QToolTip{color:#FFFFFF;background:#26313C;"
+                                            "border:1px solid #26313C;padding:5px 7px;opacity:230;}");
+            if (window->styleSheet()!=style) window->setStyleSheet(style);
+            return false;
+        }
         if (m_adjusting || !window || !window->isWindow() ||
             (!qobject_cast<QDialog*>(window) && !qobject_cast<QMainWindow*>(window))) return false;
         // Windows owns the layout of native file/print/font/color pickers.
@@ -99,7 +126,11 @@ protected:
             if(window->inherits(native))return false;
         if (event->type() != QEvent::Show && event->type() != QEvent::ScreenChangeInternal && event->type() != QEvent::Resize)
             return false;
-        if (window->isMinimized() || window->isFullScreen()) return false;
+        if (window->windowHandle() && !window->property("adaptiveScreenConnected").toBool()) {
+            window->setProperty("adaptiveScreenConnected", true);
+            connect(window->windowHandle(), &QWindow::screenChanged, window, [window](QScreen*) { Fit(window, window->size()); });
+        }
+        if (SystemManaged(window)) return false;
         m_adjusting = true;
         const QRect area = m_workArea(window);
         if (qobject_cast<QDialog*>(window) && !window->property("adaptiveDialog").toBool() &&
@@ -124,12 +155,8 @@ protected:
         }
         if (window->minimumWidth() > area.width() || window->minimumHeight() > area.height())
             window->setMinimumSize(window->minimumSize().boundedTo(area.size()));
-        if (!window->isMaximized() && (window->width() > area.width() || window->height() > area.height()))
+        if (window->width() > area.width() || window->height() > area.height())
             FitInto(window, window->size(), area);
-        if (window->windowHandle() && !window->property("adaptiveScreenConnected").toBool()) {
-            window->setProperty("adaptiveScreenConnected", true);
-            connect(window->windowHandle(), &QWindow::screenChanged, window, [window](QScreen*) { Fit(window, window->size()); });
-        }
         m_adjusting = false;
         return false;
     }

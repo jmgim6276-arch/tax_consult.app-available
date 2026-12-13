@@ -59,7 +59,7 @@ private slots:
                 Fill(panel,id,Values(selected[index]["input"].toObject()));const auto request=panel->Request(Area(id));
                 QCOMPARE(request.unit,SmartTaxRequest::Yuan);QCOMPARE(request.scenarioId,id);
                 const auto result=SmartTaxEngine::Calculate(request);QVERIFY2(result.ok,qPrintable(result.error));
-                const auto narrative=result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>原版计算过程与说明</h3>")));
+                const auto narrative=result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>计算过程与说明</h3>")));
                 const int start=narrative.indexOf("'>")+2;const auto originalText=narrative.mid(start,narrative.size()-start-6);
                 QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(originalText.toUtf8(),QCryptographicHash::Sha256).toHex()),selected[index]["sha256"].toString());
                 panel->Calculate(Area(id));QTRY_VERIFY(!panel->AreaHtml(Area(id)).isEmpty());

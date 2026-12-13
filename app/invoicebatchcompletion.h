@@ -9,8 +9,8 @@ inline QMessageBox* InvoiceBatchAskOpen(QWidget* parent, const QString& output,
     const std::function<bool()>& current, const std::function<void()>& open)
 {
     if (!current()) return nullptr;
-    auto* box = new QMessageBox(QMessageBox::Information, QStringLiteral("生成完成"),
-        QStringLiteral("内容已生成，是否现在打开查看？"), QMessageBox::Yes | QMessageBox::No, parent);
+    auto* box = new QMessageBox(QMessageBox::Question, QStringLiteral("打开文件"),
+        QStringLiteral("是否现在打开查看？"), QMessageBox::Yes | QMessageBox::No, parent);
     box->setObjectName("invoiceBatchCompletionPrompt");
     box->setInformativeText(output);
     box->button(QMessageBox::Yes)->setText(QStringLiteral("打开查看"));

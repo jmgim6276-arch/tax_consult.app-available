@@ -75,6 +75,8 @@ HEADERS += \
     vehicletradepanel.h \
     vehicletradetext.h \
     analysisworkspace.h \
+    invoicenotice.h \
+    financialimportfeedback.h \
     inlinepreviewwidget.h \
     analysisresultwidget.h \
     analysisreview.h \

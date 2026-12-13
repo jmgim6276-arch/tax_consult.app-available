@@ -328,7 +328,7 @@ private:
     {
         m_bonus=bonus;m_error->hide();
         const QString note=bonus.comparisonBonus>0?
-            QStringLiteral("年终奖处于原版标记的“雷区”；可比较发放 %1 元时的税后金额。<br>该金额的税后奖金：%2 元。")
+            QStringLiteral("年终奖处于税率临界区间，可比较发放 %1 元时的税后金额。<br>该金额的税后奖金：%2 元。")
                 .arg(Money(bonus.comparisonBonus),Money(SalaryMeasurement::CalculateBonus(bonus.comparisonBonus).net)):
             QStringLiteral("年终奖发放金额未踩中“雷区”<br>可直接发放");
         Show(m_bonusBrowser,QStringLiteral("<p>个税：<b>%1</b>元，税负率：<b class=\"rate\">%2%</b>，到手：<b class=\"net\">%3</b>元</p><p>%4</p>")

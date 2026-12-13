@@ -75,6 +75,14 @@ class BatchStagingTest(unittest.TestCase):
         info=batch.describe_workbook({'sheets':[{'name':'余额表','cells':[{'row':1,'column':1,'text':'编制单位：'+valid}]}]})
         self.assertEqual(info['companies'],[valid])
 
+    def test_account_set_and_printed_metadata_are_not_additional_companies(self):
+        name = '匿名甲商行'
+        for value in ('编制单位：'+name+'金额单位：元', '账套名称：001-'+name, '编制单位：项目',
+                      '购买方企业名称：匿名乙商行', '销售方单位名称：匿名丙商行'):
+            sheets = [{'name':'资产负债表','cells':[{'row':1,'column':1,'text':'编制单位：'+name}]},
+                      {'name':'利润表','cells':[{'row':1,'column':1,'text':value}]}]
+            self.assertEqual(batch.describe_workbook({'sheets':sheets})['companies'], [name])
+
     def test_invoice_choice_is_scoped_to_one_direction_and_remapped_by_hash(self):
         sheets=[]
         for i in range(4):

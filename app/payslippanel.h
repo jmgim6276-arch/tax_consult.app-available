@@ -1,5 +1,6 @@
 #pragma once
 #include "workauthorization.h"
+#include "inputfeedback.h"
 #include "payslipservice.h"
 #include "payslipmaileditor.h"
 #include "paysliptaskview.h"
@@ -49,7 +50,7 @@ public:
         task=new PayslipTaskView(this);root->addWidget(task);task->changed=[this](const QJsonObject& result){if(rebuilding&&(!task->Busy()||task->OriginalLoaded()))rebuilding=false;ApplyTask(result);Refresh();};
         task->originalRequested=[this]{if(!Allowed()||process||networkBusy||task->Working())return;rebuilding=true;++epoch;status->setText(QStringLiteral("仅核对原任务：请重新选择原工资表，并还原原批公司、月份、模板、选中员工和附件列；不会新建发送任务。"));Refresh();import->click();};
         connect(import,&QPushButton::clicked,this,[this]{const auto frozen=Capture();const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("选择工资条文件"),QString(),"Excel (*.xlsx *.xls)");if(!path.isEmpty()&&Current(frozen))Load(path);});
-        connect(clear,&QPushButton::clicked,this,[this]{if(OperationBusy())return;++epoch;book={};ResetMail();columns.clear();shown.clear();grid->clear();grid->setRowCount(0);sheets->clear();Refresh();status->setText(QStringLiteral("本批已清空。"));});
+        connect(clear,&QPushButton::clicked,this,[this]{if(OperationBusy())return;++epoch;book={};ResetMail();columns.clear();shown.clear();grid->clear();grid->setRowCount(0);sheets->clear();Refresh();status->clear();});
         connect(sheets,static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged),this,[this](int){if(!loading)ChooseMapping();});
         connect(display,&QPushButton::clicked,this,[this]{ChooseColumns(false);});
         connect(allColumns,&QRadioButton::toggled,this,[this](bool all){if(loading||OperationBusy()||book.isEmpty())return;++epoch;if(all){shown.clear();for(int i=0;i<Headers().size();++i)shown<<i;}else shown=customColumns;ApplyColumns();});
@@ -71,7 +72,13 @@ public:
     void SetService(PayslipService* value){++epoch;service=value;task->SetDispatch(value?PayslipTaskView::Dispatch([this](const QString& action,const QJsonObject& data,const PayslipService::Reply& done){Call(action,data,done);}):PayslipTaskView::Dispatch());CheckService(false);}
     bool Busy() const{return process||networkBusy||task->Busy();}
     void Load(const QString& path){
-        if(OperationBusy()||!Allowed())return;const auto frozen=Capture();
+        if(path.isEmpty()||OperationBusy()||!Allowed())return;
+        const auto suffix=QFileInfo(path).suffix().toLower();
+        if(suffix!="xlsx" && suffix!="xls"){
+            InputFeedback::Show(this, QStringLiteral("请选择 Excel 工资条文件（XLS、XLSX），首行为列名，每人一行。"));
+            return;
+        }
+        const auto frozen=Capture();
         if(!book.isEmpty() && QMessageBox::question(this,QStringLiteral("替换当前工资表"),QStringLiteral("重新导入将替换本批数据，是否继续？"))!=QMessageBox::Yes)return;
         RunFrozen({{"operation","load"},{"path",path}},frozen,[this](const QJsonObject& result){++epoch;ResetMail();if(rebuilding)displayName->setText(task->OriginalDisplayName());book=result;loadedRevision=auth->Revision();loading=true;sheets->clear();for(const auto& s:book["sheets"].toArray())sheets->addItem(s.toObject()["name"].toString());loading=false;ChooseMapping();});
     }
@@ -128,23 +135,73 @@ private:
             child->write(QJsonDocument(request).toJson(QJsonDocument::Compact));child->closeWriteChannel();});
         connect(child,static_cast<void(QProcess::*)(int,QProcess::ExitStatus)>(&QProcess::finished),this,[this,child,expected,done](int code,QProcess::ExitStatus state){
             const QByteArray bytes=child->readAllStandardOutput();child->readAllStandardError();if(process!=child)return;process=nullptr;child->deleteLater();const bool stopped=CloseJob();Refresh();if(!Current(expected))return;if(!stopped){Error(QStringLiteral("未能确认后台任务停止，未发布输出。"));return;}
-            const auto r=QJsonDocument::fromJson(bytes).object();if(code||state!=QProcess::NormalExit||!r["ok"].toBool()){Error(r["error"].toString(QStringLiteral("工资条组件执行失败，请检查完整运行包。")));return;}status->setText(QStringLiteral("工资条内容已准备完成，请核对预览或发送任务。"));done(r["result"].toObject());Refresh();});
+            const auto r=QJsonDocument::fromJson(bytes).object();if(code||state!=QProcess::NormalExit||!r["ok"].toBool()){Error(r["error"].toString(QStringLiteral("工资条组件执行失败，请检查完整运行包。")));return;}status->clear();done(r["result"].toObject());Refresh();});
         connect(child,&QProcess::errorOccurred,this,[this,child](QProcess::ProcessError e){if(e==QProcess::FailedToStart&&process==child){process=nullptr;child->deleteLater();Refresh();Error(QStringLiteral("工资条组件无法启动，请使用完整运行包。"));}});
         QTimer::singleShot(60000,child,[this,child]{if(process==child){child->kill();status->setText(QStringLiteral("处理超过60秒，已停止。"));}});
         child->start(base+"/runtime/python/python.exe",{"-B",script});status->setText(QStringLiteral("正在读取或生成工资条……"));Refresh();
     }
     void ChooseMapping(){
         ++epoch;const auto h=Headers();if(h.isEmpty())return;nameColumn=h.count(QStringLiteral("姓名"))==1?h.indexOf(QStringLiteral("姓名")):-1;emailColumn=h.count(QStringLiteral("邮箱"))==1?h.indexOf(QStringLiteral("邮箱")):-1;
-        if(nameColumn<0||emailColumn<0){QDialog pick(this);pick.setWindowTitle(QStringLiteral("选择姓名和邮箱列"));auto* l=new QFormLayout(&pick);QComboBox names,emails;for(int i=0;i<h.size();++i){const QString label=QString::number(i+1)+" · "+h[i];names.addItem(label);emails.addItem(label);}l->addRow(QStringLiteral("姓名列"),&names);l->addRow(QStringLiteral("邮箱列"),&emails);QDialogButtonBox buttons(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);l->addRow(&buttons);connect(&buttons,&QDialogButtonBox::accepted,&pick,&QDialog::accept);connect(&buttons,&QDialogButtonBox::rejected,&pick,&QDialog::reject);dialog=&pick;if(pick.exec()!=QDialog::Accepted||names.currentIndex()==emails.currentIndex()){grid->clear();grid->setRowCount(0);status->setText(QStringLiteral("请选择不同的姓名列和邮箱列。"));Refresh();return;}nameColumn=names.currentIndex();emailColumn=emails.currentIndex();}
+        if(nameColumn<0||emailColumn<0){
+            QDialog pick(this);
+            pick.setWindowTitle(QStringLiteral("选择姓名和邮箱列"));
+            auto* l=new QFormLayout(&pick);
+            QComboBox names,emails;
+            for(int i=0;i<h.size();++i){
+                const QString label=QString::number(i+1)+" · "+h[i];
+                names.addItem(label);emails.addItem(label);
+            }
+            names.setCurrentIndex(nameColumn);
+            emails.setCurrentIndex(emailColumn);
+            l->addRow(QStringLiteral("姓名列"),&names);
+            l->addRow(QStringLiteral("邮箱列"),&emails);
+            QDialogButtonBox buttons(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
+            l->addRow(&buttons);
+            connect(&buttons,&QDialogButtonBox::accepted,&pick,[&]{
+                if(names.currentIndex()<0 || emails.currentIndex()<0 || names.currentIndex()==emails.currentIndex()){
+                    InputFeedback::Show(&pick, QStringLiteral("请分别选择姓名列和邮箱列，两列不能相同。"));
+                    return;
+                }
+                pick.accept();
+            });
+            connect(&buttons,&QDialogButtonBox::rejected,&pick,&QDialog::reject);
+            dialog=&pick;
+            const auto frozen=Capture();
+            if(pick.exec()!=QDialog::Accepted||!Current(frozen)){
+                grid->clear();grid->setRowCount(0);
+                if(Current(frozen))status->setText(QStringLiteral("已取消选列，请重新选择工资条文件。"));
+                Refresh();return;
+            }
+            nameColumn=names.currentIndex();emailColumn=emails.currentIndex();
+        }
         columns.clear();shown.clear();for(int i=0;i<h.size();++i)shown<<i;customColumns=shown;columns=shown;BuildRows();
     }
     void BuildRows(){
         loading=true;auto h=Headers();grid->clear();grid->setColumnCount(6+h.size());grid->setHorizontalHeaderLabels(QStringList{QStringLiteral("选择"),QStringLiteral("来源行"),QStringLiteral("姓名"),QStringLiteral("邮箱"),QStringLiteral("校验状态"),QStringLiteral("发送状态")}+h);auto rows=Sheet()["rows"].toArray();grid->setRowCount(rows.size());
         for(int r=0;r<rows.size();++r){const auto row=rows[r].toObject();const auto values=row["values"].toArray();for(int c=0;c<grid->columnCount();++c){auto* item=new QTableWidgetItem;item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);grid->setItem(r,c,item);}grid->item(r,0)->setFlags(Qt::ItemIsUserCheckable|Qt::ItemIsEnabled);grid->item(r,0)->setCheckState(Qt::Checked);grid->item(r,1)->setText(QString::number(row["sourceRow"].toInt()));grid->item(r,1)->setData(Qt::UserRole,row["error"]);grid->item(r,2)->setText(values[nameColumn].toString());grid->item(r,3)->setText(values[emailColumn].toString());grid->item(r,2)->setFlags(grid->item(r,2)->flags()|Qt::ItemIsEditable);grid->item(r,3)->setFlags(grid->item(r,3)->flags()|Qt::ItemIsEditable);for(int c=0;c<h.size();++c)grid->item(r,c+6)->setText(values[c].toString());grid->item(r,5)->setText(QStringLiteral("未发送"));}
-        ApplyColumns();grid->setColumnWidth(0,45);grid->setColumnWidth(3,210);grid->setColumnWidth(4,180);loading=false;ValidateRows();Refresh();
+        ApplyColumns();grid->setColumnWidth(0,45);grid->setColumnWidth(3,210);grid->setColumnWidth(4,180);loading=false;ValidateRows(true);Refresh();
     }
     bool Email(const QString& e) const{return e.size()<=254&&QRegularExpression("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}$").match(e).hasMatch();}
-    void ValidateRows(){loading=true;QMap<QString,int> emails,names;for(int r=0;r<grid->rowCount();++r){emails[grid->item(r,3)->text().trimmed().toLower()]++;names[grid->item(r,2)->text().trimmed()]++;}int valid=0;for(int r=0;r<grid->rowCount();++r){const auto name=grid->item(r,2)->text().trimmed(),email=grid->item(r,3)->text().trimmed();QString issue=grid->item(r,1)->data(Qt::UserRole).toString();if(name.isEmpty())issue=QStringLiteral("缺少姓名");else if(!Email(email))issue=QStringLiteral("邮箱无效");else if(emails[email.toLower()]>1)issue=QStringLiteral("邮箱重复，请核对后排除重复行或修正");else if(names[name]>1)issue=QStringLiteral("同名员工，请逐人核对");const bool block=!grid->item(r,1)->data(Qt::UserRole).toString().isEmpty()||name.isEmpty()||!Email(email);grid->item(r,4)->setText(issue.isEmpty()?QStringLiteral("可发送"):issue);grid->item(r,4)->setData(Qt::UserRole,block);if(block||emails[email.toLower()]>1)grid->item(r,0)->setCheckState(Qt::Unchecked);else ++valid;}loading=false;UpdateMailValidation();status->setText(QStringLiteral("共%1人，可发送%2人；附件包含所选的%3列。").arg(grid->rowCount()).arg(valid).arg(columns.size()));}
+    void LocateIssue(int row){
+        grid->setColumnHidden(1,false);
+        grid->setCurrentCell(row,4);
+        grid->scrollToItem(grid->item(row,4),QAbstractItemView::PositionAtCenter);
+    }
+    void ValidateRows(bool locateFirst=false){loading=true;QMap<QString,int> emails,names;for(int r=0;r<grid->rowCount();++r){emails[grid->item(r,3)->text().trimmed().toLower()]++;names[grid->item(r,2)->text().trimmed()]++;}int valid=0,firstIssue=-1;for(int r=0;r<grid->rowCount();++r){const auto name=grid->item(r,2)->text().trimmed(),email=grid->item(r,3)->text().trimmed();QString issue=grid->item(r,1)->data(Qt::UserRole).toString();if(name.isEmpty())issue=QStringLiteral("缺少姓名");else if(!Email(email))issue=QStringLiteral("邮箱无效");else if(emails[email.toLower()]>1)issue=QStringLiteral("邮箱重复，请核对后排除重复行或修正");else if(names[name]>1)issue=QStringLiteral("同名员工，请逐人核对");const bool block=!grid->item(r,1)->data(Qt::UserRole).toString().isEmpty()||name.isEmpty()||!Email(email);grid->item(r,4)->setText(issue.isEmpty()?QStringLiteral("可发送"):issue);grid->item(r,4)->setData(Qt::UserRole,block);if(block||emails[email.toLower()]>1) {
+            grid->item(r,0)->setCheckState(Qt::Unchecked);
+            if (firstIssue<0)firstIssue=r;
+        }else ++valid;}
+        loading=false;UpdateMailValidation();
+        QString summary=QStringLiteral("共%1人，可发送%2人，附件包含%3列。").arg(grid->rowCount()).arg(valid).arg(columns.size());
+        if(firstIssue>=0){
+            summary+=QStringLiteral("第 %1 行%2，请检查未勾选的 %3 行。")
+                .arg(grid->item(firstIssue,1)->text(),
+                     grid->item(firstIssue,1)->data(Qt::UserRole).toString().isEmpty()
+                     ?grid->item(firstIssue,4)->text():QStringLiteral("含无效单元格")).arg(grid->rowCount()-valid);
+            if(locateFirst)LocateIssue(firstIssue);
+        }
+        status->setText(summary);
+    }
     void ApplyColumns(){
         columns=shown;
         grid->setColumnHidden(1,true);grid->setColumnHidden(2,true);grid->setColumnHidden(3,true);
@@ -152,14 +209,21 @@ private:
         for(int i=0;i<shown.size();++i){const int logical=shown[i]+6;grid->horizontalHeader()->moveSection(grid->horizontalHeader()->visualIndex(logical),6+i);}
     }
     void ChooseColumns(bool){
-        if(OperationBusy()||book.isEmpty())return;
+        if(OperationBusy()||!Allowed())return;
+        if(book.isEmpty()){
+            InputFeedback::Show(this, QStringLiteral("还未选择有效的工资条文件。请先点击“选择工资条文件”导入 Excel 表格。"));
+            return;
+        }
         QDialog pick(this);pick.setObjectName("payslipColumnsDialog");pick.setWindowTitle(QStringLiteral("设置显示及附件列"));auto* layout=new QVBoxLayout(&pick);
         auto* note=new QLabel(QStringLiteral("勾选的列同时显示在表格和员工附件中；姓名、邮箱始终用于识别收件人。"),&pick);note->setWordWrap(true);layout->addWidget(note);
         QListWidget list;list.setObjectName("payslipColumnList");list.setDragDropMode(QAbstractItemView::InternalMove);
         const auto headers=Headers();QList<int> order=shown;for(int i=0;i<headers.size();++i)if(!order.contains(i))order<<i;
         for(int i:order){auto* item=new QListWidgetItem(headers[i],&list);item->setData(Qt::UserRole,i);item->setCheckState(shown.contains(i)?Qt::Checked:Qt::Unchecked);}layout->addWidget(&list);
         QDialogButtonBox buttons(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);buttons.button(QDialogButtonBox::Ok)->setText(QStringLiteral("确定"));buttons.button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));layout->addWidget(&buttons);
-        connect(&buttons,&QDialogButtonBox::accepted,&pick,[&]{for(int i=0;i<list.count();++i)if(list.item(i)->checkState()==Qt::Checked){pick.accept();return;}});
+        connect(&buttons,&QDialogButtonBox::accepted,&pick,[&]{
+            for(int i=0;i<list.count();++i)if(list.item(i)->checkState()==Qt::Checked){pick.accept();return;}
+            InputFeedback::Show(&pick, QStringLiteral("请至少选择一列工资条内容。"));
+        });
         connect(&buttons,&QDialogButtonBox::rejected,&pick,&QDialog::reject);dialog=&pick;const auto frozen=Capture();
         if(pick.exec()!=QDialog::Accepted||!Current(frozen))return;
         ++epoch;shown.clear();for(int i=0;i<list.count();++i)if(list.item(i)->checkState()==Qt::Checked)shown<<list.item(i)->data(Qt::UserRole).toInt();
@@ -175,11 +239,14 @@ private:
         }
         mailEditor->SetIssues(issues);return issues;
     }
-    QJsonObject Request(bool one=false,const QString& purpose="preview"){if(!Allowed()||book.isEmpty()||auth->Revision()!=loadedRevision){Error(QStringLiteral("账号或授权已变化，请重新导入工资表。"));return {};}QJsonArray selected,cols;QJsonObject edits;for(int c:columns)cols.append(c);for(int r=0;r<grid->rowCount();++r){if(one?r!=qMax(0,grid->currentRow()):grid->item(r,0)->checkState()!=Qt::Checked)continue;if((purpose!="export"&&grid->item(r,4)->data(Qt::UserRole).toBool())||!grid->item(r,1)->data(Qt::UserRole).toString().isEmpty()||grid->item(r,2)->text().trimmed().isEmpty()){Error(QStringLiteral("所选记录存在姓名、邮箱或单元格错误，请先修正。"));return {};}const int source=grid->item(r,1)->text().toInt();selected.append(source);edits[QString::number(source)]=QJsonObject{{"name",grid->item(r,2)->text()},{"email",grid->item(r,3)->text()}};}
+    QJsonObject Request(bool one=false,const QString& purpose="preview"){if(!Allowed()||book.isEmpty()||auth->Revision()!=loadedRevision){Error(QStringLiteral("账号或授权已变化，请重新导入工资表。"));return {};}QJsonArray selected,cols;QJsonObject edits;for(int c:columns)cols.append(c);for(int r=0;r<grid->rowCount();++r){if(one?r!=qMax(0,grid->currentRow()):grid->item(r,0)->checkState()!=Qt::Checked)continue;if((purpose!="export"&&grid->item(r,4)->data(Qt::UserRole).toBool())||!grid->item(r,1)->data(Qt::UserRole).toString().isEmpty()||grid->item(r,2)->text().trimmed().isEmpty()){const bool missingName=grid->item(r,2)->text().trimmed().isEmpty();
+            const bool invalidCell=!grid->item(r,1)->data(Qt::UserRole).toString().isEmpty();
+            LocateIssue(r);
+            Error(InputFeedback::PayslipIssue(grid->item(r,1)->text().toInt(),missingName,invalidCell));return {};}const int source=grid->item(r,1)->text().toInt();selected.append(source);edits[QString::number(source)]=QJsonObject{{"name",grid->item(r,2)->text()},{"email",grid->item(r,3)->text()}};}
         return {{"purpose",purpose},{"displayName",displayName->text().trimmed()},{"sender",senderAddress},{"senderRevision",senderRevision},{"operation","prepare"},{"path",book["path"]},{"sha256",book["sha256"]},{"sheet",sheets->currentIndex()},{"nameColumn",nameColumn},{"emailColumn",emailColumn},{"columns",cols},{"selected",selected},{"edits",edits},{"company",company->text()},{"month",month->date().toString("yyyy年MM月")},{"subject",subject->text()},{"body",body->toPlainText()}};
     }
     void Preview(){const auto req=Request(true);if(req.isEmpty())return;Run(req,[this](const QJsonObject& r){const auto m=r["messages"].toArray().first().toObject();auto* view=new QDialog(this);view->setAttribute(Qt::WA_DeleteOnClose);view->setObjectName("payslipPreviewDialog");view->setWindowTitle(QStringLiteral("工资条及邮件预览"));view->resize(700,570);auto* l=new QVBoxLayout(view);auto* text=new QTextBrowser(view);QString html="<h3>"+m["subject"].toString().toHtmlEscaped()+"</h3><p>发件人："+displayName->text().trimmed().toHtmlEscaped()+" &lt;"+(senderAddress.isEmpty()?QStringLiteral("系统邮箱尚未配置"):senderAddress.toHtmlEscaped())+"&gt;</p><p>收件人："+m["recipient"].toString().toHtmlEscaped()+QStringLiteral("</p><p>成文：标题%1/50字，正文%2/500字</p>").arg(PayslipMailEditor::Count(m["subject"].toString())).arg(PayslipMailEditor::Count(m["body"].toString()))+"<div style=\"white-space:pre-wrap;word-wrap:break-word\">"+m["body"].toString().toHtmlEscaped()+"</div><p>附件："+m["filename"].toString().toHtmlEscaped()+"</p><table border='1' cellpadding='6'>";const int row=qMax(0,grid->currentRow());for(const auto& value:r["previews"].toArray().first().toObject()["fields"].toArray()){const auto field=value.toArray();html+="<tr><td>"+field[0].toString().toHtmlEscaped()+"</td><td>"+field[1].toString().toHtmlEscaped()+"</td></tr>";};QStringList errors;for(const auto& e:r["mailErrors"].toArray())errors<<e.toString();text->setObjectName("payslipPreviewText");text->setHtml(html+"</table><p>"+errors.join("\n").toHtmlEscaped().replace("\n","<br>")+"</p>");l->addWidget(text);auto* close=new QDialogButtonBox(QDialogButtonBox::Close,view);close->button(QDialogButtonBox::Close)->setText(QStringLiteral("关闭"));l->addWidget(close);auto* previous=close->addButton(QStringLiteral("上一人"),QDialogButtonBox::ActionRole);auto* next=close->addButton(QStringLiteral("下一人"),QDialogButtonBox::ActionRole);previous->setEnabled(row>0);next->setEnabled(row+1<grid->rowCount());connect(previous,&QPushButton::clicked,view,[this,view,row]{view->reject();grid->setCurrentCell(row-1,2);Preview();});connect(next,&QPushButton::clicked,view,[this,view,row]{view->reject();grid->setCurrentCell(row+1,2);Preview();});connect(close,&QDialogButtonBox::rejected,view,&QDialog::reject);view->open();dialog=view;});}
-    bool SaveMessages(const QJsonObject& r,const QString& destination,const Snapshot& frozen){QTemporaryDir stage(QDir(destination).filePath(".payslip-XXXXXX"));if(!stage.isValid())return false;for(const auto& v:r["messages"].toArray()){const auto m=v.toObject();const QString name=m["filename"].toString();if(QFileInfo(name).fileName()!=name)return false;QSaveFile file(stage.filePath(name));const auto bytes=QByteArray::fromBase64(m["attachment"].toString().toLatin1());if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit())return false;}if(!Current(frozen))return false;const QString target=QDir(destination).filePath(QStringLiteral("工资条_%1").arg(QUuid::createUuid().toString().mid(1,8)));if(!QDir().rename(stage.path(),target))return false;stage.setAutoRemove(false);dialog=InvoiceBatchAskOpen(this,target,[this,frozen]{return Current(frozen);},[target]{QDesktopServices::openUrl(QUrl::fromLocalFile(target));});status->setText(QStringLiteral("工资条已保存至：%1").arg(target));return true;}
+    bool SaveMessages(const QJsonObject& r,const QString& destination,const Snapshot& frozen){QTemporaryDir stage(QDir(destination).filePath(".payslip-XXXXXX"));if(!stage.isValid())return false;for(const auto& v:r["messages"].toArray()){const auto m=v.toObject();const QString name=m["filename"].toString();if(QFileInfo(name).fileName()!=name)return false;QSaveFile file(stage.filePath(name));const auto bytes=QByteArray::fromBase64(m["attachment"].toString().toLatin1());if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit())return false;}if(!Current(frozen))return false;const QString target=QDir(destination).filePath(QStringLiteral("工资条_%1").arg(QUuid::createUuid().toString().mid(1,8)));if(!QDir().rename(stage.path(),target))return false;stage.setAutoRemove(false);dialog=InvoiceBatchAskOpen(this,target,[this,frozen]{return Current(frozen);},[target]{QDesktopServices::openUrl(QUrl::fromLocalFile(target));});status->setText(QDir::toNativeSeparators(target));return true;}
     void Export(){const auto frozen=Capture();const auto req=Request(false,"export");if(req.isEmpty())return;const QString destination=QFileDialog::getExistingDirectory(this,QStringLiteral("选择工资条保存文件夹"));if(destination.isEmpty())return;RunFrozen(req,frozen,[this,destination,frozen](const QJsonObject& r){if(!SaveMessages(r,destination,frozen))Error(QStringLiteral("保存失败，请选择可写文件夹。"));});}
     void Call(const QString& action,const QJsonObject& data,const PayslipService::Reply& done){if(!service){status->setText(QStringLiteral("系统工资条邮件服务尚未配置，请联系管理员。"));return;}networkBusy=true;const auto token=Capture();QPointer<PayslipPanel> self(this);service->Request(action,data,[this,self,token,done](const QJsonObject& r,const QString& e){if(!self)return;networkBusy=false;if(!Current(token)){Refresh();return;}done(r,e);Refresh();});Refresh();}
     void ResetMail(){mailEditor->Reset();}

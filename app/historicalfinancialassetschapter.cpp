@@ -75,7 +75,7 @@ bool HistoricalFinancialAssetsChapter::Build(CWBB& cwbb, ENUM_CWTJ_HY ehy,
         CWTJ_Base::GetRandom4ColorStr(a,b,c,d,chart.dark);
         palette << a << b << c << d;
     }
-    if (palette.size()!=4) { error=QStringLiteral("原版图表需要四个配色值"); return false; }
+    if (palette.size()!=4) { error=QStringLiteral("图表需要四个配色值"); return false; }
     for (const QString& value : palette) if (!QColor(value).isValid())
     { error=QStringLiteral("图表配色无效"); return false; }
     chart.openingColor=QColor(palette[0]); chart.closingColor=QColor(palette[1]);
@@ -207,7 +207,7 @@ bool HistoricalFinancialAssetsChapter::Render(const FinancialAssetsChartData& ch
     // Adjacent labels need their visible glyph bounds plus a two-pixel gap.
     // Font line height includes unused leading and rejected a readable nine-row plot.
     if(plot.width()<180 || plot.height()/count*0.35<amountInkHeight+2.0)
-    { error=QStringLiteral("原版资产图表空间不足，需单独验收分页方案"); return false; }
+    { error=QStringLiteral("资产图表空间不足，无法完整显示所有项目。"); return false; }
     if(lo==hi) {lo=-0.05;hi=0.05;}
     const double span=hi-lo; lo-=span*0.05; hi+=span*0.05;
     const auto x=[&](double value){return plot.left()+(value-lo)/(hi-lo)*plot.width();};

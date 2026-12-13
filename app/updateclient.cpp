@@ -84,7 +84,6 @@ UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
             .arg(screen ? screen->logicalDotsPerInch() : 96);
         information+=QStringLiteral("\n只读显示诊断：\n")+QString::fromUtf8(QJsonDocument(DisplayDiagnostics::Snapshot(window)).toJson());
         QApplication::clipboard()->setText(information);
-        m_label->setText(QStringLiteral("版本和显示信息已复制，可粘贴给客服；未包含账号或财务资料。"));
     });
     connect(m_button, &QPushButton::clicked, this, [this]() { if(m_root.isEmpty())CheckManual();else Check(); });
     connect(m_process, &QProcess::readyReadStandardOutput, this, [this]() { ReadProgress(); });

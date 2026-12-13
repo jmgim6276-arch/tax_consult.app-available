@@ -185,7 +185,7 @@ public:
     QString WithRegion(QString html) const
     {
         if(!m_regionName.isEmpty())html.replace(QStringLiteral("所填地区"),m_regionName.toHtmlEscaped());
-        html.remove(QRegularExpression(QStringLiteral("^\\s*<h3\\b[^>]*>\\s*原版计算过程与说明\\s*</h3>\\s*"),QRegularExpression::CaseInsensitiveOption));
+        html.remove(QRegularExpression(QStringLiteral("^\\s*<h3\\b[^>]*>\\s*计算过程与说明\\s*</h3>\\s*"),QRegularExpression::CaseInsensitiveOption));
         return html;
     }
     int Unit() const {return m_unit;}
@@ -304,7 +304,7 @@ private:
                                      .arg(entry->cents/100.0,0,'f',2).arg(entry->coverage));
             }
             m_dataStatus->setText(QStringLiteral("%1 · %2年 · %3元/月 · %4").arg(m_regionName).arg(m_basisYear)
-                .arg(entry->cents/100.0,0,'f',2).arg(m_catalog.Version()==0?QStringLiteral("内置原版数据"):QStringLiteral("已发布版本 %1").arg(m_catalog.Version())));
+                .arg(entry->cents/100.0,0,'f',2).arg(m_catalog.Version()==0?QStringLiteral("内置数据"):QStringLiteral("已发布版本 %1").arg(m_catalog.Version())));
             m_dataStatus->setToolTip(entry->source);
         } else {
             m_base->clear();m_dataStatus->setText(m_regionName.isEmpty()?QStringLiteral("选择退休地区后，按测算日期的上年度读取养老金计发基数。"):
@@ -324,7 +324,7 @@ private:
     {
         if(!Allowed() || m_updateWorker)return;
         if(!DataTransport::ValidOrigin(m_updateOrigin) && !ConfigureUpdate())return;
-        m_update->setEnabled(false);m_dataStatus->setText(QStringLiteral("正在更新地区数据，原版本仍可使用…"));
+        m_update->setEnabled(false);m_dataStatus->setText(QStringLiteral("正在更新地区数据…"));
         const quint64 revision=m_dataRevision;auto worker=new DataTransport(m_updateOrigin,this);m_updateWorker=worker;
         connect(worker,&QThread::finished,this,[this,worker,revision](){
             m_updateWorker=nullptr;m_update->setEnabled(true);worker->deleteLater();

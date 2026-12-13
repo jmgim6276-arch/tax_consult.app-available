@@ -6,6 +6,7 @@
 #include "reportwordwriter.h"
 #include "wordpackagepublish.h"
 #include "wordrenderjob.h"
+#include "wordedgeenvironment.h"
 #include "wordexporthandoff.h"
 #include "wordexportworkspace.h"
 #include "wordrenderlocation.h"
@@ -151,6 +152,7 @@ bool Convert(const QString& html,QByteArray* package,const QString& target,QStri
     const QString profile=staging.filePath("profile");
     QProcess process;process.setReadChannel(QProcess::StandardOutput);
     WordRenderJob job(process);if(!job.Prepare(error))return false;
+    process.setProcessEnvironment(WordEdgeEnvironment());
     process.start(browser,{"--headless","--no-first-run","--no-default-browser-check","--disable-background-networking","--disable-component-update","--disable-sync","--metrics-recording-only",
         "--host-resolver-rules=MAP * ~NOTFOUND","--force-prefers-reduced-motion","--window-size=1280,900","--virtual-time-budget=20000","--user-data-dir="+profile,"--dump-dom",QUrl::fromLocalFile(source).toString()});
     if(!process.waitForStarted(5000)){error=QStringLiteral("无法启动Word渲染组件。");return false;}

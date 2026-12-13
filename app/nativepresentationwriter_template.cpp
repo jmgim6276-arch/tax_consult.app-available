@@ -28,11 +28,11 @@ bool NativePresentationWriter::Write(const QString& path, const QString& templat
     if (name.isEmpty()) { error = QStringLiteral("PPT 仅支持商业、暗黑、红色、绿色、白色模板"); return false; }
     QFile source(QDir(templates).filePath(name));
     if (!source.open(QIODevice::ReadOnly)) {
-        error = QStringLiteral("无法读取原版 PPT 模板：%1").arg(source.fileName()); return false;
+        error = QStringLiteral("无法读取 PPT 模板：%1").arg(source.fileName()); return false;
     }
     const QByteArray bytes = source.readAll();
     if (source.error() != QFile::NoError || bytes.isEmpty()) {
-        error = QStringLiteral("原版 PPT 模板读取失败"); return false;
+        error = QStringLiteral("PPT 模板读取失败"); return false;
     }
     QDir output(QFileInfo(path).absolutePath());
     const QString resource = output.filePath(QStringLiteral("resources/") + name);

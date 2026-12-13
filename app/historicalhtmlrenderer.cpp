@@ -25,11 +25,11 @@ bool HistoricalHtmlRenderer::ExpandTemplate(const QString& source,
         if (c!='{' && c!='}') { html+=c; continue; }
         if (i+1<source.size() && source[i+1]==c) { html+=c; ++i; continue; }
         if (c=='}')
-        { error=QStringLiteral("原版报告模板存在未配对的括号"); return false; }
+        { error=QStringLiteral("报告模板存在未配对的括号"); return false; }
         const int close=source.indexOf('}',i+1);
         const QString name=source.mid(i+1,close-i-1);
         if (close<0 || !fragments.contains(name))
-        { error=QStringLiteral("原版报告缺少图表内容：%1").arg(name); return false; }
+        { error=QStringLiteral("报告缺少图表内容：%1").arg(name); return false; }
         html+=fragments.value(name); i=close;
     }
     return true;
@@ -41,7 +41,7 @@ bool HistoricalHtmlRenderer::Build(const QString& chartSpecification, const QStr
 {
     QFile schema(QStringLiteral(":/historical/historical-chart-schema.json"));
     if (!schema.open(QIODevice::ReadOnly))
-    { error=QStringLiteral("原版报告图表资源缺失"); return false; }
+    { error=QStringLiteral("报告图表资源缺失"); return false; }
     QList<HistoricalChart> charts;
     QMap<QString,QString> fragments;
     if (!HistoricalChartCompiler::Compile(chartSpecification,schema.readAll(),charts,fragments,error)
@@ -71,7 +71,7 @@ bool HistoricalHtmlRenderer::Build(const QString& chartSpecification, const QStr
     for (const QString& name:themes)
     {
         if (!QFile::exists(QStringLiteral(":/historical/themes/%1.js").arg(name)))
-        { error=QStringLiteral("原版图表主题资源缺失：%1").arg(name); return false; }
+        { error=QStringLiteral("图表主题资源缺失：%1").arg(name); return false; }
         dependencies+=QStringLiteral("<script src=\"assets/historical/themes/%1.js\"></script>\n").arg(name);
     }
     html.replace(QStringLiteral("</head>"),dependencies+QStringLiteral("</head>"));
@@ -105,7 +105,7 @@ bool HistoricalHtmlRenderer::WriteAssets(const QString& outputDirectory, QString
         const QString relative=resource.mid(QStringLiteral(":/historical/").size());
         const QString target=QDir(outputDirectory).filePath(QStringLiteral("assets/historical/")+relative);
         if (!QDir().mkpath(QFileInfo(target).absolutePath()) || !QFile::copy(resource,target))
-        { error=QStringLiteral("无法写入原版报告资源：%1").arg(relative); return false; }
+        { error=QStringLiteral("无法写入报告资源：%1").arg(relative); return false; }
     }
     return true;
 }

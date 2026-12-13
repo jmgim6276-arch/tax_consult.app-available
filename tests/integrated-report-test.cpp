@@ -243,7 +243,6 @@ private slots:
             }else{
                 if(id=="closure"){
                     expected.replace(QStringLiteral("企业注销清账分析报告"),QStringLiteral("企业科目建议报告"));
-                    expected.remove(QStringLiteral("<p>来源：cwtjzx.cpp::GenerateReport / qzxnewdlg.cpp::on_pushButton_calc_clicked。保留原版报告逻辑和措辞；未据此核准现行政策或个案适用性。</p>"));
                 }
                 if(id=="equity")expected.remove(QRegularExpression("<section class='smart-tax-context' id='smart-tax-context'>[\\s\\S]*?</section>"));
                 QCOMPARE(Section(draft,id).html,expected);
@@ -252,7 +251,10 @@ private slots:
 
 #endif
         QCOMPARE(draft.sections[0].id,QString("summary"));QCOMPARE(draft.sections[1].id,QString("health"));
-        QCOMPARE(draft.presentationChanges.size(),2);
+        QCOMPARE(draft.presentationChanges.size(),1);
+        QCOMPARE(draft.presentationChanges.first().toObject().value("kind").toString(),QString("requested-equity-parameter-panel"));
+        QVERIFY(!draft.document.contains("::GenerateReport"));
+        QVERIFY(Section(draft,"closure").html.contains(QStringLiteral("请结合实际业务和适用政策复核")));
         QVERIFY(!draft.document.contains("data-report-key='turnover'"));
         QVERIFY(!Section(draft,"financial").html.contains(QStringLiteral("4、总结")));
         QVERIFY(Section(draft,"summary").html.contains(QStringLiteral("风险与挑战")));

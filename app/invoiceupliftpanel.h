@@ -196,7 +196,7 @@ inline void ShowOriginalNotes(const QString& title,const QList<int>& indices,QWi
     QDialog dialog(parent);dialog.setObjectName("invoiceUpliftOriginalNotes");
     dialog.setWindowTitle(title);dialog.setWindowFlag(Qt::WindowContextHelpButtonHint,false);
     auto layout=new QVBoxLayout(&dialog);
-    auto label=new QLabel(QStringLiteral("原版字段说明（历史资料）"),&dialog);
+    auto label=new QLabel(QStringLiteral("字段说明"),&dialog);
     label->setStyleSheet(QStringLiteral("color:#164B82;font-size:14px;font-weight:600;"));
     layout->addWidget(label);
     auto browser=new QTextBrowser(&dialog);browser->setObjectName("invoiceUpliftOriginalNotesText");
@@ -236,7 +236,7 @@ inline QString FullPreview(QString detail)
 {
     // Remove only the migration wrapper heading. Keep every original business
     // paragraph, formula and amount; saved engine HTML is never rewritten.
-    detail.remove(QRegularExpression(QStringLiteral("^\\s*<h3[^>]*>原版计算过程与说明</h3>"),
+    detail.remove(QRegularExpression(QStringLiteral("^\\s*<h3[^>]*>计算过程与说明</h3>"),
         QRegularExpression::CaseInsensitiveOption));
     // The reference page uses the existing blue/white application palette.
     // BlueSamplePreview also serves legacy sample screens whose dark treatment

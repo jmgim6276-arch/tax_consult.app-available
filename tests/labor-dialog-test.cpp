@@ -47,7 +47,7 @@ private slots:
             for(int index:{0,selected.size()/2,selected.size()-1}){
                 const auto object=selected[index];const auto request=Request(id,Values(object["input"].toObject()));
                 const auto result=SmartTaxEngine::Calculate(request);QVERIFY(result.ok);
-                const auto narrative=result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>原版计算过程与说明</h3>")));
+                const auto narrative=result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>计算过程与说明</h3>")));
                 const int start=narrative.indexOf("'>")+2;const auto text=narrative.mid(start,narrative.size()-start-6);
                 QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(text.toUtf8(),QCryptographicHash::Sha256).toHex()),object["sha256"].toString());
                 QVERIFY(session->Activate(id));session->SetValues(id,request.values);QSignalSpy shown(session,SIGNAL(CalculationShown(QString)));

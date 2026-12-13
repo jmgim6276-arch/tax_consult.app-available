@@ -50,7 +50,7 @@ QString Narrative(const QString& detail) {
     return detail.mid(start,detail.size()-start-6);
 }
 QString Text(QString html) {
-    html.remove(QStringLiteral("<h3>原版计算过程与说明</h3>"));
+    html.remove(QStringLiteral("<h3>计算过程与说明</h3>"));
     return QTextDocumentFragment::fromHtml(html).toPlainText().simplified();
 }
 void Fill(SmartTaxWorkspace* workspace,const SmartTaxRequest& request,bool preserveAsOfDate=false) {

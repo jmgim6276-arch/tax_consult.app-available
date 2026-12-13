@@ -94,8 +94,8 @@ BusinessContractDialog::BusinessContractDialog(const QString& kind,const QString
         m_clients->addItem(data.value(clientPath(id)+"name").toString()+" · "+id.right(4),id);
     m_originalClient=scope->property("contractClientId").toString();
     m_clients->setCurrentIndex(qMax(0,m_clients->findData(m_originalClient)));
-    auto scroll=new QScrollArea(this);scroll->setWidgetResizable(true);root->addWidget(scroll,1);
-    auto body=new QWidget(scroll);auto form=new QVBoxLayout(body);scroll->setWidget(body);
+    m_scroll=new QScrollArea(this);m_scroll->setWidgetResizable(true);root->addWidget(m_scroll,1);
+    auto body=new QWidget(m_scroll);auto form=new QVBoxLayout(body);m_scroll->setWidget(body);
     if(m_schemaKey=="jkht"){
         m_mode=new QComboBox(body);m_mode->setObjectName("contractLoanMode");m_mode->addItem("个人借款给公司","person");m_mode->addItem("公司借款给公司","company");
         m_mode->setCurrentIndex(kind=="jkht-company"?1:0);form->addWidget(m_mode);
@@ -121,8 +121,19 @@ BusinessContractDialog::BusinessContractDialog(const QString& kind,const QString
     QString error;bool loaded=m_template.Load(TemplatePath(kind,library),error);
     auto terms=new QGroupBox(receipt?"收据信息":"合同信息",body);form->addWidget(terms);
     auto rows=new QFormLayout(terms);rows->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);rows->setRowWrapPolicy(QFormLayout::WrapLongRows);
-    buildTerms(rows);form->addStretch();
+    if(loaded)buildTerms(rows);
+    else terms->hide();
+    form->addStretch();
     m_status=new QLabel(error,this);m_status->setWordWrap(true);m_status->setObjectName("contractStatus");root->addWidget(m_status);
+    m_blank=new QPushButton("另存空白模板",this);m_blank->setObjectName("businessSaveBlankTemplate");
+    m_blank->setAutoDefault(false);m_blank->hide();root->addWidget(m_blank,0,Qt::AlignRight);
+    connect(m_blank,&QPushButton::clicked,this,&BusinessContractDialog::saveBlank);
+    m_open=new QPushButton("打开已保存的文档",this);m_open->setObjectName("businessOpenDocument");
+    m_open->setAutoDefault(false);m_open->hide();root->addWidget(m_open,0,Qt::AlignRight);
+    connect(m_open,&QPushButton::clicked,this,[this](){
+        if(!QFileInfo(m_savedPath).isFile() || !QDesktopServices::openUrl(QUrl::fromLocalFile(m_savedPath)))
+            m_status->setText("未能打开已保存的文档，请到保存位置检查文件。");
+    });
     auto buttons=new QDialogButtonBox(this);root->addWidget(buttons);
     auto make=buttons->addButton(receipt?"一键生成收据":"一键生成合同",QDialogButtonBox::AcceptRole);make->setObjectName("businessContractGenerate");make->setEnabled(loaded);
     auto remember=buttons->addButton("保存主体资料",QDialogButtonBox::ActionRole);
@@ -130,24 +141,28 @@ BusinessContractDialog::BusinessContractDialog(const QString& kind,const QString
     remember->setObjectName("businessSaveSubjects");
     connect(remember,&QPushButton::clicked,this,[this](){
         if(!m_current()){m_status->setText("当前客户、权限或测算结果已变化，请重新打开。");return;}
-        if((clientId().isEmpty() && m_newClient->text().trimmed().isEmpty()) ||
-           (m_a.fields["name"]->text().trimmed().isEmpty() && m_b.fields["name"]->text().trimmed().isEmpty())){
-            m_status->setText("请填写客户及需要保存的主体名称。");return;}
+        if(clientId().isEmpty() && m_newClient->text().trimmed().isEmpty()){
+            m_status->setText("请选择客户或填写新客户名称。");locate(m_newClient);return;}
+        if(m_a.fields["name"]->text().trimmed().isEmpty() && m_b.fields["name"]->text().trimmed().isEmpty()){
+            m_status->setText("请填写需要保存的主体名称。");locate(m_a.fields["name"]);return;}
+        QString error;
+        if(!checkIdentifiers(error)){m_status->setText(error);return;}
         confirmProfiles();
     });
-    connect(make,&QPushButton::clicked,this,[this,receipt](){
+    connect(make,&QPushButton::clicked,this,[this](){
+        m_blank->hide();m_open->hide();
+        if(!m_current()){m_status->setText("本次测算或权限已失效，请重新打开。");return;}
         QString error;values(error);
-        if(!m_current())error="本次测算或权限已失效，请重新打开。";
         if(!error.isEmpty()){m_status->setText(error);return;}
+        m_status->clear();
         QString path=QFileDialog::getSaveFileName(this,"选择保存位置",windowTitle()+".docx","Word 文档 (*.docx)");
         if(path.isEmpty())return;
         if(!path.endsWith(".docx",Qt::CaseInsensitive))path+=".docx";
         if(!WriteDocument(path,error)){m_status->setText(error);return;}
-        QMessageBox box(QMessageBox::Information,windowTitle(),receipt?"收据生成成功，立即打开？":"合同生成成功，立即打开？",QMessageBox::NoButton,this);
-        auto open=box.addButton("确定",QMessageBox::AcceptRole);box.addButton("取消",QMessageBox::RejectRole);box.exec();
-        if(box.clickedButton()==open && !QDesktopServices::openUrl(QUrl::fromLocalFile(path)))m_status->setText("文件已保存，当前系统未能打开 Word 文档。");
+        offerOpen(path);
     });
     connect(m_clients,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this](){
+        m_open->hide();m_blank->hide();m_status->clear();
         loadParties();
         if(!m_originalClient.isEmpty() && clientId()!=m_originalClient){
             m_scope->setProperty("contractClientId",clientId());m_scope->setProperty("contractClientChanged",true);
@@ -177,6 +192,12 @@ void BusinessContractDialog::buildParty(Party& party,const QString& role,bool pe
         }
         auto edit=new QLineEdit(party.box);edit->setMaxLength(500);edit->setObjectName(party.prefix+"_"+key);
         party.fields.insert(key,edit);layout->addRow(fieldLabel(key,person),edit);
+        if(key=="id"){
+            auto other=new QCheckBox("已核对，使用其他证件格式",party.box);
+            other->setObjectName(party.prefix+"_otherId");other->hide();layout->addRow(other);
+            party.otherId=other;
+            connect(edit,&QLineEdit::textChanged,other,[other](){other->setChecked(false);other->hide();});
+        }
     }
     connect(party.profiles,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this,&party](){loadParty(party,true);});
 }
@@ -226,6 +247,10 @@ void BusinessContractDialog::refreshChoices()
 }
 void BusinessContractDialog::loadParty(Party& p,bool overwrite)
 {
+    if(overwrite){
+        p.otherId->setChecked(false);p.otherId->hide();
+        m_open->hide();m_blank->hide();
+    }
     QSettings data;data.sync();p.selected=p.profiles->currentData().toString();
     const auto path=partyPath(clientId(),p.selected);
     for(auto i=p.fields.begin();i!=p.fields.end();++i){
@@ -286,7 +311,7 @@ void BusinessContractDialog::confirmProfiles()
     }
     data.sync();m_scope->setProperty("contractClientId",client);
     m_originalClient=client;
-    m_status->setText(data.status()==QSettings::NoError?"主体资料已保存到本机。":"本机主体资料写入失败，请检查用户目录权限。");
+    m_status->setText(data.status()==QSettings::NoError?QString():"本机主体资料写入失败，请检查用户目录权限。");
 }
 bool BusinessContractDialog::eventFilter(QObject* watched,QEvent* e)
 {
@@ -402,34 +427,104 @@ void BusinessContractDialog::updateTerms()
     enable("openStart",term==2);for(const QString k:{"task","taskStart","taskEnd"})enable(k,term==3);
 }
 
+void BusinessContractDialog::locate(QWidget* field) const
+{
+    if(!field || !field->isEnabled())return;
+    field->setFocus(Qt::OtherFocusReason);
+    if(auto edit=qobject_cast<QLineEdit*>(field))edit->selectAll();
+    if(m_scroll->widget()->isAncestorOf(field))m_scroll->ensureWidgetVisible(field,8,24);
+}
+
+bool BusinessContractDialog::checkIdentifiers(QString& error) const
+{
+    // These are common input shapes, not identity checks. Uncommon documents
+    // can be confirmed for this party and this value only.
+    static const QRegularExpression identity("^(?:[0-9]{15}|[0-9]{17}[0-9Xx])$");
+    static const QRegularExpression tax("^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{2,3}|[A-Za-z0-9]{5})?$");
+    for(auto p:{&m_a,&m_b}){
+        auto field=p->fields.value("id");
+        const auto id=field->text().trimmed();
+        if(id.isEmpty() || p->fields.value("name")->text().trimmed().isEmpty() || p->otherId->isChecked())continue;
+        const bool person=p->type=="person";
+        if(person && identity.match(id).hasMatch()){
+            auto date=id.size()==18?id.mid(6,8):"19"+id.mid(6,6);
+            if(QDate::fromString(date,"yyyyMMdd").isValid())continue;
+        }
+        if(!person && tax.match(id).hasMatch())continue;
+        p->otherId->show();
+        const auto title=p->box->title();
+        const auto label=fieldLabel("id",person);
+        error=QString("请核对%1的%2。若使用其他证件格式，请在号码下方勾选确认。").arg(title,label);
+        locate(field);
+        return false;
+    }
+    return true;
+}
+
 QMap<QString,QString> BusinessContractDialog::values(QString& error) const
 {
     error.clear();QMap<QString,QString> d;
-    if(clientId().isEmpty() && m_newClient->text().trimmed().isEmpty())error="请选择客户或填写新客户名称。";
+    if(clientId().isEmpty() && m_newClient->text().trimmed().isEmpty()){
+        error="请选择客户或填写新客户名称。";locate(m_newClient);return {};
+    }
     for(auto p:{&m_a,&m_b})for(auto i=p->fields.begin();i!=p->fields.end();++i)d[p->prefix+"."+i.key()]=i.value()->text().trimmed();
-    if(d["a.name"].isEmpty() || d["b.name"].isEmpty())error="请填写双方主体名称。";
+    for(auto p:{&m_a,&m_b})if(d[p->prefix+".name"].isEmpty()){
+        error=QString("请填写%1的%2。").arg(p->box->title(),fieldLabel("name",p->type=="person"));
+        locate(p->fields.value("name"));return {};
+    }
+    if(!checkIdentifiers(error))return {};
     for(auto i=m_terms.begin();i!=m_terms.end();++i)if(i.value()->isEnabled())d[i.key()]=widgetValue(i.value());
     if(d["today"]=="1")d["signed"]=QDate::currentDate().toString(Qt::ISODate);
     auto date=[&](const QString& key){return QDate::fromString(d.value(key),Qt::ISODate);};
     auto number=[&](const QString& key){
         const QString s=d.value(key);if(s.isEmpty())return 0.0;
         bool ok=false;double v=s.toDouble(&ok);
-        if(!ok || !std::isfinite(v) || v<0 || v>=1e15)error=QString("请核对“%1”的数值。").arg(m_labels.value(key,termLabel(key)));
+        if(!ok || !std::isfinite(v) || v<0 || v>=1e15){
+            error=QString("请核对“%1”的数值。").arg(m_labels.value(key,termLabel(key)));
+            locate(m_terms.value(key));return 0.0;
+        }
         return ok?v:0.0;
     };
     for(const QString& pair:QStringList{"start:end","fixedStart:fixedEnd","taskStart:taskEnd"}){
-        const auto a=date(pair.section(':',0,0)),b=date(pair.section(':',1,1));if(a.isValid() && b.isValid() && b<a)error="结束日期应在起始日期当天或之后。";
+        const auto end=pair.section(':',1,1);
+        const auto a=date(pair.section(':',0,0)),b=date(end);
+        if(a.isValid() && b.isValid() && b<a){
+            error="结束日期应在起始日期当天或之后。";locate(m_terms.value(end));return {};
+        }
     }
     const QStringList quantities={"trial","wage","trialWage","fee","notice","handover","days","penalty","principal","misuse","rate",
         "cycle","advance","lateRate","lateDays","lenderLate","quantity","price","preDays","preRate","acceptPayDays","guaranteeRate",
         "guaranteeDays","deliveryDays","inspectDays","resolveDays","warranty","responseHours","solutionDays","deliveryRate",
         "deliveryLate","rent","deposit","area","usable","propertyFee","breachRate"};
-    for(const QString& key:quantities)if(d.contains(key))number(key);
+    for(const QString& key:quantities)if(d.contains(key)){
+        number(key);if(!error.isEmpty())return {};
+    }
     d["signature"]=QString();
     if(m_schemaKey=="ldht"){
-        d["trialEnd"]=date("trialStart").addMonths(int(number("trial"))).addDays(-1).toString(Qt::ISODate);
-        if(number("trial")==0){d.remove("trialStart");d.remove("trialEnd");}
-        const auto b=QDate::fromString(d["b.id"].mid(6,8),"yyyyMMdd");if(b.isValid())d["birth"]=b.toString("yyyy年M月");
+        const double months=number("trial");
+        if(months==0){d.remove("trialStart");d.remove("trialEnd");}
+        else {
+            const QDate start=date("trialStart");
+            const int remainingMonths=(9999-start.year())*12+13-start.month();
+            if(months!=std::floor(months) || months>remainingMonths){
+                error="请填写有效的试用期整月数，无试用期可填 0。";locate(m_terms.value("trial"));return {};
+            }
+            if(d["term"]=="3"){
+                error="已选择以完成任务为期限，请将试用期填为 0 或调整合同类型。";locate(m_terms.value("trial"));return {};
+            }
+            const auto begin=d["term"]=="1"?date("fixedStart"):date("openStart");
+            if(start<begin){
+                error="试用期起始日期不能早于合同起始日期。";locate(m_terms.value("trialStart"));return {};
+            }
+            const auto end=start.addMonths(int(months)).addDays(-1);
+            if(end.toString(Qt::ISODate).isEmpty() || (d["term"]=="1" && end>date("fixedEnd"))){
+                error="试用期超出合同期限，请核对试用期月数和起始日期。";locate(m_terms.value("trial"));return {};
+            }
+            d["trialEnd"]=end.toString(Qt::ISODate);
+        }
+        if(!m_b.otherId->isChecked() && d["b.id"].size()==18){
+            const auto b=QDate::fromString(d["b.id"].mid(6,8),"yyyyMMdd");if(b.isValid())d["birth"]=b.toString("yyyy年M月");
+        }
     }else if(m_schemaKey=="jkht"){
         bool person=m_mode->currentIndex()==0;d["lenderTitle"]=person?"姓名":"公司名称";d["idTitle"]=person?"身份证号":"公司税号";
         d["addressTitle"]=person?"联系":"公司";d["effective"]=person?"甲方签字、乙方":"甲乙双方";
@@ -453,7 +548,24 @@ QMap<QString,QString> BusinessContractDialog::values(QString& error) const
             d["leaseEnd"]=date("start").addMonths(int(months)).addDays(-1).toString(Qt::ISODate);
             if(d["leaseEnd"].isEmpty())error="租赁期限超出可填写的日期范围。";
         }
-        if(d["depositEnabled"]=="1" && number("deposit")<=0)error="已勾选收取押金，请填写具体押金金额。";
+        if(!error.isEmpty()){locate(m_terms.value("leaseMonths"));return {};}
+        if(d["depositEnabled"]=="1" && number("deposit")<=0){
+            error="已勾选收取押金，请填写具体押金金额。";locate(m_terms.value("deposit"));return {};
+        }
+        if(m_schemaKey=="zfht"){
+            const bool landlord=d["landlordCosts"].contains("物业费");
+            if(landlord || d["tenantCosts"].contains("物业费")){
+                const auto who=landlord?"出租方":"承租方";
+                if(number("area")<=0){
+                    error=QString("已选%1承担物业费，请填写大于 0 的建筑面积。").arg(who);
+                    locate(m_terms.value("area"));return {};
+                }
+                if(d["propertyFee"].isEmpty()){
+                    error=QString("已选%1承担物业费，请填写物业费单价。免收时请填 0。").arg(who);
+                    locate(m_terms.value("propertyFee"));return {};
+                }
+            }
+        }
         d["total"]=decimal(number("rent")*months);d["annualFee"]=decimal(number("area")*number("propertyFee")*12);
         if(m_schemaKey=="zfht" && !d["invoice"].isEmpty())d["costClause"]=QString("双方约定的租金凭据为：%1。").arg(d["invoice"]);
         if(d["depositEnabled"]=="1")d["depositClause"]=QString("另收取押金人民币 %1 元。").arg(decimal(number("deposit")));
@@ -477,9 +589,49 @@ QMap<QString,QString> BusinessContractDialog::values(QString& error) const
 }
 bool BusinessContractDialog::WriteDocument(const QString& destination,QString& error)
 {
+    m_open->hide();m_blank->hide();
     if(!m_current()){error="当前客户、权限或测算结果已变化，请重新测算后再生成。";return false;}
     const auto mapped=values(error);if(!error.isEmpty())return false;
     QByteArray bytes;QStringList paragraphs;
-    if(!m_template.Fill(mapped,bytes,paragraphs,error) || !m_template.Save(bytes,destination,m_library,error))return false;
+    if(!m_template.Fill(mapped,bytes,paragraphs,error)){
+        QByteArray blank;QString ignored;
+        if(blankDocument(blank,ignored)){
+            m_blank->show();
+            error+=" 可另存空白模板后手动填写。";
+        }
+        return false;
+    }
+    if(!m_template.Save(bytes,destination,m_library,error))return false;
     confirmProfiles();return true;
+}
+
+bool BusinessContractDialog::blankDocument(QByteArray& bytes,QString& error) const
+{
+    if(!m_current()){error="当前客户、权限或测算结果已变化，请重新打开。";return false;}
+    if(!m_template.SourceCurrent()){error="原模板已变化，请重新打开并核对。";return false;}
+    QMap<QString,QString> empty;
+    for(const auto& field:m_template.Fields())empty.insert(field.id,QString());
+    QStringList paragraphs;
+    return m_template.Fill(empty,bytes,paragraphs,error);
+}
+
+void BusinessContractDialog::saveBlank()
+{
+    QString error;QByteArray bytes;
+    if(!blankDocument(bytes,error)){m_blank->hide();m_status->setText(error);return;}
+    QString path=QFileDialog::getSaveFileName(this,"另存空白模板",windowTitle()+"（空白）.docx","Word 文档 (*.docx)");
+    if(path.isEmpty())return;
+    if(!path.endsWith(".docx",Qt::CaseInsensitive))path+=".docx";
+    if(!m_current()){m_blank->hide();m_status->setText("当前客户、权限或测算结果已变化，请重新打开。");return;}
+    if(!m_template.Save(bytes,path,m_library,error)){
+        if(!m_template.SourceCurrent())m_blank->hide();
+        m_status->setText(error);return;
+    }
+    m_blank->hide();m_status->clear();offerOpen(path);
+}
+
+void BusinessContractDialog::offerOpen(const QString& path)
+{
+    m_savedPath=path;
+    m_open->show();
 }

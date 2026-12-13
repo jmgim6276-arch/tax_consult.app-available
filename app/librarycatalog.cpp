@@ -45,6 +45,14 @@ bool LibraryCatalog::Load(QString* error)
         entry.category = row.value("category").toString(); entry.path = row.value("path").toString();
         entry.preview = row.value("preview").toString(); entry.format = row.value("format").toString();
         entry.status = row.value("status").toString("ready"); entry.note = row.value("note").toString();
+        // The internal template folder in older catalogues has historical
+        // category labels. Keep file paths and document identity unchanged.
+        if (entry.collection == "contracts" && entry.path.startsWith("templates/")) {
+            entry.group = QStringLiteral("内置模板");
+            entry.category = QStringLiteral("合同与报表模板");
+            entry.note.clear();
+            if (entry.format.compare("pdf", Qt::CaseInsensitive) == 0 && entry.title.startsWith(QStringLiteral("邮件设置"))) entry.title = QStringLiteral("邮件设置说明");
+        }
         for (const QJsonValue& scenario : row.value("scenarios").toArray()) entry.scenarios << scenario.toString();
         if (entry.id.isEmpty() || entry.title.isEmpty() || ids.contains(entry.id) ||
             (entry.collection != "articles" && entry.collection != "contracts")) {

@@ -76,7 +76,7 @@ void SalaryRaiseTest::completeOriginalOracle()
         auto request=Example();const auto input=sample["input"].toObject();
         for(auto it=input.constBegin();it!=input.constEnd();++it)request.values[it.key()]=it.value().toDouble();
         const auto result=SmartTaxEngine::Calculate(request);QVERIFY2(result.ok,qPrintable(result.error));
-        const QString narrative=result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>原版计算过程与说明</h3>")));
+        const QString narrative=result.detailHtml.mid(result.detailHtml.indexOf(QStringLiteral("<h3>计算过程与说明</h3>")));
         const int start=narrative.indexOf("'>")+2;
         const QString original=narrative.mid(start,narrative.size()-start-6);
         QCOMPARE(QString::fromLatin1(QCryptographicHash::hash(original.toUtf8(),QCryptographicHash::Sha256).toHex()),sample["sha256"].toString());

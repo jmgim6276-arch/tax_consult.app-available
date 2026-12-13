@@ -1,4 +1,5 @@
 #include "parsecwtj.h"
+#include "app/financialimportfeedback.h"
 #include "analysishelpers.h"
 #include <QDebug>
 
@@ -6,6 +7,8 @@
 
 extern QDateTime g_timeStart;
 
+using FinancialImportFeedback::Issue;
+using FinancialImportFeedback::Message;
 using LegacyAnalysisHelpers::CutDoubleStringTailZero;
 using LegacyAnalysisHelpers::WriteLog;
 using LegacyAnalysisHelpers::excelDateToString;
@@ -227,7 +230,59 @@ QString GetReportPeriodText(const ReportPeriodValue& period)
     return "报告期间缺失";
 }
 
-bool ValidateParsedReport(CWBB& cwbb, const QString& strFileName, QString& strError)
+// strGS can include a city, a placeholder or body text. Compare only header
+// identities, using the same normalization as report-center-batch.py.
+QString HeaderIssuer(const FinancialWorksheet* sheet)
+{
+    const QRegExp label(QStringLiteral("^(?:编制单位|企业名称|单位名称)[:：]"));
+    const QRegExp accountSet(QStringLiteral("^账套名称[:：]"));
+    const QRegExp metadata(QStringLiteral("(?:会小企|小企会|会企|企会)\\d+表$|(?:金额单位|单位|日期|期间|会计期间|编制日期|报表日期|币种|表号|纳税人识别号|统一社会信用代码)[:：]"));
+    QString bareName;
+    for (int row = 0; row < qMin(8, sheet->lastRow()); ++row) {
+        bool readNext = false, skipAccountValue = false;
+        for (int col = 0; col < sheet->lastColumn(); ++col) {
+            QString text = sheet->readText(row, col).remove(QRegExp("\\s"));
+            if (text.isEmpty()) continue;
+            if (text.startsWith("流动资产") || text.contains("营业收入") || text.contains("主营业务收入"))
+                return bareName;
+            // A ledger title may include a local number or year, even for
+            // the same legal entity. Do not compare it to an issuer.
+            if (accountSet.indexIn(text) == 0) {
+                readNext = false;
+                skipAccountValue = text.size() == accountSet.matchedLength();
+                continue;
+            }
+            if (skipAccountValue) {
+                skipAccountValue = false;
+                if (label.indexIn(text) != 0) continue;
+            }
+            const bool labeled = readNext || label.indexIn(text) == 0;
+            text.remove(label);
+            readNext = labeled && text.isEmpty();
+            if (text.isEmpty()) continue;
+            if (QRegExp("^[0-9年月日季第期至一二三四./~—-]+$").exactMatch(text)) continue;
+            const int end = metadata.indexIn(text);
+            if (end >= 0) text.truncate(end);
+            text = FinancialHeaderCompany(text).remove(QRegExp("[()（）]")).toLower();
+            if (!labeled && !text.endsWith("公司")) continue;
+            if (text.isEmpty() || text.contains(QRegExp("[*＊…:：]"))
+                || text.contains("未识别") || text.startsWith("未知")
+                || text == "元" || text == "万元" || text == "人民币" || text == "人民币元" || text == "cny"
+                || text == "资产负债表" || text == "利润表" || text == "项目" || text == "行次"
+                || !text.contains(QRegExp("[a-z一-龥]"))) continue;
+            if (labeled) return text;
+            if (!text.contains("归属于")) bareName = text;
+        }
+    }
+    return bareName;
+}
+
+bool DifferentIssuers(const QString& left, const QString& right)
+{
+    return !left.isEmpty() && !right.isEmpty() && left != right;
+}
+
+bool ValidateParsedReport(CWBB& cwbb, QString& strError)
 {
     if (cwbb.zcfzb.isEmpty() || cwbb.lrb.isEmpty())
         return true;
@@ -237,34 +292,39 @@ bool ValidateParsedReport(CWBB& cwbb, const QString& strFileName, QString& strEr
     const ENUM_ReportPeriodMatch match = CompareReportPeriods(balancePeriod, incomePeriod);
     if (match == eReportPeriodConflict)
     {
-        strError = strFileName + "\n同一文件中的资产负债表与利润表报告期间不匹配："
+        strError = "同一文件中的资产负债表与利润表报告期间不匹配："
                 + GetReportPeriodText(balancePeriod) + "；" + GetReportPeriodText(incomePeriod);
         return false;
     }
     if (match == eReportPeriodIndeterminate)
     {
-        strError = strFileName + "\n资产负债表或利润表的报告期间缺失或不完整，无法可靠配对";
+        strError = "资产负债表或利润表的报告期间缺失或不完整，无法可靠配对";
         return false;
     }
 
     return true;
 }
 
-bool AddParsedReport(CWBB& cwbb, vector<CWBB>& vecCWBB, const QString& strFileName, QString& strError)
+bool AddParsedReport(CWBB& cwbb, vector<CWBB>& vecCWBB, const QString& balanceIssuer,
+                     const QString& incomeIssuer, QHash<int, QString>& pendingIssuers, QString& strError)
 {
     const bool hasBalanceSheet = !cwbb.zcfzb.isEmpty();
     const bool hasIncomeStatement = !cwbb.lrb.isEmpty();
     if (!hasBalanceSheet && !hasIncomeStatement)
     {
-        strError = strFileName + "\n未解析到资产负债表或利润表内容";
+        strError = Message(Issue::MissingStatements);
         return false;
     }
 
-    if (!ValidateParsedReport(cwbb, strFileName, strError))
+    if (!ValidateParsedReport(cwbb, strError))
         return false;
 
     if (hasBalanceSheet && hasIncomeStatement)
     {
+        if (DifferentIssuers(balanceIssuer, incomeIssuer)) {
+            strError = Message(Issue::DifferentCompanies);
+            return false;
+        }
         vecCWBB.push_back(cwbb);
         return true;
     }
@@ -289,13 +349,18 @@ bool AddParsedReport(CWBB& cwbb, vector<CWBB>& vecCWBB, const QString& strFileNa
     {
         const ReportPeriodValue period = hasBalanceSheet
                 ? GetReportPeriod(cwbb.zcfzb) : GetReportPeriod(cwbb.lrb);
-        strError = strFileName + "\n同一报告期间存在多份候选报表，无法唯一配对："
+        strError = "同一报告期间存在多份候选报表，无法唯一配对："
                 + GetReportPeriodText(period);
         return false;
     }
 
+    const QString& issuer = hasBalanceSheet ? balanceIssuer : incomeIssuer;
     if (matchingIndexes.size() == 1)
     {
+        if (DifferentIssuers(issuer, pendingIssuers.take(matchingIndexes.front()))) {
+            strError = Message(Issue::DifferentCompanies);
+            return false;
+        }
         CWBB& existing = vecCWBB.at(matchingIndexes.front());
         if (hasBalanceSheet)
             existing.zcfzb = cwbb.zcfzb;
@@ -304,6 +369,7 @@ bool AddParsedReport(CWBB& cwbb, vector<CWBB>& vecCWBB, const QString& strFileNa
         return true;
     }
 
+    pendingIssuers.insert(static_cast<int>(vecCWBB.size()), issuer);
     vecCWBB.push_back(cwbb);
     return true;
 }
@@ -371,15 +437,20 @@ bool ParseCWTJ::ParseSelectFiles(vector<QString> &vecFileFullPath,
                                  QString &strError,
                                  FinancialWorkbookReader& reader)
 {
+    QHash<int, QString> pendingIssuers;
+    strError.clear();
     for (QString strFileName : vecFileFullPath)
     {
         FinancialWorkbook book;
-        if (!reader.Read(strFileName, book, strError))
+        if (!reader.Read(strFileName, book, strError)) {
+            vecCWBB.clear();
             return false;
+        }
         int nSheetCount = book.SheetCount();
         if (nSheetCount <= 0)
         {
-            strError = strFileName + "\n该文件未包含有效的Sheet页";
+            strError = Message(Issue::MissingStatements);
+            vecCWBB.clear();
             return false;
         }
 
@@ -388,6 +459,7 @@ bool ParseCWTJ::ParseSelectFiles(vector<QString> &vecFileFullPath,
         int ordinaryIncomeSheets = 0;
         const bool isPdf = strFileName.endsWith(QStringLiteral(".pdf"), Qt::CaseInsensitive);
         QString strSubError;
+        QString balanceIssuer, incomeIssuer;
         CWBB cwbb;
         for (int i=0; i<nSheetCount; ++i) // 检查每一个Sheet页的内容
         {
@@ -411,12 +483,19 @@ bool ParseCWTJ::ParseSelectFiles(vector<QString> &vecFileFullPath,
                                             : GetLRB_Content(sheet, cwbb.lrb, strSubError);
                 if (!parsed || (balance ? cwbb.zcfzb.isEmpty() : cwbb.lrb.isEmpty()))
                 {
-                    strError = strFileName + "\n已识别【" + (balance ? QString("资产负债表") : QString("利润表"))
-                        + "】但解析失败（" + sheet->Name() + "）："
-                        + (strSubError.isEmpty() ? QString("表头、金额栏或项目分组无法可靠识别") : strSubError);
+                    strError = strSubError.isEmpty()
+                        ? Message(balance ? Issue::BalanceItems : Issue::IncomeAmounts) : strSubError;
                     vecCWBB.clear();
                     return false;
                 }
+                const QString issuer = HeaderIssuer(sheet);
+                QString& previous = balance ? balanceIssuer : incomeIssuer;
+                if (DifferentIssuers(previous, issuer)) {
+                    strError = Message(Issue::DifferentCompanies);
+                    vecCWBB.clear();
+                    return false;
+                }
+                if (!issuer.isEmpty()) previous = issuer;
                 bHaveCWBBSheet = true;
                 break;
             }
@@ -427,17 +506,18 @@ bool ParseCWTJ::ParseSelectFiles(vector<QString> &vecFileFullPath,
 
         if (hasQuarterComparison && ordinaryIncomeSheets != 1)
         {
-            strError = QStringLiteral("季度对照页不能代替本期利润表，请提供唯一一张同期间的标准利润表");
+            strError = Message(Issue::MissingMainIncome);
             vecCWBB.clear();
             return false;
         }
         if (!bHaveCWBBSheet)
         {
-            strError = strFileName + "\n该文件未包含有效的【资产负债表】或【利润表】内容";
+            strError = Message(Issue::MissingStatements);
+            vecCWBB.clear();
             return false;
         }
 
-        if (!AddParsedReport(cwbb, vecCWBB, strFileName, strError))
+        if (!AddParsedReport(cwbb, vecCWBB, balanceIssuer, incomeIssuer, pendingIssuers, strError))
         {
             vecCWBB.clear();
             return false;
@@ -484,53 +564,23 @@ bool ParseCWTJ::ParseSelectFiles(vector<QString> &vecFileFullPath,
 
         if (balanceOnlyIndex >= 0 && incomeOnlyIndex >= 0)
         {
-            strError = "资产负债表与利润表报告期间不匹配：资产负债表 "
-                    + GetReportPeriodText(GetReportPeriod(vecCWBB.at(balanceOnlyIndex).zcfzb))
-                    + "；利润表 "
-                    + GetReportPeriodText(GetReportPeriod(vecCWBB.at(incomeOnlyIndex).lrb));
+            const auto balancePeriod = GetReportPeriod(vecCWBB.at(balanceOnlyIndex).zcfzb);
+            const auto incomePeriod = GetReportPeriod(vecCWBB.at(incomeOnlyIndex).lrb);
+            if (CompareReportPeriods(balancePeriod, incomePeriod) == eReportPeriodIndeterminate)
+                strError = "资产负债表或利润表的报告期间缺失或不完整，无法可靠配对";
+            else
+                strError = "资产负债表与利润表报告期间不匹配：资产负债表 "
+                        + GetReportPeriodText(balancePeriod) + "；利润表 " + GetReportPeriodText(incomePeriod);
             vecCWBB.clear();
             return false;
         }
 
-        QString strTemp;
-        for (CWBB cwbb : vecCWBB)
+        if (balanceOnlyIndex >= 0 || incomeOnlyIndex >= 0)
         {
-            if (!cwbb.zcfzb.isEmpty() && cwbb.lrb.isEmpty())
-            {
-                strError = "“" + cwbb.zcfzb.strGS + "”";
-                if (cwbb.zcfzb.dateBSRQ.isValid())
-                    strTemp.sprintf("%04d年%d月", cwbb.zcfzb.dateBSRQ.year(), cwbb.zcfzb.dateBSRQ.month());
-                else if (cwbb.zcfzb.dateSSQEnd.isValid())
-                    strTemp.sprintf("%04d年%d月", cwbb.zcfzb.dateSSQEnd.year(), cwbb.zcfzb.dateSSQEnd.month());
-
-                if (!strTemp.isEmpty())
-                    strError += strTemp + "的这一期\n选择了【资产负债表】，但未选择【利润表】";
-                else
-                    strError += "的报表\n选择了【资产负债表】，但未选择【利润表】";
-
-                vecCWBB.clear();
-                return false;
-            }
-            else if (cwbb.zcfzb.isEmpty() && !cwbb.lrb.isEmpty())
-            {
-                strError = "“" + cwbb.lrb.strGS + "”";
-                if (cwbb.lrb.dateBSRQ.isValid())
-                    strTemp.sprintf("%04d年%d月", cwbb.lrb.dateBSRQ.year(), cwbb.lrb.dateBSRQ.month());
-                else if (cwbb.lrb.dateSSQEnd.isValid())
-                    strTemp.sprintf("%04d年%d月", cwbb.lrb.dateSSQEnd.year(), cwbb.lrb.dateSSQEnd.month());
-
-                if (!strTemp.isEmpty())
-                    strError += strTemp + "的这一期\n选择了【利润表】，但未选择【资产负债表】";
-                else
-                    strError += "的报表，选择了【利润表】，但未选择【资产负债表】";
-
-                vecCWBB.clear();
-                return false;
-            }
-            else if (cwbb.zcfzb.isEmpty() && cwbb.lrb.isEmpty()) // 这种情况应该不可能出现的
-            {
-
-            }
+            strError = Message(vecCWBB.size() != 1 ? Issue::UnpairedStatements
+                             : balanceOnlyIndex >= 0 ? Issue::MissingIncome : Issue::MissingBalance);
+            vecCWBB.clear();
+            return false;
         }
     }
 
@@ -683,11 +733,13 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
     if (rectldzc.nrow == -1)
     {
         WriteLog(LegacyAnalysisHelpers::ImportEvent::BalanceMissingAssets);
+        strError = Message(Issue::BalanceAssets);
         return false;
     }
     if (rectldfz.nrow == -1)
     {
         WriteLog(LegacyAnalysisHelpers::ImportEvent::BalanceMissingLiabilities);
+        strError = Message(Issue::BalanceLiabilities);
         return false;
     }
 
@@ -829,11 +881,15 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
             }
         }
     }
-    if (!headerDates.Apply(zcfzb, strError)) return false;
+    if (!headerDates.Apply(zcfzb, strError)) {
+        strError = Message(Issue::BalanceDates);
+        return false;
+    }
 
     if (rectqmleft.nrow==-1 || rectqmright.nrow==-1)
     {
         WriteLog(LegacyAnalysisHelpers::ImportEvent::BalanceMissingClosing);
+        strError = Message(Issue::BalanceClosing);
         return false;
     }
     const int titleRow = amountTitleRow >= 0 ? amountTitleRow : rectldzc.nrow - 1;
@@ -844,6 +900,7 @@ bool ParseCWTJ::GetZCFZB_Content(const FinancialWorksheet*sheet, ZCFZB_New &zcfz
     if (rectqcleft.nrow==-1 || rectqcright.nrow==-1)
     {
         WriteLog(LegacyAnalysisHelpers::ImportEvent::BalanceMissingOpening);
+        strError = Message(Issue::BalanceOpening);
         return false;
     }
 
@@ -1965,11 +2022,14 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
     if (nyysr_row==-1 || nyycb_row==-1)
     {
         WriteLog(LegacyAnalysisHelpers::ImportEvent::IncomeMissingAmounts);
+        strError = Message(nyysr_row == -1 && nyycb_row == -1 ? Issue::IncomeRows
+                         : nyysr_row == -1 ? Issue::IncomeRevenue : Issue::IncomeCost);
         return false;
     }
     if (ntitle_row == -1)
     {
         WriteLog(LegacyAnalysisHelpers::ImportEvent::IncomeMissingHeading);
+        strError = Message(Issue::IncomeHeading);
         return false;
     }
 
@@ -2013,7 +2073,10 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
             headerDates.Read(strValue);
         }
     }
-    if (!headerDates.Apply(lrb, strError)) return false;
+    if (!headerDates.Apply(lrb, strError)) {
+        strError = Message(Issue::IncomeDates);
+        return false;
+    }
     if (!lrb.dateSSQStart.isValid() && lrb.dateBSRQ.isValid()) lrb.bNB = bNB;
 
     if (lrb.bNB && !bHaveSQ) // 判断出是年报，但是没有上期数据
@@ -2129,11 +2192,13 @@ bool ParseCWTJ::GetLRB_Content(const FinancialWorksheet*sheet, LRB &lrb, QString
     if (nbq_col == -1)
     {
         WriteLog(LegacyAnalysisHelpers::ImportEvent::IncomeMissingCurrent);
+        strError = Message(Issue::IncomeCurrent);
         return false;
     }
     if (nsq_col == -1)
     {
         WriteLog(LegacyAnalysisHelpers::ImportEvent::IncomeMissingPrevious);
+        strError = Message(Issue::IncomeComparison);
         return false;
     }
 

@@ -424,7 +424,7 @@ public:
     static QString PreviewHtml(QString original)
     {
         // The user removed this UI heading only; narrative and export remain intact.
-        original.remove(QRegularExpression(QStringLiteral("^\\s*<h3\\b[^>]*>\\s*原版计算过程与说明\\s*</h3>\\s*"),
+        original.remove(QRegularExpression(QStringLiteral("^\\s*<h3\\b[^>]*>\\s*计算过程与说明\\s*</h3>\\s*"),
             QRegularExpression::CaseInsensitiveOption));
         const QPair<const char*,const char*> colors[]={
             {"#050f28","#103D6B"},{"#F0F0F0","#F7FBFF"},{"#ef63fc","#8EC9FF"},

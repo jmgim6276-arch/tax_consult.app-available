@@ -1,4 +1,4 @@
-// Adapted from the repository original cjxxtj.cpp. Analysis methods below are unchanged.
+// Adapted from the repository original cjxxtj.cpp. Count distinct invoice numbers in place without copying growing sets.
 // Only GenerateReport returns chart specification/template instead of writing a Python file.
 #include "historicalinvoicesource.h"
 #include <QFileInfo>
@@ -188,18 +188,7 @@ bool HistoricalInvoiceSource::JXX_Whole_FX(vector<JXX_FP_INFO> &vecFPInfo_xx, ve
 
         strTemp = info.strKPRQ.left(7);
         setMonth_xx.insert(strTemp); // 哪些月份有销项发票
-        if (mapFPCount_xx.find(strTemp) == mapFPCount_xx.end())
-        {
-            set<QString> settemp;
-            settemp.insert(strFPHM);
-            mapFPCount_xx[strTemp] = settemp;
-        }
-        else
-        {
-            set<QString> settemp = mapFPCount_xx[strTemp];
-            settemp.insert(strFPHM);
-            mapFPCount_xx[strTemp] = settemp;
-        }
+        mapFPCount_xx[strTemp].insert(strFPHM);
         if (mapJSHJ_xx.find(strTemp) == mapJSHJ_xx.end())
             mapJSHJ_xx[strTemp] = info.strJSHJ.toDouble();
         else
@@ -226,18 +215,7 @@ bool HistoricalInvoiceSource::JXX_Whole_FX(vector<JXX_FP_INFO> &vecFPInfo_xx, ve
 
         strTemp = info.strKPRQ.left(7);
         setMonth_jx.insert(strTemp);
-        if (mapFPCount_jx.find(strTemp) == mapFPCount_jx.end())
-        {
-            set<QString> settemp;
-            settemp.insert(strFPHM);
-            mapFPCount_jx[strTemp] = settemp;
-        }
-        else
-        {
-            set<QString> settemp = mapFPCount_jx[strTemp];
-            settemp.insert(strFPHM);
-            mapFPCount_jx[strTemp] = settemp;
-        }
+        mapFPCount_jx[strTemp].insert(strFPHM);
         if (mapJSHJ_jx.find(strTemp) == mapJSHJ_jx.end())
             mapJSHJ_jx[strTemp] = info.strJSHJ.toDouble();
         else
@@ -362,18 +340,7 @@ bool HistoricalInvoiceSource::JXX_Whole_FX(vector<JXX_FP_INFO> &vecFPInfo_xx, ve
                 strFPHM = info.strSDHM;
 
             strTemp = info.strKPRQ.left(10);
-            if (mapFPCount_xx.find(strTemp) == mapFPCount_xx.end())
-            {
-                set<QString> settemp;
-                settemp.insert(strFPHM);
-                mapFPCount_xx[strTemp] = settemp;
-            }
-            else
-            {
-                set<QString> settemp = mapFPCount_xx[strTemp];
-                settemp.insert(strFPHM);
-                mapFPCount_xx[strTemp] = settemp;
-            }
+            mapFPCount_xx[strTemp].insert(strFPHM);
             if (mapJSHJ_xx.find(strTemp) == mapJSHJ_xx.end())
                 mapJSHJ_xx[strTemp] = info.strJSHJ.toDouble();
             else
@@ -389,18 +356,7 @@ bool HistoricalInvoiceSource::JXX_Whole_FX(vector<JXX_FP_INFO> &vecFPInfo_xx, ve
                 strFPHM = info.strSDHM;
 
             strTemp = info.strKPRQ.left(10);
-            if (mapFPCount_jx.find(strTemp) == mapFPCount_jx.end())
-            {
-                set<QString> settemp;
-                settemp.insert(strFPHM);
-                mapFPCount_jx[strTemp] = settemp;
-            }
-            else
-            {
-                set<QString> settemp = mapFPCount_jx[strTemp];
-                settemp.insert(strFPHM);
-                mapFPCount_jx[strTemp] = settemp;
-            }
+            mapFPCount_jx[strTemp].insert(strFPHM);
             if (mapJSHJ_jx.find(strTemp) == mapJSHJ_jx.end())
                 mapJSHJ_jx[strTemp] = info.strJSHJ.toDouble();
             else
@@ -1182,44 +1138,18 @@ bool HistoricalInvoiceSource::JX_SPFX(vector<JXX_FP_INFO> &vecFPInfo_jx, ENUM_CW
             strFPHM = info.strFPDM + "-" + info.strFPHM;
         else
             strFPHM = info.strSDHM;
-        if (mapSPDLFPCount.find(strSPDL) == mapSPDLFPCount.end())
-        {
-            set<QString> setfphm;
-            setfphm.insert(strFPHM);
-            mapSPDLFPCount[strSPDL] = setfphm;
-        }
-        else
-        {
-            set<QString> setfphm = mapSPDLFPCount[strSPDL];
-            setfphm.insert(strFPHM);
-            mapSPDLFPCount[strSPDL] = setfphm;
-        }
-        if (mapSPXLFPCount.find(strSPXL) == mapSPXLFPCount.end())
-        {
-            set<QString> setfphm;
-            setfphm.insert(strFPHM);
-            mapSPXLFPCount[strSPXL] = setfphm;
-        }
-        else
-        {
-            set<QString> setfphm = mapSPXLFPCount[strSPXL];
-            setfphm.insert(strFPHM);
-            mapSPXLFPCount[strSPXL] = setfphm;
-        }
+        mapSPDLFPCount[strSPDL].insert(strFPHM);
+        mapSPXLFPCount[strSPXL].insert(strFPHM);
 
         if (mapXSFMC.find(info.strXFMC) == mapXSFMC.end())
         {
             mapXSFMC[info.strXFMC] = info.strJSHJ.toDouble();
-            set<QString> setfphm;
-            setfphm.insert(strFPHM);
-            mapXSFMCFPCount[info.strXFMC] = setfphm;
+            mapXSFMCFPCount[info.strXFMC].insert(strFPHM);
         }
         else
         {
             mapXSFMC[info.strXFMC] += info.strJSHJ.toDouble();
-            set<QString> setfphm = mapXSFMCFPCount[info.strXFMC];
-            setfphm.insert(strFPHM);
-            mapXSFMCFPCount[info.strXFMC] = setfphm;
+            mapXSFMCFPCount[info.strXFMC].insert(strFPHM);
         }
     }
 
@@ -1303,44 +1233,18 @@ bool HistoricalInvoiceSource::XX_SPFX(vector<JXX_FP_INFO> &vecFPInfo_xx, ENUM_CW
             strFPHM = info.strFPDM + "-" + info.strFPHM;
         else
             strFPHM = info.strSDHM;
-        if (mapSPDLFPCount.find(strSPDL) == mapSPDLFPCount.end())
-        {
-            set<QString> setfphm;
-            setfphm.insert(strFPHM);
-            mapSPDLFPCount[strSPDL] = setfphm;
-        }
-        else
-        {
-            set<QString> setfphm = mapSPDLFPCount[strSPDL];
-            setfphm.insert(strFPHM);
-            mapSPDLFPCount[strSPDL] = setfphm;
-        }
-        if (mapSPXLFPCount.find(strSPXL) == mapSPXLFPCount.end())
-        {
-            set<QString> setfphm;
-            setfphm.insert(strFPHM);
-            mapSPXLFPCount[strSPXL] = setfphm;
-        }
-        else
-        {
-            set<QString> setfphm = mapSPXLFPCount[strSPXL];
-            setfphm.insert(strFPHM);
-            mapSPXLFPCount[strSPXL] = setfphm;
-        }
+        mapSPDLFPCount[strSPDL].insert(strFPHM);
+        mapSPXLFPCount[strSPXL].insert(strFPHM);
 
         if (mapGMFMC.find(info.strGFMC) == mapGMFMC.end())
         {
             mapGMFMC[info.strGFMC] = info.strJSHJ.toDouble();
-            set<QString> setfphm;
-            setfphm.insert(strFPHM);
-            mapGMFMCFPCount[info.strGFMC] = setfphm;
+            mapGMFMCFPCount[info.strGFMC].insert(strFPHM);
         }
         else
         {
             mapGMFMC[info.strGFMC] += info.strJSHJ.toDouble();
-            set<QString> setfphm = mapGMFMCFPCount[info.strGFMC];
-            setfphm.insert(strFPHM);
-            mapGMFMCFPCount[info.strGFMC] = setfphm;
+            mapGMFMCFPCount[info.strGFMC].insert(strFPHM);
         }
     }
 
@@ -1423,30 +1327,8 @@ bool HistoricalInvoiceSource::JX_ZBFX(vector<JXX_FP_INFO> &vecFPInfo_jx, ENUM_CW
             strFPHM = info.strFPDM + "-" + info.strFPHM;
         else
             strFPHM = info.strSDHM;
-        if (mapFPPZFPCount.find(strTemp) == mapFPPZFPCount.end())
-        {
-            set<QString> settemp;
-            settemp.insert(strFPHM);
-            mapFPPZFPCount[strTemp] = settemp;
-        }
-        else
-        {
-            set<QString> settemp = mapFPPZFPCount[strTemp];
-            settemp.insert(strFPHM);
-            mapFPPZFPCount[strTemp] = settemp;
-        }
-        if (mapSLFPCount.find(info.strSL) == mapSLFPCount.end())
-        {
-            set<QString> settemp;
-            settemp.insert(strFPHM);
-            mapSLFPCount[info.strSL] = settemp;
-        }
-        else
-        {
-            set<QString> settemp = mapSLFPCount[info.strSL];
-            settemp.insert(strFPHM);
-            mapSLFPCount[info.strSL] = settemp;
-        }
+        mapFPPZFPCount[strTemp].insert(strFPHM);
+        mapSLFPCount[info.strSL].insert(strFPHM);
 
         djshj += info.strJSHJ.toDouble();
     }
@@ -1467,37 +1349,9 @@ bool HistoricalInvoiceSource::JX_ZBFX(vector<JXX_FP_INFO> &vecFPInfo_jx, ENUM_CW
             strTemp = "专票";
         else
             strTemp = "普票";
-        if (mapFPPZZBZS.find(strTime) == mapFPPZZBZS.end())
-        {
-            map<QString, double> maptemp;
-            maptemp[strTemp] = info.strJSHJ.toDouble();
-            mapFPPZZBZS[strTime] = maptemp;
-        }
-        else
-        {
-            map<QString, double> maptemp = mapFPPZZBZS[strTime];
-            if (maptemp.find(strTemp) == maptemp.end())
-                maptemp[strTemp] = info.strJSHJ.toDouble();
-            else
-                maptemp[strTemp] += info.strJSHJ.toDouble();
-            mapFPPZZBZS[strTime] = maptemp;
-        }
+        mapFPPZZBZS[strTime][strTemp] += info.strJSHJ.toDouble();
 
-        if (mapSLZBZS.find(strTime) == mapSLZBZS.end())
-        {
-            map<QString, double> maptemp;
-            maptemp[info.strSL] = info.strJSHJ.toDouble();
-            mapSLZBZS[strTime] = maptemp;
-        }
-        else
-        {
-            map<QString, double> maptemp = mapSLZBZS[strTime];
-            if (maptemp.find(info.strSL) == maptemp.end())
-                maptemp[info.strSL] = info.strJSHJ.toDouble();
-            else
-                maptemp[info.strSL] += info.strJSHJ.toDouble();
-            mapSLZBZS[strTime] = maptemp;
-        }
+        mapSLZBZS[strTime][info.strSL] += info.strJSHJ.toDouble();
     }
 
     if (!mapFPPZZBZS.empty())
@@ -1556,42 +1410,9 @@ bool HistoricalInvoiceSource::XX_ZBFX(vector<JXX_FP_INFO> &vecFPInfo_xx, ENUM_CW
             strFPHM = info.strFPDM + "-" + info.strFPHM;
         else
             strFPHM = info.strSDHM;
-        if (mapFPPZFPCount.find(strTemp) == mapFPPZFPCount.end())
-        {
-            set<QString> settemp;
-            settemp.insert(strFPHM);
-            mapFPPZFPCount[strTemp] = settemp;
-        }
-        else
-        {
-            set<QString> settemp = mapFPPZFPCount[strTemp];
-            settemp.insert(strFPHM);
-            mapFPPZFPCount[strTemp] = settemp;
-        }
-        if (mapSLFPCount.find(info.strSL) == mapSLFPCount.end())
-        {
-            set<QString> settemp;
-            settemp.insert(strFPHM);
-            mapSLFPCount[info.strSL] = settemp;
-        }
-        else
-        {
-            set<QString> settemp = mapSLFPCount[info.strSL];
-            settemp.insert(strFPHM);
-            mapSLFPCount[info.strSL] = settemp;
-        }
-        if (mapKPRFPCount.find(info.strKPR) == mapKPRFPCount.end())
-        {
-            set<QString> settemp;
-            settemp.insert(strFPHM);
-            mapKPRFPCount[info.strKPR] = settemp;
-        }
-        else
-        {
-            set<QString> settemp = mapKPRFPCount[info.strKPR];
-            settemp.insert(strFPHM);
-            mapKPRFPCount[info.strKPR] = settemp;
-        }
+        mapFPPZFPCount[strTemp].insert(strFPHM);
+        mapSLFPCount[info.strSL].insert(strFPHM);
+        mapKPRFPCount[info.strKPR].insert(strFPHM);
 
         djshj += info.strJSHJ.toDouble();
     }
@@ -1612,53 +1433,11 @@ bool HistoricalInvoiceSource::XX_ZBFX(vector<JXX_FP_INFO> &vecFPInfo_xx, ENUM_CW
             strTemp = "专票";
         else
             strTemp = "普票";
-        if (mapFPPZZBZS.find(strTime) == mapFPPZZBZS.end())
-        {
-            map<QString, double> maptemp;
-            maptemp[strTemp] = info.strJSHJ.toDouble();
-            mapFPPZZBZS[strTime] = maptemp;
-        }
-        else
-        {
-            map<QString, double> maptemp = mapFPPZZBZS[strTime];
-            if (maptemp.find(strTemp) == maptemp.end())
-                maptemp[strTemp] = info.strJSHJ.toDouble();
-            else
-                maptemp[strTemp] += info.strJSHJ.toDouble();
-            mapFPPZZBZS[strTime] = maptemp;
-        }
+        mapFPPZZBZS[strTime][strTemp] += info.strJSHJ.toDouble();
 
-        if (mapSLZBZS.find(strTime) == mapSLZBZS.end())
-        {
-            map<QString, double> maptemp;
-            maptemp[info.strSL] = info.strJSHJ.toDouble();
-            mapSLZBZS[strTime] = maptemp;
-        }
-        else
-        {
-            map<QString, double> maptemp = mapSLZBZS[strTime];
-            if (maptemp.find(info.strSL) == maptemp.end())
-                maptemp[info.strSL] = info.strJSHJ.toDouble();
-            else
-                maptemp[info.strSL] += info.strJSHJ.toDouble();
-            mapSLZBZS[strTime] = maptemp;
-        }
+        mapSLZBZS[strTime][info.strSL] += info.strJSHJ.toDouble();
 
-        if (mapKPRZBZS.find(strTime) == mapKPRZBZS.end())
-        {
-            map<QString, double> maptemp;
-            maptemp[info.strKPR] = info.strJSHJ.toDouble();
-            mapKPRZBZS[strTime] = maptemp;
-        }
-        else
-        {
-            map<QString, double> maptemp = mapKPRZBZS[strTime];
-            if (maptemp.find(info.strKPR) == maptemp.end())
-                maptemp[info.strKPR] = info.strJSHJ.toDouble();
-            else
-                maptemp[info.strKPR] += info.strJSHJ.toDouble();
-            mapKPRZBZS[strTime] = maptemp;
-        }
+        mapKPRZBZS[strTime][info.strKPR] += info.strJSHJ.toDouble();
     }
 
     if (!mapFPPZZBZS.empty())
@@ -1708,9 +1487,9 @@ bool HistoricalInvoiceSource::ZBQK(map<QString, double>& mapZB, map<QString, map
         strLine1 = "    " + strBarName + strTemp + " = [";
         for (map<QString, map<QString, double>>::iterator it=mapZBZS.begin(); it!=mapZBZS.end(); ++it)
         {
-            map<QString, double> maptemp = it->second;
-            if (maptemp.find(itzb->first) != maptemp.end())
-                strLine1 += GetCutZeroDouble(maptemp[itzb->first]) + ", ";
+            const auto value = it->second.find(itzb->first);
+            if (value != it->second.end())
+                strLine1 += GetCutZeroDouble(value->second) + ", ";
             else
                 strLine1 += "0, ";
         }

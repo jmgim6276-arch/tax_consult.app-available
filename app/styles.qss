@@ -401,8 +401,7 @@ QFrame#fileSlot[state="error"] QLabel#fileState {
     color: #B42318;
 }
 
-QPushButton#secondaryButton,
-QPushButton#openGeneratedReportButton {
+QPushButton#secondaryButton {
     min-width: 112px;
     padding: 7px 16px;
     color: #185FAF;
@@ -413,19 +412,16 @@ QPushButton#openGeneratedReportButton {
     font-weight: 600;
 }
 
-QPushButton#secondaryButton:hover,
-QPushButton#openGeneratedReportButton:hover {
+QPushButton#secondaryButton:hover {
     background: #EFF6FF;
     border-color: #4C8DD9;
 }
 
-QPushButton#secondaryButton:pressed,
-QPushButton#openGeneratedReportButton:pressed {
+QPushButton#secondaryButton:pressed {
     background: #DDEEFF;
 }
 
-QPushButton#secondaryButton:focus,
-QPushButton#openGeneratedReportButton:focus {
+QPushButton#secondaryButton:focus {
     border: 2px solid #4C8DD9;
     padding: 6px 15px;
 }
@@ -525,13 +521,6 @@ QPushButton#exportReportButton:disabled {
     color: #7B8590;
     background: #E1E5EA;
     border-color: #D4D9DF;
-}
-
-QToolTip {
-    color: #FFFFFF;
-    background: #26313C;
-    border: 1px solid #26313C;
-    padding: 5px 7px;
 }
 
 QWidget#smartTaxWorkspace { background: #FFFFFF; color: #163A5F; }
@@ -672,8 +661,7 @@ QPushButton#smartTaxEquitySlot:disabled { color: #8DA7BF; background: #F7FBFF; }
 QLabel#smartTaxShareTotal { color: #164B82; font-size: 12px; }
 
 QWidget#libraryWorkspace { background: #FFFFFF; color: #24313E; }
-QWidget#libraryWorkspace QPushButton#secondaryButton:disabled,
-QPushButton#openGeneratedReportButton:disabled { color: #65717F; background: #EEF1F5; border-color: #D6DCE3; }
+QWidget#libraryWorkspace QPushButton#secondaryButton:disabled { color: #65717F; background: #EEF1F5; border-color: #D6DCE3; }
 QLabel#libraryFieldLabel { font-size: 14px; color: #3D4854; }
 QLabel#libraryCount, QLabel#libraryNote { font-size: 13px; color: #596572; }
 QLabel#libraryReaderTitle { font-size: 21px; font-weight: 600; color: #17212B; }
@@ -723,6 +711,9 @@ QLabel#financialOverviewValue[ratio="true"] { background: transparent; font-size
 QPushButton#financialImportButton { color: white; background: #0074C9; border: none; border-radius: 4px; padding: 4px 14px; font-size: 14px; }
 QPushButton#financialImportButton:hover { background: #0064AF; }
 QPushButton#financialImportButton:focus { border: 2px solid #164C8C; }
+QPushButton#financialSupplementButton { color: #0064AF; background: #F0F7FF; border: 1px solid #A7CAE8; border-radius: 4px; padding: 4px 12px; font-size: 14px; }
+QPushButton#financialSupplementButton:hover { background: #E1F0FF; }
+QPushButton#financialSupplementButton:focus { border: 2px solid #164C8C; }
 QLabel#financialImportInstructions, QLabel#financialImportedFiles { color: #32404E; }
 QGroupBox#reportThemeChoices { border: 1px solid #129AFF; border-radius: 4px; margin-top: 7px; color: #006BE6; }
 QGroupBox#reportThemeChoices::title { subcontrol-origin: margin; subcontrol-position: top center; padding: 0 8px; }

@@ -1,4 +1,5 @@
 #include "fileslotwidget.h"
+#include "inputfeedback.h"
 
 #include <QDragEnterEvent>
 #include <QDropEvent>
@@ -137,7 +138,9 @@ void FileSlotWidget::SetFilePath(const QString& filePath)
 
     if (!AcceptsFile(filePath))
     {
-        m_filePath.clear();
+        InputFeedback::Show(this, QStringLiteral("文件格式不支持，请选择 %1 文件。")
+                            .arg(m_requirement.extensions.join(QStringLiteral("、")).toUpper()));
+        if (HasFile()) return;
         setProperty("state", "error");
         setProperty("filled", false);
         m_displayFileName = QFileInfo(filePath).fileName();
@@ -178,9 +181,11 @@ void FileSlotWidget::dragEnterEvent(QDragEnterEvent* event)
     if (!event->mimeData()->hasUrls() || event->mimeData()->urls().isEmpty())
         return;
 
-    const QString filePath = event->mimeData()->urls().first().toLocalFile();
-    if (AcceptsFile(filePath))
-        event->acceptProposedAction();
+    // Wait for a committed drop before explaining a rejected selection.
+    if (event->possibleActions().testFlag(Qt::CopyAction)) {
+        event->setDropAction(Qt::CopyAction);
+        event->accept();
+    }
 }
 
 void FileSlotWidget::dropEvent(QDropEvent* event)
@@ -188,8 +193,19 @@ void FileSlotWidget::dropEvent(QDropEvent* event)
     if (!event->mimeData()->hasUrls() || event->mimeData()->urls().isEmpty())
         return;
 
-    SetFilePath(event->mimeData()->urls().first().toLocalFile());
-    event->acceptProposedAction();
+    event->ignore();
+    const auto urls = event->mimeData()->urls();
+    if (!event->possibleActions().testFlag(Qt::CopyAction)) return;
+    if (urls.size() != 1 || !urls.first().isLocalFile() || urls.first().toLocalFile().isEmpty()) {
+        InputFeedback::Show(this, QStringLiteral("此处一次只能导入一个本地文件，请分别选择。"));
+        return;
+    }
+    const auto path = urls.first().toLocalFile();
+    SetFilePath(path);
+    if (AcceptsFile(path)) {
+        event->setDropAction(Qt::CopyAction);
+        event->accept();
+    }
 }
 
 void FileSlotWidget::resizeEvent(QResizeEvent* event)
@@ -212,7 +228,8 @@ void FileSlotWidget::BrowseForFile()
 bool FileSlotWidget::AcceptsFile(const QString& filePath) const
 {
     const QString suffix = QFileInfo(filePath).suffix().toLower();
-    return !suffix.isEmpty() && m_requirement.extensions.contains(suffix, Qt::CaseInsensitive);
+    return !suffix.isEmpty() && m_requirement.extensions.contains(suffix, Qt::CaseInsensitive)
+        && !QFileInfo(filePath).isDir();
 }
 
 QString FileSlotWidget::FileDialogFilter() const

@@ -48,7 +48,7 @@ QList<LibraryEntry> DownloadListing(const LibraryCatalog& catalog, const QString
     for (const LibraryEntry& entry : catalog.Entries()) {
         if (entry.collection != collection) continue;
         if (collection == "contracts" && (entry.group == QStringLiteral("补充资料")
-                || entry.group == QStringLiteral("原版模板") || entry.group == QStringLiteral("模板原版"))) continue;
+                || entry.group == QStringLiteral("内置模板") || entry.path.startsWith(QStringLiteral("templates/")))) continue;
         if (collection == "contracts" && entry.group == QStringLiteral("资料其他")) {
             otherPositions.append(listing.size());
             const QString path = catalog.FilePath(entry.preview);
@@ -259,9 +259,9 @@ LibraryWorkspace::LibraryWorkspace(const QString& collection, QWidget* parent, b
         if (entry.collection == "articles" && m_catalog.IsAvailable(entry)) { hasReadableArticle = true; break; }
     QLabel* pageTitle = Text(articles ? QStringLiteral("财税文库") : QStringLiteral("合同下载"), "pageTitle", this);
     root->addWidget(pageTitle); pageTitle->hide();
-    QLabel* pageDescription = Text(articles ? (!m_loadError.isEmpty() ? QStringLiteral("按原版分类查找财税文章。") :
-                        hasReadableArticle ? QStringLiteral("按原版分类查找财税文章，选择已接入条目阅读正文。") :
-                        QStringLiteral("原版分类目录已保存；文章正文待接入，暂不能阅读。")) :
+    QLabel* pageDescription = Text(articles ? (!m_loadError.isEmpty() ? QStringLiteral("按分类查找财税文章。") :
+                        hasReadableArticle ? QStringLiteral("请选择分类和文章。") :
+                        QStringLiteral("暂无可阅读的文章。")) :
                         QStringLiteral("合同、制度、股权与财务资料；用系统默认程序预览原文件，或下载工作副本。"), "pageDescription", this);
     root->addWidget(pageDescription); pageDescription->hide();
 
@@ -707,7 +707,7 @@ void LibraryWorkspace::SaveEntry()
     if (destination.isEmpty()) return;
     QString error;
     if (!LibraryCatalog::SaveCopy(source, destination, &error)) m_note->setText(error);
-    else m_note->setText(QStringLiteral("副本已保存：") + QDir::toNativeSeparators(destination));
+    else m_note->setText(QDir::toNativeSeparators(destination));
 }
 
 void LibraryWorkspace::ShowList()

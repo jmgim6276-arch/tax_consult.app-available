@@ -112,7 +112,7 @@ public:
         if(movie->isValid()) {
             QSize size=movie->imageSize();size.scale(QSize(960,580),Qt::KeepAspectRatio);
             movie->setScaledSize(size);display->setFixedSize(size);display->setMovie(movie);movie->playOrResume();
-        } else display->setText(QStringLiteral("原版说明资源缺失，请使用完整运行包。"));
+        } else display->setText(QStringLiteral("说明文件缺失，请联系客服。"));
         auto close=new QPushButton(QStringLiteral("关闭"),this);layout->addWidget(close);
         connect(close,&QPushButton::clicked,this,&QDialog::accept);
     }

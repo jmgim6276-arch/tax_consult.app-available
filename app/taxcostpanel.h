@@ -25,7 +25,7 @@ public:
             choice->setChecked(i==selected);group->addButton(choice,i);grid->addWidget(choice,i/columns,i%columns);
             connect(choice,&QPushButton::clicked,this,[this,i,ok](){m_selected=i;ok->setEnabled(true);});
         }
-        root->addLayout(grid);root->addWidget(new QLabel(QStringLiteral("原版行业参考值，仅供测算参考。"),this));root->addWidget(buttons);
+        root->addLayout(grid);root->addWidget(new QLabel(QStringLiteral("行业数据仅供测算参考。"),this));root->addWidget(buttons);
         connect(buttons,&QDialogButtonBox::accepted,this,&QDialog::accept);connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);
         resize(income?960:880,income?570:500);
         setStyleSheet(QStringLiteral("QDialog{background:#EDF4FB;color:#163A5F;font:14px 'Microsoft YaHei';}"

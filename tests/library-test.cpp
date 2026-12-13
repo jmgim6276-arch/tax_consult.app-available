@@ -73,7 +73,7 @@ void LibraryTest::fullMigrationIntegrity()
     for (const LibraryEntry& entry : catalog.Entries()) {
         if (entry.collection == "contracts") { ++contracts; QVERIFY2(catalog.IsAvailable(entry), qPrintable(entry.title)); }
         else { ++articles; QCOMPARE(catalog.IsAvailable(entry), entry.status == "ready"); }
-        if (entry.group == QStringLiteral("原版模板")) ++templates;
+        if (entry.group == QStringLiteral("内置模板")) ++templates;
     }
     QCOMPARE(contracts, 1506); QCOMPARE(articles, 149); QCOMPARE(templates, 64);
     for (auto it = files.begin(); it != files.end(); ++it) {
@@ -338,9 +338,17 @@ void LibraryTest::otherMaterialPreviews()
             QCOMPARE(item->data(Qt::UserRole).toString(), order.at(index));
             const auto entry = catalog.Find(order.at(index++));
             const QString relative = entry->preview.isEmpty() ? "first-pages/"+entry->id+".png" : entry->preview;
-            const QPixmap expected(catalog.FilePath(relative));
+            QImageReader reference(catalog.FilePath(relative));
+            const QSize native = reference.size();
+            QVERIFY2(native.isValid(), qPrintable(relative));
+            const QSize bounded = native.boundedTo(QSize(264,426));
+            const QSize expectedSize = native == bounded ? native : native.scaled(bounded, Qt::KeepAspectRatio);
+            const QImage actual = item->data(Qt::UserRole+1).value<QPixmap>().toImage();
+            QCOMPARE(actual.size(), expectedSize);
+            if (native != expectedSize) reference.setScaledSize(expectedSize);
+            const QPixmap expected = QPixmap::fromImage(reference.read());
             QVERIFY2(!expected.isNull(), qPrintable(relative));
-            QCOMPARE(item->data(Qt::UserRole+1).value<QPixmap>().toImage(), expected.toImage());
+            QCOMPARE(actual, expected.toImage());
         }
         if (!next->isEnabled()) break;
         next->click();
@@ -382,10 +390,10 @@ void LibraryTest::browseSearchAndOpen()
     QTest::qWait(100);
     QVERIFY(!contracts.findChild<QPushButton*>("primaryButton")->isEnabled());
     if (captureImages) QVERIFY(contracts.grab().save("capture/contracts-empty-1120.png"));
-    search->setText(QStringLiteral("原版合同与报表模板")); QCOMPARE(contracts.VisibleEntryCount(), 0);
+    search->setText(QStringLiteral("合同与报表模板")); QCOMPARE(contracts.VisibleEntryCount(), 0);
     auto categoriesTree = contracts.findChild<QTreeWidget*>("libraryCategories");
     QVERIFY(categoriesTree);
-    for (const auto& group : {QStringLiteral("补充资料"), QStringLiteral("原版模板")})
+    for (const auto& group : {QStringLiteral("补充资料"), QStringLiteral("内置模板")})
         QVERIFY(categoriesTree->findItems(group, Qt::MatchContains | Qt::MatchRecursive).isEmpty());
     contracts.ShowCategory(QStringLiteral("【资料其他】相关资料")); QCOMPARE(contracts.VisibleEntryCount(), 102);
     QCOMPARE(grid->count(), 10);

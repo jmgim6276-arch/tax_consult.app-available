@@ -9,7 +9,7 @@ namespace {
 bool WriteOriginalHtml(const QString& path,const QString& html,QString& error) {
     QSaveFile file(path);
     if(!file.open(QIODevice::WriteOnly) || file.write(html.toUtf8())<0 || !file.commit()) {
-        error=QStringLiteral("无法保存原版进销项报告");return false;
+        error=QStringLiteral("无法保存进销项报告");return false;
     }
     return true;
 }

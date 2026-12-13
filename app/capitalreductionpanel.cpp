@@ -88,7 +88,7 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
         auto b=new QPushButton(text,this);b->setObjectName(name);b->setCursor(Qt::PointingHandCursor);row->addWidget(b);return b;};
     auto info=[this](int index,QHBoxLayout* row){auto b=new QToolButton(this);b->setObjectName("reductionInfo"+QString::number(index));
         b->setIcon(style()->standardIcon(QStyle::SP_MessageBoxInformation));b->setIconSize(QSize(18,18));b->setFixedSize(22,24);
-        b->setAccessibleName(QStringLiteral("查看原版输入说明"));b->setToolTip(b->accessibleName());row->addWidget(b);
+        b->setAccessibleName(QStringLiteral("查看输入说明"));b->setToolTip(b->accessibleName());row->addWidget(b);
         connect(b,&QToolButton::clicked,this,[this,index](){ShowOriginalHelp(index);});};
     auto title=new QHBoxLayout;title->addStretch();
     auto heading=new QLabel(QStringLiteral("录入各股东投资信息以及减资方式，测算需要缴纳的税费"),this);heading->setObjectName("reductionTitle");
@@ -182,7 +182,7 @@ void CapitalReductionPanel::SetRecords(const QList<QMap<QString,double>>& record
     if(records.size()>SmartTaxEngine::RecordLimit("capital-reduction")||(!names.isEmpty()&&names.size()!=records.size())){m_status->setText(QStringLiteral("股东记录数量不符合原模型要求；原输入已保留。"));return;}
     m_records=records;m_names=names;while(m_names.size()<m_records.size())m_names<<QString();Invalidate();Refresh();
 }
-void CapitalReductionPanel::ClearResult() {Invalidate(QStringLiteral("测算结果已清空，股东输入保留。"));Refresh();}
+void CapitalReductionPanel::ClearResult() {Invalidate();m_status->clear();Refresh();}
 void CapitalReductionPanel::ClearInputs()
 {
     if(!Authorized()||m_records.isEmpty())return;
@@ -303,6 +303,6 @@ void CapitalReductionPanel::ShowOriginalHelp(int index)
 {
     QFile file(ContentCatalog::Path("source-help",":/smart-tax/source-help.json"));QString text;
     if(file.open(QIODevice::ReadOnly)){const QJsonArray help=QJsonDocument::fromJson(file.readAll()).object().value("qjzdlg").toArray();if(index>=0&&index<help.size())text=help.at(index).toString();}
-    if(text.isEmpty())text=QStringLiteral("本项原版说明资料尚未提供。");
+    if(text.isEmpty())text=QStringLiteral("暂无该项说明。");
     QMessageBox::information(this,QStringLiteral("企业减资输入说明"),text);
 }

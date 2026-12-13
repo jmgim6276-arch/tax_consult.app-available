@@ -239,7 +239,7 @@ private slots:
         QString rates;QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<QDialog*>("individualRateDialog");if(dialog){rates=dialog->findChild<QTextBrowser*>("individualRateText")->toPlainText();dialog->reject();}});
         panel.findChild<QPushButton*>("individualRateTable")->click();QVERIFY(rates.contains("65500"));QVERIFY(rates.contains("40500"));
         QString costs;QTimer::singleShot(0,&panel,[&](){auto dialog=panel.findChild<SourceInfoDialog*>();if(dialog){costs=dialog->findChild<QTextBrowser*>("sourceInfoText")->toPlainText();dialog->reject();}});
-        panel.findChild<QPushButton*>("individualCostHelp")->click();QVERIFY(costs.contains(QStringLiteral("原版历史说明")));
+        panel.findChild<QPushButton*>("individualCostHelp")->click();QVERIFY(costs.contains(QStringLiteral("不参与本页计算")));
     }
 };
 int main(int argc,char** argv)
