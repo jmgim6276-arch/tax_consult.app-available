@@ -78,6 +78,7 @@ private slots:
     void reportCancelAndFailure() {
         WorkAuthorization auth(false);
         ReportBatchPanel panel;
+        QVERIFY(!panel.findChild<QPushButton*>("reportEditFileNotes"));
         panel.SetAuthorization(&auth);
         panel.show();
         panel.ImportSources({});

@@ -215,6 +215,7 @@ private slots:
         QVERIFY(capture(QStringLiteral("desktop-results-html-1248.png")));
         AnalysisResultWidget* result = finance->findChild<AnalysisResultWidget*>();
         QVERIFY(result);
+        QVERIFY(!result->findChild<QPushButton*>("openGeneratedReportButton"));
         // Keep true export actions and their signal wiring, stop at the export
         // boundary so this visual test never invokes a file picker or Office.
         QVERIFY(QObject::disconnect(result, SIGNAL(ExportClicked()), finance, nullptr));

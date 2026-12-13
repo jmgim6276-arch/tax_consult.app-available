@@ -22,7 +22,7 @@ public:
     void SetSummary(const AnalysisSummary& summary);
     void SetDocument(const QString& html, const QString& path);
     void SetBusy(bool busy);
-    void SetExportStatus(const QString& message, bool canOpen);
+    void SetExportStatus(const QString& message);
     QString ReportType() const;
     QString Format() const;
     void SetCompanyHidden(bool hidden);
@@ -52,7 +52,6 @@ private:
     QLabel* m_exportStatus;
     QPushButton* m_generate;
     QPushButton* m_back;
-    QPushButton* m_open;
     int m_readingPosition = 0;
     bool m_restoreReadingPosition = false;
     QPushButton* m_taxGenerate = 0;

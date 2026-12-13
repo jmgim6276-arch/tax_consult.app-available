@@ -51,6 +51,8 @@ Word 路径专项须在 Windows 实测成品独占 0.6 秒及 2.6 秒后恢复�
 
 ## 2026-12-13 补充验收
 
+- 财税体检初次显示、生成财务与税务 HTML/PPTX 后不出现第二个打开按钮，仍应只自动打开一次。报告中心首次导入和补充相同资料后，保留上传、查看、清空，不创建文件备注入口或弹窗。由 financial-review-visual-test、input-feedback-test 及专项 analysis-result-flow-test、report-upload-guidance-test 验证。
+
 - Word 使用合成原表，在正常环境和 Windows 的 DetectorsAppHealth 兼容标志下分别验证两种渲染进程。报告必须带完整校验回执。读出 DOCX 内部 PNG 核算左上、右下色块像素和图外长标签，不能只数图片。机器配置 reports.image_python 指向装有 Pillow 的 Python，默认使用门禁解释器。
 - 进销项在票据处理和报告中心分别核对 50,001 张发票的笔数、金额与税额，测试 200,001 行及跨文件重叠。保留损坏工作簿、容量、财务原表和用户取消保护。超出 Word 原表容量时须先确认，禁止无提示截断。
 - 同时验证 Windows 四档缩放最大化无留白、备注样式、上传及误操作提示。错选、无效拖放和取消不得破坏已有输入。

@@ -162,10 +162,6 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
     QHBoxLayout* actions = new QHBoxLayout;
     if (appearancePanel) actions->addWidget(appearancePanel);
     actions->addStretch();
-    m_open = new QPushButton(QStringLiteral("再次打开报告"), exportPanel);
-    m_open->setObjectName("openGeneratedReportButton");
-    m_open->setVisible(false);
-    actions->addWidget(m_open);
     m_generate = new QPushButton(QStringLiteral("生成并打开"), exportPanel);
     m_generate->setObjectName("exportReportButton");
     m_generate->setMinimumSize(156, 42);
@@ -184,7 +180,6 @@ AnalysisResultWidget::AnalysisResultWidget(QWidget* appearancePanel, QWidget* pa
         m_restoreReadingPosition = true;
         emit BackClicked();
     });
-    connect(m_open, &QPushButton::clicked, this, &AnalysisResultWidget::OpenClicked);
     connect(m_reportType, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &AnalysisResultWidget::SelectionChanged);
     connect(m_format, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &AnalysisResultWidget::SelectionChanged);
 }
@@ -198,7 +193,7 @@ void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
         m_restoreReadingPosition = false;
         RenderFinancialSummary();
         SetBusy(false);
-        SetExportStatus(QStringLiteral("选择风格及模式，再生成财务或税务报告。"), false);
+        SetExportStatus(QStringLiteral("选择风格及模式，再生成财务或税务报告。"));
         return;
     }
     m_readingPosition = 0;
@@ -240,7 +235,7 @@ void AnalysisResultWidget::SetSummary(const AnalysisSummary& summary)
             + List(QStringLiteral("需关注的方面"), summary.taxRisks);
     m_reading->SetHtml(html, summary.analysisId);
     SetBusy(false);
-    SetExportStatus(QStringLiteral("选择需要的报告与格式，生成完成后自动打开。"), false);
+    SetExportStatus(QStringLiteral("选择需要的报告与格式，生成完成后自动打开。"));
 }
 
 QString AnalysisResultWidget::ReportType() const { return m_reportType->currentData().toString(); }
@@ -259,18 +254,16 @@ void AnalysisResultWidget::SetBusy(bool busy)
     m_format->setEnabled(!busy);
     if (m_appearancePanel) m_appearancePanel->setEnabled(!busy);
     m_back->setEnabled(!busy);
-    m_open->setEnabled(!busy);
     if (m_taxGenerate) m_taxGenerate->setEnabled(!busy);
     if (m_hideCompany) m_hideCompany->setEnabled(!busy);
     if (m_htmlMode) m_htmlMode->setEnabled(!busy);
     if (m_pptMode) m_pptMode->setEnabled(!busy);
 }
 
-void AnalysisResultWidget::SetExportStatus(const QString& message, bool canOpen)
+void AnalysisResultWidget::SetExportStatus(const QString& message)
 {
     m_exportStatus->setText(message);
     if (!m_appearancePanel) m_context->setText(message);
-    m_open->setVisible(canOpen);
 }
 
 void AnalysisResultWidget::SetDocument(const QString& html, const QString& path)
@@ -413,17 +406,11 @@ void AnalysisResultWidget::BuildFinancialPage()
     actions->addWidget(m_taxGenerate);
     actions->addStretch();
     layout->addLayout(actions);
-    m_open = new QPushButton(QStringLiteral("再次打开报告"), this);
-    m_open->setObjectName("openGeneratedReportButton");
-    m_open->hide();
     m_exportStatus = new QLabel(this);
     m_exportStatus->setObjectName("financialExportStatus");
     m_exportStatus->setWordWrap(true);
     m_exportStatus->setTextFormat(Qt::PlainText);
-    QHBoxLayout* statusRow = new QHBoxLayout;
-    statusRow->addWidget(m_exportStatus, 1);
-    statusRow->addWidget(m_open);
-    layout->addLayout(statusRow);
+    layout->addWidget(m_exportStatus);
     connect(m_generate, &QPushButton::clicked, this, [this] {
         m_reportType->setCurrentIndex(0);
         emit ExportClicked();
@@ -437,7 +424,6 @@ void AnalysisResultWidget::BuildFinancialPage()
         m_restoreReadingPosition = true;
         emit BackClicked();
     });
-    connect(m_open, &QPushButton::clicked, this, &AnalysisResultWidget::OpenClicked);
     connect(m_htmlMode, &QRadioButton::clicked, this, [this] { m_format->setCurrentIndex(0); });
     connect(m_pptMode, &QRadioButton::clicked, this, [this] { m_format->setCurrentIndex(1); });
     connect(m_format, static_cast<void(QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, [this](int index) {

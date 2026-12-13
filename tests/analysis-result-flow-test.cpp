@@ -3,6 +3,7 @@
 #include "inlinepreviewwidget.h"
 #include "readingview.h"
 #include <QLineEdit>
+#include <cstdio>
 #include <QScrollBar>
 #include <QScrollArea>
 #include <QToolButton>
@@ -76,7 +77,7 @@ int main(int argc, char** argv)
         });
     UrlCapture urls;
     QDesktopServices::setUrlHandler("file", &urls, "Capture");
-    const auto fail = [](const char* message) { qCritical("FAIL: %s", message); return 1; };
+    const auto fail = [](const char* message) { std::fprintf(stderr, "FAIL: %s\n", message); return 1; };
     QPushButton* analyze = workspace.findChild<QPushButton*>("primaryButton");
     QStackedWidget* pages = workspace.findChild<QStackedWidget*>("analysisPages");
     AnalysisResultWidget* result = workspace.findChild<AnalysisResultWidget*>();
@@ -173,6 +174,8 @@ int main(int argc, char** argv)
             workspace.SetExportReady(exportId + 1, path);
             if (urls.opened.size() != opened) return fail("stale export opened");
             workspace.SetExportReady(exportId, path);
+            if (result->findChild<QPushButton*>("openGeneratedReportButton"))
+                return fail("unexpected second open button after automatic opening");
             if (urls.opened.size() != opened + 1 || !generate->isEnabled() || pages->currentWidget() != result)
                 return fail("actual selected path not opened or state not restored");
         }
@@ -207,7 +210,7 @@ int main(int argc, char** argv)
         return fail("short company masking or unmasked original invalid");
     QDesktopServices::unsetUrlHandler("file");
     window.takeWidget();
-    qInfo("PASS: automatic import, stable data, direct navigation, full findings, 12 preview assets, four exports, mask, stale/busy/retry/back safeguards");
+    std::fprintf(stderr, "PASS: automatic import, stable data, direct navigation, full findings, 12 preview assets, four exports, mask, stale/busy/retry/back safeguards\n");
     return 0;
 }
 
