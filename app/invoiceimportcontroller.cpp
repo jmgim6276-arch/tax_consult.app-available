@@ -4,6 +4,8 @@
 #include "invoiceheaderpolicy.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDataStream>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -311,15 +313,13 @@ bool LoadInvoiceFile(const QString& path,
     return true;
 }
 
-QString MostFrequent(const QVector<InvoiceRecord>& records, bool buyer, bool taxId)
+QString DisplayCompany(const QVector<InvoiceRecord>& records, bool buyer)
 {
     QMap<QString, int> counts;
     QMap<QString, QString> display;
     for (const InvoiceRecord& record : records)
     {
-        const QString value = buyer
-            ? (taxId ? record.buyerTaxId : record.buyerName)
-            : (taxId ? record.sellerTaxId : record.sellerName);
+        const QString value = buyer ? record.buyerName : record.sellerName;
         const QString normalized = NormalizeCompany(value);
         if (!normalized.isEmpty())
         {
@@ -338,6 +338,21 @@ QString MostFrequent(const QVector<InvoiceRecord>& records, bool buyer, bool tax
         }
     }
     return display.value(best);
+}
+
+QString RepeatedDetails(const QVector<InvoiceRecord>& rows, const InvoiceDirectionSummary& summary,
+                        const QString& direction)
+{
+    if (summary.invoiceCount == rows.size()) return QString();
+    QSet<QByteArray> seen;
+    int count = 0;
+    for (const auto& row : rows) {
+        if (row.digitalNumber.isEmpty() && row.invoiceNumber.isEmpty()) continue;
+        const auto key = row.DetailKey();
+        if (seen.contains(key)) ++count;
+        else seen.insert(key);
+    }
+    return count ? QStringLiteral("%1有 %2 行发票明细疑似重复。").arg(direction).arg(count) : QString();
 }
 
 InvoiceDirectionSummary Summarize(const QVector<InvoiceRecord>& records, bool purchase)
@@ -401,10 +416,51 @@ QString InvoiceRecord::Identity() const
     return invoiceCode + QLatin1Char('/') + invoiceNumber;
 }
 
+QByteArray InvoiceRecord::DetailKey() const
+{
+    // Match the report center's exact cross-file overlap policy. The ticket
+    // number alone is never sufficient to identify an individual item.
+    QByteArray bytes;
+    QDataStream s(&bytes, QIODevice::WriteOnly);
+    s.setVersion(QDataStream::Qt_5_9);
+    s << invoiceCode << invoiceNumber << digitalNumber << sellerTaxId << sellerName << buyerTaxId << buyerName
+      << issueDate << taxClassCode << businessType << productName << specification << unit << quantity << unitPrice
+      << rawQuantity << rawUnitPrice << rawTaxRate << amount << taxRate << taxAmount << totalAmount
+      << source << invoiceType << status << positive << riskLevel << issuer << remarks;
+    return QCryptographicHash::hash(bytes, QCryptographicHash::Sha256);
+}
+
 InvoiceDirectionSummary::InvoiceDirectionSummary()
     : rowCount(0), invoiceCount(0), negativeCount(0), voidCount(0), riskCount(0), exceptionRowCount(0),
       amount(0.0), taxAmount(0.0), totalAmount(0.0)
 {
+}
+
+// A majority match cannot establish that every row belongs to the same
+// taxpayer. IDs allow spelling variants. Names without IDs must match a
+// known name, or be consistent with each other if every ID is absent.
+QString InvoiceImportController::SubjectProblem(const QVector<InvoiceRecord>& purchases,
+                                                const QVector<InvoiceRecord>& sales)
+{
+    QString subjectId;
+    QSet<QString> identified, unidentified;
+    for (const bool purchase : {true, false}) {
+        for (const auto& row : purchase ? purchases : sales) {
+            const QString id = NormalizeCompany(purchase ? row.buyerTaxId : row.sellerTaxId);
+            const QString name = NormalizeCompany(purchase ? row.buyerName : row.sellerName);
+            if (!id.isEmpty()) {
+                if (!subjectId.isEmpty() && subjectId != id)
+                    return QStringLiteral("所选发票包含不同企业，纳税人识别号不一致。请核对进项的购买方和销项的销售方，每次只导入一家企业的资料。");
+                subjectId = id;
+                if (!name.isEmpty()) identified.insert(name);
+            } else if (!name.isEmpty()) {
+                unidentified.insert(name);
+            }
+        }
+    }
+    if (subjectId.isEmpty() ? unidentified.size() > 1 : !unidentified.subtract(identified).isEmpty())
+        return QStringLiteral("所选发票包含不同企业名称，且部分税号缺失。请核对进项的购买方和销项的销售方，每次只导入一家企业的资料。");
+    return QString();
 }
 
 bool InvoiceImportController::ImportFile(const QString& path, QVector<InvoiceRecord>& records, QString& errorMessage) const
@@ -451,33 +507,23 @@ bool InvoiceImportController::AnalyzeRecords(QVector<InvoiceRecord> purchaseReco
         errorMessage = QStringLiteral("请至少选择一份进项或销项发票文件");
         return false;
     }
+    errorMessage = SubjectProblem(purchaseRecords, salesRecords);
+    if (!errorMessage.isEmpty())
+        return false;
+
     result.purchaseRecords = std::move(purchaseRecords);
     result.salesRecords = std::move(salesRecords);
-    const QString purchaseCompany = MostFrequent(result.purchaseRecords, true, false);
-    const QString salesCompany = MostFrequent(result.salesRecords, false, false);
-    const QString purchaseTaxId = MostFrequent(result.purchaseRecords, true, true);
-    const QString salesTaxId = MostFrequent(result.salesRecords, false, true);
-    const bool haveComparableTaxIds = !purchaseTaxId.isEmpty() && !salesTaxId.isEmpty();
-    if (haveComparableTaxIds
-            && NormalizeCompany(purchaseTaxId) != NormalizeCompany(salesTaxId))
-    {
-        errorMessage = QStringLiteral("进项发票购方与销项发票销方的纳税人识别号不一致");
-        result = InvoiceAnalysisResult();
-        return false;
-    }
-    if (!haveComparableTaxIds && !purchaseCompany.isEmpty() && !salesCompany.isEmpty()
-            && NormalizeCompany(purchaseCompany) != NormalizeCompany(salesCompany))
-    {
-        errorMessage = QStringLiteral("进项发票购方与销项发票销方的企业名称不一致");
-        result = InvoiceAnalysisResult();
-        return false;
-    }
-
+    const QString purchaseCompany = DisplayCompany(result.purchaseRecords, true);
+    const QString salesCompany = DisplayCompany(result.salesRecords, false);
     result.companyName = !salesCompany.isEmpty() ? salesCompany
                                                   : (!purchaseCompany.isEmpty() ? purchaseCompany : QStringLiteral("未知企业"));
     result.contextSummary = contextSummary;
     result.purchase = Summarize(result.purchaseRecords, true);
     result.sales = Summarize(result.salesRecords, false);
+    result.invoiceWarning = RepeatedDetails(result.purchaseRecords, result.purchase, QStringLiteral("进项"))
+            + RepeatedDetails(result.salesRecords, result.sales, QStringLiteral("销项"));
+    if (!result.invoiceWarning.isEmpty())
+        result.invoiceWarning += QStringLiteral("继续生成会按原表逐行计入金额。请核对是否为同一张发票的多条明细。");
 
     const int exceptionCount = result.purchase.exceptionRowCount + result.sales.exceptionRowCount;
     if (exceptionCount > 0)

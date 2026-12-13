@@ -1,4 +1,5 @@
 #include "businessworkbookreader.h"
+#include "financialimportfeedback.h"
 #include "parsecwtj.h"
 #include <QCoreApplication>
 #include <QFile>
@@ -230,9 +231,109 @@ bool TestQuarterComparison(const QString& path, BusinessWorkbookReader& reader)
         bool ok = ParseCWTJ::ParseSelectFiles(paths, reports, error, memory);
         bool expected = mode == "before" || mode == "after";
         if (ok != expected || (!ok && !reports.empty())) return false;
+        if (mode == "only" && (!FinancialImportFeedback::MissingStatement(error).isEmpty()
+            || FinancialImportFeedback::Guidance(error).isEmpty())) return false;
         if (ok && (reports.size() != 1 || reports[0].lrb.djlr_bq != -100
                    || reports[0].lrb.dglfy_bq != 90)) return false;
     }
+    return true;
+}
+
+// Feed the same anonymous sheets through both the single-file and split-file
+// paths. Verify the reason, not just that a malformed report failed somehow.
+class SplitReader : public FinancialWorkbookReader
+{
+public:
+    QHash<QString, FinancialWorkbook> files;
+    bool Read(const QString& path, FinancialWorkbook& book, QString&) override
+    {
+        if (!files.contains(path)) return false;
+        book = files.value(path);
+        return true;
+    }
+};
+
+FinancialWorksheet EditedSheet(const FinancialWorksheet& source, const QString& issuer,
+                               const QStringList& removed, bool zeroAmounts = false)
+{
+    FinancialWorksheet copy("QA_PRIVATE_SHEET", source.lastRow(), source.lastColumn());
+    for (int r = 0; r < source.lastRow(); ++r) {
+        for (int c = 0; c < source.lastColumn(); ++c) {
+            FinancialCell cell;
+            cell.type = source.cellType(r, c);
+            cell.text = source.readText(r, c);
+            cell.number = zeroAmounts ? 0 : source.readNumber(r, c);
+            QString compact = cell.text;
+            compact.remove(QRegExp("\\s"));
+            if (removed.contains(compact)) continue;
+            if (compact.startsWith("编制单位")) cell.text = "编制单位：" + issuer;
+            copy.SetCell(r, c, cell);
+        }
+    }
+    return copy;
+}
+
+bool TestImportFeedback(const QString& path, BusinessWorkbookReader& reader)
+{
+    QString error;
+    FinancialWorkbook original;
+    if (!reader.Read(path, original, error) || original.SheetCount() != 2) return false;
+    const QString a = "QA_PRIVATE_A.pdf", b = "QA_PRIVATE_B.xlsx", both = "QA_PRIVATE_BOTH.xls";
+    const QString issuer = "合成（A）测试有限公司";
+    int index = 0;
+    auto check = [&](const QString& left, const QString& right, const QStringList& removed,
+                     std::vector<QString> paths, const QString& expected, bool zero = false) {
+        ++index;
+        SplitReader memory;
+        auto balance = EditedSheet(*original.SheetAt(0), left, removed);
+        auto income = EditedSheet(*original.SheetAt(1), right, removed, zero);
+        memory.files[a].AddSheet(balance);
+        memory.files[b].AddSheet(income);
+        memory.files[both].AddSheet(balance);
+        memory.files[both].AddSheet(income);
+        std::vector<CWBB> reports;
+        error.clear();
+        const bool valid = ParseCWTJ::ParseSelectFiles(paths, reports, error, memory);
+        bool ok = expected.isEmpty()
+            ? valid && reports.size() == 1 && reports.front().lrb.djlr_bq == -100
+            : !valid && reports.empty() && error.contains(expected)
+              && !error.contains("QA_PRIVATE") && !error.contains("合成");
+        if (!valid) {
+            const QString missing = paths.size() == 1 && paths[0] != both
+                ? (paths[0] == a ? "利润表" : "资产负债表") : "";
+            const QString contaminated = "QA_PRIVATE_" + error;
+            ok = ok && FinancialImportFeedback::Guidance(error) == error
+                && FinancialImportFeedback::MissingStatement(error) == missing
+                && FinancialImportFeedback::Guidance(contaminated).isEmpty()
+                && FinancialImportFeedback::MissingStatement(contaminated).isEmpty();
+        }
+        if (!ok) QTextStream(stderr) << "FAIL financial diagnostic case " << index << endl;
+        return ok;
+    };
+    const QString alias = "合 成 (a) 测试有限公司";
+    if (!check(issuer, alias, {}, {a,b}, "") || !check(alias, issuer, {}, {b,a}, "")
+        || !check("", issuer, {}, {a,b}, "") || !check(issuer, "***", {}, {b,a}, "")
+        || !check("未知有限公司", issuer, {}, {both}, "")
+        || !check(issuer, "", {}, {both}, "") || !check("****公司", issuer, {}, {a,b}, "")
+        || !check(issuer, issuer, {}, {a,a}, "未配对") || !check(issuer, issuer, {}, {b,b}, "未配对")
+        || !check(issuer, issuer, {}, {a}, "未识别到【利润表】")
+        || !check(issuer, issuer, {}, {b}, "未识别到【资产负债表】")) return false;
+    for (const auto& paths : std::vector<std::vector<QString>>{{a,b},{b,a},{both}}) {
+        if (!check(issuer, "合成B测试有限公司", {}, paths, "企业名称不一致")
+            || !check("合成甲商行", "合成乙商行", {}, paths, "企业名称不一致")
+            || !check(issuer, issuer, {"流动资产："}, paths, "流动资产")
+            || !check(issuer, issuer, {"流动负债："}, paths, "流动负债")
+            || !check(issuer, issuer, {"期末余额"}, paths, "期末余额")
+            || !check(issuer, issuer, {"年初余额"}, paths, "期初余额")
+            || !check(issuer, issuer, {"一、营业收入"}, paths, "营业收入")
+            || !check(issuer, issuer, {"减：营业成本"}, paths, "营业成本")
+            || !check(issuer, issuer, {"一、营业收入", "减：营业成本"}, paths, "营业收入”和“营业成本")
+            || !check(issuer, issuer, {"项目"}, paths, "项目")
+            || !check(issuer, issuer, {"本月金额"}, paths, "本期金额")
+            || !check(issuer, issuer, {"本年累计金额"}, paths, "比较期金额")
+            || !check(issuer, issuer, {}, paths, "非零金额", true)) return false;
+    }
+    QTextStream(stdout) << "PASS: " << index << " split and single-file financial diagnostic cases" << endl;
     return true;
 }
 
@@ -257,6 +358,11 @@ int main(int argc, char** argv)
         const QString matrixPath = dir.filePath("quarter-matrix.pdf");
         QFile marker(matrixPath); marker.open(QIODevice::WriteOnly); marker.close();
         if (!TestQuarterComparison(matrixPath, reader)) { QTextStream(stderr) << "FAIL quarter-matrix" << endl; return 16; }
+    }
+    if (argc < 3 || QString::fromLocal8Bit(argv[2]) == "feedback") {
+        const QString feedbackPath = dir.filePath("feedback.pdf");
+        QFile marker(feedbackPath); marker.open(QIODevice::WriteOnly); marker.close();
+        if (!TestImportFeedback(feedbackPath, reader)) return 17;
     }
     for (const QString mode : {QString("quarter"), QString("annual-reverse"), QString("missing"),
             QString("split-amounts"), QString("vertical"), QString("composite-alias"), QString("alias-only"), QString("composite-alias-negative"), QString("composite-alias-zero"), QString("composite-alias-similar"), QString("composite-alias-numeric-heading"),

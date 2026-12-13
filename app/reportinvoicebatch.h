@@ -12,14 +12,6 @@
 // continues to own all analysis, monetary calculations and report findings.
 class ReportInvoiceBatch {
     static QString Normalize(QString value){value.remove(QRegularExpression("[\\s()（）]"));return value.toLower();}
-    static QByteArray Key(const InvoiceRecord& r){
-        QByteArray bytes;QDataStream s(&bytes,QIODevice::WriteOnly);s.setVersion(QDataStream::Qt_5_9);
-        s<<r.invoiceCode<<r.invoiceNumber<<r.digitalNumber<<r.sellerTaxId<<r.sellerName<<r.buyerTaxId<<r.buyerName
-         <<r.issueDate<<r.taxClassCode<<r.businessType<<r.productName<<r.specification<<r.unit<<r.quantity<<r.unitPrice
-         <<r.rawQuantity<<r.rawUnitPrice<<r.rawTaxRate<<r.amount<<r.taxRate<<r.taxAmount<<r.totalAmount
-         <<r.source<<r.invoiceType<<r.status<<r.positive<<r.riskLevel<<r.issuer<<r.remarks;
-        return QCryptographicHash::hash(bytes,QCryptographicHash::Sha256);
-    }
     static QByteArray LineIdentity(const InvoiceRecord& r){
         QByteArray bytes;QDataStream s(&bytes,QIODevice::WriteOnly);s.setVersion(QDataStream::Qt_5_9);
         s<<r.Identity()<<r.productName<<r.specification<<r.unit<<r.taxClassCode<<r.businessType;
@@ -48,7 +40,7 @@ public:
                 // Keep legitimate repeated lines within each source. Across
                 // overlapping files retain the largest multiplicity, not one
                 // row per invoice number (an invoice can contain many lines).
-                const QByteArray key=Key(row);const int ordinal=++occurrence[key];
+                const QByteArray key=row.DetailKey();const int ordinal=++occurrence[key];
                 if(!id.isEmpty()&&id!="/")currentLines[LineIdentity(row)].insert(key);
                 if(ordinal>seen.value(key))output.append(row);else ++evidence.duplicateRows;
             }
@@ -83,21 +75,13 @@ public:
             if(!Merge(groups[side],merged[side],evidence[side],error))return false;
             groups[side].clear();
         }
-        // Stronger combination guard is private to this new batch path. A
-        // majority identity must not conceal minority records of another firm.
-        QSet<QString> ids,names,knownNames,unidentifiedNames;
-        for(int side=0;side<2;++side)for(const auto& row:qAsConst(merged[side])){
-            const QString id=Normalize(side==0?row.buyerTaxId:row.sellerTaxId);
-            const QString name=Normalize(side==0?row.buyerName:row.sellerName);
-            if(!id.isEmpty())ids.insert(id);if(!name.isEmpty())names.insert(name);
-            if(!name.isEmpty()){if(id.isEmpty())unidentifiedNames.insert(name);else knownNames.insert(name);}
-        }
-        if(ids.size()>1||(ids.isEmpty()&&names.size()>1)||(!ids.isEmpty()&&!unidentifiedNames.subtract(knownNames).isEmpty())){
-            error=QStringLiteral("所选发票包含不同企业主体，请核对方向并排除其他企业资料。");return false;
-        }
         if(!active()){error=QStringLiteral("发票导入已取消。");return false;}
         if(purchaseEvidence)*purchaseEvidence=evidence[0];if(salesEvidence)*salesEvidence=evidence[1];
-        return importer.AnalyzeRecords(merged[0],merged[1],context,result,error);
+        if(!importer.AnalyzeRecords(merged[0],merged[1],context,result,error))return false;
+        const int skipped=evidence[0].duplicateRows+evidence[1].duplicateRows;
+        if(skipped)
+            result.invoiceWarning.prepend(QStringLiteral("不同文件有 %1 行完全相同的明细，已合并重叠部分，不重复计入。").arg(skipped));
+        return true;
     }
 };
 #endif

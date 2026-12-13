@@ -1,4 +1,6 @@
 #include "fileslotwidget.h"
+#include "financialimportfeedback.h"
+#include "inputfeedback.h"
 #include "analysisworkspace.h"
 #include "invoiceprocessingpdfpanel.h"
 #include "payslippanel.h"
@@ -75,6 +77,68 @@ private slots:
         QVERIFY(!popup(panel)->findChild<QLabel*>("inputFeedbackText")->text().contains("hidden-name"));
         QCOMPARE(slot->FilePath(),QString("two.xlsx"));
     }
+    void separateStatementsKeepFirstFile() {
+        FileRequirement secondary("secondary", QStringLiteral("补充报表"), {}, {"xls","xlsx","pdf"}, false);
+        AnalysisWorkspace panel(AnalysisModuleDefinition("financial-statements",QStringLiteral("财税体检"),{}, {financial(),secondary}));
+        quint64 id=0;
+        QStringList picked;
+        connect(&panel,&AnalysisWorkspace::ValidationRequested,this,[&](const QString&,quint64 request,const QStringList& paths){
+            id=request;
+            picked=paths;
+        });
+        panel.show();
+        auto choose = [&](const QStringList& paths,bool supplement) {
+            return QMetaObject::invokeMethod(&panel,"ApplyFinancialSelection", Qt::DirectConnection,
+                                             Q_ARG(QStringList,paths),Q_ARG(bool,supplement));
+        };
+        auto* add=panel.findChild<QPushButton*>("financialSupplementButton");
+        auto* generate=panel.findChild<QPushButton*>("primaryButton");
+        QVERIFY(add && generate);
+        QVERIFY(add->isHidden());
+        QVERIFY(choose({"a.pdf"},false));
+        QVERIFY(id != 0);
+        panel.SetValidationResult(id,false,FinancialImportFeedback::Message(FinancialImportFeedback::Issue::MissingIncome));
+        QVERIFY(!generate->isEnabled());
+        QVERIFY(add->isVisible() && add->text()==QStringLiteral("补充利润表"));
+        QVERIFY(!popup(panel));
+        const auto first=id;
+        QVERIFY(choose({},true));
+        QCOMPARE(id,first);
+        QCOMPARE(panel.SelectedFiles(),QStringList{"a.pdf"});
+        QVERIFY(choose({"a.pdf"},true));
+        QCOMPARE(id,first);
+        QVERIFY(popup(panel));
+        popup(panel)->accept();
+        QVERIFY(choose({"b.pdf"},true));
+        QCOMPARE(picked,QStringList({"a.pdf","b.pdf"}));
+        QVERIFY(id!=first);
+        panel.SetValidationResult(first,true,QString());
+        QVERIFY(!generate->isEnabled());
+        panel.SetValidationResult(id,false,QStringLiteral("资产负债表与利润表报告期间不匹配"));
+        QVERIFY(!generate->isEnabled() && add->isVisible());
+        QVERIFY(popup(panel));
+        popup(panel)->accept();
+        QVERIFY(choose({"c.pdf"},true));
+        QCOMPARE(picked,QStringList({"a.pdf","c.pdf"}));
+        panel.SetValidationResult(id,true,QString());
+        QVERIFY(generate->isEnabled() && add->isHidden());
+        QVERIFY(!popup(panel));
+        QVERIFY(panel.findChild<QFrame*>("statusBanner")->isHidden());
+        QVERIFY(choose({"b.pdf"},false));
+        QCOMPARE(picked,QStringList({"b.pdf"}));
+        panel.SetValidationResult(id,false,FinancialImportFeedback::Message(FinancialImportFeedback::Issue::MissingBalance));
+        QCOMPARE(add->text(),QStringLiteral("补充资产负债表"));
+        QVERIFY(!popup(panel));
+        QVERIFY(choose({"a.pdf"},true));
+        QCOMPARE(picked,QStringList({"b.pdf","a.pdf"}));
+        panel.SetValidationResult(id,true,QString());
+        QVERIFY(generate->isEnabled() && !popup(panel));
+        QVERIFY(choose({"d.pdf","e.pdf"},false));
+        QCOMPARE(picked,QStringList({"d.pdf","e.pdf"}));
+        panel.SetValidationResult(id,true,QString());
+        QVERIFY(generate->isEnabled() && add->isHidden());
+        QVERIFY(!popup(panel));
+    }
     void reportCancelAndFailure() {
         WorkAuthorization auth(false);
         ReportBatchPanel panel;
@@ -139,6 +203,20 @@ private slots:
         QVERIFY(!text.contains("anonymous"));
         panel.findChild<QTabWidget*>("invoiceWorkflowTabs")->setCurrentIndex(0);
         QVERIFY(!popup(panel));
+    }
+    void preciseGuidanceDoesNotQuoteInput() {
+        const auto wage=InputFeedback::PayrollGuidance(QStringLiteral("第 8 行同时填写发放工资和到手工资；private"));
+        QVERIFY(wage.contains("8") && wage.contains(QStringLiteral("到手工资")) && !wage.contains("private"));
+        QVERIFY(InputFeedback::PayrollGuidance("D:/private.xlsx").isEmpty());
+        const auto mail=InputFeedback::PayslipIssue(12,false,false);
+        QVERIFY(mail.contains("12") && mail.contains(QStringLiteral("邮箱")));
+        const auto occupied=InputFeedback::Guidance(QStringLiteral("文件正被其他程序占用 private"),{});
+        QVERIFY(occupied.contains("WPS") && !occupied.contains("private"));
+        QVERIFY(!InputFeedback::Guidance(QStringLiteral("文件损坏"),{}).contains(QStringLiteral("占用")));
+        const auto period=InputFeedback::Guidance(QStringLiteral("资产负债表与利润表报告期间不匹配 private"),{});
+        QVERIFY(period.contains(QStringLiteral("期间不同")) && !period.contains("private"));
+        const auto subject=InputFeedback::Guidance(QStringLiteral("所选发票包含不同企业"),{});
+        QVERIFY(subject.contains(QStringLiteral("购买方")) && subject.contains(QStringLiteral("销售方")));
     }
     void payrollCalculateWithoutInput() {
         MonthlyPayrollPanel panel(MonthlyEmployeePayroll::PriorPeriodBasic, true);

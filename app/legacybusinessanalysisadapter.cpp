@@ -169,12 +169,14 @@ AnalysisValidationResult LegacyBusinessAnalysisAdapter::PreviewInvoices(const QS
         if (!importer.ImportFile(files.at(direction), rows, error))
             errors.append((direction == 0 ? QStringLiteral("进项：") : QStringLiteral("销项：")) + error);
     }
+    if (errors.isEmpty()) {
+        const auto issue = InvoiceImportController::SubjectProblem(imported.purchaseRecords, imported.salesRecords);
+        if (!issue.isEmpty()) errors.append(issue);
+    }
     imported.purchase.rowCount = imported.purchaseRecords.size();
     imported.sales.rowCount = imported.salesRecords.size();
     AnalysisValidationResult result(errors.isEmpty(), errors.join(QStringLiteral("；")));
     result.invoicePreview = InvoiceProcessingPreview(imported);
-    if (result.passed) result.message = QStringLiteral("已读取进项 %1 条、销项 %2 条；选择行业后可生成报告。")
-        .arg(result.invoicePreview.purchaseCount).arg(result.invoicePreview.salesCount);
     return result;
 }
 

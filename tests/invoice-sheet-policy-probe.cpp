@@ -6,6 +6,7 @@
 #include <QJsonObject>
 #include <QTextStream>
 #include "invoiceimportcontroller.h"
+#include "invoiceprocessingpreview.h"
 #include "reportinvoicebatch.h"
 #ifdef INVOICE_POLICY_AVAILABLE
 #include "invoiceheaderpolicy.h"
@@ -18,6 +19,24 @@ int main(int argc,char** argv) {
         output<<QJsonDocument(InvoiceHeaderPolicy::ToJson()).toJson(QJsonDocument::Compact);return 0;
     }
 #endif
+    if(args.size()==3 && args[1]=="--review"){
+        InvoiceImportController importer;
+        InvoiceAnalysisResult single,batch;
+        QString error;
+        const bool standalone=importer.ImportAndAnalyze(args[2],QString(),QString(),single,error);
+        const bool mixed=!standalone&&error.contains(QStringLiteral("不同企业"))&&single.purchaseRecords.isEmpty();
+        const bool integrated=ReportInvoiceBatch::Read({args[2]}, {},QString(),[]{return true;},batch,error);
+        const bool mixedBatch=!integrated&&error.contains(QStringLiteral("不同企业"))&&batch.purchaseRecords.isEmpty();
+        InvoiceAnalysisResult overlap;
+        const bool combined=ReportInvoiceBatch::Read({args[2],args[2]}, {},QString(),[]{return true;},overlap,error);
+        const auto preview=InvoiceProcessingPreview(single);
+        const QJsonObject response{{"single",standalone},{"batch",integrated},{"mixed",mixed},{"mixedBatch",mixedBatch},
+            {"rows",single.purchase.rowCount},{"tickets",single.purchase.invoiceCount},{"batchRows",batch.purchase.rowCount},
+            {"previewRows",preview.purchaseRows.size()},{"singleWarning",preview.invoiceWarning},{"batchWarning",batch.invoiceWarning},
+            {"overlap",combined&&overlap.purchase.amount==single.purchase.amount&&overlap.invoiceWarning.contains(QStringLiteral("不重复计入"))},
+            {"amount",single.purchase.amount},{"batchAmount",batch.purchase.amount}};
+        output<<QJsonDocument(response).toJson(QJsonDocument::Compact);return 0;
+    }
     if(args.size()==3 && args[1]=="--volume"){
         InvoiceImportController importer;
         InvoiceAnalysisResult original, batch;
@@ -35,7 +54,9 @@ int main(int argc,char** argv) {
         const QJsonObject response{{"single",single},{"batch",integrated},{"rows",original.purchase.rowCount},
             {"total",original.purchase.totalAmount},{"tax",original.purchase.taxAmount},{"unique",original.purchase.invoiceCount},
             {"batchRows",batch.purchase.rowCount},{"batchTotal",batch.purchase.totalAmount},{"sourceRows",imported.sourceRows},
-            {"dedup",repeated && audit.duplicateRows==1},{"aboveOldLimit",noBusinessLimit && complete.purchase.amount==200001}};
+            {"dedup",repeated && audit.duplicateRows==1},{"aboveOldLimit",noBusinessLimit && complete.purchase.amount==200001},
+            {"clean",original.invoiceWarning.isEmpty()&&batch.invoiceWarning.isEmpty()},
+            {"retainedWarning",complete.invoiceWarning.contains(QStringLiteral("200000"))}};
         output<<QJsonDocument(response).toJson(QJsonDocument::Compact);return 0;
     }
     if(args.size()!=2)return 2;

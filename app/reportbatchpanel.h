@@ -131,7 +131,7 @@ class ReportBatchPanel : public QWidget {
         const bool has=!catalog.isEmpty();materialBody->setVisible(true);emptyHint->setVisible(!has);
         upload->setText(has?QStringLiteral("补充资料"):QStringLiteral("上传资料"));upload->setEnabled(!busy&&MayInspect());
         upload->setProperty("empty",!has);upload->style()->unpolish(upload);upload->style()->polish(upload);
-        heading->setText(busy?QStringLiteral("正在识别资料…"):!has?QStringLiteral("先上传企业资料"):pending?QStringLiteral("有%1项需要确认").arg(pending):QStringLiteral("资料已读取"));
+        heading->setText(busy?QStringLiteral("正在识别资料…"):!has?QStringLiteral("先上传企业资料"):pending?QStringLiteral("有%1项需要确认").arg(pending):QStringLiteral("本次资料"));
         review->setVisible(has);clear->setVisible(has);
         if(busy)status->setText(importFeedback.isEmpty()?QStringLiteral("自动识别中，不用逐表选择。"):importFeedback);
         else if(!error.isEmpty())status->setText(error);
@@ -139,7 +139,7 @@ class ReportBatchPanel : public QWidget {
         else if(!has)status->setText(QStringLiteral("Excel / 文本PDF · 可多选文件"));
         else if(selection.value("ready").toBool()){
             int sheets=0;for(const auto& index:selection.value("appendix").toArray())sheets+=files[index.toInt()].toObject().value("inspection").toObject().value("sheets").toArray().size();
-            status->setText(QStringLiteral("已读取%1个工作表 · 原表保留在附件").arg(sheets));
+            status->setText(QStringLiteral("%1 个工作表 · 原表保留在附件").arg(sheets));
             if(!selection.value("identityWarnings").toArray().isEmpty())status->setText(status->text()+QStringLiteral(" · 部分企业税号缺失"));
         }else status->setText(QStringLiteral("其余资料已自动处理，请点击“处理待确认”。"));
         status->setToolTip(status->text());

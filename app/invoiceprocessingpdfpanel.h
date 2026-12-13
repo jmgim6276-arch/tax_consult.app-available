@@ -3,6 +3,7 @@
 
 #include "pdfhelperpaths.h"
 #include "inputfeedback.h"
+#include "invoicenotice.h"
 #include "workauthorization.h"
 #include <QWidget>
 #include <QVBoxLayout>
@@ -217,7 +218,7 @@ public:
             table->item(row, 0)->setFlags(table->item(row, 0)->flags() & ~Qt::ItemIsUserCheckable);
         }
         changingRows = false;
-        if (files.isEmpty()) status->setText(QStringLiteral("列表已清空。")); else Start(QStringLiteral("inspectBatch"));
+        if (files.isEmpty()) status->clear(); else Start(QStringLiteral("inspectBatch"));
     }
     void StartMerge(const QString& output) {
         if (!CanMerge() || IsBusy()) { if (!IsBusy()) status->setText(SelectionSummary()); return; }
@@ -294,6 +295,7 @@ private:
         const QJsonArray inputs=BatchInputs();
         DataTask(QJsonObject{{"operation","recognize"},{"inputs",inputs}},[this,next](const QJsonObject& result,const QString&){
             batchRecords=result.value("records").toArray();batchAuthorization=authorization;batchRevision=authorization->Revision();
+            status->setText(SelectionSummary());
             for(const auto& value:batchRecords){const auto record=value.toObject();const int row=record.value("sourceIndex").toInt(-1);if(row<0||row>=table->rowCount())continue;QStringList warnings;for(const auto& warning:record.value("warnings").toArray())warnings.append(warning.toString());table->item(row,5)->setText(warnings.isEmpty()?QStringLiteral("已识别"):warnings.join(QStringLiteral("；")));table->item(row,5)->setToolTip(warnings.join('\n'));}
             if(next.isEmpty())ReviewRecords(batchRecords,next);else ExportData(next);
         });
@@ -301,7 +303,7 @@ private:
     void ReviewRecords(const QJsonArray& records,const QString& next) {
             const quint64 token=sequence;InvoiceBatchReview review(records,this,true);
             if(review.exec()==QDialog::Accepted && token==sequence && JobAuthorized()){
-                batchRecords=review.Records();batchAuthorization=authorization;batchRevision=authorization->Revision();status->setText(QStringLiteral("已保留修正信息；报销和 Excel 默认使用全部导入票据。"));
+                batchRecords=review.Records();batchAuthorization=authorization;batchRevision=authorization->Revision();status->setText(SelectionSummary());
                 if(!next.isEmpty())ExportData(next);
             }else status->setText(QStringLiteral("已取消采用核对结果。"));
     }
@@ -311,9 +313,12 @@ private:
         const quint64 before=sequence;
         QJsonObject options=operation=="reimbursement"?reimbursementOptions:excelOptions;
         if(operation=="reimbursement"){
-            QStringList labels;const QStringList companies=InvoiceBatchCompanies(batchRecords,labels);
+            QStringList labels, buyerIds;const QStringList companies=InvoiceBatchCompanies(batchRecords,labels,&buyerIds);
             QString company=options.value("company").toString();
-            if(!InvoiceBatchChooseCompany(this,companies,company,labels)||before!=sequence||!RecordsCurrent())return;
+            int selected=-1;
+            if(!InvoiceBatchChooseCompany(this,companies,company,labels,&selected)||before!=sequence||!RecordsCurrent())return;
+            const auto warning=InvoiceBatchReimbursementWarning(batchRecords,company,buyerIds.value(selected),reimbursed->isChecked());
+            if(!InvoiceNotice::Confirm(this,warning)||before!=sequence||!RecordsCurrent())return;
             options.insert("company",company);
         }
         const QString folder=QFileDialog::getExistingDirectory(this,QStringLiteral("选择保存文件夹"));
@@ -325,7 +330,7 @@ private:
         });
     }
     void ShowGenerated(const QString& path) {
-        lastOutput=path;status->setText(QStringLiteral("处理完成。"));const quint64 token=sequence;
+        lastOutput=path;status->clear();const quint64 token=sequence;
         completionPrompt=InvoiceBatchAskOpen(this,path,[this,token,path]{return token==sequence&&JobAuthorized()&&lastOutput==path;},[this]{OpenResult(false);});
     }
     void ConvertImages() {
@@ -383,6 +388,22 @@ private:
         int pages; const int count = SelectedCount(&pages);
         return QStringLiteral("合并勾选 %1 个文件、%2 页，排除 %3 项。报销、Excel、图片使用全部导入文件；有错误请先移除或重新导入。最多 200 页 / 100 MB。").arg(count).arg(pages).arg(files.size() - count);
     }
+    QString InspectionProblems() const {
+        int invalid=0, duplicates=0, pages=0;
+        QSet<QString> seen;
+        for(int i=0;i<hashes.size();++i) {
+            const QString hash=hashes.at(i).toString();
+            if(hash.size()!=64) {++invalid;continue;}
+            if(seen.contains(hash))++duplicates;
+            seen.insert(hash);
+            pages+=pageCounts.value(i);
+        }
+        QStringList problems;
+        if(invalid)problems<<QStringLiteral("无法使用 %1 个，请查看列表中的“不参与”原因，移除或重新导入").arg(invalid);
+        if(duplicates)problems<<QStringLiteral("重复 %1 个，默认保留，请核对后移除多余文件").arg(duplicates);
+        if(pages>200)problems<<QStringLiteral("共 %1 页，超过每批 200 页，请分批处理").arg(pages);
+        return problems.join(QStringLiteral("。"));
+    }
     bool CanProcessAll() const {
         if(!inspected||files.isEmpty()||hashes.size()!=files.size())return false;
         int pages=0;qint64 bytes=0;for(int i=0;i<files.size();++i){if(hashes[i].toString().size()!=64)return false;pages+=pageCounts.value(i);bytes+=fileBytes.value(i);}return pages<=200&&bytes<=100*1024*1024;
@@ -435,7 +456,7 @@ private:
         connect(current, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished), this, [this, current, id, operation, temporaryOutput](int code, QProcess::ExitStatus exitStatus) {
             if (id != sequence || current != process) return;
             const QJsonObject result = QJsonDocument::fromJson(current->readAllStandardOutput()).object();
-            QString message;
+            QString message, inspectionProblems;
             bool ok = JobAuthorized() && exitStatus == QProcess::NormalExit && code == 0 && result.value("ok").toBool() && result.value("requestId").toString() == QString::number(id);
             if (!JobAuthorized()) message = QStringLiteral("账号授权已失效，未发布输出文件。");
             else if (!ok) {
@@ -467,11 +488,14 @@ private:
                     }
                     inspected = true; changingRows = false;
                 }
-                message = inspected ? SelectionSummary() : QStringLiteral("检查结果无效，请重新检查。");
+                if (inspected) {
+                    inspectionProblems = InspectionProblems();
+                    message = inspectionProblems.isEmpty() ? SelectionSummary() : inspectionProblems;
+                } else message = QStringLiteral("检查结果无效，请重新检查。");
             } else {
                 ok = Publish(temporaryOutput);
                 if (ok) { lastOutput = destination; }
-                message = ok ? QStringLiteral("处理完成。") : QStringLiteral("保存失败：目录不可写或目标文件已存在。");
+                message = ok ? QString() : QStringLiteral("保存失败：目录不可写或目标文件已存在。");
                 if (ok && !result.value("cropResults").toArray().isEmpty()) {
                     int retained = 0;
                     QStringList summaries;
@@ -496,8 +520,7 @@ private:
             current->deleteLater(); process = nullptr; staging.reset(); Refresh(); status->setText(message);
             if (operation == "inspectBatch" && JobAuthorized()) {
                 if (!ok) InputFeedback::Show(this, QStringLiteral("票据读取失败，请确认选择的是可正常打开的 PDF。"));
-                else if (hashes.contains(QString()))
-                    InputFeedback::Show(this, QStringLiteral("部分票据未通过检查。请查看列表中的“不参与”原因，移除或重新导入这些文件。"));
+                else if (!inspectionProblems.isEmpty()) InputFeedback::Show(this, inspectionProblems);
             }
             if (ok && operation != "inspectBatch") {
                 const QString published = lastOutput;

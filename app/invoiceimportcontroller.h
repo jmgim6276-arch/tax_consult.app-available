@@ -40,6 +40,7 @@ struct InvoiceRecord
 
     InvoiceRecord();
     QString Identity() const;
+    QByteArray DetailKey() const;
 };
 
 struct InvoiceDirectionSummary
@@ -69,11 +70,14 @@ struct InvoiceAnalysisResult
     InvoiceDirectionSummary sales;
     QStringList findings;
     QStringList recommendations;
+    QString invoiceWarning;
 };
 
 class InvoiceImportController
 {
 public:
+    static QString SubjectProblem(const QVector<InvoiceRecord>& purchases,
+                                  const QVector<InvoiceRecord>& sales);
     bool ImportFile(const QString& path, QVector<InvoiceRecord>& records, QString& errorMessage) const;
     // Value parameters preserve callers that pass result's own record vectors.
     // Import/combination policy belongs to the caller; this applies the same

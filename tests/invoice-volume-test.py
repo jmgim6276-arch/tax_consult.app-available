@@ -39,9 +39,37 @@ with tempfile.TemporaryDirectory() as temp:
     assert 'private-self' not in json.dumps(metadata)
     assert len(json.dumps(metadata, ensure_ascii=False).encode('utf8')) < 1024 * 1024
     assert native['single'] and native['batch'] and native['aboveOldLimit'] and native['dedup']
+    assert native['clean'] and native['retainedWarning']
     assert native['rows'] == native['batchRows'] == native['unique'] == native['sourceRows'] == rows
     assert native['total'] == native['batchTotal'] == (rows - 2) * 113 and native['tax'] == (rows - 2) * 13
 
+    # Only the first thousand rows are previewed. Validate and warn using
+    # every detail in both entry points, without disclosing invoice content.
+    def review(tail):
+        sample = Workbook(write_only=True)
+        page = sample.create_sheet('信息汇总表')
+        page.append(['发票号码', '开票日期', '购方识别号', '销方识别号', '购方名称', '销方名称', '商品名称', '金额', '税额', '价税合计'])
+        for i in range(1000):
+            page.append([str(i), '2026-01-01', 'private-self', 'seller-' + str(i), '匿名本方', '匿名对方', '项目A', 100, 13, 113])
+        for tax_id, name, product, amount in tail:
+            number = '999' if tax_id == 'private-self' else '1001'
+            page.append([number, '2026-01-01', tax_id, 'seller-999', name, '匿名对方', product, amount, 13, amount+13])
+        sample.save(source)
+        return run([probe, '--review', source])
+
+    distinct = review([('private-self', '匿名本方', '项目B', 100), ('private-self', '匿名本方', '项目A', -100)])
+    assert distinct['single'] and distinct['batch'] and not distinct['singleWarning'] and not distinct['batchWarning']
+    assert distinct['tickets'] == 1000 and distinct['rows'] == distinct['batchRows'] == 1002
+    assert distinct['overlap']
+    repeated = review([('private-self', '匿名本方', '项目A', 100)])
+    assert repeated['single'] and repeated['batch'] and repeated['previewRows'] == 1000
+    assert repeated['amount'] == repeated['batchAmount'] == 100100 and repeated['tickets'] == 1000
+    assert repeated['singleWarning'] == repeated['batchWarning'] and '疑似重复' in repeated['singleWarning']
+    assert repeated['overlap']
+    assert not any(word in repeated['singleWarning'] for word in ('private-self', '匿名本方', '项目A', '999'))
+    for tax_id, name in (('other-id', '匿名本方'), ('', '匿名其他')):
+        mixed = review([(tax_id, name, '项目B', 25)])
+        assert mixed['mixed'] and mixed['mixedBatch'] and not mixed['single'] and not mixed['batch']
     # An invalid formula far beyond the header forces the streaming reader
     # after one good row. Neither the UI nor the analysis may keep that row.
     broken = Workbook()

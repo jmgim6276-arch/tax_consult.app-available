@@ -6,10 +6,13 @@
 #include <functional>
 
 class QComboBox;
+class QCheckBox;
 class QFormLayout;
 class QGroupBox;
 class QLabel;
 class QLineEdit;
+class QPushButton;
+class QScrollArea;
 class BusinessContractDialog : public QDialog
 {
 public:
@@ -25,6 +28,7 @@ private:
     struct Party {
         QString prefix, type, selected, accountId;
         QGroupBox* box = nullptr;
+        QCheckBox* otherId = nullptr;
         QComboBox *profiles = nullptr, *accounts = nullptr;
         QMap<QString,QLineEdit*> fields;
     };
@@ -38,6 +42,11 @@ private:
     void buildParty(Party& party, const QString& role, bool person, const QStringList& keys);
     void buildTerms(QFormLayout* layout);
     void updateTerms();
+    void locate(QWidget* field) const;
+    bool checkIdentifiers(QString& error) const;
+    bool blankDocument(QByteArray& bytes, QString& error) const;
+    void saveBlank();
+    void offerOpen(const QString& path);
     QMap<QString,QString> values(QString& error) const;
     QString m_kind, m_schemaKey, m_library;
     QVariantMap m_result;
@@ -48,6 +57,9 @@ private:
     QComboBox *m_clients=nullptr, *m_mode=nullptr;
     QLineEdit* m_newClient=nullptr;
     QLabel* m_status=nullptr;
+    QScrollArea* m_scroll=nullptr;
+    QPushButton *m_blank=nullptr, *m_open=nullptr;
+    QString m_savedPath;
     Party m_a, m_b;
     QMap<QString,QWidget*> m_terms;
     QMap<QString,QString> m_labels;

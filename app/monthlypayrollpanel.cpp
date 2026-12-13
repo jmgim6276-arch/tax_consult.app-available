@@ -114,7 +114,7 @@ MonthlyPayrollPanel::MonthlyPayrollPanel(MonthlyEmployeePayroll::BasicMode mode,
         QString path=QFileDialog::getSaveFileName(this,QStringLiteral("导出逐月工资测算结果"),
             QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QStringLiteral("逐月工资测算_%1.xlsx").arg(QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss"))),QStringLiteral("Excel 工作簿 (*.xlsx)"));
         if(path.isEmpty())return;if(!path.endsWith(".xlsx",Qt::CaseInsensitive))path+=".xlsx";
-        QString error;if(!SaveResult(path,&error))m_status->setText(error);else m_status->setText(QStringLiteral("已导出Excel测算结果。"));
+        QString error;if(!SaveResult(path,&error))m_status->setText(error);else m_status->clear();
     });
     connect(m_table,&QTableWidget::customContextMenuRequested,this,[this](const QPoint& point){
         QMenu menu(this);auto add=menu.addAction(QStringLiteral("添加员工（Ctrl+Insert）"));auto remove=menu.addAction(QStringLiteral("删除当前员工"));
@@ -140,7 +140,7 @@ void MonthlyPayrollPanel::SetInputs(const QList<MonthlyEmployeePayroll::Input>& 
     m_cells.clear();m_netInput.clear();
     for(const auto& input:inputs){m_cells<<QStringList{input.name,Money(input.priorGross),Money(input.basic),Money(input.priorSocial),Money(input.priorSpecial),Money(input.priorPaid),
         input.amount>=0 && !input.netToGross?Money(input.amount):QString(),input.amount>=0 && input.netToGross?Money(input.amount):QString(),Money(input.social),Money(input.fund),Money(input.special),QString()};m_netInput<<input.netToGross;}
-    m_page=0;Invalidate(QStringLiteral("已导入 %1 位员工，请核对前期累计与本期扣除后测算。").arg(inputs.size()));Refresh();
+    m_page=0;Invalidate(QStringLiteral("共 %1 位员工，请核对前期累计与本期扣除后测算。").arg(inputs.size()));Refresh();
 }
 void MonthlyPayrollPanel::AddEmployee()
 {
@@ -195,7 +195,7 @@ bool MonthlyPayrollPanel::Calculate()
     for(int row=0;row<m_result.rows.size();++row){const auto& output=m_result.rows[row];m_cells[row][6]=Money(output.gross);m_cells[row][7]=Money(output.net);m_cells[row][11]=Money(output.tax);}
     m_summary->setText(QStringLiteral("共 %1 人　发放合计 %2 元　到手合计 %3 元　本期预扣合计 %4 元")
         .arg(m_cells.size()).arg(Money(m_result.gross),Money(m_result.net),Money(m_result.tax)));
-    m_status->setText(QStringLiteral("测算完成；工资与预扣税额按分计算。%1")
+    m_status->setText(QStringLiteral("工资与预扣税额按分计算。%1")
         .arg(m_mode==MonthlyEmployeePayroll::PriorPeriodBasic?QStringLiteral("累计为上期，本期减除费用增加5000元，全年最多60000元。"):
              QStringLiteral("累计减除费用为本期累计值。")));
     m_export->setEnabled(true);Refresh();emit ResultChanged();return true;
@@ -222,7 +222,10 @@ bool MonthlyPayrollPanel::StartImport(const QString& path)
         else {
             m_status->setText(QStringLiteral("导入失败，原数据保留：")+worker->error);
             m_export->setEnabled(m_result.ok);
-            InputFeedback::Show(this, QStringLiteral("申报数据未导入，原数据已保留。请核对综合所得申报表的表头和行列格式。"));
+            auto hint = InputFeedback::PayrollGuidance(worker->error);
+            if (hint.isEmpty()) hint = InputFeedback::Guidance(worker->error,
+                QStringLiteral("请核对综合所得申报表的表头和行列格式。"));
+            InputFeedback::Show(this, hint + QStringLiteral("原数据已保留。"));
         }
         worker->deleteLater();
     });worker->start();return true;

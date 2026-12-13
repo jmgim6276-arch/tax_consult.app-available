@@ -410,6 +410,7 @@ void SmartTaxTest::businessSaveFlow()
     form.show();
     for(auto pair:QList<QPair<QString,QString>>{{"contractClientName","测试客户"},{"a_name","收款人样本"},{"b_name","付款方样本"}})form.findChild<QLineEdit*>(pair.first)->setText(pair.second);
     auto make=form.findChild<QPushButton*>("businessContractGenerate");QVERIFY(make);
+    auto open=form.findChild<QPushButton*>("businessOpenDocument");QVERIFY(open && !open->isVisible());
     MaterialOpenRecorder recorder;QDesktopServices::setUrlHandler("file",&recorder,"Capture");
     for(int step=0;step<3;++step){
         const QString path=tmp.filePath(QString("receipt-%1.docx").arg(step));
@@ -420,9 +421,8 @@ void SmartTaxTest::businessSaveFlow()
         QTimer success;success.setInterval(25);
         connect(&success,&QTimer::timeout,&form,[&](){
             auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if(!box || box->text()!="收据生成成功，立即打开？")return;
-            prompt=true;
-            for(auto b:box->buttons())if(b->text()==(step==2?"确定":"取消")){success.stop();b->click();break;}
+            if(!box)return;
+            prompt=true;box->reject();
         });
         success.start();
         QTimer::singleShot(50,[&](){
@@ -434,10 +434,12 @@ void SmartTaxTest::businessSaveFlow()
             if(QFileInfo(f->selectedFiles().value(0))!=QFileInfo(path)){f->reject();return;}
             QMetaObject::invokeMethod(f,"accept");
         });
-        make->click();QVERIFY(picker);QVERIFY2(QFileInfo::exists(path)==(step!=0),qPrintable(QString::number(step)+" "+form.findChild<QLabel*>("contractStatus")->text()));QCOMPARE(prompt,step!=0);
+        make->click();QVERIFY(picker);QVERIFY2(QFileInfo::exists(path)==(step!=0),qPrintable(QString::number(step)+" "+form.findChild<QLabel*>("contractStatus")->text()));
+        QVERIFY(!prompt);QCOMPARE(open->isVisible(),step!=0);
+        QVERIFY(form.findChild<QLabel*>("contractStatus")->text().isEmpty());
+        QVERIFY(recorder.opened.isEmpty());
         if(step==0)QVERIFY(scope.property("contractClientId").toString().isEmpty());
-        if(step==1)QVERIFY(recorder.opened.isEmpty());
-        if(step==2)QCOMPARE(recorder.opened.toLocalFile(),path);
+        if(step==2){open->click();QCOMPARE(recorder.opened.toLocalFile(),path);}
     }
     QString error;QVERIFY(!form.WriteDocument(tmp.filePath("missing-parent/receipt.docx"),error));QVERIFY(!error.isEmpty());
     QCOMPARE(form.findChild<QLineEdit*>("a_name")->text(),QStringLiteral("收款人样本"));
@@ -456,7 +458,8 @@ void SmartTaxTest::businessProfileIsolation()
         auto edit=d.findChild<QLineEdit*>(k);edit->setText(value);edit->setModified(true);
     };
     auto save=[](QDialog& d){d.findChild<QPushButton*>("businessSaveSubjects")->click();};
-    set(a,"contractClientName","客户样本");set(a,"a_name","同名样本");set(a,"a_id","0011");
+    const QString synthetic=QString(6,'0')+"20000101";
+    set(a,"contractClientName","客户样本");set(a,"a_name","同名样本");set(a,"a_id",synthetic+"0011");
     set(a,"a_account","1001");set(a,"a_bank","账户一");set(a,"b_name","承租方样本");save(a);
     const auto customer=first.property("contractClientId");QVERIFY(!customer.toString().isEmpty());second.setProperty("contractClientId",customer);
     BusinessContractDialog b("house-receipt",library,{},&second,[](){return true;});
@@ -467,7 +470,7 @@ void SmartTaxTest::businessProfileIsolation()
     auto accounts=a.findChild<QComboBox*>("accounts_a");QCOMPARE(accounts->count(),2);
     accounts->setCurrentIndex(0);set(a,"a_account","1002");set(a,"a_bank","账户二");save(a);
     auto subject=a.findChild<QComboBox*>("subject_a");subject->setCurrentIndex(0);
-    set(a,"a_name","同名样本");set(a,"a_id","0022");save(a);
+    set(a,"a_name","同名样本");set(a,"a_id",synthetic+"0022");save(a);
     BusinessContractDialog c("zcht",library,{},&first,[](){return true;});
     auto people=c.findChild<QComboBox*>("subject_a");QCOMPARE(people->count(),3);
     QVERIFY(c.findChild<QLineEdit*>("a_id")->text().isEmpty());

@@ -9,6 +9,7 @@
 #include "analysisparameterswidget.h"
 #include "fileslotwidget.h"
 #include "inputfeedback.h"
+#include "invoicenotice.h"
 #include "stepindicator.h"
 #include "analysisresultwidget.h"
 #include "inlinepreviewwidget.h"
@@ -484,10 +485,22 @@ AnalysisWorkspace::AnalysisWorkspace(const AnalysisModuleDefinition& definition,
         importButton->setObjectName("financialImportButton");
         importButton->setMinimumHeight(32);
         connect(importButton, &QPushButton::clicked, this, &AnalysisWorkspace::ImportFinancialFiles);
-        QLabel* instructions = new QLabel(QStringLiteral("一次选择同一期间的资产负债表和利润表，或包含两张报表的文件"), m_uploadPage);
+        QLabel* instructions = new QLabel(QStringLiteral("同一企业、同一期间的两张表可合在一份文件中，也可同时选择两份或分次补充。"), m_uploadPage);
         instructions->setObjectName("financialImportInstructions");
         instructions->setWordWrap(true);
         importRow->addWidget(importButton);
+        m_supplement = new QPushButton(m_uploadPage);
+        m_supplement->setObjectName("financialSupplementButton");
+        m_supplement->setMinimumHeight(32);
+        m_supplement->hide();
+        importRow->addWidget(m_supplement);
+        connect(m_supplement, &QPushButton::clicked, this, [this] {
+            const auto revision = m_validationSequence;
+            const auto path = QFileDialog::getOpenFileName(this, m_supplement->text(),
+                QString(), QStringLiteral("财务报表 (*.xls *.xlsx *.pdf)"));
+            if (!path.isEmpty() && revision == m_validationSequence)
+                ApplyFinancialSelection({path}, true);
+        });
         importRow->addWidget(instructions, 1);
         workflowLayout->addLayout(importRow);
         m_importedFiles = new QLabel(QStringLiteral("尚未导入财务报表"), m_uploadPage);
@@ -559,7 +572,8 @@ void AnalysisWorkspace::RequestInvoiceImport()
         m_activeInvoiceImportRequest = 0;
         m_invoiceImportedPreview = InvoicePreviewData(); m_invoicePreview = m_invoiceImportedPreview;
         m_invoicePanel->SetPreview(m_invoicePreview);
-        m_invoiceImportStatus->setText(QStringLiteral("列表已清空，请重新选择发票 Excel。"));
+        m_invoiceImportStatus->clear();
+        m_invoiceImportStatus->setToolTip(QString());
         return;
     }
     m_invoiceImportRevision = m_invoiceAuthorization ? m_invoiceAuthorization->Revision() : 0;
@@ -671,6 +685,13 @@ void AnalysisWorkspace::SetValidationResult(quint64 requestId,
     m_generating = false;
     m_reportReady = false;
     m_validationPassed = passed && AllFilesSelected();
+    if (m_supplement) {
+        if (m_validationPassed) m_missingStatement.clear();
+        else if (SelectedFiles().size() == 1 && m_fileSlots.size() == 2)
+            m_missingStatement = FinancialImportFeedback::MissingStatement(message);
+        m_supplement->setVisible(!m_missingStatement.isEmpty());
+        m_supplement->setText(QStringLiteral("补充") + m_missingStatement);
+    }
 
     if (m_validationPassed)
     {
@@ -687,7 +708,11 @@ void AnalysisWorkspace::SetValidationResult(quint64 requestId,
                   message.isEmpty() ? QStringLiteral("请检查文件内容后重新选择") : message);
         // Invoice preview and report validation read the same input independently.
         // Only the import completion prompts; parameter edits must not repeat it.
-        if (m_financialDashboard && AllFilesSelected())
+        // A valid single sheet is an intermediate input, not a failed operation.
+        if (m_supplement && !m_missingStatement.isEmpty() && SelectedFiles().size() == 1)
+            SetStatus("warning", QStringLiteral("请补充") + m_missingStatement,
+                      QStringLiteral("请选择同一企业、同一期间的另一张表。"));
+        else if (m_financialDashboard && AllFilesSelected())
             InputFeedback::Show(m_financialDashboard, InputFeedback::Guidance(message,
                 QStringLiteral("该文件加载失败，请检查格式和内容。请导入同一期间的资产负债表和利润表。")));
     }
@@ -797,6 +822,8 @@ void AnalysisWorkspace::HandleFileChanged()
     if (m_invoiceTurnoverPanel) m_invoiceTurnoverPanel->SetFiles(SelectedFiles());
     if (m_financialDashboard)
     {
+        m_missingStatement.clear();
+        m_supplement->hide();
         InvalidateAnalysisState();
         m_freshParametersRequired = false;
         AnalysisParameters defaults;
@@ -806,14 +833,7 @@ void AnalysisWorkspace::HandleFileChanged()
         defaults.region = QStringLiteral("town");
         QSignalBlocker blocker(m_parametersWidget);
         m_parametersWidget->SetParameters(defaults);
-        if (m_importedFiles)
-        {
-            QStringList names;
-            for (const QString& path : SelectedFiles()) names.append(QFileInfo(path).fileName());
-            const QString text = names.isEmpty() ? QStringLiteral("尚未导入财务报表") : names.join(QStringLiteral("  ＋  "));
-            m_importedFiles->setText(m_importedFiles->fontMetrics().elidedText(text, Qt::ElideMiddle, 960));
-            m_importedFiles->setToolTip(text);
-        }
+        UpdateImportedFiles();
         UpdateWorkflowState();
         return;
     }
@@ -866,6 +886,14 @@ void AnalysisWorkspace::HandleGenerateClicked()
     if (!m_validationPassed || !ReportParametersReady() || m_generating)
         return;
 
+    if (m_invoicePanel && !m_invoiceWarning.isEmpty()) {
+        const auto revision = m_validationSequence;
+        const auto auth = m_invoiceAuthorization;
+        const auto authRevision = auth ? auth->Revision() : 0;
+        if (!InvoiceNotice::Confirm(this, m_invoiceWarning) || revision != m_validationSequence
+                || !m_validationPassed || m_generating || auth != m_invoiceAuthorization
+                || (auth && authRevision != auth->Revision())) return;
+    }
     if (m_themesPanel && !m_analysisId.isEmpty())
     {
         m_pages->setCurrentWidget(m_resultPage);
@@ -919,6 +947,7 @@ void AnalysisWorkspace::InvalidateAnalysisState()
     m_financialPreview = FinancialPreviewData();
     UpdateFinancialDashboard(nullptr);
     m_invoicePreview = InvoicePreviewData();
+    m_invoiceWarning.clear();
     for (int direction = 0; direction < 2; ++direction)
     {
         m_invoicePages[direction] = 0;
@@ -946,6 +975,7 @@ void AnalysisWorkspace::SetInvoicePreview(quint64 requestId, const InvoicePrevie
     if (m_definition.id != QStringLiteral("purchase-sales-invoices") || requestId == 0
             || requestId != m_activeValidationRequest) return;
     m_invoicePreview = preview;
+    m_invoiceWarning = preview.invoiceWarning;
     for (int direction = 0; direction < 2; ++direction)
     {
         m_invoicePages[direction] = 0;
@@ -1087,7 +1117,8 @@ void AnalysisWorkspace::RefreshGenerateButton()
     m_generateButton->setEnabled(enabled);
     m_generateButton->setText(m_generating ? QStringLiteral("正在生成…")
         : (m_financialDashboard ? QStringLiteral("出具财税分析报告")
-            : (m_reportReady ? QStringLiteral("重新生成报告") : (m_invoicePanel ? QStringLiteral("生成进销项分析报告") : QStringLiteral("生成报告")))));
+            : (m_reportReady ? QStringLiteral("重新生成报告") : (m_invoicePanel ? InvoiceNotice::Action(m_fileSlots.value(0) && m_fileSlots.first()->HasFile(),
+                m_fileSlots.value(1) && m_fileSlots.at(1)->HasFile()) : QStringLiteral("生成报告")))));
     m_generateButton->setAccessibleDescription(
         enabled ? QStringLiteral("开始生成当前模块的分析报告")
                 : (m_generating ? QStringLiteral("报告正在生成")
@@ -1202,11 +1233,31 @@ void AnalysisWorkspace::SetFinancialPreview(quint64 requestId, const FinancialPr
     UpdateFinancialDashboard(nullptr);
 }
 
+void AnalysisWorkspace::UpdateImportedFiles()
+{
+    if (!m_importedFiles) return;
+    QStringList names;
+    for (const auto& path : SelectedFiles()) names.append(QFileInfo(path).fileName());
+    const auto text = names.isEmpty() ? QStringLiteral("尚未导入财务报表") : names.join(QStringLiteral("  ＋  "));
+    m_importedFiles->setText(m_importedFiles->fontMetrics().elidedText(text, Qt::ElideMiddle, 960));
+    m_importedFiles->setToolTip(text);
+}
+
 void AnalysisWorkspace::ImportFinancialFiles()
 {
     const QStringList paths = QFileDialog::getOpenFileNames(this, QStringLiteral("选择同一期间的财务报表"),
         QString(), QStringLiteral("财务报表 (*.xls *.xlsx *.pdf)"));
-    if (paths.isEmpty()) return;
+    ApplyFinancialSelection(paths, false);
+}
+
+void AnalysisWorkspace::ApplyFinancialSelection(QStringList paths, bool supplement)
+{
+    if (!m_supplement || paths.isEmpty()) return;
+    if (supplement) {
+        if (m_missingStatement.isEmpty() || paths.size() != 1 || m_activeValidationRequest
+                || m_fileSlots.size() != 2 || !m_fileSlots.first()->HasFile()) return;
+        paths.prepend(m_fileSlots.first()->FilePath());
+    }
     if (paths.size() > m_fileSlots.size())
     {
         const auto hint = QStringLiteral("请选择一个完整文件，或两份同期间的财务报表。");
@@ -1219,6 +1270,21 @@ void AnalysisWorkspace::ImportFinancialFiles()
             InputFeedback::Show(this, QStringLiteral("请导入 Excel 财务报表或可选中文字的 PDF。"));
             return;
         }
+    }
+    if (paths.size() == 2 && (paths.first() == paths.last()
+            || (QFileInfo::exists(paths.first()) && QFileInfo(paths.first()) == QFileInfo(paths.last())))) {
+        InputFeedback::Show(this, QStringLiteral("两次选择的是同一文件，请选择另一张报表。"));
+        return;
+    }
+    if (supplement) {
+        // Keep the first file available for another attempt if this pair fails.
+        QSignalBlocker blocker(m_fileSlots.last());
+        m_fileSlots.last()->SetFilePath(paths.last());
+        m_supplement->hide();
+        InvalidateAnalysisState();
+        UpdateImportedFiles();
+        UpdateWorkflowState();
+        return;
     }
     for (int index = 0; index < m_fileSlots.size(); ++index)
     {

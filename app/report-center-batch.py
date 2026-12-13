@@ -993,7 +993,17 @@ def stage(sources, parent, cancelled=lambda: False):
         if not accept(display):
             return
         before = path.stat()
-        with path.open('rb') as source:
+        try:
+            source = path.open('rb')
+        except OSError as error:
+            # Only the source open is classified here. A staging failure may
+            # concern our own directory and must not be blamed on the source.
+            if getattr(error, 'winerror', None) in (32, 33):
+                raise ImportFailure('文件正被其他程序占用，请关闭对应文件后重试。') from None
+            if isinstance(error, PermissionError):
+                raise ImportFailure('无法读取文件，请检查读取权限或另存到可访问的位置。') from None
+            raise
+        with source:
             copy(source, display, path, before.st_size)
         after = path.stat()
         if (before.st_size, before.st_mtime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ino):
