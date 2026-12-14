@@ -2162,9 +2162,15 @@ void SmartTaxWorkspace::UpdateBodyLayout()
         m_salaryRaisePanel->FitResult();return;
     }
     if(CurrentScenario().id=="individual-company" && m_individualCompanyPanel) {
-        m_body->widget(0)->setMinimumHeight(0);m_body->widget(0)->setMaximumHeight(QWIDGETSIZE_MAX);
+        // The payroll row needs both its caption and its editor. Passing a
+        // zero-height minimum to the splitter clips the notes on short screens.
+        auto *input=m_body->widget(0);
+        input->setMaximumHeight(QWIDGETSIZE_MAX);
+        input->setMinimumHeight(input->layout()->totalMinimumSize().height());
         m_body->widget(1)->setMinimumHeight(0);m_body->widget(1)->hide();
-        m_body->setHandleWidth(0);m_body->setSizes({1,0});
+        m_body->setHandleWidth(0);
+        FitDocumentPageHeight();
+        m_body->setSizes({qMax(1,input->minimumHeight()),0});
         m_individualCompanyPanel->FitResult();return;
     }
     if(CurrentScenario().id=="batch-planning") {

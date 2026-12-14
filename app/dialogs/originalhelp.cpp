@@ -1,4 +1,5 @@
 #include "../footerreading.h"
+#include "../remarkicon.h"
 #include "../oncegifmovie.h"
 #include "externalhelpassets.h"
 #include "originalhelp.h"
@@ -74,6 +75,15 @@ QString Resource(const QJsonObject& row)
     return ContentCatalog::Path(key, ExternalHelpAssets::path(fallback));
 }
 
+// Keep the native tooltip and the full hover rectangle, without a press animation.
+class HoverNote final : public QPushButton
+{
+public:
+    explicit HoverNote(QWidget* parent) : QPushButton(parent) {}
+protected:
+    bool hitButton(const QPoint&) const override { return false; }
+};
+
 // Positions are fractions of the original image, including its whitespace.
 class Canvas : public QWidget
 {
@@ -95,12 +105,15 @@ public:
             const auto spot = value.toObject();
             const auto rect = spot.value("rect").toArray();
             if (rect.size() != 4) continue;
-            auto button = new QPushButton(spot.value("label").toString(), this);
+            const QString doc = spot.value("document").toString();
+            const QString label = spot.value("label").toString();
+            // Both ! and triangle markers refer to the same note artwork in the catalog.
+            const bool note = doc.isEmpty() && label != "?";
+            auto button = note ? new HoverNote(this) : new QPushButton(label, this);
             button->setAutoDefault(false);
             button->setObjectName("originalSpot_" + QString::number(spots.size()));
             button->setToolTip(Qt::convertFromPlainText(spot.value("tip").toString()));
             button->setAccessibleName(spot.value("tip").toString());
-            const QString doc = spot.value("document").toString();
             if (!doc.isEmpty()) {
                 button->setProperty("documentId",doc);
                 button->setAccessibleName(spot.value("label").toString());
@@ -108,8 +121,12 @@ public:
                 FooterReading::styleLink(button, FooterReading::Alignment::Diagram);
                 connect(button, &QPushButton::clicked, this, [openDocument,doc,button] { if (openDocument) openDocument(doc,button->window()); });
             } else {
-                const bool question = spot.value("label").toString() == "?";
-                button->setIcon(QIcon(ExternalHelpAssets::path(question ? ":/original-help/question.png" : ":/original-help/note.png")));
+                if (note) {
+                    button->setIcon(RemarkStyle::icon());
+                    button->setProperty("remarkIcon",true);
+                    button->setFocusPolicy(Qt::NoFocus);
+                    button->setAttribute(Qt::WA_NoMousePropagation);
+                } else button->setIcon(QIcon(ExternalHelpAssets::path(":/original-help/question.png")));
                 button->setText(QString());
                 button->setStyleSheet("QPushButton{padding:0;border:0;background:transparent;} QPushButton:focus{border:1px solid #2a5cb5;}");
             }
@@ -192,7 +209,10 @@ protected:
         for (const auto& spot : spots) {
             const QRect area = OnPicture(spot.second).toAlignedRect();
             spot.first->setGeometry(area);
-            if (!spot.first->icon().isNull()) spot.first->setIconSize(area.size());
+            if(spot.first->property("remarkIcon").toBool()) {
+                const int side=qMin(16,qMin(area.width(),area.height()));
+                spot.first->setIconSize(QSize(side,side));
+            } else if (!spot.first->icon().isNull()) spot.first->setIconSize(area.size());
 
         }
     }

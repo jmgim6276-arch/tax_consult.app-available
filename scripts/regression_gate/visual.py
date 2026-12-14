@@ -138,7 +138,7 @@ def run(ctx):
     except Exception as error:
         return {k:{"status":"blocked","detail":f"Native visual environment: {error}","evidence":[]} for k in KEYS}
     suites=["smart-tax-action-visibility","financial-review-visual-test","gif-playback-test","social-actual-bases-test","visual-history",
-            "adaptive-window-tooltip"]
+            "adaptive-window-tooltip","remark-layout","source-hover-test"]
     results={}
     def observe(key, fn):
         try:
@@ -230,7 +230,22 @@ def run(ctx):
             for d in (1,1.5,3):
                 p=n.case("footer-scale-"+str(d),exe,["footerReadability"],d,{"QT_QPA_PLATFORM":"offscreen"})
                 raw.append(p/"footer-scale.json")
-            return "41 pages, 217 approved footer elements per width; fonts, disabled colours and bounds; four route reading zoom round trips and two read-only controls.",raw
+            # Include actual dependency-bound annotations. A bounding check
+            # for a full-size widget alone misses clipped labels and dark tips.
+            binding=n.case("hover-bindings",builds["source-hover-test"].result())
+            raw.append(binding/"qt.log")
+            total=0
+            for dpi in (96,120,144,288):
+                capture=n.case("notes-"+str(dpi),builds["remark-layout"].result(),[str(dpi),"{out}"])
+                record=capture/"geometry.json"
+                measured=json.loads(record.read_bytes())
+                assert measured["passed"] and measured["dpi"]==dpi and measured["longNotes"]==3
+                assert measured["hintScenarios"]>=48 and measured["count"]==len(measured["cases"])
+                assert {r["width"] for r in measured["cases"]}=={560,840,1290}
+                assert all(not r["covered"] and r["gap"]>=0 for r in measured["cases"])
+                total+=measured["count"]
+                raw.extend([record,*sorted(capture.glob("*.png"))])
+            return f"41 pages and 217 footer elements per width; fonts, reading zoom and disabled states; {total} remark positions and scrollable full-text notes at four DPI settings.",raw
         def hot():
             exe=builds[suites[4]].result()
             p=n.case("hotspots",exe,["documentHotspots"],1.25)

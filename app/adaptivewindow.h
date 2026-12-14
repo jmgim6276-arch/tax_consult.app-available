@@ -2,6 +2,7 @@
 #define ADAPTIVEWINDOW_H
 
 #include <QApplication>
+#include "remarkicon.h"
 #include <QDialog>
 #include <QEvent>
 #include <QLayout>
@@ -92,6 +93,7 @@ class Policy : public QObject {
 public:
     explicit Policy(QApplication* application, std::function<QRect(QWidget*)> workArea = AvailableClient)
         : QObject(application), m_workArea(workArea) {
+        QToolTip::setFont(RemarkStyle::font());
         application->installEventFilter(this);
         auto observe = [this](QScreen* screen) {
             connect(screen, &QScreen::availableGeometryChanged, this, [this](const QRect&) {
@@ -112,11 +114,15 @@ protected:
         // A field's inline QSS outranks the application stylesheet and is
         // inherited by its tip. Apply the rule to the tip itself, including
         // when Qt reuses it for a new field with a different local style.
-        if (window && window->windowType()==Qt::ToolTip &&
-            (event->type()==QEvent::Polish || event->type()==QEvent::StyleChange || event->type()==QEvent::Show)) {
+        if (window && window->windowType()==Qt::ToolTip && window->objectName()!="fullHoverRemark" &&
+            (event->type()==QEvent::Polish || event->type()==QEvent::StyleChange || event->type()==QEvent::FontChange || event->type()==QEvent::Show)) {
+            if (m_tipStyling) return false;
+            m_tipStyling=true;
             const auto style=QStringLiteral("QToolTip{color:#FFFFFF;background:#26313C;"
-                                            "border:1px solid #26313C;padding:5px 7px;opacity:230;}");
+                                            "border:1px solid #26313C;padding:5px 7px;opacity:230;")+RemarkStyle::fontRule()+"}";
             if (window->styleSheet()!=style) window->setStyleSheet(style);
+            if (window->font()!=RemarkStyle::font()) window->setFont(RemarkStyle::font());
+            m_tipStyling=false;
             return false;
         }
         if (m_adjusting || !window || !window->isWindow() ||
@@ -162,6 +168,7 @@ protected:
     }
 private:
     std::function<QRect(QWidget*)> m_workArea;
+    bool m_tipStyling = false;
     bool m_adjusting = false;
 };
 }

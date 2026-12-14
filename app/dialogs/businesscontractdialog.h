@@ -22,7 +22,6 @@ public:
     bool WriteDocument(const QString& destination, QString& error);
     static QString UpperMoney(double amount);
 protected:
-    bool eventFilter(QObject* watched,QEvent* event) override;
     bool event(QEvent* event) override;
 private:
     struct Party {

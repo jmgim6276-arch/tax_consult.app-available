@@ -143,7 +143,15 @@
             for(const root of chartRoots){
                 const chart=win.echarts&&win.echarts.getInstanceByDom(root);
                 if(!chart||chart.getWidth()<=0||chart.getHeight()<=0)throw new Error('图形尚未就绪');
-                chart.setOption({animation:false}, {lazyUpdate:false,silent:true});
+                const hasCloud=chart.getModel().getSeriesByType('wordCloud').length>0;
+                if(hasCloud){
+                    // The word-cloud plug-in clears its view on setOption. With layout
+                    // animation off it draws the entire list in one deferred task.
+                    const series=chart.getModel().getSeries().map(s=>
+                        s.subType==='wordCloud'?{layoutAnimation:false}:{});
+                    chart.setOption({animation:false,series}, {lazyUpdate:false,silent:true});
+                    await new Promise(resolve=>win.setTimeout(resolve,0));
+                }else chart.setOption({animation:false}, {lazyUpdate:false,silent:true});
                 chart.getZr().flush();
                 const block={kind:'image',alt:root.getAttribute('aria-label')||'',chartId:root.id,engine:'echarts'};
                 const plot=window.integratedWordVisuals.plot(chart,win.echarts);

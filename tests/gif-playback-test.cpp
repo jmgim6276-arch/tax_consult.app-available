@@ -50,7 +50,51 @@ void clickAtCentre(QWidget* window, QPushButton* button)
 
 class GifPlaybackTest : public QObject {
     Q_OBJECT
+    static void verifyHoverNotes(QDialog* dialog, const QJsonObject& item)
+    {
+        const auto spots = item["spots"].toArray();
+        for (int index = 0; index < spots.size(); ++index) {
+            const auto spot = spots.at(index).toObject();
+            if (!spot["document"].toString().isEmpty()) continue;
+            auto button = dialog->findChild<QPushButton*>("originalSpot_" + QString::number(index));
+            QVERIFY(button);
+            const bool note = spot["label"].toString() != "?";
+            QCOMPARE(button->property("remarkIcon").toBool(), note);
+            if (!note) continue;
+            QVERIFY(button->isVisible() && !button->icon().isNull());
+            QVERIFY(button->text().isEmpty() && !button->toolTip().isEmpty());
+            QCOMPARE(button->accessibleName(), spot["tip"].toString());
+            QCOMPARE(button->focusPolicy(), Qt::NoFocus);
+            QSignalSpy pressed(button, SIGNAL(pressed()));
+            QSignalSpy clicked(button, SIGNAL(clicked()));
+            QTest::mouseClick(button, Qt::LeftButton);
+            QCOMPARE(pressed.count(), 0);
+            QCOMPARE(clicked.count(), 0);
+        }
+    }
 private slots:
+    void stillDiagramNotes()
+    {
+        QFile file(ExternalHelpAssets::path(":/original-help/catalog.json"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QWidget host;
+        host.show();
+        OriginalHelp::Install(&host, [] { return true; }, [](const QString&, QWidget*) {});
+        int checked = 0;
+        for (const auto& row : QJsonDocument::fromJson(file.readAll()).array()) {
+            const auto item = row.toObject();
+            const auto id = item["id"].toString();
+            if (id != "kgbh" && id != "bsrgz") continue;
+            OriginalHelp::Open(id, &host);
+            auto dialog = host.findChild<QDialog*>("originalHelp_" + id);
+            QVERIFY(dialog);
+            QApplication::processEvents();
+            verifyHoverNotes(dialog, item);
+            dialog->close();
+            ++checked;
+        }
+        QCOMPARE(checked, 2);
+    }
     void catalog_data()
     {
         QFile file(ExternalHelpAssets::path(":/original-help/catalog.json"));
@@ -98,6 +142,7 @@ private slots:
         QCOMPARE(movie->frameCount(), item["frames"].toInt());
         const int end = movie->frameCount() - 1;
         verifyHold(movie, end);
+        verifyHoverNotes(dialog, item);
         int visible = 0;
         for (auto button : dialog->findChildren<QPushButton*>()) {
             if (!button->objectName().startsWith("originalSpot_")) continue;

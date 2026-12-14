@@ -5,6 +5,7 @@
 #include "smarttaxengine.h"
 #include "dialogs/calculatorcontroller.h"
 #include "dialogs/scenariohelpdialog.h"
+#include "remarkicon.h"
 #include <QApplication>
 #include <QButtonGroup>
 #include <QClipboard>
@@ -20,12 +21,11 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QScrollBar>
-#include <QStyle>
 #include <QTextBlock>
 #include <QTextBrowser>
 #include <QTextCursor>
+#include <QTextDocument>
 #include <QTimer>
-#include <QToolButton>
 #include <QVBoxLayout>
 #include <functional>
 #include <cmath>
@@ -42,7 +42,7 @@ public:
     explicit LoanInterestPanel(QWidget* parent=nullptr):QWidget(parent)
     {
         setObjectName("loanInterestPanel");
-        setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Ignored);
+        setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
         setStyleSheet(QStringLiteral(
             "QWidget#loanInterestPanel{background:#FFFFFF;color:#164B82;font-family:'Microsoft YaHei';font-size:14px;}"
             "QLabel,QRadioButton{color:#164B82;background:transparent;font-size:14px;}"
@@ -52,8 +52,15 @@ public:
             "QPushButton:disabled{color:#7B8590;border-color:#D6DCE3;}"
             "QPushButton[loanPrimary=\"true\"]{background:#1F6FEB;color:#FFFFFF;border-color:#1F6FEB;}"
             "QPushButton[loanLink=\"true\"]{background:transparent;border:0;font-weight:600;text-decoration:underline;padding:0;font-size:13px;}"
-            "QTextBrowser{background:#F7FBFF;color:#164B82;border:1px solid #B8D3F2;padding:0;font-size:14px;}"
-            "QToolButton{border:0;background:transparent;color:#1768B3;}"));
+            "QTextBrowser{background:#F7FBFF;color:#164B82;border:1px solid #B8D3F2;padding:0;font-size:14px;}"));
+        // Keep the complete instructions from the former dialogs, including the
+        // shorter field notes. The overview used the personal loan scenario.
+        for (const auto& scenario : SmartTaxEngine::Scenarios()) {
+            if (scenario.id!="loan-personal" && scenario.id!="loan-corporate") continue;
+            QTextDocument document;
+            document.setHtml(ScenarioHelpDialog::Html(scenario));
+            m_instructions[scenario.id=="loan-personal"?0:1]=document.toPlainText();
+        }
         m_root=new QVBoxLayout(this);m_root->setContentsMargins(0,0,0,0);m_root->setSpacing(5);
         auto title=new QHBoxLayout;
         auto heading=new QLabel(QStringLiteral("个人或者公司，借款给企业使用，利息缴税与企业税前扣除"),this);
@@ -98,7 +105,6 @@ public:
     }
 
     QSize sizeHint() const override { return QSize(940,690); }
-    QSize minimumSizeHint() const override { return QSize(0,0); }
     void SetActive(bool active)
     {
         m_active=active;
@@ -176,6 +182,7 @@ private:
     QComboBox* m_region=nullptr;
     QWidget *m_unpaid=nullptr,*m_period=nullptr,*m_rateRows[2]={nullptr,nullptr};
     QWidget* m_sections[2]={nullptr,nullptr};
+    QString m_instructions[2];
     QTextBrowser* m_browser[2]={nullptr,nullptr};
     QPushButton *m_calculate[2]={nullptr,nullptr},*m_copy[2]={nullptr,nullptr},*m_save[2]={nullptr,nullptr};
     CalculatorController* m_controller[2]={nullptr,nullptr};
@@ -213,15 +220,15 @@ private:
         }
         row->addStretch();return host;
     }
-    QToolButton* Info(const QString& name,int side)
+    RemarkIcon* Info(const QString& name,int side)
     {
-        auto button=new QToolButton(this);button->setObjectName(name);button->setIcon(style()->standardIcon(QStyle::SP_MessageBoxInformation));
-        button->setAccessibleName(QStringLiteral("借款利息说明"));button->setToolTip(button->accessibleName());
-        connect(button,&QToolButton::clicked,this,[this,side](){
-            for(const auto& scenario:SmartTaxEngine::Scenarios())if(scenario.id==(side==0?"loan-personal":"loan-corporate")) {
-                ScenarioHelpDialog dialog(scenario,this);dialog.exec();break;
-            }
-        });return button;
+        auto info=new RemarkIcon(this);
+        info->setObjectName(name);
+        info->setAccessibleName(QStringLiteral("借款利息说明"));
+        info->setAccessibleDescription(m_instructions[side]);
+        info->setProperty("fullRemarkText",m_instructions[side]);
+        info->setToolTip(m_instructions[side]);
+        return info;
     }
     void BuildSection(int side)
     {

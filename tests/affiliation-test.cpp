@@ -3,6 +3,7 @@
 #include <QScrollBar>
 #include <QListWidget>
 #include <QTemporaryDir>
+#include <QHelpEvent>
 #include "affiliationpanel.h"
 #include "mainwindow.h"
 #include "smarttaxworkspace.h"
@@ -140,9 +141,11 @@ private slots:
         QFile file(":/smart-tax/source-help.json");QVERIFY(file.open(QIODevice::ReadOnly));
         const auto notes=QJsonDocument::fromJson(file.readAll()).object()["qgkdlg"].toArray();
         for(int i=1;i<=2;++i) {
-            auto info=panel->findChild<QToolButton*>("affiliationNote_"+QString::number(i));
+            auto info=panel->findChild<QWidget*>("affiliationNote_"+QString::number(i));
             QVERIFY(info);QCOMPARE(info->toolTip(),notes[i].toString());
-            info->setFocus();info->click();
+            QVERIFY(!qobject_cast<QAbstractButton*>(info));QCOMPARE(info->focusPolicy(),Qt::NoFocus);
+            QCOMPARE(info->accessibleDescription(),notes[i].toString());
+            QTest::mouseClick(info,Qt::LeftButton);
             QVERIFY(!panel->findChild<QDialog*>("affiliationHelpDialog"));
         }
     }
@@ -152,9 +155,13 @@ private slots:
         QVERIFY(workspace->OpenScenario("annual-planning"));QTRY_VERIFY(calculate->isEnabled());QVERIFY(!panel->isVisible());
         QVERIFY(workspace->OpenScenario("affiliation"));QVERIFY(panel->isVisible());QVERIFY(workspace->ResultHtml().isEmpty());
         QCOMPARE(panel->findChild<QLineEdit*>("affiliationInput_gross")->text(),QString("100"));
-        QVERIFY(workspace->OpenScenario("property-rental"));auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");unit->setCurrentIndex(1);
+        QVERIFY(workspace->OpenScenario("property-rental"));auto unit=workspace->findChild<QComboBox*>("smartTaxUnit");
+        QVERIFY(unit && unit->isHidden());QCOMPARE(unit->currentIndex(),0);
+        auto rent=workspace->findChild<QLineEdit*>("smartTaxInput_rent");QVERIFY(rent);rent->setText("80000");
         QVERIFY(workspace->OpenScenario("affiliation"));QCOMPARE(unit->currentIndex(),1);
-        QVERIFY(workspace->OpenScenario("property-rental"));QCOMPARE(unit->currentIndex(),1);
+        QVERIFY(workspace->OpenScenario("property-rental"));QCOMPARE(unit->currentIndex(),0);
+        QVERIFY(unit->isHidden());
+        rent=workspace->findChild<QLineEdit*>("smartTaxInput_rent");QVERIFY(rent);QCOMPARE(rent->text(),QString("80000"));
         QVERIFY(workspace->OpenScenario("invoice-uplift"));QVERIFY(!panel->isVisible());
         QVERIFY(workspace->OpenScenario("affiliation"));QCOMPARE(unit->currentIndex(),1);
         QVERIFY(workspace->OpenScenario("affiliation"));panel->Calculate();QTRY_VERIFY(!workspace->ResultHtml().isEmpty());
@@ -173,7 +180,8 @@ private slots:
         allowed=true;panel->findChild<QCheckBox*>("affiliationReduceMotion")->setChecked(true);
         panel->Calculate();QTRY_VERIFY(!panel->ResultHtml().isEmpty());QVERIFY(panel->property("animationFinished").toBool());
         for(auto edit:panel->findChildren<QLineEdit*>(QRegularExpression("^affiliationOutput_")))QVERIFY(!edit->property("reveal").toBool());
-        QVERIFY(panel->findChild<QToolButton*>("affiliationNote_2")->isEnabled());
+        auto *note=panel->findChild<QWidget*>("affiliationNote_2");
+        QVERIFY(note && note->isEnabled());
         QVERIFY(window.findChild<SmartTaxWorkspace*>()->OpenScenario("annual-planning"));
         panel->authorized=std::function<bool()>();
     }
@@ -194,7 +202,10 @@ private slots:
             QTRY_VERIFY(panel->findChild<QPushButton*>("affiliationCalculate")->isEnabled());
             QVERIFY(window.grab().save(path+QString("/error-%1.png").arg(size.width())));
         }
-        panel->findChild<QToolButton*>("affiliationNote_1")->setFocus();QTest::qWait(100);
+        auto *info=panel->findChild<QWidget*>("affiliationNote_1");
+        QVERIFY(info);
+        QHelpEvent hover(QEvent::ToolTip,info->rect().center(),info->mapToGlobal(info->rect().center()));
+        QApplication::sendEvent(info,&hover);QTest::qWait(100);
         QVERIFY(panel->grab().save(path+"/affiliation-notes.png"));
     }
 };
