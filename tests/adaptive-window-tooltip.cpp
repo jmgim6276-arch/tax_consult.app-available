@@ -38,6 +38,7 @@ QJsonObject grabTip(const QDir& out,const QString& id,const QString& value)
         if (!tip->isVisible() || tip->windowType()!=Qt::ToolTip || QToolTip::text()!=value) continue;
         auto image = tip->grab().toImage().convertToFormat(QImage::Format_ARGB32);
         const auto background = image.pixelColor(3,3);
+        const int pixels=tip->fontInfo().pixelSize();
         int white=0;
         for(int y=0;y<image.height();++y)
             for(int x=0;x<image.width();++x) {
@@ -49,7 +50,7 @@ QJsonObject grabTip(const QDir& out,const QString& id,const QString& value)
         QToolTip::hideText();
         QTest::qWait(400);
         return {{"background",background.name(QColor::HexArgb)}, {"opacity",opacity},
-                {"whitePixels",white}, {"passed",imageSaved && white>20 && background.name()=="#26313c"
+                {"whitePixels",white}, {"fontPixels",pixels}, {"passed",pixels==13 && imageSaved && white>20 && background.name()=="#26313c"
                     && qAbs(opacity-230.0/255)<0.005}};
     }
     return {{"passed",false}};

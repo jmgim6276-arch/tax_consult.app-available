@@ -1,4 +1,5 @@
 #include "businesscontractdialog.h"
+#include "../remarkicon.h"
 #include <QtWidgets>
 #include <cmath>
 #include <limits>
@@ -313,13 +314,6 @@ void BusinessContractDialog::confirmProfiles()
     m_originalClient=client;
     m_status->setText(data.status()==QSettings::NoError?QString():"本机主体资料写入失败，请检查用户目录权限。");
 }
-bool BusinessContractDialog::eventFilter(QObject* watched,QEvent* e)
-{
-    if(e->type()==QEvent::FocusIn){
-        if(auto info=qobject_cast<QToolButton*>(watched))QToolTip::showText(info->mapToGlobal(QPoint(0,info->height())),info->toolTip(),info);
-    }
-    return QDialog::eventFilter(watched,e);
-}
 bool BusinessContractDialog::event(QEvent* e)
 {
     if(m_ready && e->type()==QEvent::WindowActivate){
@@ -407,10 +401,16 @@ void BusinessContractDialog::buildTerms(QFormLayout* layout)
         w->setObjectName("term_"+key);m_terms.insert(key,w);
         const QString tip=m_schema.value("notes").toObject().value(key).toString();
         if(!tip.isEmpty()){
-            auto info=new QToolButton(this);info->setText(label+" ⓘ");info->setAutoRaise(true);info->setToolTip(tip);info->setAccessibleDescription(tip);
-            info->setFocusPolicy(Qt::StrongFocus);info->installEventFilter(this);
-            connect(info,&QToolButton::clicked,this,[info,tip](){QToolTip::showText(info->mapToGlobal(QPoint(0,info->height())),tip,info);});
-            layout->addRow(info,w);
+            auto caption=new QWidget(this);
+            auto row=new QHBoxLayout(caption);
+            row->setContentsMargins(0,0,0,0);row->setSpacing(4);
+            auto title=new QLabel(label,caption);
+            title->setObjectName("termLabel_"+key);title->setBuddy(w);title->setToolTip(tip);
+            auto info=new RemarkIcon(caption);
+            info->setObjectName("termNote_"+key);info->setToolTip(tip);
+            info->setAccessibleName(label);info->setAccessibleDescription(tip);
+            row->addWidget(title);row->addWidget(info);row->addStretch();
+            layout->addRow(caption,w);
         }else layout->addRow(label,w);
     }
 }

@@ -33,6 +33,32 @@ private slots:
                      "Set SYY_LIBRARY_PATH to the packaged library with its templates subdirectory");
         }
     }
+    void termRemarks() {
+        QFile catalog(":/contracts/business.json");
+        QVERIFY(catalog.open(QIODevice::ReadOnly));
+        const auto contracts=QJsonDocument::fromJson(catalog.readAll()).object();
+        for (QString kind: {"ldht","zcht"}) {
+            QWidget scope;
+            BusinessContractDialog d(kind,library,{},&scope,[]{return true;});
+            initialize(d);
+            const auto notes=contracts.value(kind).toObject().value("notes").toObject();
+            QCOMPARE(notes.size(),kind=="ldht"?3:1);
+            for (const auto& key:notes.keys()) {
+                const auto icons=d.findChildren<QWidget*>("termNote_"+key);
+                QCOMPARE(icons.size(),1);
+                auto *icon=icons.first();
+                QVERIFY(!qobject_cast<QAbstractButton*>(icon));
+                QCOMPARE(icon->focusPolicy(),Qt::NoFocus);
+                QCOMPARE(icon->toolTip(),notes.value(key).toString());
+                QCOMPARE(icon->accessibleDescription(),icon->toolTip());
+                QVERIFY(!icon->accessibleName().isEmpty());
+                auto *label=d.findChild<QLabel*>("termLabel_"+key);
+                QVERIFY(label && !label->text().contains(QChar(0x24D8)));
+                QCOMPARE(label->toolTip(),icon->toolTip());
+                QCOMPARE(label->buddy(),d.findChild<QWidget*>("term_"+key));
+            }
+        }
+    }
     void conditionalPropertyFee() {
         QWidget scope;
         BusinessContractDialog d("zfht",library,{{"leaseMonths","12"}},&scope,[]{return true;});
@@ -129,6 +155,7 @@ private slots:
     }
     void invalidTemplateAndFallback() {
         QTemporaryDir copy;
+        QVERIFY(copy.isValid());
         QWidget scope;
         for (QString kind: {"xsht","zcht"}) {
             BusinessContractDialog missing(kind,copy.path(),{},&scope,[]{return true;});
@@ -136,7 +163,10 @@ private slots:
         }
         QVERIFY(QDir(copy.path()).mkdir("templates"));
         const auto source=BusinessContractDialog::TemplatePath("house-receipt",copy.path());
+        QCOMPARE(QFileInfo(source).absolutePath(),QDir(copy.path()).absoluteFilePath("templates"));
         QVERIFY(QFile::copy(BusinessContractDialog::TemplatePath("house-receipt",library),source));
+        // The installed template may be read-only. Only the disposable copy is removed below.
+        QVERIFY(QFile::setPermissions(source,QFile::permissions(source)|QFile::WriteOwner|QFile::WriteUser));
         bool current=true;
         BusinessContractDialog d("house-receipt",copy.path(),{},&scope,[&]{return current;});
         initialize(d);

@@ -1,5 +1,8 @@
 #include "externalhelpassets.h"
 #include "sourcehover.h"
+#include "remarkicon.h"
+#include <QCheckBox>
+#include <QRadioButton>
 #include "contentcatalog.h"
 
 #include <QAbstractButton>
@@ -70,14 +73,14 @@ QBoxLayout *horizontalContainer(QLayout *layout, QWidget *field)
     return nullptr;
 }
 
-class Mark : public QWidget
+class Mark : public RemarkIcon
 {
 public:
-    explicit Mark(QWidget *field) : QWidget(field), m_field(field)
+    explicit Mark(QWidget *field) : RemarkIcon(field), m_field(field)
     {
         setObjectName("sourceHoverMark");
-        setFixedSize(16, 16);
-        setFocusPolicy(Qt::NoFocus);
+        m_min=field->minimumWidth();
+        m_max=field->maximumWidth();
         setAccessibleName(QStringLiteral("原文说明"));
         auto box = qobject_cast<QLabel *>(field) ? nullptr : horizontalContainer(field->parentWidget() ? field->parentWidget()->layout() : nullptr, field);
         if (box) {
@@ -87,45 +90,65 @@ public:
             connect(field, &QObject::destroyed, this, &QObject::deleteLater);
         } else {
             m_inset = true;
-            m_original = field->contentsMargins();
-            auto margins = m_original;
-            margins.setRight(margins.right() + width() + 2);
-            field->setContentsMargins(margins);
-            if (auto *label=qobject_cast<QLabel *>(field)) {
-                if (label->minimumWidth()==label->maximumWidth()) {
-                    m_originalWidth=label->width();
-                    // Compact form labels often have exactly enough width for the text.
-                    label->setFixedWidth(qMax(m_originalWidth, label->sizeHint().width()));
-                }
+            if (auto *edit=qobject_cast<QLineEdit *>(field)) {
+                m_original=edit->textMargins();
+                auto margins=m_original;
+                margins.setRight(margins.right()+width()+3);
+                edit->setTextMargins(margins);
+            } else {
+                m_original=field->contentsMargins();
+                auto margins=m_original;
+                margins.setRight(margins.right()+width()+2);
+                field->setContentsMargins(margins);
             }
-            field->installEventFilter(this);
-            position();
         }
+        field->installEventFilter(this);
+        reserve();
+        position();
         show();
     }
     void detach() {
-        if (m_inset && m_field) {
-            m_field->setContentsMargins(m_original);
-            if (m_originalWidth>=0) m_field->setFixedWidth(m_originalWidth);
+        if (m_field) {
+            m_field->removeEventFilter(this);
+            if (m_inset) {
+                if(auto edit=qobject_cast<QLineEdit *>(m_field.data())) edit->setTextMargins(m_original);
+                else m_field->setContentsMargins(m_original);
+            }
+            if (m_reserved) {
+                m_field->setMinimumWidth(m_min);
+                m_field->setMaximumWidth(m_max);
+            }
         }
         delete this;
     }
 protected:
     bool eventFilter(QObject *object, QEvent *event) override {
-        if (object == m_field && (event->type()==QEvent::Resize || event->type()==QEvent::FontChange || event->type()==QEvent::LayoutRequest)) position();
+        if (object == m_field) {
+            const auto type=event->type();
+            if(type==QEvent::FontChange || type==QEvent::StyleChange || type==QEvent::Show)
+                reserve();
+            if(type==QEvent::Resize || type==QEvent::FontChange || type==QEvent::LayoutRequest ||
+               type==QEvent::StyleChange || type==QEvent::Show || type==QEvent::UpdateRequest) position();
+        }
         return false;
     }
-    void paintEvent(QPaintEvent *) override {
-        QPainter p(this);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(QPen(QColor("#276386"), 1.2));
-        p.drawEllipse(QRectF(1.7,1.7,12.6,12.6));
-        p.drawLine(QPointF(8,7),QPointF(8,11.4));
-        p.setBrush(QColor("#276386")); p.setPen(Qt::NoPen);
-        p.drawEllipse(QPointF(8,5),0.86,0.86);
-    }
 private:
+    void reserve() {
+        auto label=qobject_cast<QLabel *>(m_field.data());
+        auto button=qobject_cast<QAbstractButton *>(m_field.data());
+        if((!button && !label) || (label && label->wordWrap())) return;
+        // QLabel accounts for the inset; native check/radio size hints do not.
+        int need=m_field->sizeHint().width();
+        if (button && m_inset) need+=width()+2;
+        if(need<=0)return;
+        int desired=qMax(m_min,need);
+        if (desired>m_max || (m_reserved && m_field->maximumWidth()!=m_max))
+            m_field->setMaximumWidth(qMax(m_max,desired));
+        if(m_field->minimumWidth()!=desired)m_field->setMinimumWidth(desired);
+        m_reserved=true;
+    }
     void position() {
+        if (!m_inset) return;
         const int right=qMax(0,m_field->width()-width()-m_original.right());
         int x=right;
         if (auto *label=qobject_cast<QLabel *>(m_field.data())) {
@@ -137,11 +160,14 @@ private:
             const QRect bounds=label->fontMetrics().boundingRect(area,flags,text);
             x=qBound(0,bounds.right()+3,right);
         }
+        if(qobject_cast<QCheckBox *>(m_field.data()) || qobject_cast<QRadioButton *>(m_field.data()))
+            x=qMin(right,m_field->sizeHint().width()+2);
         move(x,qMax(0,(m_field->height()-height())/2));
     }
     QPointer<QWidget> m_field;
     QMargins m_original;
-    int m_originalWidth = -1;
+    int m_min=0, m_max=0;
+    bool m_reserved=false;
     bool m_inset = false;
 };
 
@@ -269,7 +295,7 @@ void SourceHover::refresh()
             if (!label) label=qobject_cast<QLabel *>(w);
             if (qobject_cast<QComboBox *>(w) || (label && qobject_cast<QComboBox *>(label->buddy()))) continue;
             if (tip.existingIcon) {
-                add(w,text);
+                if(w->property("fullRemarkText").toString().isEmpty()) add(w,text);
                 continue;
             }
             QWidget *anchor=label?static_cast<QWidget *>(label):w;

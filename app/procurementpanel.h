@@ -62,7 +62,7 @@ public:
     explicit Panel(QWidget* parent=nullptr):QWidget(parent)
     {
         setObjectName("procurementPanel");setMinimumSize(0,0);
-        setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Ignored);
+        setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
         setStyleSheet(QStringLiteral(
             "QWidget#procurementPanel{background:#FFFFFF;color:#164B82;}"
             "QWidget#procurementPanel QLabel,QWidget#procurementPanel QRadioButton{font-size:14px;color:#164B82;}"
@@ -133,7 +133,6 @@ public:
         });
     }
 
-    QSize minimumSizeHint() const override {return QSize(0,0);}
     void Calculate(){CalculateMode(0);CalculateMode(1);}
     SmartTaxRequest Request(int mode,QString* error=nullptr) const
     {

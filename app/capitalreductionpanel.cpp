@@ -1,6 +1,5 @@
 #include "footerreading.h"
 #include "dialogs/originalhelp.h"
-#include "contentcatalog.h"
 #include "capitalreductionpanel.h"
 #include "smarttaxtabulario.h"
 #include <QVBoxLayout>
@@ -14,7 +13,6 @@
 #include <QHeaderView>
 #include <QScrollBar>
 #include <QPushButton>
-#include <QToolButton>
 #include <QLabel>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -26,10 +24,6 @@
 #include <QThread>
 #include <QTimer>
 #include <QSignalBlocker>
-#include <QStyle>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonArray>
 #include <QResizeEvent>
 #include <QHideEvent>
 #include <cmath>
@@ -81,27 +75,23 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
         "QPushButton#reductionFooter{border:0;background:transparent;font-weight:600;text-decoration:underline;padding:2px;font-size:13px;}"
         "QPushButton#reductionFooter:disabled{color:#65717F;}"
         "QTableWidget{background:#F7FBFF;alternate-background-color:#EDF4FB;color:#163A5F;border:1px solid #C7D9EE;gridline-color:#C7D9EE;selection-background-color:#DDEBFA;selection-color:#163A5F;font-size:13px;}"
-        "QHeaderView::section{background:#164B82;color:white;border:0;border-right:1px solid #C7D9EE;padding:4px 2px;font-size:13px;font-weight:600;}"
-        "QToolButton{border:0;background:transparent;padding:0;}"));
+        "QHeaderView::section{background:#164B82;color:white;border:0;border-right:1px solid #C7D9EE;padding:4px 2px;font-size:13px;font-weight:600;}"));
     auto root=new QVBoxLayout(this);root->setContentsMargins(10,8,10,8);root->setSpacing(8);
     auto button=[this](const QString& text,const char* name,QHBoxLayout* row){
         auto b=new QPushButton(text,this);b->setObjectName(name);b->setCursor(Qt::PointingHandCursor);row->addWidget(b);return b;};
-    auto info=[this](int index,QHBoxLayout* row){auto b=new QToolButton(this);b->setObjectName("reductionInfo"+QString::number(index));
-        b->setIcon(style()->standardIcon(QStyle::SP_MessageBoxInformation));b->setIconSize(QSize(18,18));b->setFixedSize(22,24);
-        b->setAccessibleName(QStringLiteral("查看输入说明"));b->setToolTip(b->accessibleName());row->addWidget(b);
-        connect(b,&QToolButton::clicked,this,[this,index](){ShowOriginalHelp(index);});};
+    // SourceHover already attaches one qjzdlg remark to each of these named fields.
     auto title=new QHBoxLayout;title->addStretch();
     auto heading=new QLabel(QStringLiteral("录入各股东投资信息以及减资方式，测算需要缴纳的税费"),this);heading->setObjectName("reductionTitle");
-    title->addWidget(heading);info(0,title);title->addStretch();root->addLayout(title);
+    title->addWidget(heading);title->addStretch();root->addLayout(title);
     auto mode=new QHBoxLayout;mode->setSpacing(8);mode->addWidget(new QLabel(QStringLiteral("减资方式"),this));
     m_equal=new QRadioButton(QStringLiteral("等比例减资，即所有股东按同等比例减资"),this);m_equal->setObjectName("reductionEqual");m_equal->setChecked(true);mode->addWidget(m_equal);
     mode->addWidget(new QLabel(QStringLiteral("减资比例"),this));m_rate=new QLineEdit("20",this);m_rate->setObjectName("reductionRate");m_rate->setAccessibleName(QStringLiteral("统一减资比例，百分比"));m_rate->setFixedWidth(72);mode->addWidget(m_rate);mode->addWidget(new QLabel("%",this));
     auto note=new QLabel(QStringLiteral("注意：减资金额根据填写的减资比例自动计算"),this);note->setObjectName("reductionNotice");mode->addWidget(note);mode->addStretch();root->addLayout(mode);
     m_unequal=new QRadioButton(QStringLiteral("不等比例减资，不同股东减资比例不相同，或只有一部分股东减资"),this);m_unequal->setObjectName("reductionUnequal");root->addWidget(m_unequal);
-    auto profit=new QHBoxLayout;profit->addWidget(new QLabel(QStringLiteral("账面未分配利润"),this));info(2,profit);
+    auto profit=new QHBoxLayout;profit->addWidget(new QLabel(QStringLiteral("账面未分配利润"),this));
     m_profit=new QLineEdit("100000.00",this);m_profit->setObjectName("reductionRetainedProfit");m_profit->setAccessibleName(QStringLiteral("账面未分配利润，元"));m_profit->setFixedWidth(170);profit->addWidget(m_profit);profit->addWidget(new QLabel(QStringLiteral("元"),this));profit->addStretch();root->addLayout(profit);
     auto separator=new QFrame(this);separator->setFrameShape(QFrame::HLine);root->addWidget(separator);
-    auto actions=new QHBoxLayout;auto label=new QLabel(QStringLiteral("请录入减资前各股东投资状况信息"),this);label->setObjectName("reductionSection");actions->addWidget(label);info(1,actions);
+    auto actions=new QHBoxLayout;auto label=new QLabel(QStringLiteral("请录入减资前各股东投资状况信息"),this);label->setObjectName("reductionSection");actions->addWidget(label);
     m_add=button(QStringLiteral("新增股东"),"reductionAdd",actions);m_clearInputs=button(QStringLiteral("清空股东"),"reductionClearInputs",actions);
     m_importMenu=button(QStringLiteral("导入 / 模板"),"reductionImportMenu",actions);actions->addStretch();root->addLayout(actions);
     auto hintRow=new QHBoxLayout;auto hint=new QLabel(QStringLiteral("注意：双击某条记录可修改股东信息，右键可删除单条记录"),this);hint->setObjectName("reductionHint");hintRow->addWidget(hint);hintRow->addStretch();m_count=new QLabel(this);m_count->setObjectName("reductionCount");hintRow->addWidget(m_count);root->addLayout(hintRow);
@@ -298,11 +288,4 @@ void CapitalReductionPanel::Refresh()
     if(selected>=0&&selected<m_records.size())m_table->selectRow(selected);
     m_count->setText(QStringLiteral("当前股东数量：%1 个").arg(m_records.size()));FitColumns();m_table->verticalScrollBar()->setValue(scroll);m_table->setUpdatesEnabled(true);m_refreshing=false;UpdateControls();
     QTimer::singleShot(0,this,[this](){FitColumns();});
-}
-void CapitalReductionPanel::ShowOriginalHelp(int index)
-{
-    QFile file(ContentCatalog::Path("source-help",":/smart-tax/source-help.json"));QString text;
-    if(file.open(QIODevice::ReadOnly)){const QJsonArray help=QJsonDocument::fromJson(file.readAll()).object().value("qjzdlg").toArray();if(index>=0&&index<help.size())text=help.at(index).toString();}
-    if(text.isEmpty())text=QStringLiteral("暂无该项说明。");
-    QMessageBox::information(this,QStringLiteral("企业减资输入说明"),text);
 }

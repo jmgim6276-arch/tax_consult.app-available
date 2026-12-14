@@ -45,7 +45,6 @@ private:
     void FitColumns();
     void UpdateControls();
     void RemoveShareholder(int row);
-    void ShowOriginalHelp(int index);
     static SmartTaxScenario Scenario();
     QRadioButton *m_equal,*m_unequal;
     QLineEdit *m_rate,*m_profit;

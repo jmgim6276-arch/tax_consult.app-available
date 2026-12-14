@@ -2,8 +2,7 @@
 #pragma once
 
 #include "smarttaxengine.h"
-#include <QToolButton>
-#include <QToolTip>
+#include "remarkicon.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QCheckBox>
@@ -84,19 +83,12 @@ public:
             auto label=new QLabel(titles[i],this);
             label->setToolTip(note);
             links->addWidget(label);
-            auto info=new QToolButton(this);
+            auto info=new RemarkIcon(this);
             info->setObjectName("affiliationNote_"+QString::number(i+1));
-            info->setText(QStringLiteral("ⓘ"));
             info->setToolTip(note);
             info->setAccessibleName(titles[i]);
             info->setAccessibleDescription(note);
-            info->setAutoRaise(true);
-            info->setFocusPolicy(Qt::StrongFocus);
-            info->installEventFilter(this);
             links->addWidget(info);
-            connect(info,&QToolButton::clicked,info,[info](){
-                QToolTip::showText(info->mapToGlobal(QPoint(0,info->height())),info->toolTip(),info);
-            });
         }
         links->addStretch();root->addLayout(links);
         for(const auto& field:m_scenario.fields) {
@@ -291,11 +283,6 @@ private:
             else static_cast<QLineEdit*>(m_fields[field.id])->setText(field.hasDefault?QString::number(field.defaultValue,'g',15):QString());
         }
         m_fields["gross"]->setFocus();
-    }
-    bool eventFilter(QObject* watched,QEvent* event) override {
-        if(event->type()==QEvent::FocusIn) if(auto info=qobject_cast<QToolButton*>(watched))
-            QToolTip::showText(info->mapToGlobal(QPoint(0,info->height())),info->toolTip(),info);
-        return QWidget::eventFilter(watched,event);
     }
     SmartTaxScenario m_scenario;
     QMap<QString,QWidget*> m_fields;

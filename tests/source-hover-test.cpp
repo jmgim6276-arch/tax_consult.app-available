@@ -6,6 +6,7 @@
 #include "bonusplanningpanel.h"
 #include "salaryraisepanel.h"
 #include "dialogs/sourceinfodialog.h"
+#include "dialogs/scenariohelpdialog.h"
 #include "dialogs/socialcontributiondialog.h"
 #include "dialogs/deductionitemsdialog.h"
 #include <QApplication>
@@ -23,6 +24,8 @@
 #include <QMessageBox>
 #include <QSet>
 #include <QTextBlock>
+#include <QTextDocument>
+#include <QToolButton>
 #include <QToolTip>
 #include <QtTest/QTest>
 
@@ -218,6 +221,16 @@ void checkAdjacent(QWidget *page,QAbstractButton *option)
 
 void checkRemarks(SmartTaxWorkspace *page,const QString &id)
 {
+    if (id=="capital-reduction") {
+        for (const auto *name : {"reductionTitle","reductionSection","reductionRetainedProfit"}) {
+            auto *field=control<QWidget>(page,name);
+            require(field && marksFor(page,field).size()==1,QString(name)+" needs exactly one remark");
+            auto *mark=marksFor(page,field).first();
+            require(!qobject_cast<QAbstractButton*>(mark) && mark->focusPolicy()==Qt::NoFocus,name);
+        }
+        for (const auto *name : {"reductionInfo0","reductionInfo1","reductionInfo2"})
+            require(!control<QWidget>(page,name),QString(name)+" duplicate clickable remark");
+    }
     if (id=="annual-planning" || id=="salary") {
         const QString prefix=id=="salary"?"salaryFieldHelp_":"smartTaxFieldHelp_";
         auto *income=control<QToolButton>(page,prefix+(id=="salary"?"salary":"gross"));
@@ -260,15 +273,18 @@ void checkRemarks(SmartTaxWorkspace *page,const QString &id)
         checkAdjacent(page,control<QAbstractButton>(page,"loanChoice_vatRate_6"));
         checkAdjacent(page,control<QAbstractButton>(page,"loanChoice_vatRate_1"));
         for (const auto *name : {"loanOverviewHelp","loanSectionHelp_0","loanSectionHelp_1"}) {
-            auto *info=control<QToolButton>(page,name);
-            require(info && !info->toolTip().isEmpty() && marksFor(page,info).isEmpty(),name);
-            bool opened=false;
-            QTimer::singleShot(0,[&opened] {
-                auto *dialog=qobject_cast<QDialog *>(qApp->activeModalWidget());
-                require(dialog && dialog->objectName().startsWith("scenarioHelp_"),"loan title help");
-                opened=true; dialog->accept();
-            });
-            info->click(); require(opened,name);
+            auto *info=control<QWidget>(page,name);
+            require(info && !qobject_cast<QAbstractButton*>(info) && info->focusPolicy()==Qt::NoFocus,name);
+            require(marksFor(page,info).isEmpty(),QString(name)+" duplicate remark");
+            const QString source=QString(name)=="loanSectionHelp_1"?"loan-corporate":"loan-personal";
+            QTextDocument expected;
+            for(const auto &scenario:SmartTaxEngine::Scenarios())
+                if(scenario.id==source)expected.setHtml(ScenarioHelpDialog::Html(scenario));
+            const auto text=expected.toPlainText();
+            require(!text.isEmpty() && info->toolTip()==text && info->property("fullRemarkText").toString()==text,
+                    QString(name)+" missing full loan instructions");
+            QTest::mouseClick(info,Qt::LeftButton);
+            require(!qApp->activeModalWidget(),QString(name)+" opened a dialog");
         }
     }
     if (id=="procurement" || id.startsWith("loan-")) {
@@ -381,7 +397,7 @@ int main(int argc,char **argv)
         const auto capture=QString::fromLocal8Bit(qgetenv("SYY_REMARKS_CAPTURE"));
         if (!capture.isEmpty() && QStringList{"annual-planning","salary","boss-income","bonus-planning","multi-source-income",
                 "people-planning","income-forms","intermediary","retirement-age","pension","vat-cost","procurement",
-                "loan-corporate","individual-company","invoice-uplift","internet-labor"}.contains(scenario.id)) {
+                "loan-corporate","capital-reduction","affiliation","individual-company","invoice-uplift","internet-labor"}.contains(scenario.id)) {
             require(QDir().mkpath(capture) && workspace.grab().save(capture+"/"+scenario.id+".png"),"capture "+scenario.id);
         }
         if (scenario.id=="labor-payments") {
