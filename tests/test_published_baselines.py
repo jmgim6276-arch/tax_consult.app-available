@@ -14,8 +14,8 @@ class PublishedBaselines(unittest.TestCase):
         self.sequence = max(map(int, self.pins)) + 1
 
     def test_supported_versions_are_exact(self):
-        self.assertEqual(gate.supported_baselines(self.sequence, self.pins)[:4],
-                         ["1208", "1209", "1216", "1217"])
+        self.assertEqual(gate.supported_baselines(self.sequence, self.pins)[:5],
+                         ["1208", "1209", "1216", "1217", "1218"])
 
     def test_unpublished_or_retired_inputs_are_not_accepted(self):
         for extra in ["1125", "1126", "1201", "1204", "1207", *map(str, range(1210, 1216))]:

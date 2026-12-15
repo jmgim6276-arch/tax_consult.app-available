@@ -42,7 +42,7 @@ def release_files(config):
 def stable_history():
     """Offline pins refreshed from the stable release audit after publication."""
     rows = json.loads(Path(__file__).with_name("stable_history.json").read_bytes())
-    if not {"1208", "1209", "1216", "1217"} <= rows.keys():
+    if not {"1208", "1209", "1216", "1217", "1218"} <= rows.keys():
         raise ValueError("A supported published version is missing")
     for n, pins in rows.items():
         if not re.fullmatch(r"[1-9][0-9]+", n) or int(n) < 1208 or 1210 <= int(n) <= 1215:
