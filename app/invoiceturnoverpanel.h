@@ -15,6 +15,7 @@
 #include <QDateTime>
 #include <QCoreApplication>
 #include <QProcess>
+#include <QPointer>
 #include <QTimer>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
@@ -26,7 +27,7 @@
 #include <memory>
 
 // Owns the isolated worker and publishes only after revalidating the same input
-// and authorization revision. Test destinations bypass only the save dialog.
+// and authorization revision. Tests supply a destination to run without dialogs.
 class InvoiceTurnoverPanel : public QWidget
 {
 public:
@@ -43,82 +44,166 @@ public:
         connect(settings, &QPushButton::clicked, this, [this] { ShowSettings(); });
         timer = new QTimer(this); timer->setInterval(100);
         connect(timer, &QTimer::timeout, this, [this] {
-            if (process && !Current()) Cancel(QStringLiteral("文件或授权已改变，请重新生成。"));
-        }); Refresh();
+            if (process && !Current()) Fail(QStringLiteral("源文件或授权已改变，请重新生成。"));
+            else if (!pendingOutput.isEmpty() && !window()->isMinimized()) SaveResult();
+        });
+        idle = new QTimer(this); idle->setSingleShot(true);
+        connect(idle, &QTimer::timeout, this, [this] {
+            if (process) Fail(QStringLiteral("长时间没有处理进展，生成超时。请检查源文件，或分批导入后重试。"));
+        });
+        Refresh();
     }
     ~InvoiceTurnoverPanel() { Stop(); }
-    void SetFiles(const QStringList& value) { if (files != value) { Cancel(QString()); files = value; Refresh(); } }
-    void SetAuthorization(WorkAuthorization* value) { if (authorization != value) Cancel(QString()); authorization = value; }
+    void SetFiles(const QStringList& value) {
+        if (files == value) return;
+        files = value;
+        if (process) Fail(QStringLiteral("选择的文件已改变，请重新生成。"));
+        else Cancel(QString());
+    }
+    void SetAuthorization(WorkAuthorization* value) {
+        if (authorization == value) return;
+        authorization = value;
+        if (process) Fail(QStringLiteral("账号授权已改变，请重新生成。"));
+        else Cancel(QString());
+    }
     void SetRuntime(const QString& root, const QString& script) { runtime = root; worker = script; }
     void SetTimeout(int value) { timeoutMs = qMax(1, value); }
     bool IsBusy() const { return process != nullptr; }
     QString LastMessage() const { return message; }
     bool LastSucceeded() const { return succeeded; }
-    void SetOptions(const QList<bool>& value) { if (value.size() == 6 && value != options) { Cancel(QString()); options = value; } }
+    void SetOptions(const QList<bool>& value) {
+        if (value.size() != 6 || value == options) return;
+        options = value;
+        if (process) Fail(QStringLiteral("商品区分条件已改变，请重新生成。"));
+        else Cancel(QString());
+    }
     void Cancel(const QString& text) { ++sequence; Stop(); succeeded = false; message = text; Refresh(); }
     void Start(const QString& testDestination = QString()) {
         if (process) return;
+        interactive = testDestination.isEmpty();
         succeeded = false;
-        if (!Allowed()) { FinishMessage(QStringLiteral("当前账号未授权票据处理。")); return; }
-        if (files.size() != 2 || (files[0].isEmpty() && files[1].isEmpty())) { FinishMessage(QStringLiteral("请至少选择一侧进销项文件。")); return; }
+        if (!Allowed()) { Fail(QStringLiteral("当前账号未授权票据处理。")); return; }
+        if (files.size() != 2 || (files[0].isEmpty() && files[1].isEmpty())) { Fail(QStringLiteral("请至少选择一侧进销项文件。")); return; }
         const QDir base(runtime.isEmpty() ? QCoreApplication::applicationDirPath() : runtime);
         const QString python = base.filePath("runtime/python/python.exe");
         const QString script = worker.isEmpty() ? base.filePath("invoice-turnover-worker.py") : worker;
         const QString parser = base.filePath("excel-parser.exe");
         const QString sourceTemplate = base.filePath("invoice-turnover-template.xlsx");
-        if (!QFileInfo::exists(python) || !QFileInfo::exists(script) || !QFileInfo::exists(parser) || !QFileInfo::exists(sourceTemplate)) {
-            FinishMessage(QStringLiteral("商品周转组件不完整，请使用完整运行包。")); return;
+        const QString reader = QFileInfo(script).dir().filePath("report-center-batch.py");
+        if (!QFileInfo(python).isFile() || !QFileInfo(script).isFile() || !QFileInfo(reader).isFile()
+                || !QFileInfo(parser).isFile() || !QFileInfo(sourceTemplate).isFile()) {
+            Fail(QStringLiteral("商品周转组件不完整，请使用完整运行包。")); return;
         }
         staging.reset(new QTemporaryDir);
-        if (!staging->isValid()) { Cancel(QStringLiteral("无法创建临时目录。")); return; }
+        if (!staging->isValid()) { Fail(QStringLiteral("无法创建临时目录，请检查磁盘空间和写入权限。")); return; }
         revision = authorization->Revision(); versions = Versions();
         const quint64 id = ++sequence;
         const QString output = staging->filePath("turnover.xlsx");
         QJsonArray dimensions; for (int i = 0; i < 4; ++i) dimensions.append(options[i]);
         QJsonObject request{{"requestId", QString::number(id)}, {"files", QJsonArray::fromStringList(files)},
-            {"parser", parser}, {"template", sourceTemplate}, {"output", output},
+            {"parser", parser}, {"template", sourceTemplate}, {"output", output}, {"progress", true},
             {"dimensions", dimensions}, {"purchaseOnly", options[4]}, {"salesOnly", options[5]}};
         process = new QProcess(this); QProcess* current = process;
+        current->setStandardErrorFile(QProcess::nullDevice());
+        result = QJsonObject();
+        connect(current, &QProcess::readyReadStandardOutput, this, [this, current, id] {
+            if (id == sequence && process == current && !ReadMessages(current, id, false))
+                Fail(QStringLiteral("商品周转组件返回异常，请重新生成。"));
+        });
         connect(current, &QProcess::started, this, [current, request] {
             current->write(QJsonDocument(request).toJson(QJsonDocument::Compact) + '\n'); current->closeWriteChannel();
         });
         connect(current, &QProcess::errorOccurred, this, [this, id](QProcess::ProcessError error) {
-            if (id == sequence && error == QProcess::FailedToStart) Cancel(QStringLiteral("商品周转组件无法启动。"));
+            if (id == sequence && error == QProcess::FailedToStart) Fail(QStringLiteral("商品周转组件无法启动，请检查安装是否完整。"));
         });
         connect(current, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished), this,
             [this, current, id, output, testDestination](int code, QProcess::ExitStatus status) {
                 if (id != sequence || process != current) return;
-                const QJsonObject result = QJsonDocument::fromJson(current->readAllStandardOutput()).object();
-                if (!Current()) { Cancel(QStringLiteral("文件或授权已改变，未保存文件。")); return; }
-                if (status != QProcess::NormalExit || code || result.value("status").toString() != "ok"
-                        || result.value("requestId").toString() != QString::number(id)) {
-                    const QString detail = result.value("message").toString(QStringLiteral("商品周转导出失败。"));
-                    Cancel(detail);
-                    if (testDestination.isEmpty()) QMessageBox::information(this, QStringLiteral("商品周转分析"), detail);
+                idle->stop();
+                if (!Current()) { Fail(QStringLiteral("源文件或授权已改变，未保存文件。")); return; }
+                if (!ReadMessages(current, id, true) || status != QProcess::NormalExit
+                        || code || result.value("status").toString() != "ok") {
+                    Fail(result.value("message").toString(QStringLiteral("商品周转导出失败，请检查文件后重试。")));
                     return;
                 }
-                QString destination = testDestination;
-                if (destination.isEmpty()) destination = QFileDialog::getSaveFileName(this, QStringLiteral("保存商品周转 Excel（请使用新文件名）"),
-                    QStringLiteral("商品转售进销存结果导出.xlsx"), QStringLiteral("Excel (*.xlsx)"));
-                // A nested save dialog may deliver cancellation, file changes or
-                // expiry, so the request must be checked again before publication.
-                if (id != sequence || process != current) return;
-                if (destination.isEmpty()) { Cancel(QStringLiteral("已取消保存。")); return; }
-                if (!destination.endsWith(".xlsx", Qt::CaseInsensitive)) destination += ".xlsx";
-                const bool ok = Current() && Publish(output, destination);
-                Cancel(ok ? QStringLiteral("已生成商品周转 Excel：%1").arg(destination)
-                          : QStringLiteral("保存失败：文件或授权已改变，目标已存在，或目录不可写。"));
-                succeeded = ok;
-                if (testDestination.isEmpty()) QMessageBox::information(this, QStringLiteral("商品周转分析"), message);
+                pendingOutput = output;
+                pendingDestination = testDestination;
+                if (window()->isMinimized()) {
+                    message = QStringLiteral("已生成，等待保存");
+                    generate->setText(message);
+                    generate->setToolTip(message);
+                } else {
+                    SaveResult();
+                }
             });
-        QTimer::singleShot(timeoutMs, this, [this, id] { if (id == sequence && process) Cancel(QStringLiteral("处理超时，未保存文件。")); });
         message = QStringLiteral("正在生成商品周转 Excel…"); Refresh();
-        timer->start();
+        timer->start(); idle->start(timeoutMs);
         current->start(python, {"-I", "-B", "-S", script});
     }
 protected:
-    void hideEvent(QHideEvent* event) override { if (process) Cancel(QStringLiteral("已停止生成。")); QWidget::hideEvent(event); }
+    void hideEvent(QHideEvent* event) override {
+        // The window manager sends spontaneous hides for minimized children.
+        // Only explicit page navigation invalidates an active request.
+        if (process && !event->spontaneous()) {
+            Cancel(QStringLiteral("离开页面已停止生成，请重新生成。"));
+            generate->setText(QStringLiteral("已停止，点击重新生成"));
+        }
+        QWidget::hideEvent(event);
+    }
 private:
+    void SaveResult() {
+        // Neither a minimized window nor time spent in the chooser counts as
+        // worker inactivity. The chooser may run a nested event loop.
+        timer->stop();
+        const quint64 id = sequence;
+        const QPointer<InvoiceTurnoverPanel> guard(this);
+        QString destination = pendingDestination;
+        if (destination.isEmpty()) destination = QFileDialog::getSaveFileName(this, QStringLiteral("保存商品周转 Excel（请使用新文件名）"),
+            QStringLiteral("商品转售进销存结果导出_%1.xlsx").arg(QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss")), QStringLiteral("Excel (*.xlsx)"));
+        if (!guard || id != sequence) return;
+        if (destination.isEmpty()) { Cancel(QStringLiteral("已取消保存。")); return; }
+        if (!destination.endsWith(".xlsx", Qt::CaseInsensitive)) destination += ".xlsx";
+        if (!Publish(pendingOutput, destination)) {
+            if (!Current()) Fail(QStringLiteral("源文件或授权已改变，请重新生成。"));
+            else if (QFileInfo::exists(destination)) Fail(QStringLiteral("该文件已存在，请使用新文件名保存。"));
+            else Fail(QStringLiteral("保存失败，请检查磁盘空间或换到可写目录后重试。"));
+            return;
+        }
+        Cancel(QStringLiteral("已生成商品周转 Excel：%1").arg(destination));
+        succeeded = true;
+        if (interactive) QMessageBox::information(this, QStringLiteral("商品周转分析"), message);
+    }
+    // Progress lines can arrive split between reads or together with the final
+    // result. Only a single terminal message belonging to this request is valid.
+    bool ReadMessages(QProcess* current, quint64 id, bool finished) {
+        const int maxLine = 64 * 1024;
+        while (current->canReadLine() || (finished && current->bytesAvailable())) {
+            const QByteArray line = current->readLine(maxLine + 2);
+            if (line.isEmpty() || line.size() > maxLine || !result.isEmpty()) return false;
+            const auto item = QJsonDocument::fromJson(line).object();
+            if (item.value("requestId").toString() != QString::number(id)) return false;
+            const auto status = item.value("status").toString();
+            if (status == "ok" || status == "error") {
+                result = item;
+                continue;
+            }
+            const auto stage = item.value("stage").toString();
+            const int rows = item.value("rows").toInt(-1);
+            if (status != "progress" || rows < 0) return false;
+            QString text;
+            if (stage == "read") text = QStringLiteral("读取 %1 行").arg(rows);
+            else if (stage == "group") text = QStringLiteral("汇总 %1 行").arg(rows);
+            else if (stage == "write") text = QStringLiteral("写入 %1 组").arg(rows);
+            else return false;
+            if (message != text) {
+                if (!finished) idle->start(timeoutMs);
+                message = text;
+                generate->setText(text);
+                generate->setToolTip(text);
+            }
+        }
+        return current->bytesAvailable() <= maxLine && (!finished || !result.isEmpty());
+    }
     bool Allowed() const { return authorization && authorization->Allows(QStringLiteral("purchase-sales-invoices")); }
     QStringList Versions() const {
         QStringList result;
@@ -142,6 +227,8 @@ private:
         target.setAutoRemove(false); return true;
     }
     void Stop() {
+        timer->stop(); idle->stop();
+        pendingOutput.clear(); pendingDestination.clear();
         if (process) {
             process->disconnect(this);
             if (process->state() != QProcess::NotRunning) {
@@ -161,12 +248,19 @@ private:
         }
         staging.reset();
     }
-    void FinishMessage(const QString& text) { message = text; generate->setToolTip(message); QMessageBox::information(this, QStringLiteral("商品周转分析"), text); }
+    void Fail(const QString& text) {
+        Cancel(text);
+        if (interactive) {
+            auto* alert = new QMessageBox(QMessageBox::Information, QStringLiteral("商品周转分析"), text, QMessageBox::Ok, this);
+            alert->setAttribute(Qt::WA_DeleteOnClose);
+            alert->setTextFormat(Qt::PlainText);
+            alert->open();
+        }
+    }
     void Refresh() {
-        if(!process && timer)timer->stop();
         generate->setEnabled(!process && files.size() == 2 && (!files[0].isEmpty() || !files[1].isEmpty()));
         generate->setText(process ? QStringLiteral("正在生成…") : QStringLiteral("生成商品周转分析报告"));
-        generate->setToolTip(message); cancel->setVisible(process != nullptr);
+        generate->setToolTip(message); cancel->setVisible(process != nullptr); settings->setVisible(!process);
     }
     void ShowSettings() {
         QDialog dialog(this); dialog.setWindowTitle(QStringLiteral("商品区分条件设置"));
@@ -185,16 +279,17 @@ private:
         });
         if (dialog.exec() == QDialog::Accepted) { QList<bool> value; for (auto* box : checks) value << box->isChecked(); SetOptions(value); }
     }
-    QTimer* timer=nullptr;
+    QTimer *timer=nullptr, *idle=nullptr;
+    QJsonObject result;
     WorkAuthorization* authorization = nullptr;
     QProcess* process = nullptr;
     std::unique_ptr<QTemporaryDir> staging;
     QStringList files, versions;
     QList<bool> options{true, true, true, true, true, true};
-    QString runtime, worker, message;
+    QString runtime, worker, message, pendingOutput, pendingDestination;
     quint64 sequence = 0, revision = 0;
-    int timeoutMs = 90000;
-    bool succeeded = false;
+    int timeoutMs = 5 * 60 * 1000;
+    bool succeeded = false, interactive = false;
     QPushButton *generate, *settings, *cancel;
 };
 #endif

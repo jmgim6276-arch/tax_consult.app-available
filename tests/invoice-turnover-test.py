@@ -83,6 +83,25 @@ def main():
         assert invoke([str(purchase), ""], large)["rows"] == 1000
         assert load_workbook(large).active["A1004"].value == "产品0999"
         compare_members(large); results["extended_1000_rows"] = True
+        def rejected(inputs, tag, expected, **options):
+            target = folder / (tag + ".xlsx")
+            outcome = invoke(inputs, target, **options)
+            assert outcome["status"] == "error" and expected in outcome["message"], (tag, outcome)
+            assert not target.exists()
+            assert str(folder) not in outcome["message"]
+            results[tag] = True
+        rejected([str(purchase), ""], "no_empty_export", "没有可展示", purchaseOnly=False)
+        bad_amount = folder / "nonnumeric.xlsx"
+        book(bad_amount, [["产品A", "", "件", 5, 1, "invalid-amount", 5]])
+        rejected([str(bad_amount), ""], "no_silent_zero", "数量或金额")
+        rejected([str(purchase), str(purchase)], "mismatch", "企业不一致")
+        try:
+            worker.fill_template(template, folder/"oversize.xlsx", iter(()), worker.MAX_GROUPS+1)
+        except worker.ExportError as exc:
+            assert "单表容量" in str(exc) and not (folder/"oversize.xlsx").exists()
+            results["worksheet_capacity"] = True
+        else:
+            raise AssertionError("Excel capacity not enforced")
         if args.reference:
             local = folder / "private-result.xlsx"
             result = invoke([args.purchase, args.sales], local)

@@ -1,20 +1,25 @@
-"""Issue92: fill the original resale workbook; isolated Python, standard library only."""
-import copy
-import io
+"""Isolated invoice turnover export. Only the final workbook leaves staging."""
+from collections import Counter
+from contextlib import closing, contextmanager
+from itertools import islice
+import importlib.util
 import json
 import math
-import os
+from pathlib import Path
 import re
+import sqlite3
 import subprocess
 import sys
 import uuid
-import zipfile
-from collections import Counter
-from pathlib import Path
 from xml.etree import ElementTree as ET
+from xml.sax.saxutils import escape
+import zipfile
 
-NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
-Q = "{" + NS + "}"
+
+class ExportError(ValueError):
+    """Only controlled messages may cross the worker boundary."""
+
+
 FIELDS = {
     "number": ["发票号码", "数电发票号码", "全面数字化电子发票号码"],
     "date": ["开票日期", "发票日期"],
@@ -43,170 +48,302 @@ def cell_text(cell):
     return cell.get("text", "")
 
 
-def read_invoices(path, parser):
-    if not path:
-        return []
-    identity = str(uuid.uuid4())
-    request = dict(schemaVersion=1, requestId=identity, path=str(Path(path).resolve()))
-    result = subprocess.run([parser], input=(json.dumps(request) + "\n").encode(),
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
-                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    response = json.loads(result.stdout.decode("utf-8-sig"))
-    if (result.returncode or response.get("schemaVersion") != 1
-            or response.get("requestId") != identity or response.get("status") != "ok"):
-        raise ValueError("Excel 读取失败，请检查文件格式或重新导出")
-    aliases = {normal(alias): field for field, names in FIELDS.items() for alias in names}
+
+ALIASES = {normal(alias): field for field, names in FIELDS.items() for alias in names}
+MAX_GROUPS = 1048576 - 4  # Four rows of headings in one Excel worksheet.
+
+
+def header(title, rows):
     best = None
-    for sheet in response["workbook"]["sheets"]:
-        if sheet["lastRow"] > 200031 or sheet["lastColumn"] > 16384:
-            raise ValueError("发票明细超过处理上限")
-        cells = {(c["row"], c["column"]): cell_text(c).strip() for c in sheet["cells"]}
-        for row in range(1, min(sheet["lastRow"], 30) + 1):
-            columns = {}
-            for col in range(1, sheet["lastColumn"] + 1):
-                field = aliases.get(normal(cells.get((row, col), "")))
-                if field and field not in columns:
-                    columns[field] = col
-            score = len(columns) + (3 if "信息汇总" in sheet["name"] else 0)
-            if {"number", "date", "amount", "name"} <= columns.keys() and score >= 8:
-                if best is None or score > best[0]:
-                    best = score, sheet, cells, row, columns
+    for index, row in enumerate(islice(rows, 30), 1):
+        columns = {}
+        for pos, text in enumerate(row):
+            key = ALIASES.get(normal(text))
+            if key:
+                columns.setdefault(key, pos)
+        score = len(columns) + (3 if "信息汇总" in title else 0)
+        if {"number", "date", "amount", "name"} <= columns.keys() and score >= 8:
+            if best is None or score > best[0]:
+                best = score, index, columns
+    return best
+
+
+def records(sheets, progress):
+    # Scan only headers before selecting one detail sheet. The same vocabulary
+    # and original score order apply to the native and streaming readers.
+    best = None
+    for title, source in sheets:
+        with closing(source()) as rows:
+            choice = header(title, rows)
+        if choice and (best is None or choice[0] > best[0]):
+            best = (*choice, source)
     if best is None:
-        raise ValueError("未找到发票明细表，请使用全量发票查询导出文件")
-    _, sheet, cells, header, columns = best
-    records = []
-    for row in range(header + 1, sheet["lastRow"] + 1):
-        record = {field: cells.get((row, col), "") for field, col in columns.items()}
-        if not any(record.get(f) for f in ("number", "name", "buyer", "seller")):
-            continue
-        if any(record.get(f) == "合计" for f in ("name", "buyer", "seller")):
-            continue
-        records.append(record)
-    if not records:
-        raise ValueError("未读取到有效发票明细")
-    if len(records) > 200000:
-        raise ValueError("发票明细超过 20 万行处理上限")
-    return records
+        raise ExportError("未找到发票明细表。请使用全量发票查询导出的明细，检查前 30 行内是否有发票号码、开票日期、商品名称及金额等表头。")
+    _, start, columns, source = best
+    accepted = 0
+    with closing(source()) as rows:
+        for index, cells in enumerate(islice(rows, start, None), 1):
+            if index % 2000 == 0:
+                progress("read", index)
+            record = {key: cells[pos].strip() if pos < len(cells) else "" for key, pos in columns.items()}
+            if not any(record.get(k) for k in ("number", "name", "buyer", "seller")):
+                continue
+            if any(record.get(k) == "合计" for k in ("name", "buyer", "seller")):
+                continue
+            accepted += 1
+            yield record
+    if not accepted:
+        raise ExportError("未读取到有效发票明细，请检查明细工作表是否只有表头或合计行。")
+
+
+def native_rows(sheet):
+    # Native cell arrays need not be ordered. Keep the old sparse semantics.
+    by_row = {}
+    for cell in sheet["cells"]:
+        by_row.setdefault(cell["row"], {})[cell["column"]] = cell_text(cell)
+    for row in range(1, sheet["lastRow"] + 1):
+        cells = by_row.get(row, {})
+        yield [cells.get(i, "") for i in range(1, max(cells, default=0) + 1)]
+
+
+def native_workbook(path, parser):
+    identity = str(uuid.uuid4())
+    request = dict(schemaVersion=1, requestId=identity, path=str(path))
+    try:
+        proc = subprocess.run([parser], input=(json.dumps(request) + "\n").encode(),
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        return None  # Retry with the row reader, never discard part of a table.
+    except OSError:
+        raise ExportError("Excel 读取组件无法启动，请检查软件安装是否完整。") from None
+    try:
+        result = json.loads(proc.stdout.decode("utf-8-sig"))
+    except (UnicodeError, json.JSONDecodeError):
+        raise ExportError("Excel 读取组件未正常返回结果，请重新导出发票明细后重试。") from None
+    if result.get("schemaVersion") != 1 or result.get("requestId") != identity:
+        raise ExportError("Excel 读取结果不匹配，请重新选择文件。")
+    if result.get("status") == "error" and result.get("error", {}).get("code") == "RESOURCE_LIMIT":
+        return None
+    if proc.returncode or result.get("status") != "ok":
+        raise ExportError("Excel 读取失败。请确认文件完整、未加密，并使用导出的 XLS 或 XLSX 明细表。")
+    return result["workbook"]
+
+
+def quiet(stage, count):
+    pass
+
+
+def read_invoices(path, parser, progress=quiet):
+    if not path:
+        return
+    path = Path(path).resolve()
+    if not path.is_file():
+        raise ExportError("找不到所选发票文件，请重新选择。")
+    progress("read", 0)
+    workbook = native_workbook(path, parser)
+    if workbook is not None:
+        yield from records([(s["name"], lambda s=s: native_rows(s)) for s in workbook["sheets"]], progress)
+        return
+    # Only load a packaged sibling, never code from the invoice directory.
+    reader = Path(__file__).resolve().with_name("report-center-batch.py")
+    if not reader.is_file():
+        raise ExportError("缺少大表读取组件，请使用完整安装包。")
+    spec = importlib.util.spec_from_file_location("invoice_reader", reader)
+    batch = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(batch)
+    progress("read", 0)
+    try:
+        with batch.checked_invoice_rows(path) as sheets:
+            yield from records(sheets, progress)
+    except batch.ImportFailure as exc:
+        # checked_invoice_rows uses fixed messages without workbook content.
+        raise ExportError(str(exc)) from None
+    except (zipfile.BadZipFile, ET.ParseError):
+        raise ExportError("发票文件不完整，请重新导出后重试。") from None
 
 
 def number(text):
     text = text.strip()
+    if not text:
+        return 0.0
     negative = text.startswith(("(", "（")) and text.endswith((")", "）"))
     if negative:
         text = text[1:-1]
     try:
         value = float(text.replace(",", "").replace("，", "").replace("%", ""))
     except ValueError:
-        value = 0.0
+        raise ExportError("发票数量或金额含有无法识别的内容，请检查明细中的数量、金额和价税合计。") from None
     if not math.isfinite(value):
-        raise ValueError("明细包含无效数值")
+        raise ExportError("明细包含无效数值，请检查数量、金额和价税合计。")
     return -abs(value) if negative else value
 
 
-def company(records, field):
-    values = Counter(re.sub(r"[\s()（）]", "", r.get(field, "")).lower() for r in records)
-    values.pop("", None)
-    return min(values, key=lambda x: (-values[x], x)) if values else ""
+def aggregate(db, rows, side, dimensions, progress):
+    fields = ("buyerId", "buyer") if side == "p" else ("sellerId", "seller")
+    counters = [Counter(), Counter()]
+    columns = [side + suffix for suffix in ("q", "a", "t")]
+    # The only identifiers here are fixed internal column names.
+    sql = ("INSERT INTO goods(name,spec,unit,price," + ",".join(columns) + ") VALUES(?,?,?,?,?,?,?) "
+           "ON CONFLICT(name,spec,unit,price) DO UPDATE SET " +
+           ",".join(f"{key}=coalesce({key},0)+excluded.{key}" for key in columns))
+    def bindings():
+        for index, record in enumerate(rows, 1):
+            for field, counts in zip(fields, counters):
+                value = re.sub(r"[\s()（）]", "", record.get(field, "")).lower()
+                if value:
+                    counts[value] += 1
+            key = tuple(record.get(f, "") if enabled else "" for f, enabled in zip(KEYS, dimensions))
+            yield key + tuple(number(record.get(f, "")) for f in ("quantity", "amount", "total"))
+            if index % 10000 == 0:
+                progress("group", index)
+    db.executemany(sql, bindings())
+    return [min(c, key=lambda x: (-c[x], x)) if c else "" for c in counters]
+
+
+def formatted(values):
+    if values[0] is None:
+        return [None] * 3
+    if not all(math.isfinite(v) for v in values):
+        raise ExportError("商品分组的合计数值超出范围，请核对数量和金额。")
+    return [("%.2f" % value).rstrip("0").rstrip(".") for value in values]
+
+
+@contextmanager
+def grouped(purchases, sales, dimensions, purchase_only, sales_only, progress=quiet):
+    if len(dimensions) != 4 or not all(type(x) is bool for x in dimensions) or not any(dimensions):
+        raise ExportError("请至少选择一个商品区分条件")
+    # An unnamed private SQLite file is deleted on close. Keep memory proportional
+    # to the page cache, not the total number of invoice rows or distinct goods.
+    with closing(sqlite3.connect("")) as db:
+        db.execute("PRAGMA cache_size=-16384")
+        db.execute("""CREATE TABLE goods(name TEXT,spec TEXT,unit TEXT,price TEXT,
+                    pq REAL,pa REAL,pt REAL,sq REAL,sa REAL,st REAL,
+                    PRIMARY KEY(name,spec,unit,price)) WITHOUT ROWID""")
+        buyer = aggregate(db, purchases, "p", dimensions, progress)
+        seller = aggregate(db, sales, "s", dimensions, progress)
+        for p, s in zip(buyer, seller):
+            if p and s:
+                if p != s:
+                    raise ExportError("进销项文件所属企业不一致，请核对进项购方与销项销方，确认文件未选反。")
+                break
+        filters = ["pq IS NOT NULL" + ("" if purchase_only else " AND sq IS NOT NULL")]
+        if sales_only:
+            filters.append("pq IS NULL")
+        total = sum(db.execute("SELECT count(*) FROM goods WHERE " + clause).fetchone()[0] for clause in filters)
+        def output():
+            for clause in filters:
+                query = "SELECT * FROM goods WHERE " + clause + " ORDER BY name,spec,unit,price"
+                for row in db.execute(query):
+                    yield (list(row[:4]) + [None] * 3 + formatted(row[4:7])
+                           + formatted(row[7:10]) + [None] * 3)
+        yield total, output()
 
 
 def grouped_rows(purchases, sales, dimensions, purchase_only, sales_only):
-    if len(dimensions) != 4 or not all(type(x) is bool for x in dimensions) or not any(dimensions):
-        raise ValueError("请至少选择一个商品区分条件")
-    if purchases and sales:
-        for pfield, sfield in (("buyerId", "sellerId"), ("buyer", "seller")):
-            p, s = company(purchases, pfield), company(sales, sfield)
-            if p and s:
-                if p != s:
-                    raise ValueError("进销项文件所属企业不一致")
-                break
-    def group(records):
-        groups = {}
-        for r in records:
-            key = tuple(r.get(f, "") if enabled else "" for f, enabled in zip(KEYS, dimensions))
-            values = groups.setdefault(key, [0.0, 0.0, 0.0])
-            for i, field in enumerate(("quantity", "amount", "total")):
-                values[i] += number(r.get(field, ""))
-        return groups
-    incoming, outgoing = group(purchases), group(sales)
-    keys = [key for key in sorted(incoming) if purchase_only or key in outgoing]
-    if sales_only:
-        keys += sorted(outgoing.keys() - incoming.keys())
-    def formatted(values):
-        # The supplied original workbook stores these aggregates as text.
-        return [("%.2f" % value).rstrip("0").rstrip(".") for value in values]
-    return [list(key) + [None] * 3
-            + (formatted(incoming[key]) if key in incoming else [None] * 3)
-            + (formatted(outgoing[key]) if key in outgoing else [None] * 3)
-            + [None] * 3 for key in keys]
+    # Compatibility for report-center HTML callers and equality tests.
+    with grouped(purchases, sales, dimensions, purchase_only, sales_only) as (_, rows):
+        return list(rows)
 
 
-def fill_template(template, output, rows):
+def write_sheet(stream, original, rows, count, progress):
+    # Keep the supplied header, merged cells and footer byte for byte. Read styles
+    # from the untouched template only. No output row is a source for another.
+    before, body = original.split(b"<sheetData>", 1)
+    body, after = body.split(b"</sheetData>", 1)
+    raw = re.findall(rb"<row\b[^>]*>.*?</row>", body, re.S)
+    if len(raw) < 5 or b'<dimension ref="A1:P' not in before:
+        raise ExportError("商品周转模板结构异常，请检查安装文件。")
+    end = max(len(raw), 4 + count)
+    before = re.sub(rb'(<dimension ref="A1:P)\d+"', lambda m: m[1] + str(end).encode() + b'"', before)
+    stream.write(before + b"<sheetData>" + b"".join(raw[:4]))
+    layouts = {}
+    written = 0
+    for i, values in enumerate(rows, 5):
+        src = i if i <= len(raw) else 5
+        if src not in layouts:
+            prototype = ET.fromstring(raw[src-1])
+            styles = tuple(cell.get("s", "0") for cell in prototype)
+            if (int(prototype.get("r")) != src or len(styles) != 16 or
+                    not all(s.isdigit() for s in styles) or
+                    any(cell.get("r") != chr(65+j)+str(src) for j,cell in enumerate(prototype))):
+                raise ExportError("商品周转模板单元格异常，请检查安装文件。")
+            opening = raw[src-1].split(b">", 1)[0].decode("utf-8") + ">"
+            layouts[src] = opening, styles
+        opening, styles = layouts[src]
+        parts = [opening.replace('r="%d"' % src, 'r="%d"' % i, 1)]
+        for j, value in enumerate(values):
+            cell = f'<c r="{chr(65+j)}{i}" s="{styles[j]}"'
+            if value is None:
+                parts.append(cell + "/>")
+            else:
+                parts.append(cell + ' t="inlineStr"><is><t xml:space="preserve">' +
+                             escape(value) + "</t></is></c>")
+        parts.append("</row>")
+        stream.write("".join(parts).encode("utf-8"))
+        written += 1
+        if written % 2000 == 0:
+            progress("write", written)
+    if written != count:
+        raise ExportError("商品汇总行数核对失败，未保存文件。")
+    stream.write(b"".join(raw[4+count:]) + b"</sheetData>" + after)
+
+
+def fill_template(template, output, rows, count=None, progress=quiet):
+    if count is None:
+        count = len(rows)
+    if count > MAX_GROUPS:
+        raise ExportError("商品分组超过 Excel 单表容量，请按商品或期间拆分后生成。")
     member = "xl/worksheets/sheet1.xml"
-    with zipfile.ZipFile(template) as archive:
-        original = archive.read(member)
-        # iterparse returns (event, (prefix, uri)); keep all original declarations,
-        # including the compatibility prefixes mentioned only in Ignorable.
-        namespaces = dict(pair for _, pair in ET.iterparse(io.BytesIO(original), events=["start-ns"]))
-        for prefix, uri in namespaces.items():
-            ET.register_namespace(prefix, uri)
-        root = ET.fromstring(original)
-        data = root.find(Q + "sheetData")
-        existing = {int(row.attrib["r"]): row for row in data}
-        prototype = existing[5]
-        for index, values in enumerate(rows, 5):
-            row = existing.get(index)
-            if row is None:
-                row = copy.deepcopy(prototype)
-                row.set("r", str(index))
-                data.append(row)
-            cells = {re.sub(r"\d", "", c.attrib["r"]): c for c in row}
-            for col, value in enumerate(values):
-                letter = chr(65 + col)
-                cell = cells.get(letter)
-                if cell is None:
-                    cell = ET.SubElement(row, Q + "c")
-                cell.set("r", letter + str(index))
-                if value is None:
-                    continue
-                for child in list(cell):
-                    cell.remove(child)
-                cell.set("t", "inlineStr")
-                text = ET.SubElement(ET.SubElement(cell, Q + "is"), Q + "t")
-                text.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
-                text.text = value
-        if len(rows) + 4 > max(existing):
-            root.find(Q + "dimension").set("ref", "A1:P%d" % (len(rows) + 4))
-        xml = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-        opening = xml.index(b">") + 1  # skip XML declaration first
-        opening = xml.index(b">", opening)
-        for prefix, uri in namespaces.items():
-            attribute = ("xmlns" + (":" + prefix if prefix else "") + '="' + uri + '"').encode()
-            if attribute not in xml[:opening]:
-                xml = xml[:opening] + b" " + attribute + xml[opening:]
-                opening += len(attribute) + 1
-        created = False
-        try:
-            with open(output, "xb") as stream:
-                created = True
-                with zipfile.ZipFile(stream, "w") as target:
-                    for info in archive.infolist():
-                        target.writestr(info, xml if info.filename == member else archive.read(info.filename))
-        except BaseException:
-            if created:
-                Path(output).unlink(missing_ok=True)
-            raise
+    created = False
+    progress("write", 0)
+    try:
+        with zipfile.ZipFile(template) as archive, open(output, "xb") as stream:
+            created = True
+            with zipfile.ZipFile(stream, "w") as target:
+                for info in archive.infolist():
+                    content = archive.read(info)
+                    if info.filename == member:
+                        with target.open(info, "w", force_zip64=True) as sheet:
+                            write_sheet(sheet, content, rows, count, progress)
+                    else:
+                        target.writestr(info, content)
+        with zipfile.ZipFile(output) as published:
+            if member not in published.namelist() or published.testzip():
+                raise ExportError("商品周转文件校验失败，请检查可用磁盘空间后重试。")
+    except BaseException:
+        if created:
+            Path(output).unlink(missing_ok=True)
+        raise
     return [member]
+
+
+def emit(data):
+    sys.stdout.buffer.write((json.dumps(data, ensure_ascii=False) + "\n").encode("utf-8"))
+    sys.stdout.buffer.flush()
 
 
 def run(request):
     files = request["files"]
     if len(files) != 2 or not any(files):
-        raise ValueError("请至少选择一侧进销项文件")
-    purchases, sales = [read_invoices(path, request["parser"]) for path in files]
-    rows = grouped_rows(purchases, sales, request["dimensions"],
-                        request["purchaseOnly"], request["salesOnly"])
-    changed = fill_template(request["template"], request["output"], rows)
-    return dict(status="ok", rows=len(rows), changedMembers=changed)
+        raise ExportError("请至少选择一侧进销项文件")
+
+    def progress(stage, rows):
+        if request.get("progress") is True:
+            emit(dict(requestId=request["requestId"], status="progress", stage=stage, rows=rows))
+
+    def side(index):
+        try:
+            yield from read_invoices(files[index], request["parser"], progress)
+        except ExportError as error:
+            raise ExportError(("进项文件" if index == 0 else "销项文件") + "：" + str(error)) from None
+
+    with grouped(side(0), side(1), request["dimensions"], request["purchaseOnly"],
+                 request["salesOnly"], progress) as (count, rows):
+        if not count:
+            raise ExportError("当前条件下没有可展示的商品。请检查单价、规格等区分条件，或勾选展示仅有进项或销项的商品。")
+        changed = fill_template(request["template"], request["output"], rows, count, progress)
+    return dict(status="ok", rows=count, changedMembers=changed)
 
 
 if __name__ == "__main__":
@@ -215,9 +352,19 @@ if __name__ == "__main__":
         request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode("utf-8"))
         result = run(request)
     except Exception as error:
-        # Parser output and paths may contain customer data; never echo them.
-        result = dict(status="error", message=str(error) if isinstance(error, ValueError)
-                      and not isinstance(error, json.JSONDecodeError) else "商品周转导出失败，请检查文件或重试")
+        # Never echo raw parser errors, customer data, paths or SQL.
+        message = "商品周转导出失败，请检查文件或重试。"
+        if isinstance(error, ExportError):
+            message = str(error)
+        elif isinstance(error, PermissionError):
+            message = "文件无法访问，请关闭占用程序并检查读写权限。"
+        elif isinstance(error, FileExistsError):
+            message = "目标文件已存在，请使用新文件名。"
+        elif isinstance(error, (sqlite3.OperationalError, OSError, MemoryError)):
+            message = "无法完成商品周转处理，请检查可用磁盘空间、临时目录和内存后重试。"
+        elif isinstance(error, ImportError):
+            message = "缺少大表读取组件，请检查安装是否完整。"
+        result = dict(status="error", message=message)
     result["requestId"] = request.get("requestId", "")
-    sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + "\n").encode("utf-8"))
+    emit(result)
     sys.exit(0 if result["status"] == "ok" else 1)
