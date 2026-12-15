@@ -31,7 +31,7 @@ def main():
             request = dict(files=files, parser=args.parser, template=str(template), output=str(output),
                            requestId="anonymous-test", dimensions=[True]*4, purchaseOnly=True, salesOnly=True)
             request.update(options)
-            proc = subprocess.run([args.python, "-I", "-S", str(ROOT / "app/invoice-turnover-worker.py")],
+            proc = subprocess.run([args.python, "-I", "-B", "-S", str(ROOT / "app/invoice-turnover-worker.py")],
                                   input=json.dumps(request).encode(), capture_output=True, timeout=45)
             result = json.loads(proc.stdout)
             assert result["requestId"] == request["requestId"]
