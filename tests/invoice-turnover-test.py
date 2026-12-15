@@ -102,6 +102,31 @@ def main():
             results["worksheet_capacity"] = True
         else:
             raise AssertionError("Excel capacity not enforced")
+        def pages(tag, contents):
+            xlsx = folder / (tag + "-input.xlsx")
+            batches = Workbook(write_only=True)
+            for title, items in contents:
+                page = batches.create_sheet(title)
+                page.append(headers + ["购方名称"])
+                for fields in items:
+                    page.append(fields)
+            batches.save(xlsx)
+            return str(xlsx)
+        def detail(index, buyer="SELF", name="A", amount="1,000.50"):
+            return [str(index), "2026-01-01", buyer, "OTHER", "item", "S", "件", 10, 2, amount, 25, name]
+        split = pages("months", [("一月", [detail(1)]), ("二月", [detail(2)])])
+        rejected([split, ""], "no_skipped_sheets", "多张")
+        usable = pages("emptycover", [("信息汇总", []), ("明细", [detail(1), detail(2, name="Alias")])])
+        ok = folder / "found.xlsx"
+        assert invoke([usable, ""], ok)["rows"] == 1 and load_workbook(ok).active["I5"].value == "2001"
+        results["only_nonempty_detail"] = True
+        mixed = pages("mixed", [("明细", [detail(1), detail(2), detail(3, buyer="SECOND")])])
+        rejected([mixed, ""], "minority_subject", "企业")
+        no_id = pages("noid", [("明细", [detail(1), detail(2, buyer="", name="Other")])])
+        rejected([no_id, ""], "unmatched_name", "企业")
+        for tag, value in (("misplaced_separator", "1,0"), ("percentage", "25%"), ("empty_amount", "")):
+            raw = pages(tag, [("明细", [detail(1, amount=value)])])
+            rejected([raw, ""], tag, "金额")
         if args.reference:
             local = folder / "private-result.xlsx"
             result = invoke([args.purchase, args.sales], local)

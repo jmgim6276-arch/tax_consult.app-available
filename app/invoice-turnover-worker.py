@@ -1,5 +1,4 @@
 """Isolated invoice turnover export. Only the final workbook leaves staging."""
-from collections import Counter
 from contextlib import closing, contextmanager
 from itertools import islice
 import importlib.util
@@ -68,19 +67,8 @@ def header(title, rows):
     return best
 
 
-def records(sheets, progress):
-    # Scan only headers before selecting one detail sheet. The same vocabulary
-    # and original score order apply to the native and streaming readers.
-    best = None
-    for title, source in sheets:
-        with closing(source()) as rows:
-            choice = header(title, rows)
-        if choice and (best is None or choice[0] > best[0]):
-            best = (*choice, source)
-    if best is None:
-        raise ExportError("未找到发票明细表。请使用全量发票查询导出的明细，检查前 30 行内是否有发票号码、开票日期、商品名称及金额等表头。")
-    _, start, columns, source = best
-    accepted = 0
+def details(choice, progress):
+    _, start, columns, source = choice
     with closing(source()) as rows:
         for index, cells in enumerate(islice(rows, start, None), 1):
             if index % 2000 == 0:
@@ -90,10 +78,37 @@ def records(sheets, progress):
                 continue
             if any(record.get(k) == "合计" for k in ("name", "buyer", "seller")):
                 continue
-            accepted += 1
             yield record
-    if not accepted:
-        raise ExportError("未读取到有效发票明细，请检查明细工作表是否只有表头或合计行。")
+
+
+def records(sheets, progress):
+    # One upload slot represents one detail table. Never silently discard a
+    # second populated month or add a duplicate summary to the same amounts.
+    candidates = []
+    for title, source in sheets:
+        with closing(source()) as rows:
+            choice = header(title, rows)
+        if choice:
+            candidates.append((*choice, source))
+    if not candidates:
+        raise ExportError("未找到发票明细表。请使用全量发票查询导出的明细，检查前 30 行内是否有发票号码、开票日期、商品名称及金额等表头。")
+    if len(candidates) > 1:
+        populated = []
+        for choice in candidates:
+            with closing(details(choice, progress)) as stream:
+                if next(stream, None) is not None:
+                    populated.append(choice)
+                    if len(populated) > 1:
+                        raise ExportError("发现多张有数据的商品明细表。请核对是否重复，将需要分析的明细整理到同一工作表后再生成。")
+        candidates = populated
+    if candidates:
+        with closing(details(candidates[0], progress)) as stream:
+            first = next(stream, None)
+            if first is not None:
+                yield first
+                yield from stream
+                return
+    raise ExportError("未读取到有效发票明细，请检查明细工作表是否只有表头或合计行。")
 
 
 def native_rows(sheet):
@@ -171,7 +186,12 @@ def number(text):
     if negative:
         text = text[1:-1]
     try:
-        value = float(text.replace(",", "").replace("，", "").replace("%", ""))
+        text = text.strip().replace("，", ",")
+        if "," in text and not re.fullmatch(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?", text):
+            raise ValueError
+        if "_" in text:
+            raise ValueError
+        value = float(text.replace(",", ""))
     except ValueError:
         raise ExportError("发票数量或金额含有无法识别的内容，请检查明细中的数量、金额和价税合计。") from None
     if not math.isfinite(value):
@@ -179,9 +199,34 @@ def number(text):
     return -abs(value) if negative else value
 
 
-def aggregate(db, rows, side, dimensions, progress):
-    fields = ("buyerId", "buyer") if side == "p" else ("sellerId", "seller")
-    counters = [Counter(), Counter()]
+class Subject:
+    """Use the same identity rule as InvoiceImportController::SubjectProblem."""
+    def __init__(self):
+        self.tax_id = ""
+        self.identified = set()
+        self.unidentified = set()
+
+    def add(self, record, party):
+        def normalized(field):
+            return re.sub(r"[\s()（）]", "", record.get(field, "")).lower()
+        tax_id = normalized(party + "Id")
+        name = normalized(party)
+        if tax_id:
+            if self.tax_id and self.tax_id != tax_id:
+                raise ExportError("进销项文件所属企业不一致，请核对进项购方与销项销方，每次只导入一家企业的资料。")
+            self.tax_id = tax_id
+            if name:
+                self.identified.add(name)
+        elif name:
+            self.unidentified.add(name)
+
+    def verify(self):
+        if (self.unidentified - self.identified if self.tax_id else len(self.unidentified) > 1):
+            raise ExportError("部分税号缺失且企业名称不一致，请核对进项购方与销项销方。")
+
+
+def aggregate(db, rows, side, dimensions, progress, subject):
+    party = "buyer" if side == "p" else "seller"
     columns = [side + suffix for suffix in ("q", "a", "t")]
     # The only identifiers here are fixed internal column names.
     sql = ("INSERT INTO goods(name,spec,unit,price," + ",".join(columns) + ") VALUES(?,?,?,?,?,?,?) "
@@ -189,16 +234,14 @@ def aggregate(db, rows, side, dimensions, progress):
            ",".join(f"{key}=coalesce({key},0)+excluded.{key}" for key in columns))
     def bindings():
         for index, record in enumerate(rows, 1):
-            for field, counts in zip(fields, counters):
-                value = re.sub(r"[\s()（）]", "", record.get(field, "")).lower()
-                if value:
-                    counts[value] += 1
+            subject.add(record, party)
+            if "amount" in record and not record["amount"].strip():
+                raise ExportError("发票明细中金额为空，请补全金额后重试。")
             key = tuple(record.get(f, "") if enabled else "" for f, enabled in zip(KEYS, dimensions))
             yield key + tuple(number(record.get(f, "")) for f in ("quantity", "amount", "total"))
             if index % 10000 == 0:
                 progress("group", index)
     db.executemany(sql, bindings())
-    return [min(c, key=lambda x: (-c[x], x)) if c else "" for c in counters]
 
 
 def formatted(values):
@@ -220,13 +263,10 @@ def grouped(purchases, sales, dimensions, purchase_only, sales_only, progress=qu
         db.execute("""CREATE TABLE goods(name TEXT,spec TEXT,unit TEXT,price TEXT,
                     pq REAL,pa REAL,pt REAL,sq REAL,sa REAL,st REAL,
                     PRIMARY KEY(name,spec,unit,price)) WITHOUT ROWID""")
-        buyer = aggregate(db, purchases, "p", dimensions, progress)
-        seller = aggregate(db, sales, "s", dimensions, progress)
-        for p, s in zip(buyer, seller):
-            if p and s:
-                if p != s:
-                    raise ExportError("进销项文件所属企业不一致，请核对进项购方与销项销方，确认文件未选反。")
-                break
+        subject = Subject()
+        aggregate(db, purchases, "p", dimensions, progress, subject)
+        aggregate(db, sales, "s", dimensions, progress, subject)
+        subject.verify()
         filters = ["pq IS NOT NULL" + ("" if purchase_only else " AND sq IS NOT NULL")]
         if sales_only:
             filters.append("pq IS NULL")
