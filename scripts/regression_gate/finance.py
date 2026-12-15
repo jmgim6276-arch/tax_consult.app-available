@@ -65,6 +65,7 @@ def run(ctx):
     except (OSError, subprocess.SubprocessError) as exc:
         record("tax-upper-bounds","blocked","Qt build or test could not complete",{"reason":type(exc).__name__})
     _check_invoice_volume(ctx, qt, compiler, build, env, rows)
+    _check_turnover(ctx, qt, compiler, build, env, rows)
     from . import input_feedback
     input_feedback.run(ctx, qt, compiler, build, env, rows)
     return rows
@@ -122,4 +123,70 @@ def _check_invoice_volume(ctx, qt, compiler, build, env, rows):
     row["evidence"].append(receipt)
     row["detail"] += "; 50,001 invoices, matching totals, 200,001 lines and cross-file overlap: " + detail["status"]
     if detail["status"] != "passed" and row["status"] != "failed":
+        row["status"] = detail["status"]
+
+
+def _check_turnover(ctx, qt, compiler, build, env, rows):
+    """Use the shipped worker and template, not just the import preview."""
+    import hashlib
+    import tempfile
+    row = rows["input-pipeline"]
+    name = "turnover-volume.json"
+    detail = {"status": "blocked"}
+    try:
+        program = Path(ctx.config["visual"]["program"]).resolve()
+        if build.resolve().drive.upper() != "D:" or build.resolve().is_relative_to(program):
+            raise ValueError("Independent D-drive scratch required")
+        hashes = {}
+        for relative, shipped in (("invoice-turnover-worker.py", "invoice-turnover-worker.py"),
+                                  ("report-center-batch.py", "report-center-batch.py"),
+                                  ("assets/invoice/spzsbg.xlsx", "invoice-turnover-template.xlsx")):
+            hashes[shipped] = hashlib.sha256((program/shipped).read_bytes()).hexdigest()
+            if hashes[shipped] != hashlib.sha256((ctx.repo/"app"/relative).read_bytes()).hexdigest():
+                raise ValueError("Turnover component mismatch")
+        detail.update(status="failed", components=hashes)
+        with tempfile.TemporaryDirectory(dir=build, prefix="turnover-") as folder:
+            work = Path(folder)
+            test_env = dict(env, TMP=str(work), TEMP=str(work), TMPDIR=str(work),
+                            PYTHONDONTWRITEBYTECODE="1", INVOICE_TURNOVER_RUNTIME=str(program),
+                            INVOICE_TURNOVER_SCRIPT=str(program/"invoice-turnover-worker.py"),
+                            INVOICE_TEST_FIXTURES=str(work/"volume"))
+            tools = ["--python", program/"runtime/python/python.exe", "--parser", program/"excel-parser.exe"]
+            with (ctx.out/"turnover-build.log").open("wb") as log:
+                for cmd in ([sys.executable, "-B", ctx.repo/"tests/invoice-turnover-test.py", *tools],
+                            [sys.executable, "-B", ctx.repo/"tests/integrated-turnover-test.py"],
+                            [sys.executable, "-B", ctx.repo/"tests/invoice-turnover-volume-test.py", *tools,
+                             "--worker", program/"invoice-turnover-worker.py",
+                             "--template", program/"invoice-turnover-template.xlsx", "--out", work/"volume"],
+                            [qt/"bin/qmake.exe", ctx.repo/"tests/invoice-turnover-panel-test.pro", "CONFIG+=release"],
+                            [compiler/"bin/mingw32-make.exe", "-j3"]):
+                    subprocess.run(cmd, cwd=work, env=test_env, stdout=log, stderr=subprocess.STDOUT,
+                                   timeout=900, check=True)
+                checked = json.loads((work/"volume/result.json").read_bytes())
+                detail["counts"] = checked
+                if not (checked["passed"] and checked["groups_checked"] == 100000 and
+                        checked["progress_count"] > 0 and checked["input_totals"] == checked["output_totals"]):
+                    raise ValueError("Incomplete turnover evidence")
+                # The panel exercises real publication and cancellation on small
+                # fixtures. The separate volume run verifies every large-table cell.
+                fixtures = work/"panel-inputs"
+                fixtures.mkdir()
+                test_env["INVOICE_TEST_FIXTURES"] = str(fixtures)
+                from openpyxl import Workbook
+                for side in ("purchase", "sales"):
+                    book = Workbook()
+                    book.active.append(["发票号码", "开票日期", "购方识别号", "销方识别号", "商品名称",
+                                        "规格型号", "单位", "单价", "数量", "金额", "价税合计"])
+                    parties = ["SELF", "OTHER"] if side == "purchase" else ["OTHER", "SELF"]
+                    book.active.append(["001", "2026-01-01", *parties, "A", "S", "件", 10, 1, 10, 11])
+                    book.save(fixtures/(side+".xlsx"))
+                subprocess.run([work/"release/invoice-turnover-panel-test.exe"], cwd=work, env=test_env,
+                               stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
+        detail["status"] = "passed"
+    except (OSError, subprocess.SubprocessError, ValueError, ImportError, KeyError) as exc:
+        detail["reason"] = type(exc).__name__
+    (ctx.out/name).write_text(json.dumps(detail, indent=2), encoding="utf8")
+    row["evidence"].append(name)
+    row["detail"] += " / turnover Excel, 50,000 invoices each side and 100,000 groups: " + detail["status"]
+    if detail["status"] == "failed" or row["status"] == "passed":
         row["status"] = detail["status"]

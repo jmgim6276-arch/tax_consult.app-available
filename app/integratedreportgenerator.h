@@ -96,7 +96,7 @@ class IntegratedReportGenerator {
             {"equity",request.includeEquity},{"target",request.targetType},{"industry",request.parameters.industry},
             {"financial",request.includeFinancial},{"tax",request.includeTax},{"invoices",request.includeInvoices},{"closure",request.includeClosure},
             {"sourceCompanies",QJsonArray::fromStringList(request.sourceCompanies)},
-            {"analysisSources",request.analysisSources},
+            {"analysisSources",request.analysisSources},{"invoiceTableNotices",request.invoiceTableNotices},
             {"sourceIdentities",request.sourceIdentities},
             {"taxpayer",request.parameters.taxpayerType},{"size",request.parameters.enterpriseSize},{"region",request.parameters.region},
             {"financialTheme",request.parameters.reportAppearance.financialHtmlTheme},{"taxTheme",request.parameters.reportAppearance.taxHtmlTheme},
@@ -123,7 +123,8 @@ class IntegratedReportGenerator {
     static bool ReadAppendix(const IntegratedReportRequest& request, const IntegratedReportDraft& draft,
                          const std::shared_ptr<std::atomic<bool>>& cancelled, const QString& path, const QString& company,
                          const QProcessEnvironment& environment, QString& html, QJsonArray& nativeBlocks,
-                         QString& error, bool& infrastructureFailure) {
+                         QString& error, bool& infrastructureFailure, ReportInvoiceFile* detail,
+                         int previewRows) {
         const bool word = request.format == "docx";
         infrastructureFailure = word;
         // Word uses a leased directory even while building the source draft. The packaged
@@ -146,6 +147,8 @@ class IntegratedReportGenerator {
         const QString id = QUuid::createUuid().toString();
         bool invoice=request.invoiceFiles.contains(path);for(const auto& item:request.attachments)if(item.path==path)invoice=item.invoice;
         const QJsonObject input{{"requestId",id},{"parser",parser},{"path",path},{"invoiceProjection",invoice},
+            {"largeInvoice",detail!=nullptr},{"detailPath",detail?detail->path:QString()},
+            {"previewRows",previewRows},{"progress",detail!=nullptr},
             {"company",company},{"hideCompany",request.hideCompany},{"includeNative",request.format=="docx"}};
         QProcess process;
         std::unique_ptr<WordRenderJob> tree;
@@ -155,25 +158,49 @@ class IntegratedReportGenerator {
             tree.reset(new WordRenderJob(process));
             if (!tree->Prepare(error)) return false;
         }
+        if (!word && detail) {
+            auto env=QProcessEnvironment::systemEnvironment();
+            env.insert("TEMP",root);env.insert("TMP",root);
+            process.setProcessEnvironment(env);
+        }
         process.start(python,{"-I","-B","-S",script.fileName()});
         if (!process.waitForStarted(5000)) { error = QStringLiteral("无法启动附件组件。"); return false; }
         if (tree && !tree->AttachAndResume(error)) return false;
         process.write(QJsonDocument(input).toJson(QJsonDocument::Compact) + '\n'); process.closeWriteChannel();
         QElapsedTimer timer; timer.start(); QByteArray bytes;
+        auto receive=[&] {
+            bytes += process.readAllStandardOutput(); process.readAllStandardError();
+            if (!detail) return;
+            int end;
+            while ((end=bytes.indexOf('\n'))>=0 && end<256) {
+                const auto msg=QJsonDocument::fromJson(bytes.left(end)).object();
+                if (msg.value("requestId").toString()!=id || msg.value("progress").toInt()<=0) break;
+                bytes.remove(0,end+1);
+                timer.restart();
+            }
+        };
         while (process.state() != QProcess::NotRunning) {
-            process.waitForFinished(100); bytes += process.readAllStandardOutput(); process.readAllStandardError();
-            if (!Active(request,draft,cancelled) || timer.elapsed()>90000 || bytes.size()>128*1024*1024) {
+            process.waitForFinished(100); receive();
+            if (!Active(request,draft,cancelled) || timer.elapsed()>(detail?300000:90000) || bytes.size()>128*1024*1024) {
                 if (tree) tree->Stop(); else StopProcess(process);
                 error = QStringLiteral("附件已取消、超时或输出超过上限。"); return false;
             }
         }
-        bytes += process.readAllStandardOutput();
+        receive();
+        if (bytes.size()>128*1024*1024) {error=QStringLiteral("附件内容过多，请拆分后重试。");return false;}
         const QJsonObject result = QJsonDocument::fromJson(bytes).object();
         if (process.exitStatus()!=QProcess::NormalExit || process.exitCode()!=0 || result.value("status").toString()!="ok" || result.value("requestId").toString()!=id) {
             if (process.exitStatus()==QProcess::NormalExit && process.exitCode()==1 &&
                     result.value("requestId").toString()==id && result.value("failureKind").toString()=="source")
                 infrastructureFailure=false;
             error = result.value("message").toString(QStringLiteral("附件生成失败。")); return false;
+        }
+        if (detail) {
+            detail->rows=qint64(result.value("detailRows").toDouble());
+            detail->sha=result.value("detailSha256").toString().toLatin1();
+            if (detail->rows<1 || detail->sha.size()!=64 || !QFileInfo(detail->path).isFile()) {
+                error=QStringLiteral("未生成完整发票明细，请重新尝试。");return false;
+            }
         }
         html = result.value("html").toString();
         if(request.format=="docx"){
@@ -482,8 +509,19 @@ public:
         QStringList allFiles;
         if(request.attachments.isEmpty()){for(const QString& path:request.financialFiles+request.invoiceFiles)if(!path.isEmpty()&&!allFiles.contains(path))allFiles<<path;}
         else for(const auto& item:request.attachments)if(!item.path.isEmpty()&&!allFiles.contains(item.path))allFiles<<item.path;
-        int goodFiles=0,failedFiles=0,largeInvoices=0;
-        WordInvoiceAppendix::Budget invoiceBudget;
+        int goodFiles=0,failedFiles=0;
+        const bool word=request.format=="docx";
+        WordInvoiceAppendix::Budget invoiceBudget(word?50000:200000);
+        const auto detailId=QUuid::createUuid().toString().remove('-').mid(1,16);
+        if (hasInvoiceChapter && request.includeInvoices) {
+            for (const auto& item : request.invoiceTableNotices) {
+                const auto reason=item.toObject().value("reason").toString();
+                if (reason.isEmpty()) continue;
+                draft.confirmationReasons<<reason;
+                attachment+="<p>"+reason.toHtmlEscaped()+"</p>";
+                if (word) appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",reason}});
+            }
+        }
         std::unique_ptr<WordRenderLocation> wordLocation;
         std::unique_ptr<WordExportWorkspace> wordWorkspace;
         QProcessEnvironment wordEnvironment;
@@ -498,20 +536,26 @@ public:
                 appendix.nativeWordBlocks.append(QJsonObject{{"kind","heading"},{"level",2},{"text",name},{"anchor",""}});
                 appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",role}});
             }
-            // The analysis has already consumed every row. Never silently cut
-            // a source file at the Word table boundary. Publish() enforces the
-            // same explicit, cancel-by-default confirmation as other exceptions.
-            if (request.format=="docx" && draft.checkedFiles.contains(path) && !unavailable.contains(path)) {
-                qint64 cells=0;
-                for (const auto& item:request.attachments)
-                    if (item.path==path && item.invoice) cells=item.invoiceAppendixCells;
-                if (!invoiceBudget.include(cells)) {
-                    const auto notice=QStringLiteral("本份发票原表未嵌入 Word，请在原 Excel 文件中查看完整明细。");
-                    appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",notice}});
-                    attachment+="<p>"+notice+"</p></section>";
-                    ++largeInvoices;
-                    continue;
+            // Oversized invoice tables get bounded previews. Their complete
+            // projected values remain private until the user confirms delivery.
+            ReportInvoiceFile detail;
+            bool split=false;
+            if (draft.checkedFiles.contains(path) && !unavailable.contains(path)) {
+                for (const auto& item : request.attachments) {
+                    if (item.path==path && item.invoice && !invoiceBudget.include(item.invoiceAppendixCells)) {
+                        split=true;
+                        break;
+                    }
                 }
+            }
+            if (split) {
+                if (!draft.detailStorage) draft.detailStorage=std::make_shared<QTemporaryDir>();
+                if (!draft.detailStorage->isValid()) {
+                    if (prepareError) *prepareError=WordExportDiagnostics::Storage;
+                    draft.error=QStringLiteral("无法准备发票明细，请检查临时目录和可用空间。");return draft;
+                }
+                detail.name=QStringLiteral("发票明细_%1_%2.xlsx").arg(detailId).arg(fileIndex+1);
+                detail.path=draft.detailStorage->filePath(detail.name);
             }
             if (request.format=="docx" && !wordWorkspace && draft.checkedFiles.contains(path) && !unavailable.contains(path)) {
                 wordLocation.reset(new WordRenderLocation);
@@ -568,7 +612,15 @@ public:
 #else
                 error=QStringLiteral("当前UI壳未启用PDF资料读取。");
 #endif
-            }else ok=ReadAppendix(request,draft,cancelled,path,company,wordEnvironment,content,nativeContent,error,infrastructureFailure);
+            }else ok=ReadAppendix(request,draft,cancelled,path,company,wordEnvironment,content,nativeContent,error,
+                                   infrastructureFailure,split?&detail:nullptr,draft.details.size()<8?10:0);
+            if (split && ok) {
+                draft.details.append(detail);
+                const auto notice=QStringLiteral("本文件的发票明细共 %1 行。报告仅展示预览，全部明细按报告的 11 列另存到同目录的 %2。").arg(detail.rows).arg(detail.name);
+                attachment+="<p>"+notice.toHtmlEscaped()+"</p>";
+                if (word) appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",notice}});
+            }
+            if (split && !ok && !word && error.isEmpty()) error=QStringLiteral("发票明细保存失败，请重新尝试。");
             if (request.format=="docx" && infrastructureFailure) {
                 if (prepareError) *prepareError=WordExportDiagnostics::Conversion;
                 draft.error=WordExportDiagnostics::RetryMessage();
@@ -579,15 +631,19 @@ public:
             attachment+="</section>";
             if(attachment.size()>60*1024*1024){draft.error=QStringLiteral("完整附件超过支持范围，请缩小明细范围后重试。");return draft;}
         }
-        if (largeInvoices) {
-            draft.confirmationReasons<<QStringLiteral("有 %1 份发票原表过大。继续后，Word 不附这部分原表，进销项分析的计算范围不变，完整明细请查看原 Excel。").arg(largeInvoices);
+        if (!draft.details.isEmpty()) {
+            draft.confirmationReasons<<QStringLiteral("有 %1 份发票明细较大。报告中显示预览，按报告的 11 列另存 Excel 到报告所在文件夹。分析范围不变。明细可能包含发票号码和税号，请妥善保管。").arg(draft.details.size());
+        }
+        draft.missingAttachments=failedFiles>0;
+        if (failedFiles && !request.attachments.isEmpty()) {
+            draft.confirmationReasons<<QStringLiteral("有 %1 份附件无法完整展示。继续将只保留可用部分，如需完整资料，请取消并检查原文件。").arg(failedFiles);
         }
         attachment+="</body></html>";
         if(!allFiles.isEmpty()){
             appendix.html=attachment;
-            appendix.status=largeInvoices?"partial":(goodFiles?(failedFiles?"partial":"ready"):"error");
+            appendix.status=goodFiles?(failedFiles?"partial":"ready"):"error";
             appendix.message=QStringLiteral("完整读取 %1 / %2 个文件；%3 个文件未能展示，原因列于附件。").arg(goodFiles).arg(allFiles.size()).arg(failedFiles);
-            if (largeInvoices) appendix.message+=QStringLiteral("另有 %1 份发票原表过大，未嵌入本报告。").arg(largeInvoices);
+            if (!draft.details.isEmpty()) appendix.message+=QStringLiteral("其中 %1 份发票明细另存为 Excel。").arg(draft.details.size());
         }else appendix.message=QStringLiteral("本次未上传数据文件，股权信息为手工填写。");
         if(!allFiles.isEmpty())draft.sections<<appendix;
         const QMap<QString,bool> selected{{"summary",request.includeFinancial},{"financial",request.includeFinancial},
@@ -613,13 +669,22 @@ public:
             log(WordExportDiagnostics::Input);error=QStringLiteral("结果、文件或授权已失效，未保存报告。"); return false;
         }
         if (QFileInfo::exists(destination) || !QDir().mkpath(QFileInfo(destination).absolutePath())) { log(WordExportDiagnostics::Storage);error=QStringLiteral("报告目标已存在或目录不可写。"); return false; }
+        ReportInvoiceOutput outputDetails;
+        const auto valid=[&] {return Active(request,draft,cancelled);};
+        const auto mayCommit=[&] {
+            return valid() && Fingerprint(draft.checkedFiles)==draft.fingerprint
+                && outputDetails.prepare(draft.details,destination,valid)
+                && (draft.details.isEmpty() || Fingerprint(draft.checkedFiles)==draft.fingerprint) && valid();
+        };
         QByteArray bytes;
         if(request.format=="docx"){
             const QJsonArray* sourceTables=nullptr;for(const auto& section:draft.sections)if(section.id=="appendix")sourceTables=&section.nativeWordBlocks;
             bool hasSource=!request.attachments.isEmpty();for(const auto& path:request.financialFiles+request.invoiceFiles+request.purchaseFiles+request.salesFiles)hasSource=hasSource||!path.isEmpty();
             if(hasSource&&!sourceTables){log(WordExportDiagnostics::Input);error=QStringLiteral("Word附件章节缺失，未保存不完整报告。");return false;}
             const auto active=[&]{return Active(request,draft,cancelled);};
-            if(IntegratedWordRenderer::Publish(draft.document,sourceTables,destination,active,[&]{return active()&&Fingerprint(draft.checkedFiles)==draft.fingerprint;}))return true;
+            if(IntegratedWordRenderer::Publish(draft.document,sourceTables,destination,active,mayCommit)){
+                outputDetails.retain();return true;
+            }
             error=WordExportDiagnostics::RetryMessage();return false;
         }else if(request.format=="html")bytes=draft.document.toUtf8();
         else{error=QStringLiteral("不支持的报告格式。");return false;}
@@ -634,7 +699,8 @@ public:
         }
         if (!output.flush() || !Active(request,draft,cancelled) || Fingerprint(draft.checkedFiles)!=draft.fingerprint) { error=QStringLiteral("输入或授权已改变，未发布报告。"); return false; }
         output.close();
-        if (!output.rename(destination)) { error=QStringLiteral("无法保存到目标位置，原文件保持不变。"); return false; }
+        if (!mayCommit() || !output.rename(destination)) { error=QStringLiteral("无法保存完整报告及附件，请检查目标目录、文件占用和剩余空间。"); return false; }
+        outputDetails.retain();
         output.setAutoRemove(false); return true;
     }
 };

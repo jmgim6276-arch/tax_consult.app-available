@@ -21,12 +21,14 @@ INVOICE_COLUMNS = ("序号", "发票代码", "发票号码", "数电发票号码
 
 def invoice_columns(cells):
     """Select presentation columns only; never modify the analysis workbook."""
-    aliases = {"购方名称": "购买方名称", "购买方纳税人识别号": "购方识别号"}
+    aliases = {"购方名称": "购买方名称", "购买方纳税人识别号": "购方识别号",
+               "全面数字化电子发票号码": "数电发票号码", "发票日期": "开票日期",
+               "不含税金额": "金额", "含税金额": "价税合计", "风险等级": "发票风险等级"}
     candidates = {}
     for (row, col), cell in cells.items():
         if row > 30:
             continue
-        label = str(cell.get("text", "")).strip()
+        label = re.sub(r"[\s:：()（）_-]", "", str(cell.get("text", "")))
         label = aliases.get(label, label)
         if label in INVOICE_COLUMNS:
             candidates.setdefault(row, {}).setdefault(label, col)
@@ -131,10 +133,7 @@ def business_headers(cells, columns, merges=()):
 
 def render(workbook, metadata, company="", hide=False, native=None, invoice=False):
     def plain(value):
-        value = str(value)
-        if hide and company:
-            value = value.replace(company, "****公司")
-        return value
+        return visible(value, company, hide)
     def clean(value):
         return html.escape(plain(value), quote=True)
     parts, length = [], 0
@@ -227,7 +226,158 @@ class AppendixComponentError(Exception):
     pass
 
 
+def visible(value, company, hide):
+    """Use the same display rule for HTML, native Word and spreadsheet text."""
+    value = str(value)
+    if hide and company:
+        value = value.replace(company, "****公司")
+        def normalized(text):
+            return re.sub(r'[\s()（）]', '', text).casefold()
+        if normalized(value) and normalized(value) == normalized(company):
+            return "****公司"
+    return value
+
+
+def invoice_preview(request):
+    """Stream only the report's invoice columns. Never copy a user's workbook."""
+    import hashlib
+    import importlib.util
+    from itertools import islice, chain
+    from pathlib import Path
+    # The executable is supplied by the installed application, not the workbook.
+    module = Path(sys.executable).resolve().parents[2] / 'report-center-batch.py'
+    spec = importlib.util.spec_from_file_location("checked_batch_reader", module)
+    batch = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(batch)
+    source = Path(request["path"])
+    output = Path(request["detailPath"])
+    if output.suffix.lower() != ".xlsx" or not output.is_absolute() or output.exists():
+        raise AppendixComponentError("明细保存位置不可用，请重新生成。")
+    # Only a bounded preview crosses Qt's JSON boundary.
+    company = request.get("company", "")
+    hide = request.get("hideCompany", False)
+    native = [] if request.get("includeNative") else None
+    fragments, counts = [], []
+    ordinary_cells = 0
+    limit = min(10, max(0, int(request.get("previewRows", 10))))
+    created = False
+    try:
+        with batch.checked_invoice_rows(source, presentation=True) as sheets:
+            from openpyxl import Workbook
+            from openpyxl.cell import WriteOnlyCell
+            book = Workbook(write_only=True)
+            for index, (sheet_name, rows) in enumerate(sheets, 1):
+                reader = rows()
+                head = list(islice(reader, 30))
+                cells = {(r, c): {"text": text} for r, row in enumerate(head, 1)
+                         for c, text in enumerate(row, 1) if text}
+                start, columns = invoice_columns(cells)
+                if not start:
+                    # Keep all non-invoice sheets in the report, including a
+                    # financial sheet which happens to be in the same workbook.
+                    plain = []
+                    width = height = 0
+                    for row_no, row in enumerate(chain(head, reader), 1):
+                        if not any(row):
+                            continue
+                        height, width = row_no, max(width, len(row))
+                        if ordinary_cells + (width+1)*(height+1) > 30000:
+                            raise ValueError("同一文件中的其他工作表过大，请将发票与财务资料分别导出后再添加。")
+                        plain.extend(dict(row=row_no, column=n, text=v)
+                                     for n, v in enumerate(row, 1) if v)
+                    ordinary_cells += (width+1)*(height+1)
+                    sheet = dict(name=sheet_name, lastRow=height, lastColumn=width, cells=plain)
+                    fragments.append(render(dict(sheets=[sheet]), {}, company, hide, native)[0])
+                    continue
+                target = book.create_sheet("发票明细" + str(index))
+                target.freeze_panes = "A2"
+                for col in range(1, len(INVOICE_COLUMNS)+1):
+                    target.column_dimensions[column_name(col)].width = 26 if col in (3, 4, 5, 6) else 15
+                target.append(INVOICE_COLUMNS)
+                sample = []
+                count = 0
+                for row in chain(head[start:], reader):
+                    if not any(row):
+                        continue
+                    values = []
+                    for pos in columns:
+                        val = row[pos-1] if pos and pos <= len(row) else ""
+                        val = visible(val, company, hide)
+                        if len(val) > 32767:
+                            raise ValueError("发票单元格内容过长，请核对后再生成。")
+                        values.append(val)
+                    if not any(values):
+                        continue
+                    count += 1
+                    if count >= 1048576:
+                        raise ValueError("单张发票表超过 Excel 容量，请分表后再导入。")
+                    if len(sample) < limit:
+                        sample.append(values)
+                    # Explicit string cells preserve leading zeroes and ensure
+                    # text such as '=...' cannot be interpreted as a formula.
+                    data = []
+                    for column, value in enumerate(values):
+                        # Excel supports 15 significant decimal digits. Only safe
+                        # monetary values are numeric. Other cells stay literal.
+                        if (column in (7,8,9) and re.fullmatch(r'-?\d+(?:\.\d+)?', value)
+                                and len(value.replace('-', '').replace('.', '')) <= 15):
+                            cell = WriteOnlyCell(target, value=float(value))
+                        else:
+                            cell = WriteOnlyCell(target, value=value)
+                            cell.data_type = "s"
+                        data.append(cell)
+                    target.append(data)
+                    if count % 5000 == 0 and request.get("progress"):
+                        print(json.dumps({"progress":count, "requestId":request["requestId"]}), flush=True)
+                counts.append(count)
+                limit -= len(sample)
+                label = "发票明细%d，共 %d 行，预览 %d 行" % (index, count, len(sample))
+                fragments.append("<h2>" + label + "</h2>")
+                if native is not None:
+                    native.append(dict(kind="heading", level=3, text=label, anchor=""))
+                if sample:
+                    table = [list(INVOICE_COLUMNS)] + sample
+                    fragments.append("<div class='source-table'><table data-business-header='true'><thead><tr>"
+                                    + "".join("<th>"+html.escape(t)+"</th>" for t in INVOICE_COLUMNS)
+                                    + "</tr></thead><tbody>")
+                    for record in sample:
+                        fragments.append("<tr>" + "".join("<td>"+html.escape(t)+"</td>" for t in record)+"</tr>")
+                    fragments.append("</tbody></table></div>")
+                    if native is not None:
+                        native.append(dict(kind="table", sourceAppendix=True, repeatHeaderRows=1,
+                                           rows=[[dict(text=v, header=(r==0)) for v in row]
+                                                 for r, row in enumerate(table)]))
+            if not sum(counts):
+                raise ValueError("未找到可展示的发票明细，请核对表头和内容。")
+            with output.open("xb") as dest:
+                created = True
+                book.save(dest)
+            book.close()
+        with zipfile.ZipFile(output) as check:
+            if check.testzip() or len([p for p in check.namelist() if p.startswith("xl/worksheets/sheet")]) != len(counts):
+                raise AppendixComponentError("明细文件校验失败，请重新生成。")
+        digest = hashlib.sha256()
+        with output.open("rb") as stream:
+            for piece in iter(lambda: stream.read(1024*1024), b""):
+                digest.update(piece)
+        result = dict(status="ok", html="".join(fragments), detailRows=sum(counts),
+                      detailSha256=digest.hexdigest(), sheets=len(counts), cells=ordinary_cells)
+        if native is not None:
+            result["nativeBlocks"] = native
+        return result
+    except BaseException as exc:
+        if created:
+            output.unlink(missing_ok=True)
+        if isinstance(exc, batch.ImportFailure):
+            raise ValueError(str(exc)) from None
+        if type(exc) is ValueError and str(exc).startswith(("同一文件中", "发票单元格", "未找到可", "单张发票表")):
+            raise
+        raise AppendixComponentError("发票明细生成失败，请检查资料和可用磁盘空间。") from None
+
+
 def run(request):
+    if request.get("invoiceProjection") and request.get("largeInvoice"):
+        return invoice_preview(request)
     parser_request = dict(schemaVersion=1, requestId=request["requestId"], path=request["path"], includePresentation=True)
     process = subprocess.run([request["parser"]], input=json.dumps(parser_request).encode("utf-8"), stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, timeout=90, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

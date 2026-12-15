@@ -52,7 +52,7 @@ protected:
             if(phase=="staging")text=QStringLiteral("正在读取并核验原文件…");
             else if(phase=="recognize")text=QStringLiteral("正在识别 %1/%2").arg(state.value("completed").toInt()+1).arg(state.value("total").toInt());
             else if(phase=="identity")text=QStringLiteral("已读取全部文件，正在核对企业与资料期间…");
-            else if(phase=="prepare")text=QStringLiteral("正在准备分析资料，全部原表将保留为附件…");
+            else if(phase=="prepare")text=QStringLiteral("正在准备分析资料和报告附件…");
             QMutexLocker lock(&progressMutex);progressText=text;
         });
     }
@@ -139,7 +139,7 @@ class ReportBatchPanel : public QWidget {
         else if(!has)status->setText(QStringLiteral("Excel / 文本PDF · 可多选文件"));
         else if(selection.value("ready").toBool()){
             int sheets=0;for(const auto& index:selection.value("appendix").toArray())sheets+=files[index.toInt()].toObject().value("inspection").toObject().value("sheets").toArray().size();
-            status->setText(QStringLiteral("%1 个工作表 · 原表保留在附件").arg(sheets));
+            status->setText(QStringLiteral("%1 个工作表 · 可查看采用情况").arg(sheets));
             if(!selection.value("identityWarnings").toArray().isEmpty())status->setText(status->text()+QStringLiteral(" · 部分企业税号缺失"));
         }else status->setText(QStringLiteral("其余资料已自动处理，请点击“处理待确认”。"));
         status->setToolTip(status->text());
@@ -217,7 +217,7 @@ class ReportBatchPanel : public QWidget {
     void ReviewContents(QDialog* dialog,bool adjust=false){
         auto* layout=new QVBoxLayout(dialog);layout->setContentsMargins(18,16,18,16);layout->setSpacing(10);
         auto* heading=new QLabel(QStringLiteral("识别完成，只需确认以下资料"),dialog);heading->setObjectName("reportReviewHeading");layout->addWidget(heading);
-        auto* instruction=new QLabel(QStringLiteral("其余资料已自动处理，原表保留在附件。"),dialog);
+        auto* instruction=new QLabel(QStringLiteral("请核对用于分析的工作表，未参与计算的资料单独标注。"),dialog);
         for (const auto& file : catalog.value("files").toArray()) {
             if (file.toObject().value("status").toString() == "error") {
                 instruction->setText(QStringLiteral("有资料读取失败。请查看下方原因，移除出错文件，检查文件格式和内容后重新上传。"));
@@ -301,6 +301,8 @@ class ReportBatchPanel : public QWidget {
             table->setColumnHidden(2,true);table->setVisible(visibleRows>0);
         };connect(showAll,&QCheckBox::toggled,dialog,[visibility]{visibility();});visibility();
         QStringList issues;
+        for (const auto& item : selection.value("invoiceTableNotices").toArray())
+            issues << item.toObject().value("reason").toString();
         for(const auto& warning:selection.value("identityWarnings").toArray())issues<<warning.toString();
         for(const auto& value:selection.value("problems").toArray()){
             const auto problem=value.toObject();QStringList related;
@@ -319,7 +321,7 @@ class ReportBatchPanel : public QWidget {
             issues<<QStringLiteral("已跳过：")+item.value("source").toString()+QStringLiteral("\n")+reason+QStringLiteral("。")+action;
         }
         layout->addWidget(new QLabel(problems.isEmpty()?(manualRoles.isEmpty()?QStringLiteral("资料已确认，可关闭返回报告中心。"):QStringLiteral("未识别表格可指定类型，也可仅保留附件。")):QStringLiteral("待处理原因（%1项）").arg(problems.size()),dialog));
-        auto* notes=new QTextEdit(dialog);notes->setObjectName("reportReviewIssues");notes->setReadOnly(true);notes->setPlainText(issues.isEmpty()?QStringLiteral("已识别资料将自动采用，全部保留原表进入附件。"):issues.join("\n\n"));notes->setMinimumHeight(80);notes->setMaximumHeight(150);layout->addWidget(notes);
+        auto* notes=new QTextEdit(dialog);notes->setObjectName("reportReviewIssues");notes->setReadOnly(true);notes->setPlainText(issues.isEmpty()?QStringLiteral("请核对各工作表的采用情况。大表的展示方式会在生成报告前说明。"):issues.join("\n\n"));notes->setMinimumHeight(80);notes->setMaximumHeight(150);layout->addWidget(notes);
         auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,dialog);layout->addWidget(buttons);
         buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("应用选择并继续"));
         buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("关闭"));

@@ -2,6 +2,7 @@
 #define INTEGRATEDREPORTDOCUMENT_H
 
 #include "analysisparameters.h"
+#include "reportinvoicedetails.h"
 #include "analysisreview.h"
 #include "smarttaxengine.h"
 #include "workauthorization.h"
@@ -33,7 +34,7 @@ struct IntegratedReportRequest {
     QList<IntegratedReportAttachment> attachments;
     QMap<QString,QString> sourceFingerprints;
     QStringList sourceCompanies;
-    QJsonArray analysisSources;
+    QJsonArray analysisSources, invoiceTableNotices;
     QJsonArray sourceIdentities;
     QStringList financialFiles;
     QStringList invoiceFiles = QStringList{QString(), QString()};
@@ -66,6 +67,9 @@ struct IntegratedReportDraft {
     WorkAuthorization* authorizationIdentity = nullptr;
     bool hideCompany = true;
     QJsonArray presentationChanges;
+    std::shared_ptr<QTemporaryDir> detailStorage;
+    QList<ReportInvoiceFile> details;
+    bool missingAttachments = false;
     int ReadyCount() const {
         int count = 0;
         for (const auto& section : sections) if (section.status == "ready" || section.status == "partial") ++count;

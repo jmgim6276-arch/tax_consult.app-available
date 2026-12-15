@@ -35,6 +35,16 @@ python -B scripts/shuicanmou_regression_gate.py run --config D:\CaishuiDev\regre
 
 新证据目录必须不存在。总门禁执行视觉、报表、桌面、算税和现场五组，校验源码、业务 EXE 及 program 全树，保存每项状态和证据 SHA-256。`field.build_receipt` 指向构建回执，其 sourceCommit 和 businessPeSha256 必须对应 Qt 输出及实际 program；运行源码改变后要重新构建。脏工作区允许查错，不能据此封包。历史业务验收只作对照，放行须保留本轮回执与关联文件。
 
+### 1218 发票明细与报告中心附件
+
+用匿名样件执行 `tests/invoice-appendix-volume-test.py`，HTML、Word 分别逐行检查超过五万行的明细。覆盖 11 列别名、前导零、长票号、负数、文本公式、原路径保护、隐藏企业名和禁止覆盖。使用报告中心实际 Qt 构建和发布路径核对取消、未确认、已有同名文件、错误哈希、写出后回退以及两个格式引用的行数、文件名与独立 Excel 一一对应。未能展示的附件不可计作完整。正文只采用每份资料每个方向的一个工作表。空表、多个不同工作表以及连续空白后的有效行加入选表回归。项目发版冻结清单必须包含独立读取脚本，Qt 内嵌资源不能代替大表子进程需要的文件。
+
+### 商品周转 Excel 大表及扩行
+
+`finance/input-pipeline` 用实际待测目录的 Python、解析器、签名范围内的导出程序、大表读取脚本和模板。脚本或模板与当前源码不一致时阻断。进销项各 50,000 个不同发票号码、各 55,000 条明细，包含负数、同品多行、规格中特殊字符。独立读取 100,000 组，逐单元格与两侧数量、金额、价税合计对照。重点包括模板第 904、905、906 组，单侧空值不能串入第一组。另测同名保护、授权或来源变更、变化进度与空转、空结果和异常数值。
+
+可用 `python -B tests/invoice-turnover-volume-test.py --python <运行目录>/runtime/python/python.exe --parser <运行目录>/excel-parser.exe --worker <运行目录>/invoice-turnover-worker.py --template <运行目录>/invoice-turnover-template.xlsx --out <D盘新目录>` 重放。用 `--small` 快速检查扩行，或用 `--rows 250000` 复核每侧 25 万张。仅用合成数据，不能把体积或票数当成无限处理能力。保留 XLSX 安全解压预算、首选单张明细表规则和 Excel 单表行数保护。
+
 ## 自动执行及放行
 
 - 每次改完代码或资源，两种 Agent 都运行完整命令。新克隆先运行安装命令登记本地 Git hook；已有 hooks 需要串接，安装器会保留原配置。

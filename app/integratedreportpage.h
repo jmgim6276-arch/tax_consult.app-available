@@ -304,11 +304,12 @@ private:
             attachment.snapshotHash=file.value("sha256").toString();
             const auto names=file.value("sources").toArray();attachment.name=names.isEmpty()?QStringLiteral("资料"):names[0].toString();
             attachment.invoice=file.value("inspection").toObject().contains("invoice");
-            attachment.invoiceAppendixCells=WordInvoiceAppendix::Cells(file.value("inspection").toObject());
+            attachment.invoiceAppendixCells=WordInvoiceAppendix::PresentationCost(file.value("inspection").toObject());
             attachment.module=attachment.invoice?"purchase-sales-invoices":"financial-statements";request.attachments<<attachment;
             const auto info=file.value("inspection").toObject();for(const auto& company:info.value("companies").toArray())if(!company.toString().isEmpty())request.sourceCompanies<<company.toString();
         }
         request.sourceCompanies.clear();for(const auto& name:m_batch->Selection().value("sourceCompanies").toArray())request.sourceCompanies<<name.toString();
+        request.invoiceTableNotices=m_batch->Selection().value("invoiceTableNotices").toArray();
         request.sourceIdentities=m_batch->Selection().value("sourceIdentities").toArray();
         request.analysisSources=m_batch->Selection().value("analysisSources").toArray();for(const auto& value:request.analysisSources){const auto mapping=value.toObject();request.sourceFingerprints[mapping.value("path").toString()]=mapping.value("sha256").toString();request.sourceFingerprints[mapping.value("sourcePath").toString()]=mapping.value("sourceSha256").toString();}
         const auto fingerprints=catalog.value("sourceFingerprints").toObject();
@@ -365,7 +366,9 @@ private:
                 int analysisCount=0;
                 for (const auto& section:task->draft.sections)
                     if (section.status!="template") ++analysisCount;
-                if (task->draft.ReadyCount() < analysisCount)
+                if (task->draft.missingAttachments)
+                    m_message->setText(QStringLiteral("部分附件未能展示，请查看报告附件中的说明。"));
+                else if (task->draft.ReadyCount() < analysisCount)
                     m_message->setText(QStringLiteral("有 %1 个板块资料不全，请查看报告中标注的原因。").arg(analysisCount - task->draft.ReadyCount()));
                 else m_message->clear();
                 OpenReport();
@@ -374,8 +377,8 @@ private:
             if(!task->draft.error.isEmpty()){m_lastFailure=true;m_saveFailure=task->savePreflightFailure;m_message->setText(task->request.format=="docx"?WordExportDiagnostics::RetryMessage():task->draft.error);UpdateActions();return;}
             if(!task->draft.confirmationReasons.isEmpty()){
                 const auto request=task->request;const auto draft=task->draft;
-                auto* confirmation=new QMessageBox(QMessageBox::Question,QStringLiteral("核对报告资料"),draft.confirmationReasons.join("\n\n")+QStringLiteral("\n\n确认用于同一份综合报告吗？"),QMessageBox::Yes|QMessageBox::Cancel,this);
-                confirmation->setObjectName("integratedPeriodConfirmation");confirmation->setDefaultButton(QMessageBox::Cancel);confirmation->setAttribute(Qt::WA_DeleteOnClose);confirmation->setWindowModality(Qt::WindowModal);
+                auto* confirmation=new QMessageBox(QMessageBox::Question,QStringLiteral("核对报告资料"),draft.confirmationReasons.join("\n\n")+QStringLiteral("\n\n确认继续生成报告吗？"),QMessageBox::Yes|QMessageBox::Cancel,this);
+                confirmation->setTextFormat(Qt::PlainText);confirmation->setObjectName("integratedPeriodConfirmation");confirmation->setDefaultButton(QMessageBox::Cancel);confirmation->setAttribute(Qt::WA_DeleteOnClose);confirmation->setWindowModality(Qt::WindowModal);
                 connect(confirmation,&QMessageBox::finished,this,[this,request,draft,sequence](int answer){
                     if(answer!=QMessageBox::Yes){m_message->setText(QStringLiteral("已取消，未保存综合报告。"));return;}
                     if(sequence!=m_sequence||m_authorization->Revision()!=request.authorizationRevision){m_message->setText(QStringLiteral("确认期间输入或授权已改变，请重新生成。"));return;}

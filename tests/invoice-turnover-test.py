@@ -31,7 +31,7 @@ def main():
             request = dict(files=files, parser=args.parser, template=str(template), output=str(output),
                            requestId="anonymous-test", dimensions=[True]*4, purchaseOnly=True, salesOnly=True)
             request.update(options)
-            proc = subprocess.run([args.python, "-I", "-S", str(ROOT / "app/invoice-turnover-worker.py")],
+            proc = subprocess.run([args.python, "-I", "-B", "-S", str(ROOT / "app/invoice-turnover-worker.py")],
                                   input=json.dumps(request).encode(), capture_output=True, timeout=45)
             result = json.loads(proc.stdout)
             assert result["requestId"] == request["requestId"]
@@ -83,6 +83,86 @@ def main():
         assert invoke([str(purchase), ""], large)["rows"] == 1000
         assert load_workbook(large).active["A1004"].value == "产品0999"
         compare_members(large); results["extended_1000_rows"] = True
+        def rejected(inputs, tag, expected, **options):
+            target = folder / (tag + ".xlsx")
+            outcome = invoke(inputs, target, **options)
+            assert outcome["status"] == "error" and expected in outcome["message"], (tag, outcome)
+            assert not target.exists()
+            assert str(folder) not in outcome["message"]
+            results[tag] = True
+        rejected([str(purchase), ""], "no_empty_export", "没有可展示", purchaseOnly=False)
+        bad_amount = folder / "nonnumeric.xlsx"
+        book(bad_amount, [["产品A", "", "件", 5, 1, "invalid-amount", 5]])
+        rejected([str(bad_amount), ""], "no_silent_zero", "数量或金额")
+        rejected([str(purchase), str(purchase)], "mismatch", "企业不一致")
+        try:
+            worker.fill_template(template, folder/"oversize.xlsx", iter(()), worker.MAX_GROUPS+1)
+        except worker.ExportError as exc:
+            assert "单表容量" in str(exc) and not (folder/"oversize.xlsx").exists()
+            results["worksheet_capacity"] = True
+        else:
+            raise AssertionError("Excel capacity not enforced")
+        def pages(tag, contents):
+            xlsx = folder / (tag + "-input.xlsx")
+            batches = Workbook(write_only=True)
+            for title, items in contents:
+                page = batches.create_sheet(title)
+                page.append(headers + ["购方名称"])
+                for fields in items:
+                    page.append(fields)
+            batches.save(xlsx)
+            return str(xlsx)
+        def detail(index, buyer="SELF", name="A", amount="1,000.50"):
+            return [str(index), "2026-01-01", buyer, "OTHER", "item", "S", "件", 10, 2, amount, 25, name]
+        split = pages("months", [("一月", [detail(1)]), ("二月", [detail(2)])])
+        rejected([split, ""], "no_skipped_sheets", "多张")
+        usable = pages("emptycover", [("信息汇总", []), ("明细", [detail(1), detail(2, name="Alias")])])
+        ok = folder / "found.xlsx"
+        assert invoke([usable, ""], ok)["rows"] == 1 and load_workbook(ok).active["I5"].value == "2001"
+        results["only_nonempty_detail"] = True
+        mixed = pages("mixed", [("明细", [detail(1), detail(2), detail(3, buyer="SECOND")])])
+        rejected([mixed, ""], "minority_subject", "企业")
+        no_id = pages("noid", [("明细", [detail(1), detail(2, buyer="", name="Other")])])
+        rejected([no_id, ""], "unmatched_name", "企业")
+        for tag, value in (("misplaced_separator", "1,0"), ("percentage", "25%"), ("empty_amount", "")):
+            raw = pages(tag, [("明细", [detail(1, amount=value)])])
+            rejected([raw, ""], tag, "金额")
+        orphan = [""] * 8 + [-1, -10, -11.3]
+        continuation = pages("continuation", [("明细", [detail(1), orphan])])
+        rejected([continuation, ""], "no_lost_continuation", "第 3 行")
+        summary = pages("summary", [("明细", [
+            detail(1, amount="-10"), [], ["合 计："] + orphan[1:],
+            [""] * 4 + ["小 计："] + orphan[5:],
+        ])])
+        summary_out = folder / "summary.xlsx"
+        assert invoke([summary, ""], summary_out)["rows"] == 1
+        assert load_workbook(summary_out).active["I5"].value == "-10"
+        results["skip_summary_not_details"] = True
+        stripped = Workbook()
+        stripped.active.append(headers[:-1])
+        stripped.active.append(detail(1, amount=10)[:-2])
+        stripped.save(folder / "no-total-column.xlsx")
+        blank = folder / "blank-total.xlsx"
+        assert invoke([str(folder / "no-total-column.xlsx"), ""], blank)["rows"] == 1
+        assert load_workbook(blank).active["J5"].value is None
+        results["missing_total_column"] = True
+        def item(product, total):
+            return [product, "S", "件", 10, 1, 10, total]
+        book(purchase, [item("A", 11.3), item("A", None), item("A", 11.3)])
+        rejected([str(purchase), ""], "partial_purchase_total", "进项明细第 3 行")
+        book(sales, [item("B", None), item("B", 0)], False)
+        rejected(["", str(sales)], "partial_sales_total", "销项明细第 2 行")
+        book(purchase, [item("A", None), item("A", None), item("B", 11.3), item("C", 0)])
+        book(sales, [item("A", 11.3), item("A", 11.3), item("B", None)], False)
+        both = folder / "optional-total.xlsx"
+        assert invoke([str(purchase), str(sales)], both)["rows"] == 3
+        ws = load_workbook(both).active
+        assert list(ws.iter_rows(min_row=5, max_row=7, min_col=8, max_col=13, values_only=True)) == [
+            ("2", "20", None, "2", "20", "22.6"),
+            ("1", "10", "11.3", "1", "10", None),
+            ("1", "10", "0", None, None, None),
+        ]
+        results["optional_totals_by_product_and_side"] = True
         if args.reference:
             local = folder / "private-result.xlsx"
             result = invoke([args.purchase, args.sales], local)

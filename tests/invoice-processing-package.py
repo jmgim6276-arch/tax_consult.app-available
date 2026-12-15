@@ -74,6 +74,7 @@ shutil.copy2(worker, worker_target)
 manifest["files"].append({"path": "program/invoice-processing-pdf-worker.exe", "bytes": worker_target.stat().st_size, "sha256": digest(worker_target)})
 manifest["invoiceTurnover"] = {"sourceCommit": commit, "files": []}
 for relative, filename in [("app/invoice-turnover-worker.py", "invoice-turnover-worker.py"),
+                           ("app/report-center-batch.py", "report-center-batch.py"),
                            ("app/assets/invoice/spzsbg.xlsx", "invoice-turnover-template.xlsx")]:
     original = source / relative
     target = destination / "program" / filename
