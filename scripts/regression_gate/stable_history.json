@@ -1,0 +1,26 @@
+{
+  "1208": {
+    "source": "8ef6731ec02398dae3fda15bdb3791197ed91491",
+    "installer_sha256": "f8b9d0259554bdaf2341e079a486e4e4f39c85397ed6ccee711edb4a7bfef0fa",
+    "manifest_sha256": "f7528cd7fe28fb69cb2afc54f162a01f0dc1f3e2acd73da32526f9965825e5eb",
+    "entry_sha256": "ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76"
+  },
+  "1209": {
+    "source": "955b38f31377a9cac985fd675fed83cdf4c43935",
+    "installer_sha256": "ac869a34ff57e3831dab980418a00fa8a5b028a8f0d6f26965e1487fa30a72ec",
+    "manifest_sha256": "c1edf38a48e46e2c3b7b9e502cbdcf12f1bd45f4340b1c3176df1be499cdf4fb",
+    "entry_sha256": "ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76"
+  },
+  "1216": {
+    "source": "df35e538e564c24aeb1324bf56a24e542ad95e06",
+    "installer_sha256": "f7e49dd499fa89e18460a4ac0193fff87968d7d6176a98d16d28bafebc352713",
+    "manifest_sha256": "5e465638011f5f545664547eb9a9625031ef5574435dcb4e5cdccee5d53a3cb2",
+    "entry_sha256": "558342977e8db06a01cd421babc1f30ffb23f4f5f9f8988c0efff3db5708d55b"
+  },
+  "1217": {
+    "source": "8b83a048fe51838f40d0dceb0cf9ae47bcbdc667",
+    "installer_sha256": "9d91d5f59c5f23b9bd8dc7a4c1f8d67c1396544390b58630a58d5e004badd315",
+    "manifest_sha256": "935a9226b3f5f2469c47a7dcc1c2a611d03e36141ffb7fb37bd00a53ad3ca780",
+    "entry_sha256": "558342977e8db06a01cd421babc1f30ffb23f4f5f9f8988c0efff3db5708d55b"
+  }
+}

@@ -319,8 +319,10 @@ def startup(field,key):
     spec=importlib.util.spec_from_file_location("scm_desktop_watch",modpath)
     watchers=importlib.util.module_from_spec(spec);spec.loader.exec_module(watchers)
     roots=field.config.get("historic_roots",{})
-    if set(roots)!={"1208","1209","1210","1211"}:
-        raise MissingFixture("Four isolated installed source fixtures are required (1208/1209/1210/1211)")
+    adapter = chain_module()
+    history = adapter.stable_history()
+    if set(roots) != set(history):
+        raise MissingFixture("Supply the installed roots of every supported stable release")
     marker=field.work/"observer-positive-control.dll"
     control=watchers.Watch(field.work,0x5b);control.start()
     try:
@@ -336,7 +338,11 @@ def startup(field,key):
         source=Path(source_path)
         inventory=list((source/"manifests").glob("*.json"))
         if len(inventory)!=1:raise MissingFixture("One exact original manifest is required in "+str(source))
-        info=json.loads(base64.b64decode(json.loads(inventory[0].read_bytes())["payload"],validate=True))
+        pins = history[version]
+        assert digest(inventory[0]) == pins["manifest_sha256"]
+        assert digest(source/"税参谋2.0.exe") == pins["entry_sha256"]
+        info = adapter.read_signed(inventory[0])
+        assert info["channel"] == "stable" and info["source_commit"] == pins["source"]
         rid=info["release_id"]
         assert re.fullmatch(r"[a-z0-9.-]+",rid) and info["version"]=="2.0.0."+version
         root=field.work/"startup"/version
@@ -357,6 +363,7 @@ def startup(field,key):
         def hash_dlls():
             return {row["path"]:digest(root/"versions"/rid/row["path"]) for row in dlls}
         expected={row["path"]:row["sha256"] for row in dlls}
+        assert adapter.materialized(root, info) == len(info["files"])
         assert hash_dlls()==expected
         for phase,args in [("initial",["init-install",rid]),("healthy",["--launcher-health-check"])]:
             ws={where+"-"+cat:watchers.Watch(loc,mask) for where,loc in
@@ -374,8 +381,8 @@ def startup(field,key):
             assert hash_dlls()==expected
             rows.append(dict(version=version,phase=phase,dllCount=len(dlls),source=info["source_commit"],
                              attributes=sum(len(v["dllEvents"]) for n,v in stats.items() if n.endswith("-attributes"))))
-    gui=native_login(field,key,field.work/"startup/1211",watchers)
-    return dict(summary="四代原始启动器首次登记与健康复核逐件通过；另以无参数 QA 启动器真实拉起 Qt 登录窗口，正常关闭，零 DLL 内容事件。",observed=rows,gui=gui,scope="QA 测试签名和回环账户地址；不代表在 360 默认防护下安装实测。")
+    gui=native_login(field,key,field.work/"startup"/max(history,key=int),watchers)
+    return dict(summary="各正式版启动器首次登记与健康复核逐件通过；另以无参数 QA 启动器真实拉起 Qt 登录窗口，正常关闭，零 DLL 内容事件。",observed=rows,gui=gui,scope="QA 测试签名和回环账户地址；不代表在 360 默认防护下安装实测。")
 
 
 def protocol(field,key):
@@ -390,7 +397,7 @@ def protocol(field,key):
     adapter=chain_module()
     control=field.config.get("control_release")
     if not control or not field.config.get("legacy_readers"):
-        raise MissingFixture("缺少用于旧版本读取实测的已签名控制包或冻结的 1125、1126、1209 读取器。")
+        raise MissingFixture("缺少用于旧版本读取实测的已签名控制包或冻结的 1209 桥梁读取器。")
     control_row=adapter.readers(field,key,control,"control")
     return dict(summary="当前兼容契约、原生升级状态机和原版读取器的正反例全部通过。",reader=control_row,
                 rustTestSha256=digest(binaries["update_flow"]),rustChecks=16,contracts=int(count.group(1)))
@@ -407,14 +414,14 @@ def chain_module():
 def chain(field,key):
     release=field.config.get("candidate")
     if not release:
-        raise MissingFixture("当前提交尚无正式候选安装包，七个起点的候选实装升级与回滚待验。","awaiting-candidate")
+        raise MissingFixture("当前提交尚无正式候选安装包，正式版起点的候选实装升级与回滚待验。","awaiting-candidate")
     adapter=chain_module()
     head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=field.repo,text=True).strip()
     assert release["source"]==head, "candidate does not correspond to checkout"
     decoder=adapter.readers(field,key,release,"candidate")
     host=field.config.get("isolated_matrix")
-    if not host:raise MissingFixture("候选签名、哈希及 1125/1126/1209 读取验证已过；缺少独立 Windows 升级/回滚环境适配器。","awaiting-isolated-matrix")
-    return dict(summary="七个已安装起点都实际升级并由原生启动器读回目标；重验全部签名文件、回退至每个原始版本。",decoder=decoder,routes=adapter.matrix(field,key,release,host))
+    if not host:raise MissingFixture("候选签名、哈希及 1209 桥梁读取验证已过；缺少独立 Windows 升级/回滚环境适配器。","awaiting-isolated-matrix")
+    return dict(summary="所有在用正式版起点都实际升级并由原生启动器读回目标；重验全部签名文件、回退至每个原始版本。",decoder=decoder,routes=adapter.matrix(field,key,release,host))
 
 
 def native_login(field,key,base,watchers):

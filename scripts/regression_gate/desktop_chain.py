@@ -39,33 +39,68 @@ def release_files(config):
     return installer,manifest,receipt,m,r
 
 
-def readers(field,key,cfg,label):
-    exes=field.config["legacy_readers"];installer,manifest,receipt,m,r=release_files(cfg)
-    work=field.work/("read-"+label);work.mkdir()
-    true_root=Path(field.config["historic_roots"]["1209"])
-    offer=work/"v2.json"
-    url="https://scm.uf-tree.com/api/v2/updates/releases/00000000-0000-4000-8000-000000001210/setup.exe"
-    save(offer,dict(schemaVersion=1,product=m["product"],channel="stable",version=m["version"],notes="隔离验证",
-                    downloadUrl=url,bytes=r["installer_bytes"],sha256=r["installer_sha256"],sourceCommit=m["source_commit"]))
-    bad=work/"invalid-fixture.exe";bad.write_bytes(b"invalid QA installer")
-    results={}
-    for old in ("1125","1126","1209"):
-        exe=Path(exes[old]["path"]);assert sha(exe)==exes[old]["sha256"],old
-        assert re.fullmatch(r"[0-9a-f]{40}",exes[old]["source"])
-        if old=="1209":
-            assert sha(true_root/"update-config.json")=="0914a52a7c7a22aa85b15141a9bc87c71fc56f01af0bc6325ff7da59f22345b1"
-            shutil.copyfile(manifest,work/"manifest.json");shutil.copyfile(receipt,work/"receipt.json")
-            save(work/"offer.json",dict(schemaVersion=3,product=m["product"],channel="stable",version=m["version"],releaseId=m["release_id"],
-                manifestUrl="https://scm.uf-tree.com/qa/manifest.json",receiptUrl="https://scm.uf-tree.com/qa/receipt.json",fullInstallerUrl=url))
-            args=[exe,true_root,work,installer];badargs=[exe,true_root,work,bad]
-        else:
-            args=[exe,offer,installer,"2.0.0."+old,m["version"]];badargs=[exe,offer,bad,"2.0.0."+old,m["version"]]
-        output=field.command(key,label+"-reader-"+old,args,cwd=work).read_text("utf8",errors="replace").strip()
-        negative=field.command(key,label+"-corrupt-"+old,badargs,cwd=work,expected=(20 if old=="1209" else 4))
-        results[old]=dict(readerSource=exes[old]["source"],readerSha256=sha(exe),accepted=output,corruptRejected=True)
-    rec=dict(label=label,target=m["version"],source=m["source_commit"],installerSha256=sha(installer),manifestSha256=sha(manifest),readers=results,
-             boundary="This is a fresh execution of the actual archived reader code with an offline feed, not a full old-client GUI install.")
-    save(field.log/f"{key}-{label}-readers.json",rec);return rec
+def stable_history():
+    """Offline pins refreshed from the stable release audit after publication."""
+    rows = json.loads(Path(__file__).with_name("stable_history.json").read_bytes())
+    if not {"1208", "1209", "1216", "1217"} <= rows.keys():
+        raise ValueError("A supported published version is missing")
+    for n, pins in rows.items():
+        if not re.fullmatch(r"[1-9][0-9]+", n) or int(n) < 1208 or 1210 <= int(n) <= 1215:
+            raise ValueError("Unsupported release in the stable history")
+        if not re.fullmatch(r"[0-9a-f]{40}", pins["source"]):
+            raise ValueError("Invalid release source")
+        for k in ("entry_sha256", "installer_sha256", "manifest_sha256"):
+            if not re.fullmatch(r"[0-9a-f]{64}", pins[k]):
+                raise ValueError("Invalid published hash")
+    return rows
+
+
+def supported_baselines(sequence, baselines):
+    history = stable_history()
+    if sequence <= max(map(int, history)):
+        raise ValueError("Candidate must be newer than every published baseline")
+    if set(history) != set(baselines):
+        raise ValueError("Upgrade inputs must exactly match published stable versions from 1208")
+    for n, pins in history.items():
+        for k in ("entry_sha256", "installer_sha256", "manifest_sha256"):
+            if baselines[n][k] != pins[k]:
+                raise ValueError(f"{n} does not match the published {k}")
+    return sorted(history, key=int)
+
+
+def readers(field, key, cfg, label):
+    # 1208 clients are routed through the signed 1209 bridge.
+    installer, manifest, receipt, m, r = release_files(cfg)
+    history = stable_history()
+    if label == "control":
+        current = max(history, key=int)
+        if (m["sequence"] != int(current) or r["installer_sha256"] != history[current]["installer_sha256"]
+                or sha(manifest) != history[current]["manifest_sha256"]):
+            raise ValueError("Use the latest published stable release as the control")
+    work = field.work / ("read-" + label)
+    work.mkdir()
+    root = Path(field.config["historic_roots"]["1209"])
+    reader = field.config["legacy_readers"]["1209"]
+    exe = Path(reader["path"])
+    assert sha(exe) == reader["sha256"] and reader["source"] == history["1209"]["source"]
+    assert sha(root / "update-config.json") == "0914a52a7c7a22aa85b15141a9bc87c71fc56f01af0bc6325ff7da59f22345b1"
+    shutil.copyfile(manifest, work / "manifest.json")
+    shutil.copyfile(receipt, work / "receipt.json")
+    save(work / "offer.json", dict(schemaVersion=3, product=m["product"], channel="stable",
+         version=m["version"], releaseId=m["release_id"], manifestUrl="https://scm.uf-tree.com/qa/manifest.json",
+         receiptUrl="https://scm.uf-tree.com/qa/receipt.json",
+         fullInstallerUrl="https://scm.uf-tree.com/api/v2/updates/releases/00000000-0000-4000-8000-000000001209/setup.exe"))
+    bad = work / "invalid-fixture.exe"
+    bad.write_bytes(b"invalid QA installer")
+    args = [exe, root, work]
+    output = field.command(key, label+"-reader-1209", [*args, installer], cwd=work).read_text("utf8",errors="replace").strip()
+    field.command(key, label+"-corrupt-1209", [*args, bad], cwd=work, expected=20)
+    result = dict(readerSource=reader["source"], readerSha256=sha(exe), accepted=output, corruptRejected=True)
+    rec = dict(label=label, target=m["version"], source=m["source_commit"], installerSha256=sha(installer),
+               manifestSha256=sha(manifest), readers={"1209":result},
+               boundary="Signed bridge reader with offline feed. Installed tests run separately.")
+    save(field.log / f"{key}-{label}-readers.json", rec)
+    return rec
 
 
 def materialized(root,manifest):
@@ -94,17 +129,11 @@ def matrix(field,key,release,adapter):
     save(cfg,dict(release,installer=str(setup),manifest=str(manifest),receipt=str(receipt)))
     outcomes={}
     baseline_rules=adapter["baselines"]
-    required={"1125","1126","1201","1204","1208","1209","1210"}
-    if m["sequence"] >= 1212:
-        required.add("1211")
-    if m["sequence"] >= 1213:
-        required.add("1212")
-    if m["sequence"] >= 1214:
-        required.add("1213")
-    if m["sequence"] >= 1215:
-        required.add("1214")
-    assert set(baseline_rules)==required
-    for n in sorted(required):
+    versions = supported_baselines(m["sequence"], baseline_rules)
+    for n in versions:
+        source = Path(baseline_rules[n]["installer"]).resolve(strict=True)
+        assert source.drive.upper() == "D:" and sha(source) == baseline_rules[n]["installer_sha256"], n
+    for n in versions:
         root=(field.work/"matrix"/n).resolve();root.mkdir(parents=True)
         spec=baseline_rules[n];nonce=uuid.uuid4().hex
         flags=["--baseline",n,"--root",root,"--release",cfg,"--nonce",nonce]
@@ -114,14 +143,11 @@ def matrix(field,key,release,adapter):
         def verify_old():
             entry=(root/spec["entry"]).resolve()
             assert entry.is_relative_to(root) and sha(entry)==spec["entry_sha256"]
-            if int(n)<1201:
-                biz=(root/spec["business"]).resolve()
-                assert biz.is_relative_to(root) and sha(biz)==spec["business_sha256"]
-                return "2.0.0."+n
             old_manifest=(root/"manifests"/(spec["release_id"]+".json")).resolve()
             assert old_manifest.is_relative_to(root) and sha(old_manifest)==spec["manifest_sha256"]
             old=read_signed(old_manifest)
-            assert old["version"]=="2.0.0."+n
+            assert old["version"] == "2.0.0."+n and old["channel"] == "stable"
+            assert old["source_commit"] == stable_history()[n]["source"]
             identifier=field.command(key,n+"-old-id-"+uuid.uuid4().hex[:8],[entry,"installed-identity"],cwd=root,private=True).read_text("utf8").strip()
             assert identifier==old["version"]+"|"+old["release_id"],identifier
             materialized(root,old)
@@ -137,11 +163,8 @@ def matrix(field,key,release,adapter):
         assert sha(new_root/"manifests"/(active["id"]+".json"))==sha(manifest)
         count=materialized(new_root,m)
         drive("rollback")
-        if int(n)>=1201:
-            # A successful rollback must actually select the original at the root which was switched.
-            if new_root!=root:assert not (new_root/"state/current.json").exists(),"sidecar candidate remains selected"
-        else:
-            assert new_root!=root and not (new_root/"state/current.json").exists(),"new managed install still active"
+        if new_root != root:
+            assert not (new_root/"state/current.json").exists(), "sidecar candidate remains selected"
         restored=verify_old();assert restored==original
         outcomes[n]=dict(source=original,activated=identifier,verifiedFiles=count,rolledBack=restored)
         save(field.log/f"{key}-matrix.json",outcomes)
