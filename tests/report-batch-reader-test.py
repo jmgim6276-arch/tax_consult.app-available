@@ -13,6 +13,40 @@ batch=importlib.util.module_from_spec(spec);spec.loader.exec_module(batch)
 batch.configure_invoice_policy(json.loads((Path(__file__).parent/'fixtures/invoice-header-policy.json').read_text(encoding='utf-8')))
 
 class ReaderTest(unittest.TestCase):
+    def test_large_invoice_reader_skips_empty_summary_but_obeys_selected_copy(self):
+        runtime = Path(os.environ['SYY_REPORT_RUNTIME_ROOT'])
+        python = runtime/'runtime'/'python'/'python.exe'
+        if not python.is_file():
+            self.skipTest('Packaged streaming runtime required')
+        policy=json.loads((Path(__file__).parent/'fixtures/invoice-header-policy.json').read_text(encoding='utf8'))
+        def read(path):
+            request=dict(action='invoiceRows',requestId='selected',path=str(path),invoicePolicy=policy)
+            result=subprocess.run([python,'-I','-S','-B',batch.__file__],input=json.dumps(request).encode()+b'\n',
+                                  capture_output=True, timeout=60, creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+            self.assertEqual(result.returncode,0)
+            data=[json.loads(line) for line in result.stdout.splitlines()]
+            self.assertEqual(data[-1]['complete'],1)
+            self.assertEqual(len(data),3)
+            return data[1][data[0]['columns'].index('invoiceNumber')]
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);path=root/'anonymous.xlsx'
+            book=self.invoice()
+            left=book.copy_worksheet(book.active);left.title='明细一'
+            right=book.copy_worksheet(book.active);right.title='明细二'
+            book.active.delete_rows(2)
+            left.insert_rows(2,40)
+            right.cell(2,1,'000002')
+            for col,value in enumerate(('seller','Seller','buyer','Buyer'),4):right.cell(2,col,value)
+            book.save(path)
+            self.assertEqual(read(path),'000001')
+            files=batch.inspect_staged(batch.stage([str(path)],root),str(runtime))['files']
+            plan=batch.selection_plan(files,{'invoiceDirections':{'0:0':'purchase','0:1':'purchase','0:2':'sales'}})
+            self.assertTrue(plan['ready'])
+            self.assertEqual(plan['invoiceTableNotices'],[])
+            batch.analysis_copies(files,plan,str(runtime),root)
+            self.assertEqual(read(plan['analysisPaths']['purchase'][0]),'000001')
+            self.assertEqual(read(plan['analysisPaths']['sales'][0]),'000002')
+
     def test_empty_company_and_neighboring_form_codes_remain_unknown(self):
         book=Workbook();book.remove(book.active)
         for i,metadata in enumerate(('会小企01表','会小企02表','2026年9月30日','单位：元')):

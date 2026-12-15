@@ -98,7 +98,7 @@ def sheet_companies(row_cells, first_rows):
 
 
 @contextmanager
-def checked_invoice_rows(path):
+def checked_invoice_rows(path, *, presentation=False):
     """Yield a name + repeatable, row-wise reader per worksheet, within file budgets."""
     # Only the frozen runtime supplies readers. Never import next to an input.
     deps = Path(sys.executable).resolve().parents[2] / 'payslip-deps'
@@ -137,7 +137,12 @@ def checked_invoice_rows(path):
             if cell.data_type in ('f', 'e'):
                 raise ImportFailure('大表中有公式或错误值，请先在 Excel/WPS 核对并另存为数值后导入。')
             if isinstance(cell.value, (datetime.date, datetime.time, datetime.timedelta)):
+                if presentation:
+                    return str(cell.value).removesuffix(' 00:00:00')
                 return text(to_excel(cell.value, book.epoch))
+            if (presentation and cell.data_type == 'n' and isinstance(cell.value, int)
+                    and re.fullmatch(r'0{2,64}', cell.number_format or '')):
+                return str(cell.value).zfill(len(cell.number_format))
             return text(cell.value)
 
         def rows(sheet):
@@ -164,7 +169,12 @@ def checked_invoice_rows(path):
                 for row in range(sheet.nrows):
                     if xlrd.XL_CELL_ERROR in sheet.row_types(row):
                         raise ImportFailure('工作表有错误值，请先核对后再导入。')
-                    yield [text(value) for value in sheet.row_values(row)]
+                    values = sheet.row_values(row)
+                    if presentation:
+                        for n, kind in enumerate(sheet.row_types(row)):
+                            if kind == xlrd.XL_CELL_DATE:
+                                values[n] = str(xlrd.xldate_as_datetime(values[n], book.datemode)).removesuffix(' 00:00:00')
+                    yield [text(value) for value in values]
             finally:
                 book.unload_sheet(index)
         try:
@@ -175,6 +185,25 @@ def checked_invoice_rows(path):
             book.release_resources()
     else:
         raise ImportFailure('发票只支持 XLS/XLSX。')
+
+
+def stream_invoice_table(tables, sheets):
+    """The preview identifies headers, not whether data starts after row 30."""
+    eligible = [t for t in tables if t['score'] >= _invoice_policy['minimumScore']]
+    if not eligible:
+        raise ImportFailure('发票字段不足，请导入标准发票明细。')
+    if len(eligible) == 1:
+        return eligible[0]
+    # Probe only until we find the first valid invoice in score order. Reopen
+    # the chosen worksheet from the start before emitting any stream data.
+    eligible.sort(key=lambda t: (-t['score'], t['sheetIndex']))
+    for table in eligible:
+        positions = [n-1 for key, n in table['_columns'].items() if key in ('invoiceNumber','digitalNumber')]
+        with closing(sheets[table['sheetIndex']][1]()) as source:
+            for row in islice(source, table['_header'], None):
+                if any(pos < len(row) and row[pos].strip() for pos in positions):
+                    return table
+    return eligible[0]  # Preserve the empty-stream contract if every table is empty.
 
 
 def large_invoice(path, request_id=None):
@@ -196,13 +225,12 @@ def large_invoice(path, request_id=None):
         invoice = info.get('invoice')
         if not invoice:
             raise ImportFailure('大表中未找到发票明细，请检查表头或拆分后再导入。')
-        if request_id is not None and invoice['score'] < _invoice_policy['minimumScore']:
-            raise ImportFailure('发票字段不足，请导入标准发票明细。')
-        for table in invoice['tables']:
+        tables = invoice['tables']
+        if request_id is not None:
+            tables = [stream_invoice_table(tables, sheets)]
+        for table in tables:
             index = table['sheetIndex']
             header, columns = table.pop('_header'), table.pop('_columns')
-            if request_id is not None and index != invoice['sheetIndex']:
-                continue
             positions = [column - 1 for column in columns.values()]
             if request_id is not None:
                 send({'requestId': request_id, 'columns': list(columns)})
@@ -243,8 +271,13 @@ def large_invoice(path, request_id=None):
         return info
 
 
+def invoice_row_count(table):
+    return table.get('rowCount', len(table.get('rows', [])))
+
+
 def summarize_invoice_tables(tables, result):
-    selected = dict(max(tables, key=lambda x: x['score']))
+    selected = dict(max(tables, key=lambda t: (t['score'] >= _invoice_policy['minimumScore'],
+                                                invoice_row_count(t) > 0, t['score'])))
     selected['identityRows'] = [row for candidate in tables for row in candidate['rows']]
     selected['sheetNames'] = [candidate['sheet'] for candidate in tables]
     selected['analysisSheetCount'] = len({candidate['fingerprint'] for candidate in tables if candidate['rows']})
@@ -706,15 +739,16 @@ def selection_plan(files, choices=None, analysis_roles=None):
             chosen=sheet_choices.get(role,{}).get(str(i))
             if chosen is not None and (type(chosen) is not int or chosen not in matching):raise ImportFailure('所选财报工作表无效，请重新核对。')
             if len(matching)>1 and chosen is None:
-                problems.append({'file':i,'role':role,'sources':[{'file':i,'sheet':s} for s in matching],'reason':'同一工作簿包含多张同类财报工作表，请选择具体工作表作为分析版本。全部原表仍保留附件。'})
+                problems.append({'file':i,'role':role,'sources':[{'file':i,'sheet':s} for s in matching],'reason':'同一工作簿包含多张同类财报工作表，请选择具体工作表作为分析版本。请在资料详情中核对采用范围。'})
             elif matching:selected_sheets[role][str(i)]=matching[0] if chosen is None else chosen
+    invoice_table_notices = []
     for side in ('purchase','sales'):
         if side not in needed:continue
         for i in list(selected[side]):
             units=[unit for unit in invoice_units if unit[0]==i and unit[3]==side]
             if not units:continue
-            # Per file and direction: same native score, stable workbook order.
-            # Different rows alone never require the user to choose a version.
+            # Per file and direction, preserve the incumbent score/tie rule
+            # among populated sheets. Other sheets remain in the appendix.
             if any(type(unit[4].get('score')) is not int for unit in units):
                 raise ImportFailure('发票选表信息缺失，请重新导入。')
             eligible = [unit for unit in units if unit[4]['score'] >= _invoice_policy['minimumScore']]
@@ -722,12 +756,23 @@ def selection_plan(files, choices=None, analysis_roles=None):
                 availability_problems.append({'file': i, 'direction': side, 'sources': [{'file': i, 'sheet': unit[1]} for unit in units], 'reason': '发票字段不足，仅保留附件；补充标准发票明细后可用于分析。'})
                 selected[side].remove(i)
                 continue
-            picked = max(eligible, key=lambda unit: (unit[4]['score'], -unit[1]))
-            if picked[4].get('rowCount', len(picked[4].get('rows', []))) == 0:
+            populated = [unit for unit in eligible if invoice_row_count(unit[4]) > 0]
+            if not populated:
                 availability_problems.append({'file': i, 'direction': side, 'reason': '发票没有有效明细，仅保留附件；请补充资料。'})
                 selected[side].remove(i)
                 continue
+            picked = max(populated, key=lambda unit: (unit[4]['score'], -unit[1]))
             selected_sheets[side][str(i)] = picked[1]
+            fingerprint = picked[4].get('fingerprint')
+            omitted = [u[1] for u in units if u[1] != picked[1] and invoice_row_count(u[4]) > 0
+                       and (not fingerprint or u[4].get('fingerprint') != fingerprint)]
+            if omitted:
+                direction = '进项' if side == 'purchase' else '销项'
+                numbers = '、'.join(str(s+1) for s in omitted)
+                reason = (f'第 {i+1} 份资料的{direction}分析仅采用第 {picked[1]+1} 张工作表。'
+                          f'第 {numbers} 张工作表的字段或明细不同，未参与计算。如需合并，请先核对重复明细，整理到同一工作表后重新导入。')
+                invoice_table_notices.append(dict(file=i, direction=side, selectedSheet=picked[1],
+                                                  omittedSheets=omitted, reason=reason))
     companies={normalized(name) for name in source_companies if name}
     if len(companies) > 1:
         problems.append({'candidates':sorted({s['file'] for s in company_sources}),'sources':company_sources,'reason':'保留资料中识别到不同企业名称，请移除或纠正不属于同一企业的资料；取消正文勾选不能跳过此核验。'})
@@ -736,7 +781,8 @@ def selection_plan(files, choices=None, analysis_roles=None):
     elif len(identity_groups)>1:problems.append({'candidates':sorted({s['file'] for s in source_identities}),'sources':identity_sources,'reason':'保留资料中识别到不同本方企业税号；名称相同或取消正文勾选均不能跳过此冲突，请纠正或移除相关资料。'})
     return {'candidates': candidates, 'selected': selected, 'financial': financial,'selectedSheets':selected_sheets,'sourceCompanies':list(dict.fromkeys(source_companies)),'sourceIdentities':source_identities,'identityWarnings':identity_warnings,
             'appendix': [i for i, item in enumerate(files) if i not in excluded and item.get('status') != 'error'],
-            'excluded': excluded, 'problems': problems, 'availabilityProblems': availability_problems, 'ready': not problems}
+            'excluded': excluded, 'problems': problems, 'availabilityProblems': availability_problems,
+            'invoiceTableNotices': invoice_table_notices, 'ready': not problems}
 
 
 def remap_choices(files,previous):

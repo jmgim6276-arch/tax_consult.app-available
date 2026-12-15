@@ -32,6 +32,7 @@ FIELDS = {
     "total": ["价税合计", "含税金额"],
 }
 KEYS = ("name", "spec", "unit", "price")
+SUMMARY_LABELS = {"合计", "小计", "总计", "本页合计", "本页小计", "本月合计", "价税合计"}
 
 
 def normal(text):
@@ -67,6 +68,10 @@ def header(title, rows):
     return best
 
 
+def summary_label(value):
+    return "计" in value and "".join(value.split()).rstrip(":：") in SUMMARY_LABELS
+
+
 def details(choice, progress):
     _, start, columns, source = choice
     with closing(source()) as rows:
@@ -74,10 +79,18 @@ def details(choice, progress):
             if index % 2000 == 0:
                 progress("read", index)
             record = {key: cells[pos].strip() if pos < len(cells) else "" for key, pos in columns.items()}
-            if not any(record.get(k) for k in ("number", "name", "buyer", "seller")):
+            if any(summary_label(record.get(k, "")) for k in ("name", "buyer", "seller")):
                 continue
-            if any(record.get(k) == "合计" for k in ("name", "buyer", "seller")):
-                continue
+            if not record.get("name"):
+                # A merged subtotal may start in the sequence or invoice column.
+                first = next((cell for cell in cells if cell.strip()), "")
+                if summary_label(first) or summary_label(record.get("number", "")):
+                    continue
+                if not any(record.get(k) for k in ("number", "buyer", "seller")):
+                    if any(number(record.get(k, "")) for k in ("quantity", "amount", "total")):
+                        raise ExportError(f"第 {start + index} 行有数量或金额，找不到对应商品。请核对并补全商品名称后再生成。")
+                    continue
+            record["_source_row"] = start + index
             yield record
 
 
@@ -227,29 +240,40 @@ class Subject:
 
 def aggregate(db, rows, side, dimensions, progress, subject):
     party = "buyer" if side == "p" else "seller"
-    columns = [side + suffix for suffix in ("q", "a", "t")]
+    qty, amount, total, missing = (side + suffix for suffix in ("q", "a", "t", "missing"))
     # The only identifiers here are fixed internal column names.
-    sql = ("INSERT INTO goods(name,spec,unit,price," + ",".join(columns) + ") VALUES(?,?,?,?,?,?,?) "
-           "ON CONFLICT(name,spec,unit,price) DO UPDATE SET " +
-           ",".join(f"{key}=coalesce({key},0)+excluded.{key}" for key in columns))
+    # Keep the first missing source row separately from the sum of known
+    # totals. An explicit zero is a known amount, not a missing value.
+    sql = (f"INSERT INTO goods(name,spec,unit,price,{qty},{amount},{total},{missing}) VALUES(?,?,?,?,?,?,?,?) "
+           "ON CONFLICT(name,spec,unit,price) DO UPDATE SET "
+           f"{qty}=coalesce({qty},0)+excluded.{qty}, "
+           f"{amount}=coalesce({amount},0)+excluded.{amount}, "
+           f"{total}=coalesce({total}+excluded.{total},{total},excluded.{total}), "
+           f"{missing}=coalesce({missing},excluded.{missing})")
     def bindings():
         for index, record in enumerate(rows, 1):
             subject.add(record, party)
             if "amount" in record and not record["amount"].strip():
                 raise ExportError("发票明细中金额为空，请补全金额后重试。")
             key = tuple(record.get(f, "") if enabled else "" for f, enabled in zip(KEYS, dimensions))
-            yield key + tuple(number(record.get(f, "")) for f in ("quantity", "amount", "total"))
+            value = record.get("total", "").strip()
+            yield key + (number(record.get("quantity", "")), number(record.get("amount", "")),
+                         number(value) if value else None, None if value else record.get("_source_row", index))
             if index % 10000 == 0:
                 progress("group", index)
     db.executemany(sql, bindings())
+    incomplete = db.execute(f"SELECT min({missing}) FROM goods WHERE {total} IS NOT NULL").fetchone()[0]
+    if incomplete is not None:
+        label = "进项" if side == "p" else "销项"
+        raise ExportError(f"{label}明细第 {incomplete} 行缺少价税合计，同一商品的其他行已填写。请核对并补齐后再生成。")
 
 
 def formatted(values):
     if values[0] is None:
         return [None] * 3
-    if not all(math.isfinite(v) for v in values):
+    if not all(math.isfinite(v) for v in values if v is not None):
         raise ExportError("商品分组的合计数值超出范围，请核对数量和金额。")
-    return [("%.2f" % value).rstrip("0").rstrip(".") for value in values]
+    return [None if value is None else ("%.2f" % value).rstrip("0").rstrip(".") for value in values]
 
 
 @contextmanager
@@ -262,6 +286,7 @@ def grouped(purchases, sales, dimensions, purchase_only, sales_only, progress=qu
         db.execute("PRAGMA cache_size=-16384")
         db.execute("""CREATE TABLE goods(name TEXT,spec TEXT,unit TEXT,price TEXT,
                     pq REAL,pa REAL,pt REAL,sq REAL,sa REAL,st REAL,
+                    pmissing INTEGER,smissing INTEGER,
                     PRIMARY KEY(name,spec,unit,price)) WITHOUT ROWID""")
         subject = Subject()
         aggregate(db, purchases, "p", dimensions, progress, subject)

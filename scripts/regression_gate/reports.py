@@ -270,7 +270,34 @@ def run(ctx):
                          "changedAuthorizationPreventsFinalRename", "existingDestinationIsPreserved")
         more = cases("report-word-test", "rejectsUnsupportedOrInvalidContent", "cancellationStopsActualRenderer")
         ui = build("scripts/regression_gate/report-ui-error.pro")
-        ui_run = t.execute([ui], env=t.environment(32)[0], timeout=60)
+        runtime = Path(ctx.config["visual"]["program"])
+        synthetic = folder / "anonymous.xlsx"
+        projection = json.loads(t.execute([t.config.get("image_python", sys.executable), "-I", "-B",
+                                       t.repo / "tests/invoice-appendix-volume-test.py", "--program", runtime,
+                                       "--qt-fixture", synthetic], timeout=450))
+        if projection["checkedRows"] != {"html": 50002, "word": 50002}:
+            raise AssertionError("Incomplete large appendix")
+        # The production invoice reader searches beside the executable.
+        # Use a private runtime. Do not install the probe into a candidate.
+        ui_env = t.environment(32)[0]
+        ui_env.update(SYY_APPENDIX_QA_INPUT=str(synthetic), SYY_APPENDIX_QA_OUT=str(folder))
+        with tempfile.TemporaryDirectory(dir=folder) as stage:
+            for sub in ("runtime/python", "payslip-deps"):
+                shutil.copytree(runtime/sub, Path(stage)/sub)
+            ui_run = t.execute([shutil.copy2(ui, stage)], env=ui_env, timeout=420)
+        report = (folder/"checked.html").read_text(encoding="utf8")
+        with ZipFile(folder/"checked.docx") as archive:
+            xml = ET.fromstring(archive.read("word/document.xml"))
+            document = "".join(xml.itertext())
+        books = {f.name for f in folder.glob("发票明细_*.xlsx")}
+        referenced = []
+        for text in (report, document):
+            linked = [n for n in books if n in text]
+            if len(linked)!=1 or "50000" not in text or "预览" not in text or "ANONYMOUS-SOURCE" in text:
+                raise AssertionError("Missing disclosure or wrong file identity")
+            referenced += linked
+        if len(books)!=2 or set(referenced)!=books:
+            raise AssertionError("Reports do not reference two independent detail sheets")
         if "PASS   : ReportErrorUi::wordPreflightShowsOnlyRetry()" not in ui_run or "0 failed, 0 skipped" not in ui_run:
             raise AssertionError("The real Report Center UI did not show the exact retry-only message")
         for kind in ("report-word-test", "word-export-worker-test"):
@@ -278,7 +305,7 @@ def run(ctx):
             if suite["failures"]:
                 raise AssertionError(f"Incomplete native Word suite: {suite['failures']}. See {suite['xml']}")
         return {"detail":"真实 Qt 报告页点击生成 Word 到不可写位置，界面仅提示“请重新尝试”；错误退出/取消均保留原件",
-                "tests": verified + more, "reportCenterClick": ui_run.strip()}
+                "tests": verified + more, "reportCenterClick": ui_run.strip(), "largeInvoiceAppendix":projection}
 
     gate("word-errors", errors)
 

@@ -127,6 +127,42 @@ def main():
         for tag, value in (("misplaced_separator", "1,0"), ("percentage", "25%"), ("empty_amount", "")):
             raw = pages(tag, [("明细", [detail(1, amount=value)])])
             rejected([raw, ""], tag, "金额")
+        orphan = [""] * 8 + [-1, -10, -11.3]
+        continuation = pages("continuation", [("明细", [detail(1), orphan])])
+        rejected([continuation, ""], "no_lost_continuation", "第 3 行")
+        summary = pages("summary", [("明细", [
+            detail(1, amount="-10"), [], ["合 计："] + orphan[1:],
+            [""] * 4 + ["小 计："] + orphan[5:],
+        ])])
+        summary_out = folder / "summary.xlsx"
+        assert invoke([summary, ""], summary_out)["rows"] == 1
+        assert load_workbook(summary_out).active["I5"].value == "-10"
+        results["skip_summary_not_details"] = True
+        stripped = Workbook()
+        stripped.active.append(headers[:-1])
+        stripped.active.append(detail(1, amount=10)[:-2])
+        stripped.save(folder / "no-total-column.xlsx")
+        blank = folder / "blank-total.xlsx"
+        assert invoke([str(folder / "no-total-column.xlsx"), ""], blank)["rows"] == 1
+        assert load_workbook(blank).active["J5"].value is None
+        results["missing_total_column"] = True
+        def item(product, total):
+            return [product, "S", "件", 10, 1, 10, total]
+        book(purchase, [item("A", 11.3), item("A", None), item("A", 11.3)])
+        rejected([str(purchase), ""], "partial_purchase_total", "进项明细第 3 行")
+        book(sales, [item("B", None), item("B", 0)], False)
+        rejected(["", str(sales)], "partial_sales_total", "销项明细第 2 行")
+        book(purchase, [item("A", None), item("A", None), item("B", 11.3), item("C", 0)])
+        book(sales, [item("A", 11.3), item("A", 11.3), item("B", None)], False)
+        both = folder / "optional-total.xlsx"
+        assert invoke([str(purchase), str(sales)], both)["rows"] == 3
+        ws = load_workbook(both).active
+        assert list(ws.iter_rows(min_row=5, max_row=7, min_col=8, max_col=13, values_only=True)) == [
+            ("2", "20", None, "2", "20", "22.6"),
+            ("1", "10", "11.3", "1", "10", None),
+            ("1", "10", "0", None, None, None),
+        ]
+        results["optional_totals_by_product_and_side"] = True
         if args.reference:
             local = folder / "private-result.xlsx"
             result = invoke([args.purchase, args.sales], local)

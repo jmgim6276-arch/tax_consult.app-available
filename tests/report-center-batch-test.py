@@ -14,6 +14,35 @@ batch.configure_invoice_policy(json.loads((Path(__file__).parent/'fixtures/invoi
 
 
 class BatchStagingTest(unittest.TestCase):
+    def test_empty_summary_cannot_mask_populated_sheet_or_trigger_false_notice(self):
+        headers = ['发票号码','开票日期','金额','购方识别号','购方名称','销方识别号','销方名称','税额']
+        def sheet(name, number=None):
+            rows = [headers]
+            if number:
+                rows.append([number,'2026-09-01','10','a','A','b','B','1'])
+            return {'name':name,'cells':[dict(row=r,column=c,text=v)
+                    for r,row in enumerate(rows,1) for c,v in enumerate(row,1)]}
+        def plan(sheets, roles=('purchase',)):
+            info = batch.describe_workbook({'sheets':sheets})
+            return batch.selection_plan([{'status':'recognized','inspection':info}], {'purchase':[0]}, roles)
+        sheets = [sheet('信息汇总表'), sheet('甲', '01'), sheet('复制', '01')]
+        chosen = plan(sheets)
+        self.assertEqual(chosen['selectedSheets']['purchase'], {'0':1})
+        self.assertEqual(chosen['invoiceTableNotices'], [])
+        self.assertEqual(plan(sheets[:1])['selected']['purchase'], [])
+        sheets.append(sheet('乙', '02'))
+        self.assertEqual(plan(sheets, [])['invoiceTableNotices'], [])
+        choice = plan(sheets)
+        self.assertTrue(choice['ready'])
+        self.assertEqual(choice['appendix'], [0])
+        self.assertEqual(len(choice['invoiceTableNotices']), 1)
+        notice = choice['invoiceTableNotices'][0]
+        self.assertEqual((notice['file'], notice['direction'], notice['selectedSheet'], notice['omittedSheets']),
+                         (0, 'purchase', 1, [3]))
+        self.assertIn('第 2 张', notice['reason'])
+        self.assertIn('第 4 张', notice['reason'])
+        self.assertNotIn('甲', notice['reason'])
+
     def test_pdf_title_spacing_and_segment_boundaries(self):
         pages = [
             {'text': '资 产 负 债 表', 'segments': [{'text': '资 产 负 债 表'}]},
@@ -95,6 +124,8 @@ class BatchStagingTest(unittest.TestCase):
             'invoiceAnalysis':['0:0'],'invoiceAnalysisGroups':['0:purchase']}
         plan=batch.selection_plan(files,choices,['purchase','sales'])
         self.assertTrue(plan['ready']);self.assertEqual(plan['selectedSheets']['purchase'],{'0':0});self.assertEqual(plan['selectedSheets']['sales'],{'0':2})
+        self.assertEqual([(n['direction'], n['selectedSheet'], n['omittedSheets']) for n in plan['invoiceTableNotices']],
+                         [('purchase', 0, [1]), ('sales', 2, [3])])
         choices['invoiceAnalysis']+=['0:2'];choices['invoiceAnalysisGroups']+=['0:sales']
         self.assertTrue(batch.selection_plan(files,choices,['purchase','sales'])['ready'])
         remapped=batch.remap_choices([{'sha256':'new'},files[0]],{'hashes':['same'],'choices':choices})
