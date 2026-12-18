@@ -1,3 +1,8 @@
+#if defined(_WIN32) && (!defined(_WIN32_WINNT) || _WIN32_WINNT < 0x0600)
+#undef _WIN32_WINNT
+#define _WIN32_WINNT 0x0600
+#endif
+#include "wordpackagestaging.h"
 #include "reportwordwriter.h"
 #include "reportappendixlayout.h"
 #include <QBuffer>
@@ -7,6 +12,7 @@
 #include <QJsonDocument>
 #include <QMap>
 #include <QRegularExpression>
+#include <QSet>
 #include "reportwordarchive.h"
 #include "wordbinaryimages.h"
 #include <QDir>
@@ -16,6 +22,9 @@
 #include <QtMath>
 
 namespace {
+namespace D=WordExportDiagnostics;
+using WordPackageStaging::Scratch;
+using WordPackageStaging::RetryBudget;
 // The trusted renderer supplies PNGs. Validate the chunk envelope and all CRCs
 // without materialising an additional width * height * 4 byte image per chart.
 QSize pngSize(const QByteArray& png)
@@ -81,17 +90,27 @@ const QString R="http://schemas.openxmlformats.org/officeDocument/2006/relations
 const int MaxCells=100000, MaxBlocks=30000, MaxImages=200;
 QString X(const QString& s){return s.toHtmlEscaped();}
 QString Xml(const QString& content){return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"+content;}
-bool LegalText(const QString& s){
+bool LegalText(const QString& s,bool displayText){
     for(int i=0;i<s.size();++i){const ushort n=s[i].unicode();
+        // Vertical tab and form feed are presentation line breaks in pasted text.
+        if(displayText && (n==11 || n==12))continue;
         if((n<32&&n!=9&&n!=10&&n!=13)||n==0xfffe||n==0xffff)return false;
         if(QChar::isHighSurrogate(n)){if(i+1>=s.size()||!QChar::isLowSurrogate(s[++i].unicode()))return false;}
         else if(QChar::isLowSurrogate(n))return false;
     }return true;
 }
-bool LegalJson(const QJsonValue& value){
-    if(value.isString())return LegalText(value.toString());
-    if(value.isArray()){for(const auto& child:value.toArray())if(!LegalJson(child))return false;}
-    if(value.isObject()){for(const auto& child:value.toObject())if(!LegalJson(child))return false;}
+bool LegalJson(const QJsonValue& value,bool displayText=false){
+    if(value.isString())return LegalText(value.toString(),displayText);
+    if(value.isArray()){for(const auto& child:value.toArray())if(!LegalJson(child,displayText))return false;}
+    if(value.isObject()){
+        const auto object=value.toObject();
+        // Only fields emitted by Run() may carry imported line separators.
+        // Keep structural fields and XML attributes (including alt) strict.
+        static const QSet<QString> displayFields={"text","title","company","subtitle","label","value",
+                                                  "note","statusLabel","context","notice"};
+        for(auto it=object.constBegin();it!=object.constEnd();++it)
+            if(!LegalJson(it.value(),displayFields.contains(it.key())))return false;
+    }
     return true;
 }
 QString Run(QString text,const QJsonObject& format={}){
@@ -101,6 +120,7 @@ QString Run(QString text,const QJsonObject& format={}){
     const QString color=format.value("color").toString();
     if(QRegularExpression("^[0-9a-fA-F]{6}$").match(color).hasMatch())props+="<w:color w:val=\""+color+"\"/>";
     QString out="<w:r>"+(props.isEmpty()?QString():"<w:rPr>"+props+"</w:rPr>");
+    text.replace(QChar(11),'\n'); text.replace(QChar(12),'\n');
     text.replace("\r\n","\n");text.replace('\r','\n');
     const auto lines=text.split('\n');
     for(int i=0;i<lines.size();++i){if(i)out+="<w:br/>";out+="<w:t xml:space=\"preserve\">"+X(lines[i])+"</w:t>";}
@@ -173,6 +193,7 @@ public:
         return ok;
     }
     bool good() const { return ok; }
+    D::Error failure() const { return units>64LL*1024*1024 ? D::BodyLimit : D::BodyWrite; }
 private:
     QFile& file;
     QByteArray buffer;
@@ -183,7 +204,10 @@ private:
 class Writer {
     ReportWordArchive& archive;
     WordBinaryImages* binaryImages;
-    QTemporaryFile document;
+    Scratch document;
+    D::Error& failure;
+    RetryBudget& budget;
+    D::Error archiveFailure() const { return archive.limited()?D::ZipLimit:D::ZipWrite; }
     DocumentBody body;
     QString rels;
     int bookmarks=0,images=0,cells=0,blocks=0,sectionImages=0;
@@ -198,24 +222,24 @@ class Writer {
             +(compact?QString("<w:spacing w:before=\"%1\" w:after=\"80\" w:line=\"240\" w:lineRule=\"auto\"/>").arg(level==1?0:160):QString()));
     }
     bool Image(const QJsonObject& block,bool keepNext=false){
-        if(++images>MaxImages){error=QStringLiteral("Word图形超过200幅，未生成不完整报告。");return false;}
+        if(++images>MaxImages){failure=D::ImageLimit;error=QStringLiteral("Word图形超过200幅，未生成不完整报告。");return false;}
         ++sectionImages;
         QByteArray png;
         if(binaryImages){
             const auto index=block.value("pngPart");
             if(block.contains("png")||!index.isDouble()||index.toDouble()!=double(images-1)){
-                error=QStringLiteral("Word图形索引无效。");return false;
+                failure=D::ImageInvalid;error=QStringLiteral("Word图形索引无效。");return false;
             }
             png=binaryImages->png(images-1);
         }else{
             const QString encoded=block.value("png").toString();
-            if(!base64Image(encoded)){error=QStringLiteral("Word图形编码无效或超限。");return false;}
+            if(!base64Image(encoded)){failure=D::ImageInvalid;error=QStringLiteral("Word图形编码无效或超限。");return false;}
             png=QByteArray::fromBase64(encoded.toLatin1());
         }
         const QSize size=pngSize(png);
-        if(!size.isValid()){error=QStringLiteral("Word图形损坏或像素超过上限。");return false;}
+        if(!size.isValid()){failure=D::ImageInvalid;error=QStringLiteral("Word图形损坏或像素超过上限。");return false;}
         const QString path=QString("media/image%1.png").arg(images),id=QString("rIdImage%1").arg(images);if (!archive.add("word/"+path, png)) {
-            error=QStringLiteral("Word图形写入失败或报告超限。"); return false;
+            failure=archiveFailure();error=QStringLiteral("Word图形写入失败或报告超限。"); return false;
         }
         rels+=Rel(id,"image",path);
         // Preserve the complete source PNG and its aspect ratio. Use the
@@ -234,7 +258,7 @@ class Writer {
         const auto rows=block.value("rows").toArray();int columns=0;
         for(const auto& row:rows){if(!row.isArray()){error=QStringLiteral("Word表格结构无效。");return false;}columns=qMax(columns,row.toArray().size());}
         if(!columns)return true;
-        if(columns>513||rows.size()>200000||qint64(rows.size())*columns+cells>MaxCells){error=QStringLiteral("Word表格超过10万格支持范围；未截断数据，请使用HTML查看完整资料。");return false;}
+        if(columns>513||rows.size()>200000||qint64(rows.size())*columns+cells>MaxCells){failure=D::TableLimit;error=QStringLiteral("Word表格超过10万格支持范围；未截断数据，请使用HTML查看完整资料。");return false;}
         cells+=rows.size()*columns;
         // Repeated first columns are navigation aids, not additional source data.
         const bool source=appendixChapter||block.value("sourceAppendix").toBool();
@@ -283,20 +307,28 @@ class Writer {
                     const QString spacing=source?QString("<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>"):QString();
                     body+="<w:tc><w:tcPr><w:tcW w:w=\""+QString::number(cellWidth)+"\" w:type=\"dxa\"/>"+(span>1?QString("<w:gridSpan w:val=\"%1\"/>").arg(span):QString())+(header?"<w:shd w:val=\"clear\" w:fill=\"EDF4FB\"/>":"")+"<w:vAlign w:val=\"top\"/></w:tcPr>"+P(Runs(cell),"TableText",binding+spacing)+"</w:tc>";
                 }body+="</w:tr>";
-                if(!body.good()){error=QStringLiteral("Word表格正文超过支持范围，未截断输出。");return false;}
+                if(!body.good()){failure=body.failure();error=QStringLiteral("Word表格正文超过支持范围，未截断输出。");return false;}
             }body+=QStringLiteral("</w:tbl>")+P("<w:r><w:rPr><w:sz w:val=\"2\"/></w:rPr><w:t/></w:r>","Normal",(keepNext?QString("<w:keepNext/>"):QString())+"<w:spacing w:after=\"0\" w:line=\"20\" w:lineRule=\"exact\"/>");
         }return true;
     }
 public:
-    Writer(ReportWordArchive& archive, const QString& tempDirectory, WordBinaryImages* binary)
-        : archive(archive), binaryImages(binary), document(QDir(tempDirectory).filePath(".word-xml-XXXXXX")), body(document) {}
+    Writer(ReportWordArchive& archive, const QString& tempDirectory, WordBinaryImages* binary, D::Error& failure, RetryBudget& budget)
+        : archive(archive), binaryImages(binary), document(QDir(tempDirectory).filePath(".word-xml-XXXXXX")), failure(failure), budget(budget), body(document) {}
 
     bool Build(const QJsonObject& snapshot,QString& message){
-        if(snapshot.value("schemaVersion").toInt()!=1||!snapshot.value("sections").isArray()||snapshot.value("sections").toArray().isEmpty()
-                ||!LegalJson(snapshot.value("cover"))||!LegalJson(snapshot.value("sections"))||!LegalJson(snapshot.value("globalContext"))||!LegalJson(snapshot.value("documentNotes"))){
-            message=QStringLiteral("Word内容快照无效。");return false;}
-        const auto sections=snapshot.value("sections").toArray();if(sections.size()>9){message=QStringLiteral("Word章节数量无效。");return false;}
-        if (!document.open()) { message = QStringLiteral("无法创建 Word 正文。"); return false; }
+        const auto sections=snapshot.value("sections").toArray();
+        if(snapshot.value("schemaVersion").toInt()!=1||sections.isEmpty()){
+            failure=D::SnapshotSchema;message=QStringLiteral("Word内容快照无效。");return false;}
+        if(sections.size()>9){failure=D::SectionLimit;message=QStringLiteral("Word章节数量无效。");return false;}
+        if(!LegalJson(snapshot.value("cover"))){
+            failure=D::CoverTextInvalid;message=QStringLiteral("Word封面含无法安全写入的字符。");return false;}
+        if(!LegalJson(snapshot.value("globalContext"),true)||!LegalJson(snapshot.value("documentNotes"),true)){
+            failure=D::ContextTextInvalid;message=QStringLiteral("Word说明含无法安全写入的字符。");return false;}
+        if(!LegalJson(snapshot.value("sections"))){
+            failure=D::TextInvalid;message=QStringLiteral("Word正文含无法安全写入的字符。");return false;}
+        failure=document.create(budget,D::XmlCreate);
+        if (failure!=D::Ok) { message = QStringLiteral("无法创建 Word 正文。"); return false; }
+        failure=D::ContentInvalid;
         const QString root="<w:document xmlns:w=\""+W+"\" xmlns:r=\""+R+"\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><w:body>";
         body += Xml(root);
         const auto cover=snapshot.value("cover").toObject();
@@ -326,7 +358,7 @@ public:
             if(!section.value("notice").toString().isEmpty())body+=P(Run(section.value("notice").toString()),"Context");
             const auto content=section.value("blocks").toArray();
             for(int blockIndex=0;blockIndex<content.size();++blockIndex){
-                if(++blocks>MaxBlocks){error=QStringLiteral("Word内容超过支持范围，未截断输出。");break;}
+                if(++blocks>MaxBlocks){failure=D::BodyLimit;error=QStringLiteral("Word内容超过支持范围，未截断输出。");break;}
                 const auto block=content[blockIndex].toObject();const QString kind=block.value("kind").toString();
                 const bool keepNext=(appendixChapter&&kind=="paragraph"&&blockIndex+1<content.size())||(blockIndex+1<content.size()?content[blockIndex+1].toObject().value("role").toString()=="closing":sectionIndex==sections.size()-1&&!snapshot.value("documentNotes").toArray().isEmpty());
                 if(kind=="heading"){
@@ -340,13 +372,20 @@ public:
                 else if(kind=="image"){if(!Image(block,keepNext))break;}
                 else if(kind=="table"){if(!Table(block,keepNext))break;}
                 else{error=QStringLiteral("Word包含尚不支持的内容块，未保存不完整报告。");break;}
-                if(!body.good()){error=QStringLiteral("Word正文超过支持范围。");break;}
+                if(!body.good()){failure=body.failure();error=QStringLiteral("Word正文超过支持范围。");break;}
             }if(!error.isEmpty())break;
         }
         if(!error.isEmpty()){message=error;return false;}
         for(const auto& note:snapshot.value("documentNotes").toArray())body+=P(Run(note.toString()),"Context","<w:spacing w:before=\"0\" w:after=\"0\"/>");
         body += Section()+"</w:body></w:document>";
-        if ((binaryImages&&binaryImages->count()!=images) || !body.flush() || !document.flush() || !archive.add("word/document.xml", document)) {
+        if (binaryImages&&binaryImages->count()!=images) {
+            failure=D::ImageInvalid;message=QStringLiteral("Word图形数量无效。");return false;
+        }
+        if(!body.flush() || !document.flush()) {
+            failure=body.failure();message=QStringLiteral("Word正文写入失败或报告超限。");return false;
+        }
+        if(!archive.add("word/document.xml", document)) {
+            failure=archiveFailure();
             message = QStringLiteral("Word正文写入失败或报告超限。"); return false;
         }
         QMap<QString,QByteArray> files; // Small, fixed package metadata only.
@@ -361,24 +400,31 @@ public:
         files["[Content_Types].xml"]=Xml(types+"</Types>").toUtf8();
         for (auto it=files.cbegin(); it!=files.cend(); ++it) {
             if (!archive.add(it.key(), it.value())) {
-                message=QStringLiteral("Word文件封装失败或超限。"); return false;
+                failure=archiveFailure();message=QStringLiteral("Word文件封装失败或超限。"); return false;
             }
         }
-        if (!archive.finish()) { message=QStringLiteral("Word文件封装失败。"); return false; }
+        if (!archive.finish()) { failure=archiveFailure();message=QStringLiteral("Word文件封装失败。"); return false; }
         return true;
     }
 };
 
-bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QString& tempDirectory, qint64& expectedBytes, QString& error, QByteArray* sha256=nullptr,WordBinaryImages* images=nullptr)
+bool buildArchive(const QJsonObject& snapshot, Scratch& package, const QString& tempDirectory, qint64& expectedBytes, QString& error, D::Error& failure, RetryBudget& budget, QByteArray* sha256=nullptr,WordBinaryImages* images=nullptr)
 {
     error.clear();
-    if (!package.open()) { error=QStringLiteral("无法创建Word输出。"); return false; }
+    failure=package.create(budget,D::ZipCreate);
+    if (failure!=D::Ok) { error=QStringLiteral("无法创建Word输出。"); return false; }
     ReportWordArchive archive(package);
-    Writer writer(archive, tempDirectory,images);
+    Writer writer(archive,tempDirectory,images,failure,budget);
     if (!writer.Build(snapshot, error)) return false;
-    QFile check(package.fileName());
+    QFile check;
     expectedBytes=package.pos(); // Archive finish left the cursor after the central directory and its end record.
-    if (expectedBytes<=0 || !package.flush() || !check.open(QIODevice::ReadOnly) || check.size()!=expectedBytes
+    if (expectedBytes<=0 || !package.flush()) {
+        failure=D::ZipWrite;error=QStringLiteral("Word文件写入失败。");return false;
+    }
+    failure=package.reopen(check,budget);
+    if(failure!=D::Ok){error=QStringLiteral("Word文件复核读取失败。");return false;}
+    failure=D::ZipVerify;
+    if (check.size()!=expectedBytes
             || !archive.verify(check,sha256) || !package.seek(0)) {
         error=QStringLiteral("Word文件校验失败。"); return false;
     }
@@ -386,53 +432,72 @@ bool buildArchive(const QJsonObject& snapshot, QTemporaryFile& package, const QS
 }
 }
 
+static bool copyVerifiedPackage(QIODevice& package,qint64 bytes,const QString& path,QString& error,D::Error& code,RetryBudget& budget);
+
 bool ReportWordWriter::WriteFile(const QJsonObject& snapshot, const QString& path, QString& error)
 {
     return WriteFile(snapshot,path,error,nullptr);
 }
 
-bool ReportWordWriter::WriteFile(const QJsonObject& snapshot, const QString& path, QString& error, WordPackageProof* proof, WordBinaryImages* images)
+bool ReportWordWriter::WriteFile(const QJsonObject& snapshot, const QString& path, QString& error, WordPackageProof* proof, WordBinaryImages* images, D::Error* failure)
 {
     if (proof) *proof=WordPackageProof{};
     const QDir parent = QFileInfo(path).absoluteDir();
-    QTemporaryFile package(parent.filePath(".word-zip-XXXXXX"));
+    Scratch package(parent.filePath(".word-zip-XXXXXX"));
+    D::Error local=D::InvalidPackage;
+    D::Error& code=failure?*failure:local;
+    RetryBudget budget;
     qint64 expectedBytes=0;
     QByteArray digest;
-    if (!buildArchive(snapshot,package,parent.absolutePath(),expectedBytes,error,proof?&digest:nullptr,images)
-            || !SaveVerifiedPackage(package,expectedBytes,path,error)) return false;
+    if (!buildArchive(snapshot,package,parent.absolutePath(),expectedBytes,error,code,budget,proof?&digest:nullptr,images)
+            || !copyVerifiedPackage(package,expectedBytes,path,error,code,budget)) return false;
+    code=D::Ok;
     if (proof) { proof->bytes=expectedBytes; proof->sha256=digest; }
     return true;
 }
 
 bool ReportWordWriter::SaveVerifiedPackage(QIODevice& package, qint64 expectedBytes, const QString& path, QString& error)
 {
+    D::Error code=D::InvalidPackage;
+    RetryBudget budget;
+    return copyVerifiedPackage(package,expectedBytes,path,error,code,budget);
+}
+
+static bool copyVerifiedPackage(QIODevice& package,qint64 expectedBytes,const QString& path,QString& error,D::Error& code,RetryBudget& budget)
+{
+    code=D::ZipVerify;
     if (expectedBytes<=0 || package.pos()!=0 || package.size()!=expectedBytes) {
         error=QStringLiteral("Word文件长度校验失败。");return false;
     }
-    QSaveFile result(path);
-    if (!result.open(QIODevice::WriteOnly)) { error=QStringLiteral("无法保存Word文件。"); return false; }
+    WordPackageStaging::Pending result(path);
+    code=result.create(budget);
+    if (code!=D::Ok) { error=QStringLiteral("无法保存Word文件。"); return false; }
     QByteArray buffer(65536, '\0');
     qint64 copied=0;
     while (copied<expectedBytes) {
         const qint64 n = package.read(buffer.data(), qMin<qint64>(buffer.size(),expectedBytes-copied));
         if (n <= 0 || result.write(buffer.constData(), n) != n) {
-            error=QStringLiteral("Word文件写入失败。"); return false;
+            code=D::TempWrite;error=QStringLiteral("Word文件写入失败。"); return false;
         }
         copied+=n;
     }
+    code=D::ZipVerify;
     if (package.pos()!=expectedBytes || package.size()!=expectedBytes || !package.atEnd() || result.pos()!=copied) {
         error=QStringLiteral("Word文件长度校验失败。");return false;
     }
-    if (!result.commit()) { error=QStringLiteral("Word文件保存失败。"); return false; }
+    code=result.publish(budget);
+    if (code!=D::Ok) { error=QStringLiteral("Word文件保存失败。"); return false; }
     return true;
 }
 
 bool ReportWordWriter::Build(const QJsonObject& snapshot, QByteArray& bytes, QString& error)
 {
     bytes.clear();
-    QTemporaryFile package;
+    Scratch package(QDir(QDir::tempPath()).filePath(".word-zip-XXXXXX"));
+    RetryBudget budget;
+    D::Error code=D::InvalidPackage;
     qint64 expectedBytes=0;
-    if (!buildArchive(snapshot, package, QDir::tempPath(), expectedBytes, error)) return false;
+    if (!buildArchive(snapshot, package, QDir::tempPath(), expectedBytes, error,code,budget)) return false;
     bytes = package.readAll();
     if (bytes.size()!=expectedBytes || package.pos()!=expectedBytes || package.size()!=expectedBytes) {
         bytes.clear(); error=QStringLiteral("Word文件读取失败。"); return false;

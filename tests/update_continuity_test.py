@@ -11,6 +11,104 @@ from managed_release import check_stable_1201
 from frozen_launcher_compat import check_paths, collect_component_licenses
 from zipfile import ZipFile
 
+
+class CustomerPayloadTests(unittest.TestCase):
+    """These tests run in the desktop update-protocol gate before every release."""
+
+    def test_do_not_ship_qa_or_third_party_samples(self):
+        from customer_payload import reviewed_exclusion, require_customer_files
+        site = "program/runtime/python/Lib/site-packages/"
+        for name in (
+            "匿名测试资料/工资条.xlsx", "匿名测试资料/财报.xlsx", "匿名测试资料/财报.pdf",
+            "匿名测试资料/进项.xlsx", "匿名测试资料/销项.xlsx",
+            "program/invoicebatch-deps/reportlab/graphics/samples/runall.py",
+            "program/invoicebatch-deps/reportlab/graphics/barcode/test.py",
+            site + "matplotlib/mpl-data/sample_data/Stocks.csv",
+            site + "matplotlib/testing/conftest.py", site + "numpy/conftest.py",
+            site + "numpy/random/_examples/cython/setup.py",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(reviewed_exclusion(name))
+                with self.assertRaisesRegex(ValueError, "Non-customer"):
+                    require_customer_files([{"path": name.upper()}])
+        with self.assertRaisesRegex(ValueError, "Non-customer"):
+            require_customer_files([{"path": "测试资料/新增样本.xlsx"}])
+
+    def test_preserve_real_templates_notices_and_runtime_apis(self):
+        from customer_payload import reviewed_exclusion, require_customer_files
+        site = "program/runtime/python/Lib/site-packages/"
+        files = [
+            "使用说明.txt", "program/library/contracts/工作风格测试.docx",
+            "program/library/contracts/培训检查表（示例）.docx",
+            "program/invoice-turnover-template.xlsx", "program/third-party/demo/LICENSE.txt",
+            "program/runtime/native64/word-export-worker.exe",
+            site + "matplotlib/mpl-data/fonts/ttf/DejaVuSerif-Italic.ttf",
+            site + "matplotlib/mpl-data/sample_data/LICENSE.txt",
+            site + "numpy/testing/__init__.py", site + "numpy/_pytesttester.py",
+            site + "numpy/core/_multiarray_tests.cp311-win_amd64.pyd",
+            site + "pyparsing/testing.py",
+        ]
+        for name in files:
+            self.assertFalse(reviewed_exclusion(name), name)
+        require_customer_files([{"path": name} for name in files])
+
+    def test_block_samples_before_sealing_new_stable_preserve_archive(self):
+        from customer_payload import require_clean_manifest
+        m = dict(version="2.0.0.1218", channel="stable", sequence=1218,
+                 files=[{"path": "匿名测试资料/财报.xlsx"}])
+        require_clean_manifest(m)
+        with self.assertRaisesRegex(ValueError, "Non-customer"):
+            require_clean_manifest(dict(m, version="2.0.0.1219", sequence=1219))
+        require_clean_manifest(dict(m, version="2.0.0.1219", sequence=1219, channel="test"))
+
+    def test_deleting_sample_path_preserves_real_asset_with_identical_hash(self):
+        from customer_payload import reviewed_exclusion
+        old = [{"path": name, "sha256": "a" * 64} for name in
+               ("匿名测试资料/工资条.xlsx", "program/templates/工资条.xlsx")]
+        kept = [row for row in old if not reviewed_exclusion(row["path"])]
+        self.assertEqual(kept, old[1:])
+        check_paths(old, kept)
+
+    def test_wheel_collection_excludes_examples_before_writing(self):
+        from prepare_native_runtime import dependency_wheel
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with ZipFile(root / "components.whl", "w") as wheel:
+                wheel.writestr("dist.data/purelib/numpy/random/_examples/cffi/extending.py", b"demo")
+                wheel.writestr("matplotlib/mpl-data/sample_data/goog.npz", b"demo")
+                wheel.writestr("numpy/conftest.py", b"test")
+                wheel.writestr("numpy/testing/__init__.py", b"runtime")
+                wheel.writestr("numpy.dist-info/LICENSE.txt", b"notice")
+            site = root / "site"
+            dependency_wheel(root / "components.whl", site)
+            self.assertEqual({p.relative_to(site).as_posix(): p.read_bytes()
+                              for p in site.rglob("*") if p.is_file()},
+                             {"numpy/testing/__init__.py": b"runtime", "numpy.dist-info/LICENSE.txt": b"notice"})
+
+    def test_seal_does_not_silently_rewrite_a_signed_inventory(self):
+        import base64
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from managed_release import seal
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            envelope, config = root / "envelope", root / "config"
+            config.write_text(json.dumps(dict(feed="https://example.invalid", public_keys={})))
+            manifest = dict(schema=2, version="2.0.0.1219", channel="stable", sequence=1219,
+                            files=[{"path": "匿名测试资料/财报.pdf"}])
+            raw = json.dumps(dict(key_id="fixture",
+                                  payload=base64.b64encode(json.dumps(manifest).encode()).decode())).encode()
+            envelope.write_bytes(raw)
+            args = SimpleNamespace(envelope=envelope, output=root / "out", config=config,
+                                   publisher="fixture-publisher", bootstrap_sha="a" * 64)
+            with patch("managed_release.subprocess.run") as verify:
+                with self.assertRaisesRegex(ValueError, "Non-customer"):
+                    seal(args)
+                verify.assert_called_once()
+            self.assertEqual(envelope.read_bytes(), raw)
+            self.assertFalse(args.output.exists())
+
+
 SIGNER = "scm-prod-stable-20261130-01"
 BOOT = "ec881d158034d5d20b59aee6af10334d8fae9d7407bd2512685bebe05037ec76"
 FEED = "https://scm.uf-tree.com/api/v3/updates/stable/latest.json"

@@ -5,6 +5,8 @@
 #include <QFile>
 #ifdef Q_OS_WIN
 #include "wordexportwindowspath.h"
+#include <QCryptographicHash>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -23,10 +25,10 @@ class FileHandle {
 public:
     HANDLE value=INVALID_HANDLE_VALUE;
     DWORD error=ERROR_SUCCESS;
-    FileHandle(const QString& path, DWORD access, DWORD flags)
+    FileHandle(const QString& path, DWORD access, DWORD flags, DWORD sharing=FILE_SHARE_READ|FILE_SHARE_WRITE)
     {
         const QString native=WordExportWindowsPath(path);
-        value=CreateFileW(reinterpret_cast<LPCWSTR>(native.utf16()),access,FILE_SHARE_READ|FILE_SHARE_WRITE,
+        value=CreateFileW(reinterpret_cast<LPCWSTR>(native.utf16()),access,sharing,
                           nullptr,OPEN_EXISTING,flags|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
         if(value==INVALID_HANDLE_VALUE) error=GetLastError();
     }
@@ -76,6 +78,28 @@ inline Registration Remember(const QDir& job,const QDir& stage,const QFile& part
             ? Registration::Recorded : Registration::Failed;
 }
 
+// Atomically extend the existing private receipt *before* exposing any Excel
+// file. Its parent must be the exact directory above this job's staging folder.
+inline bool RememberDetails(const QDir& job,const QDir& parent,const QJsonArray& details){
+    QFile receipt(job.filePath(RecordName()));
+    if(!receipt.open(QIODevice::ReadOnly)||receipt.size()>256*1024)return false;
+    auto record=QJsonDocument::fromJson(receipt.readAll()).object();
+    receipt.close();
+    if(QFileInfo(record.value("directory").toString()).absolutePath()!=parent.absolutePath()
+            || record.contains("details"))return false;
+    FileHandle folder(parent.absolutePath(),FILE_READ_ATTRIBUTES,FILE_FLAG_BACKUP_SEMANTICS);
+    const auto id=Identity(folder.value,true);
+    // A redirected or anonymous parent cannot be targeted by startup cleanup.
+    // In-process cleanup still uses the exclusive handles.
+    if(id.isEmpty())return true;
+    record.insert("parent_id",id);
+    record.insert("details",details);
+    const auto data=QJsonDocument(record).toJson(QJsonDocument::Compact);
+    QSaveFile output(receipt.fileName());
+    return data.size()<=256*1024 && output.open(QIODevice::WriteOnly)
+        && output.write(data)==data.size() && output.commit();
+}
+
 // FileDispositionInfo deletes the verified object on handle close. It cannot
 // delete a nonempty directory or follow an unexpected replacement.
 inline bool Retire(HANDLE handle) {
@@ -84,6 +108,50 @@ inline bool Retire(HANDLE handle) {
                 GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"SetFileInformationByHandle"));
     BOOLEAN remove=TRUE;
     return set && set(handle,4,&remove,sizeof(remove));
+}
+// Reached only while the original, unpublished report.part is still held.
+// Do not enumerate the destination, follow links or delete a path on faith.
+inline bool RecoverDetails(const QDir& stage,const QJsonObject& record){
+    const auto details=record.value("details").toArray();
+    const QString parentId=record.value("parent_id").toString();
+    if(details.isEmpty()||parentId.isEmpty())return true;
+    const auto parent=QFileInfo(stage.absolutePath()).absoluteDir();
+    FileHandle directory(parent.absolutePath(),FILE_READ_ATTRIBUTES,FILE_FLAG_BACKUP_SEMANTICS);
+    if(directory.value==INVALID_HANDLE_VALUE)return false;
+    if(Identity(directory.value,true)!=parentId)return true;
+    const QRegularExpression tempPattern("\\A\\.invoice-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\\z");
+    const QRegularExpression finalPattern(QStringLiteral("\\A发票明细_[0-9a-f]{16}_[1-9][0-9]*\\.xlsx\\z"));
+    const QRegularExpression hashPattern("\\A[0-9a-f]{64}\\z");
+    for(const auto& value:details){
+        const auto entry=value.toObject();
+        const auto tmp=entry.value("temp").toString(),name=entry.value("dest").toString();
+        const auto id=entry.value("file_id").toString(),sha=entry.value("sha").toString();
+        const auto expected=entry.value("bytes").toString().toLongLong();
+        if(id.isEmpty()||expected<=0||!hashPattern.match(sha).hasMatch()
+                ||!tempPattern.match(tmp).hasMatch()||!finalPattern.match(name).hasMatch())continue;
+        for(const auto& leaf:{tmp,name}){
+            FileHandle detail(parent.filePath(leaf),GENERIC_READ|DELETE,FILE_FLAG_SEQUENTIAL_SCAN,0);
+            if(detail.value==INVALID_HANDLE_VALUE){
+                if(detail.error==ERROR_FILE_NOT_FOUND)continue;
+                return false;
+            }
+            if(Identity(detail.value,false)!=id)continue;
+            LARGE_INTEGER size{};
+            if(!GetFileSizeEx(detail.value,&size))return false;
+            if(size.QuadPart!=expected)continue;
+            QCryptographicHash digest(QCryptographicHash::Sha256);
+            QByteArray chunk(128*1024,0);
+            for(qint64 left=expected;left>0;){
+                DWORD count=0;
+                if(!ReadFile(detail.value,chunk.data(),DWORD(qMin<qint64>(left,chunk.size())),&count,nullptr)||!count)return false;
+                digest.addData(chunk.constData(),int(count));left-=count;
+            }
+            if(digest.result().toHex()!=sha.toLatin1())continue;
+            if(!Retire(detail.value))return false;
+            break;
+        }
+    }
+    return true;
 }
 inline bool Recover(const QDir& job) {
     QFile receipt(job.filePath(RecordName()));
@@ -120,7 +188,7 @@ inline bool Recover(const QDir& job) {
             if (part.error!=ERROR_FILE_NOT_FOUND) return false;
         } else {
             if (Identity(part.value,false)!=partId) return true;
-            if (!Retire(part.value)) return false;
+            if (!RecoverDetails(stage,data) || !Retire(part.value)) return false;
             retiredPart=true;
         }
     }

@@ -90,6 +90,7 @@ def stage(args):
         raise ValueError("Unpinned runtime or media inventory")
     base = json.loads(base_manifest.read_bytes())
     media = json.loads(args.inventory.read_bytes())
+    from customer_payload import customer_build, require_clean_manifest, reviewed_exclusion
     from library_template import DOCUMENT, ORIGINAL, repair_document
     from stage_help_assets import mappings
 
@@ -113,11 +114,12 @@ def stage(args):
         "program/deduction-items/rules.json": (app / "deduction-items/rules.json").read_bytes(),
     }
     rows = []
+    customer = customer_build(args.channel, args.version)
     with new_tree(args.output) as out:
         (out / "payload").mkdir()
         for old in base["files"]:
             name = old["path"]
-            if name in LEGACY_INSTALLER_FILES:
+            if name in LEGACY_INSTALLER_FILES or (customer and reviewed_exclusion(name)):
                 continue
             source = member(args.base, name)
             size, sha = old["bytes"], old["sha256"]
@@ -150,10 +152,15 @@ def stage(args):
         manifest = dict(schema=2, product="caishui-expert", channel=args.channel, platform="windows-x64",
                         sequence=args.sequence, release_id=args.release_id, version=args.version, min_updater=2,
                         source_commit=args.source, expires_at=args.expires_at, files=rows)
+        require_clean_manifest(manifest)
         dump(out / "candidate.json", manifest)
 
 
 def check_stable_1201(config, signer, manifest, bootstrap_sha):
+    # Both seal-managed and release-check validate externally staged signed
+    # manifests here. Never silently remove a row after the manifest is signed.
+    from customer_payload import require_clean_manifest
+    require_clean_manifest(manifest)
     settings = json.loads(config.read_bytes())
     host = urlsplit(settings["feed"]).hostname
     production_key = signer == STABLE_1201_KEY_ID or STABLE_1201_KEY_ID in settings["public_keys"]

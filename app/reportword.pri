@@ -9,3 +9,5 @@ HEADERS += $$PWD/wordexportworkspace.h $$PWD/wordexportlease.h $$PWD/wordexportw
 HEADERS += $$PWD/wordexportopenpath.h $$PWD/wordpackagepublish.h $$PWD/wordpublishrecovery.h
 HEADERS += $$PWD/wordbinaryimages.h
 win32: HEADERS += $$PWD/wordworkerprocess.h $$PWD/wordcdpsession.h
+
+HEADERS += $$PWD/wordpackagestaging.h

@@ -177,13 +177,13 @@ int main(int argc, char** argv) {
         QInputMethodEvent phoneCommit; phoneCommit.setCommitString("13900000001"); QApplication::sendEvent(phoneInput,&phoneCommit);
         phoneInput->selectAll();
         passed &= Check(phoneInput->text()=="13900000001" && phoneInput->selectedText()=="13900000001" && !phoneInput->accessibleDescription().isEmpty(),"native phone IME commit selection and accessible hint preserved"); phoneInput->clear();
-        passed &= Check(forms && forms->count()==3 && !widget.findChild<QLineEdit*>("accountPassword"), "standalone login registration and support; no password form in My");
+        passed &= Check(forms && forms->count()==4 && forms->widget(3)->findChild<QLineEdit*>("accountResetPassword") && !widget.findChild<QLineEdit*>("accountPassword"), "standalone login registration and support; no password form in My");
         auto* registrationPassword = dialog.findChild<QLineEdit*>("accountRegisterPassword");
         auto* registrationConfirm = dialog.findChild<QLineEdit*>("accountRegisterConfirm");
         const QString longPassword = QString(5000, QChar(0x5bc6)) + " !1";
         registrationPassword->setText(longPassword);
         passed &= Check(registrationPassword->text()==longPassword && registrationPassword->echoMode()==QLineEdit::Password
-            && registrationPassword->actions().isEmpty(), "long Unicode password untruncated and no reveal action");
+            && registrationPassword->findChild<QAbstractButton*>("accountPasswordEye"), "long Unicode password untruncated and masked by default");
         forms->widget(0)->findChild<QPushButton*>("accountLink")->click();
 #ifdef CAISHUI_ACCOUNT_CLIENT
         passed &= Check(Geometry(dialog,config,"registration",QSize(460,600)),"standalone registration native geometry");

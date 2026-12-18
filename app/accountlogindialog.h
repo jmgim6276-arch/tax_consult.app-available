@@ -18,7 +18,10 @@ private:
     void ShowForm(int index);
     AccountClient* m_client;
     QStackedWidget* m_pages;
-    QWidget *m_loginPage, *m_registerPage;
+    QWidget *m_loginPage, *m_registerPage, *m_resetPage, *m_resetForm;
+    QLineEdit *m_resetPhone, *m_resetPassword, *m_resetConfirm;
+    QPushButton *m_forgot, *m_resetSubmit;
+    QLabel *m_resetNotice;
     AccountWidget* m_helpPage;
     QLineEdit *m_phone, *m_password, *m_registerPhone, *m_registerPassword, *m_confirm;
     QLabel* m_status;

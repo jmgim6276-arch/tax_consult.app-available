@@ -44,6 +44,7 @@ public:
     QString DeviceId() const { return m_state.value("device_id").toString(); }
     void Login(const QString& username, const QString& password, const QString& deviceName);
     void Register(const QString& phone, const QString& password);
+    void RequestPasswordReset(const QString& phone, const QString& password);
     void Check();
     void RetryVerification();
     void Logout();
@@ -57,6 +58,7 @@ public:
 signals:
     void Changed();
     void Registered(const QString& phone);
+    void PasswordResetPending();
     void FeedbackFinished(bool success, const QString& message);
 private:
     void Send(const QString& action, const QString& path, const QJsonObject& data = QJsonObject(), bool get = false);

@@ -11,6 +11,8 @@
 #include <QUuid>
 #include <QTest>
 #include <cstdio>
+#include <QLabel>
+#include <QAbstractButton>
 
 static bool idle(AccountClient& client) {
     QElapsedTimer timer; timer.start();
@@ -44,6 +46,55 @@ int main(int argc, char** argv) {
     auto* phone=dialog.findChild<QLineEdit*>("accountPhone");
     auto* password=dialog.findChild<QLineEdit*>("accountPassword");
     auto* primary=dialog.findChild<QStackedWidget*>("accountLoginPages")->widget(0)->findChild<QPushButton*>("accountPrimary");
+    if (scenario.startsWith("reset_")) {
+        dialog.show(); QTest::qWait(30);
+        auto* forgot=dialog.findChild<QPushButton*>("accountForgotPassword");
+        auto* eye=password->findChild<QAbstractButton*>("accountPasswordEye");
+        if (!forgot || !eye || password->echoMode()!=QLineEdit::Password) return 20;
+        phone->setText("13900000000"); password->setText("only-local-fixture-password");
+        password->setFocus(); QTest::mouseClick(eye, Qt::LeftButton);
+        if (password->echoMode()!=QLineEdit::Normal || !eye->isChecked()
+            || eye->width()<22 || eye->height()<22 || eye->geometry().right()>=password->width()
+            || password->textMargins().right()<eye->width()) return 21;
+        QTest::mouseClick(eye, Qt::LeftButton);
+        if (password->echoMode()!=QLineEdit::Password) return 22;
+        eye->click();
+        QEvent inactive(QEvent::WindowDeactivate);
+        QApplication::sendEvent(password, &inactive);
+        if (eye->isChecked() || password->echoMode()!=QLineEdit::Password) return 32;
+        if (scenario=="reset_pending") {
+            eye->click();
+            QElapsedTimer limit; limit.start();
+            while (eye->isChecked() && limit.elapsed()<11500) QTest::qWait(50);
+            if (eye->isChecked() || password->echoMode()!=QLineEdit::Password) return 33;
+        }
+        eye->click(); forgot->click(); QTest::qWait(10);
+        if (password->echoMode()!=QLineEdit::Password || !password->text().isEmpty()) return 23;
+        auto* resetPhone=dialog.findChild<QLineEdit*>("accountResetPhone");
+        auto* first=dialog.findChild<QLineEdit*>("accountResetPassword");
+        auto* second=dialog.findChild<QLineEdit*>("accountResetConfirm");
+        auto* submit=dialog.findChild<QPushButton*>("accountResetSubmit");
+        auto* back=dialog.findChild<QPushButton*>("accountResetBack");
+        auto* notice=dialog.findChild<QLabel*>("accountResetNotice");
+        if (!resetPhone || !first || !second || !submit || !back || !notice || !submit->isVisible()
+            || resetPhone->text()!="13900000000") return 24;
+        for (const char* name: {"accountRegisterPassword","accountRegisterConfirm","accountResetPassword","accountResetConfirm"}) {
+            auto* field=dialog.findChild<QLineEdit*>(name);
+            if (!field || !field->findChild<QAbstractButton*>("accountPasswordEye") || field->echoMode()!=QLineEdit::Password) return 25;
+        }
+        first->setText("only-local-fixture-password"); second->setText("wrong"); submit->click();
+        if (client.Busy() || !dialog.findChild<QLabel*>("accountStatus")->text().contains(QStringLiteral("不一致"))) return 26;
+        second->setText(first->text()); submit->click(); submit->click();
+        if (!idle(client) || client.HasSession() || client.NeedsVerification() || !first->text().isEmpty() || !second->text().isEmpty()) return 27;
+        const bool accepted=scenario=="reset_pending";
+        if (notice->isVisible()!=accepted || (accepted && (!notice->text().contains("24") || !notice->text().contains(QStringLiteral("注册手机号"))
+                || notice->text().contains(QStringLiteral("编号")) || notice->text().contains(QStringLiteral("回拨")) || submit->isVisible()))) return 28;
+        const QString message=client.Message(); back->click(); QTest::qWait(10);
+        if (!password->isVisible() || !password->text().isEmpty() || !notice->text().isEmpty()) return 29;
+        const auto out=QJsonDocument(QJsonObject{{"message",message},{"work",client.BeginLocalWork()}}).toJson(QJsonDocument::Compact);
+        std::fwrite(out.constData(),1,size_t(out.size()),stdout);
+        return 0;
+    }
     if (!wasRestoring) {
         phone->setText("13900000000");
         password->setText("only-local-fixture-password");

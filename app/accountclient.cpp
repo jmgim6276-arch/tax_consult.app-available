@@ -165,7 +165,7 @@ void AccountClient::Fail(const QString& code, bool clearSession, const QString& 
         {"trial_device_used", QStringLiteral("这台电脑已使用过试用。请使用已开通的账号登录，或联系客服。")},
         {"trial_device_unverified", QStringLiteral("暂时无法验证这台电脑的试用资格，请联系客服。")},
         {"invalid_phone", QStringLiteral("请输入 11 位中国大陆手机号。")},
-        {"account_exists", QStringLiteral("该手机号已注册，请直接登录。忘记密码请联系客服删除登录账号后重新注册。")},
+        {"account_exists", QStringLiteral("该手机号已注册，请直接登录。忘记密码可在登录页申请重置。")},
         {"invalid_password", QStringLiteral("请输入密码，密码不能为空。")},
         {"request_too_large", QStringLiteral("输入内容超过单次请求容量，请减少后重试；密码没有被截断。")},
         {"pending_review", QStringLiteral("重新注册后需由客服核实身份，恢复原剩余权益。请联系客服。")},
@@ -178,7 +178,7 @@ void AccountClient::Fail(const QString& code, bool clearSession, const QString& 
         {"pending", QStringLiteral("账号尚未开通使用权限，请联系客服。")},
         {"account_disabled", QStringLiteral("账号已停用，请联系客服。本地文件仍保留。")},
         {"disabled", QStringLiteral("账号已停用，请联系客服。本地文件仍保留。")},
-        {"device_limit_reached", QStringLiteral("当前账号已达设备上限，如需更换电脑请联系客服处理。")},
+        {"device_limit_reached", QStringLiteral("设备已达上限，请联系客服。")},
         {"device_released", QStringLiteral("本机登录授权已由客服重置，请重新登录或联系客服确认。")},
         {"device_identity_mismatch", QStringLiteral("本机安全校验异常，请联系客服协助处理。")},
         {"rate_limited", QStringLiteral("操作过于频繁，请按页面提示稍后重试。")},
@@ -248,6 +248,16 @@ void AccountClient::Register(const QString& phone, const QString& password)
     if (password.isEmpty()) { Fail("invalid_password"); return; }
     m_registerPhone = phone;
     Send("register", "/api/v2/register", {{"phone", phone}, {"password", password}});
+}
+
+void AccountClient::RequestPasswordReset(const QString& phone, const QString& password)
+{
+    if (!m_started || Busy() || m_loggedOut || HasSession() || HasSupport()
+            || m_verificationPending || m_localWork || !m_runUsername.isEmpty()) return;
+    if (!Phone(phone)) { Fail("invalid_phone"); return; }
+    if (password.isEmpty()) { Fail("invalid_password"); return; }
+    // Unauthenticated, single POST. Do not save the replacement password in account state.
+    Send("password-reset", "/api/v2/password-reset/request", {{"phone",phone},{"password",password}});
 }
 
 void AccountClient::Send(const QString& action, const QString& path, const QJsonObject& data, bool get)
@@ -384,6 +394,28 @@ void AccountClient::Finished(const QString& action)
     RecordRequest(action, reply);
     const QJsonDocument document = QJsonDocument::fromJson(reply.body);
     const QJsonObject data = document.object();
+    if (action == "password-reset") {
+        if (reply.error.isEmpty() && reply.status==202 && data.value("status").toString()=="pending"
+                && data.value("expires_in").toInt()==86400) {
+            m_message=QStringLiteral("客服核实通过后，新密码才会生效。");
+            emit Changed();
+            emit PasswordResetPending();
+            return;
+        }
+        if (reply.status==429) { ApplyRetryAfter(reply.retryAfter); Fail("rate_limited"); return; }
+        if (reply.status==404 || reply.status==405)
+            m_message=QStringLiteral("暂时无法在线申请，请联系客服。");
+        else if (reply.status>=500)
+            m_message=QStringLiteral("账号服务暂时繁忙，请稍后再试或联系客服。");
+        else if (reply.status==400 && data.value("code").toString()=="invalid_phone")
+            m_message=QStringLiteral("请输入 11 位中国大陆手机号。");
+        else if (reply.status==413)
+            m_message=QStringLiteral("输入内容过长，请缩短新密码后再提交。");
+        else
+            m_message=QStringLiteral("未能确认申请结果，请联系客服核实。");
+        emit Changed();
+        return;
+    }
     if (action == "logout" || action == "support-logout") {
         InvalidatePayrollContext();
         m_access.clear(); m_support.clear(); m_info = QJsonObject(); m_loggedOut = true;
@@ -439,7 +471,8 @@ void AccountClient::Finished(const QString& action)
         else if (action == "refresh" && cause != "invalid_session") detail = QStringLiteral("本次续期凭证已使用，请重新登录。");
         else if (action == "login" && !reply.error.isEmpty() && (reply.stage == "headers" || reply.stage == "body"))
             detail = QStringLiteral("尚未收到完整登录结果，需要时请手动登录。");
-        detail += QStringLiteral(" 请求号 %1").arg(reply.requestId);
+        if (cause != "device_limit_reached")
+            detail += QStringLiteral(" 请求号 %1").arg(reply.requestId);
         Fail(cause, action == "refresh" || (action == "me" && !retryVerification) || reply.status == 401, detail);
         return;
     }

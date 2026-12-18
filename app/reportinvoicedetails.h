@@ -19,13 +19,38 @@ struct ReportInvoiceFile {
 };
 
 // Stage the entire set beside the report, verify each copy and never overwrite.
-// Keep temporary files auto-removing until the report's own commit succeeds.
+// Retain a handle to every detail until the report has committed. On Windows,
+// deletion by path after a failed commit could remove a customer's replacement.
 class ReportInvoiceOutput {
-    std::vector<std::unique_ptr<QTemporaryFile>> files;
+#ifdef Q_OS_WIN
+    bool remember(const QDir& job,const QDir& parent,const QList<ReportInvoiceFile>& details) const;
+    struct Detail : QFile {
+        QString tempName,identity; // QFile::open(fd) detaches the original path
+        bool keep=false,deletePending=false;
+        explicit Detail(const QDir& root);
+        bool start(const std::function<bool()>& active);
+        bool publish(const QString& destination,const QByteArray& sha,const std::function<bool()>& active);
+        void retain(){keep=true;}
+        ~Detail() override;
+    };
+#else
+    struct Detail : QTemporaryFile {
+        explicit Detail(const QDir& root):QTemporaryFile(root.filePath(".invoice-XXXXXX")){}
+        bool start(const std::function<bool()>& active){return active()&&open();}
+        bool publish(const QString& destination,const QByteArray& sha,const std::function<bool()>& active){
+            QCryptographicHash hash(QCryptographicHash::Sha256);
+            if(!seek(0)||!hash.addData(this)||hash.result().toHex()!=sha)return false;
+            close();
+            return active()&&rename(destination);
+        }
+        void retain(){setAutoRemove(false);}
+    };
+#endif
+    std::vector<std::unique_ptr<Detail>> files;
     bool prepared = false;
 public:
     bool prepare(const QList<ReportInvoiceFile>& details, const QString& report,
-                 const std::function<bool()>& active) {
+                 const std::function<bool()>& active, const QDir* job=nullptr) {
         if (prepared) return active();
         const QDir root = QFileInfo(report).absoluteDir();
         for (const auto& detail : details) {
@@ -36,8 +61,8 @@ public:
             QFile input(detail.path);
             if (target.exists() || target.isSymLink() || QFileInfo(input).isSymLink()
                 || !input.open(QIODevice::ReadOnly) || input.size() <= 0) return false;
-            std::unique_ptr<QTemporaryFile> temp(new QTemporaryFile(root.filePath(".invoice-XXXXXX")));
-            if (!temp->open()) return false;
+            std::unique_ptr<Detail> temp(new Detail(root));
+            if (!temp->start(active)) return false;
             QCryptographicHash hash(QCryptographicHash::Sha256);
             while (!input.atEnd()) {
                 const auto block = input.read(256*1024);
@@ -45,20 +70,23 @@ public:
                 hash.addData(block);
             }
             if (!temp->flush() || temp->size()!=input.size() || input.error()!=QFile::NoError
-                || hash.result().toHex()!=detail.sha || !temp->seek(0)) return false;
-            hash.reset();
-            if (!hash.addData(temp.get()) || hash.result().toHex()!=detail.sha) return false;
-            temp->close();
+                || hash.result().toHex()!=detail.sha) return false;
             files.push_back(std::move(temp));
         }
+#ifdef Q_OS_WIN
+        if(job&&!details.isEmpty()&&!remember(*job,root,details))return false;
+#else
+        Q_UNUSED(job)
+#endif
         for (int i=0;i<details.size();++i) {
-            if (!active() || !files[i]->rename(root.filePath(details.at(i).name))) return false;
+            const auto& detail=details.at(i);
+            if (!active() || !files[i]->publish(root.filePath(detail.name),detail.sha,active)) return false;
         }
         prepared = true;
         return active();
     }
     void retain() {
-        for (auto& file : files) file->setAutoRemove(false);
+        for (auto& file : files) file->retain();
     }
 };
 #endif

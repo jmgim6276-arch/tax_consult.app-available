@@ -3,6 +3,7 @@
 #include <QByteArray>
 #include <QJsonObject>
 #include <QString>
+#include "wordexportdiagnostics.h"
 class QIODevice;
 class WordBinaryImages;
 
@@ -17,7 +18,8 @@ struct WordPackageProof {
 class ReportWordWriter {
 public:
     static bool WriteFile(const QJsonObject& snapshot, const QString& path, QString& error);
-    static bool WriteFile(const QJsonObject& snapshot, const QString& path, QString& error, WordPackageProof* proof, WordBinaryImages* images=nullptr);
+    static bool WriteFile(const QJsonObject& snapshot, const QString& path, QString& error, WordPackageProof* proof, WordBinaryImages* images=nullptr,
+                          WordExportDiagnostics::Error* failure=nullptr);
     static bool Build(const QJsonObject& snapshot, QByteArray& package, QString& error);
 private:
     friend class ReportWordTest;

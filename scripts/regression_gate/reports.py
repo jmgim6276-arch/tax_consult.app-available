@@ -194,7 +194,7 @@ def run(ctx):
         current = require("desktop-export")["receipt"]
         proof = cases("word-export-worker-test", "streamHandoffPreservesUnicodeRowsAndEmptyArrays",
                       "workerCrashLeavesMainAliveAndDirectoryUnpublished", "cancelledWorkerStopsAndCannotPublish",
-                      "stoppedPublisherRecovery", "twoExportsRemainIndependent", "desktopExportUsesOneShotRenderer")
+                      "stoppedPublisherRecovery", "interruptedDetailCommit", "twoExportsRemainIndependent", "desktopExportUsesOneShotRenderer")
         old = t.config.get("baseline_worker")
         if not old or not Path(old).is_file():
             raise MissingTool("Configure baseline_worker for same-workload Word speed comparison")
@@ -222,9 +222,12 @@ def run(ctx):
                       "windowsLongPathsSupportJobLeasesAndDiagnostics","transientWindowsHandleIsRetriedAfterTheWorkerStops",
                       "windowsSharingRetryIsBoundedAndCancellable","shortReadLockBetweenWorkerAndPublisher",
                       "persistentPrivateHandoffRetriesOnce","unusableShortTempUsesPrivateWorkspace","staleEdgeDoesNotHideSupportedInstall",
-                      "changedVerifiedWorkerFileCannotPublish")
+                      "changedVerifiedWorkerFileCannotPublish","retryDifferentPrivateRootOnlyBeforeSavingDetails")
         proof += cases("report-word-test", "readerPathKeepsTheSameFileOnLongAndShortDestinations",
-                       "shortOrChangingPackageCannotReplaceExistingFile")
+                       "shortOrChangingPackageCannotReplaceExistingFile","scratchRetriesOnlySharingWithOneBudget",
+                       "packageClassifiesRejectedInputAndPreservesExistingFiles",
+                       "cumulativeTablesAccountForEmptyCellsAndExtraHeaders",
+                       "displayBreaksPreserveTextWithoutChangingTheSnapshot")
         root = folder / "destinations"
         root.mkdir()
         exe = require("word-export-worker-test")["exe"]
@@ -266,6 +269,8 @@ def run(ctx):
 
     def errors():
         verified = cases("word-export-worker-test", "initTestCase", "failureRequiresMatchingWorkerReceipt",
+                         "malformedTemplateStopsBeforePackaging",
+                         "packageErrorsAreBoundToTheWorkerStage",
                          "oversizedControlStopsWorkerAndItsChild", "cancelledWorkerStopsAndCannotPublish",
                          "changedAuthorizationPreventsFinalRename", "existingDestinationIsPreserved")
         more = cases("report-word-test", "rejectsUnsupportedOrInvalidContent", "cancellationStopsActualRenderer")
@@ -298,6 +303,10 @@ def run(ctx):
             referenced += linked
         if len(books)!=2 or set(referenced)!=books:
             raise AssertionError("Reports do not reference two independent detail sheets")
+        if "PASS   : ReportErrorUi::cancelledSidecarsRetireOnlyFilesHeldByThisExport()" not in ui_run:
+            raise AssertionError("Report detail rollback did not protect the customer's files")
+        if "PASS   : ReportErrorUi::equityOnlyWordHasDiagramAndExchangeWithoutUploads()" not in ui_run:
+            raise AssertionError("Word export of an equity-only report without attachments failed")
         if "PASS   : ReportErrorUi::wordPreflightShowsOnlyRetry()" not in ui_run or "0 failed, 0 skipped" not in ui_run:
             raise AssertionError("The real Report Center UI did not show the exact retry-only message")
         for kind in ("report-word-test", "word-export-worker-test"):
