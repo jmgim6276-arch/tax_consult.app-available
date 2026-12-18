@@ -142,7 +142,13 @@ int main(int argc,char** argv)
     }
     const bool manualAbsent=!window.findChild<QWidget*>("displayScaleSettings") && !window.findChild<QObject*>("resetDisplayScale");
     passed=passed && reachable && clipped.isEmpty() && manualAbsent && window.width()<=area.width() && window.height()<=area.height();
-    bool copy=false;if(offscreen){app.clipboard()->setText("private probe");window.findChild<QPushButton*>("copyVersionInformation")->click();copy=app.clipboard()->text().contains("systemScale") && app.clipboard()->text().contains("windowReadabilityFactor");passed=passed && copy;}
+    bool copy=false;
+    if(offscreen){
+        app.clipboard()->setText("private probe");
+        window.findChild<QPushButton*>("copyVersionInformation")->click();
+        copy=!app.applicationVersion().isEmpty() && app.clipboard()->text()==app.applicationVersion();
+        passed=passed && copy;
+    }
     const QJsonObject result{{"passed",passed},{"S",s},{"Rmax",r},{"simulatedNativeDpi",dpi},{"initialWindow",initialWindow},
         {"normalCards",normal},{"maxCards",maximum},{"normalSearchFont",normalFont},{"maxSearchFont",maxFont},{"maxSidebarWidth",maxSidebar},
         {"restoredSearchFont",restoredSearchFont},

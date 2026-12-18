@@ -5,6 +5,7 @@
 #include "winupdatelifecycle.h"
 #include <QAccessible>
 #include <QApplication>
+#include <QClipboard>
 #include <QCloseEvent>
 #include <QElapsedTimer>
 #include <QLabel>
@@ -166,7 +167,24 @@ int child(const QString& mode,const QString& root){
 }
 }
 int main(int argc,char** argv){
-    QApplication app(argc,argv);auto args=app.arguments();if(args.size()>1){
+    QApplication app(argc,argv);auto args=app.arguments();
+    if(args.value(1)=="copy-only"){
+        require(app.platformName()=="offscreen","private clipboard required");
+        for(const auto& version:{QString("2.0.0.1218"),QString("2.1.3.4567")}){
+            app.setApplicationVersion(version);
+            QMainWindow window;
+            UpdateClient client(&window);
+            auto* copy=window.findChild<QPushButton*>("copyVersionInformation");
+            require(copy!=nullptr,"copy action missing");
+            app.clipboard()->setText("private probe");
+            copy->click();
+            require(app.clipboard()->text()==version,"expected only the current version");
+            require(copy->toolTip()==QStringLiteral("复制当前版本号"),"incorrect copy tooltip");
+        }
+        std::fprintf(stderr,"PASS copy-only\n");
+        return 0;
+    }
+    if(args.size()>1){
         const auto mode=args[1];const auto root=DesktopDelta::ManagedRoot(app.applicationDirPath());require(!root.isEmpty(),"managed root recognition");
         if(mode=="stage")return stage(root);
         if(mode=="restart-ready"){put(root+"/restart-called",args.value(2).toUtf8());return 0;}

@@ -12,7 +12,6 @@
 #include <QUuid>
 #include <QSharedPointer>
 #include "caishui-version.h"
-#include "displaydiagnostics.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -28,9 +27,6 @@
 #include <QMessageBox>
 #include <QApplication>
 #include <QClipboard>
-#include <QScreen>
-#include <QWindow>
-#include <QSysInfo>
 #include <QPainter>
 #include <QFontMetrics>
 #ifdef Q_OS_WIN
@@ -73,17 +69,10 @@ UpdateClient::UpdateClient(QMainWindow* window, Lifetime lifetime)
     window->statusBar()->addPermanentWidget(m_button);
     auto* copyVersion=new QPushButton(QStringLiteral("复制版本信息"),window);
     copyVersion->setObjectName("copyVersionInformation");
-    copyVersion->setToolTip(QStringLiteral("复制版本和只读显示诊断，便于向客服反馈；不含账号或财务资料"));
+    copyVersion->setToolTip(QStringLiteral("复制当前版本号"));
     window->statusBar()->addPermanentWidget(copyVersion);
-    connect(copyVersion,&QPushButton::clicked,this,[this,window] {
-        auto* screen=window->windowHandle() ? window->windowHandle()->screen() : QApplication::primaryScreen();
-        const QRect available=screen ? screen->availableGeometry() : QRect();
-        QString information=QStringLiteral("税参谋2.0（诊断构建 %1）\nWindows内核 %2\n可用工作区 %3×%4\n窗口 %5×%6\n显示倍率 %7；逻辑DPI %8")
-            .arg(QCoreApplication::applicationVersion(),QSysInfo::kernelVersion()).arg(available.width()).arg(available.height())
-            .arg(window->width()).arg(window->height()).arg(screen ? screen->devicePixelRatio() : 1)
-            .arg(screen ? screen->logicalDotsPerInch() : 96);
-        information+=QStringLiteral("\n只读显示诊断：\n")+QString::fromUtf8(QJsonDocument(DisplayDiagnostics::Snapshot(window)).toJson());
-        QApplication::clipboard()->setText(information);
+    connect(copyVersion,&QPushButton::clicked,this,[] {
+        QApplication::clipboard()->setText(QCoreApplication::applicationVersion());
     });
     connect(m_button, &QPushButton::clicked, this, [this]() { if(m_root.isEmpty())CheckManual();else Check(); });
     connect(m_process, &QProcess::readyReadStandardOutput, this, [this]() { ReadProgress(); });

@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-12-18  只复制当前版本号
+
+[任务 #180](https://github.com/jmgim6276-arch/caishui-suiyue/issues/180) · 检查点 `checkpoint/20261218-version-only`。基于 [#299](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/299) 的 `84e8ceb826c51a190219e61c541d1bc0fb2ad497`，可回退到该提交。点击“复制版本信息”只复制正在运行的完整版本号。客户剪贴板不再带显示诊断，单独的显示回归仍可读取诊断。两组模拟版本在 4 档缩放下的独立剪贴板检查已通过。
+
+正式客户端为 1218，源码 `6a2b52bade0f287fce57c9283d4bc0884e33c5f3`。本次开发版本待定。下一步完成整合核验，候选封包及实装另行安排。
+
 ## 2026-12-18  1218 后续隔离修复
 
 [任务 #180](https://github.com/jmgim6276-arch/caishui-suiyue/issues/180) · 检查点 `checkpoint/20261218-word-account-payload`。起点及源码回退 `931f702a05732a97a095b1bd48f86a24d16d481c`，正式运行包仍为 1218（`6a2b52bade0f287fce57c9283d4bc0884e33c5f3`）。新候选待定。
