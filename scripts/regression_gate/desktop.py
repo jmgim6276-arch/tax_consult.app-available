@@ -154,11 +154,13 @@ def update_deferred(field,key):
     fixture.write_text(source.replace(line,line+"\n    QTimer::singleShot(30,check,&QPushButton::click);"),encoding="utf8")
     extra=["-after","SOURCES-=desktopdelta-ui-test.cpp","SOURCES+="+str(fixture),"SOURCES+="+str(field.repo/"app/bridgeupdate.cpp"),"LIBS+=-lcrypt32 -lbcrypt"]
     exe=field.qt(key,field.repo/"tests/desktopdelta-ui-test.pro","desktopdelta-ui-test",extra)
+    # Keep the user's system clipboard untouched, including on the private Windows desktop.
+    field.command(key,"copy-only",[exe,"copy-only"],env=dict(field.env,QT_QPA_PLATFORM="offscreen"),private=True)
     env=dict(field.env,QT_QPA_PLATFORM="windows")
     output=field.command(key,"native",[exe],env=env,private=True)
     done=re.findall(r"^PASS ([\w-]+)\r?$",output.read_text("utf8",errors="replace"),re.M)
     assert {"recheck-delayed","recheck-immediate","later","session-end","accept","peer-swap"}<=set(done), done
-    return dict(summary="真实 Qt 客户端在稍后、延迟再查、立即再查及多窗口路径均完成。",cases=done,exeSha256=digest(exe))
+    return dict(summary="复制内容与当前完整版本号逐字相同，稍后、延迟再查、立即再查及多窗口路径均完成。",cases=done,exeSha256=digest(exe))
 
 
 def logging(field,key):
