@@ -16,13 +16,14 @@ QPushButton { min-height: 36px; padding: 0 18px; border-radius: 6px; background:
 QPushButton:hover { background: #edf4fc; border-color: #2071c5; }
 QPushButton:pressed { background: #d9e9fa; }
 QPushButton:focus { border: 2px solid #124d88; }
-QPushButton#accountPrimary { background: #1F6FEB; border: 1px solid #1F6FEB; color: #ffffff; font-weight: 600; }
-QPushButton#accountPrimary:hover { background: #195FC9; }
-QPushButton#accountPrimary:pressed { background: #124D9E; }
-QPushButton:disabled, QPushButton#accountPrimary:disabled { background: #e3e9f0; color: #56697b; border-color: #c4d0dd; }
-QPushButton#accountLink { background: transparent; border: none; color: #145da0; padding: 0 4px; min-height: 30px; }
-QPushButton#accountLink:hover { color: #0d467c; text-decoration: underline; }
-QPushButton#accountLink:focus { border: 2px solid #2071c5; }
+QPushButton#accountPrimary, QPushButton#accountResetSubmit { background: #1F6FEB; border: 1px solid #1F6FEB; color: #ffffff; font-weight: 600; }
+QPushButton#accountPrimary:hover, QPushButton#accountResetSubmit:hover { background: #195FC9; }
+QPushButton#accountPrimary:pressed, QPushButton#accountResetSubmit:pressed { background: #124D9E; }
+QPushButton:disabled, QPushButton#accountPrimary:disabled, QPushButton#accountResetSubmit:disabled { background: #e3e9f0; color: #56697b; border-color: #c4d0dd; }
+QLabel#accountResetNotice { color: #123b67; font-size: 15px; padding: 16px; background: #F0F6FF; border-radius: 6px; }
+QPushButton#accountLink, QPushButton#accountForgotPassword, QPushButton#accountResetBack { background: transparent; border: none; color: #145da0; padding: 0 4px; min-height: 30px; }
+QPushButton#accountLink:hover, QPushButton#accountForgotPassword:hover, QPushButton#accountResetBack:hover { color: #0d467c; text-decoration: underline; }
+QPushButton#accountLink:focus, QPushButton#accountForgotPassword:focus, QPushButton#accountResetBack:focus { border: 2px solid #2071c5; }
 QCheckBox { color: #334155; spacing: 8px; min-height: 28px; }
 QCheckBox:focus { border: 1px solid #2071c5; border-radius: 3px; }
 QFrame#accountDivider { background: #dce5ee; max-height: 1px; border: none; }

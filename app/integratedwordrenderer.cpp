@@ -5,6 +5,8 @@
 #include "integratedwordrenderer.h"
 #include "reportwordwriter.h"
 #include "wordpackagepublish.h"
+#include "reportinvoicedetails.h"
+#include <QUuid>
 #include "wordrenderjob.h"
 #include "wordedgeenvironment.h"
 #include "wordexporthandoff.h"
@@ -37,6 +39,57 @@
 #ifdef Q_OS_WIN
 #include <windows.h>
 #include <winver.h>
+#endif
+
+#ifdef Q_OS_WIN
+bool ReportInvoiceOutput::remember(const QDir& job,const QDir& parent,
+                                   const QList<ReportInvoiceFile>& details) const {
+    QJsonArray entries;
+    for(int i=0;i<details.size();++i){
+        const auto& file=*files[i];
+        if(file.handle()<0||file.tempName.isEmpty())return false;
+        const auto& id=file.identity;
+        if(id.isEmpty())return false;
+        entries.append(QJsonObject{{"temp",file.tempName},
+            {"dest",details.at(i).name},{"file_id",id},{"bytes",QString::number(file.size())},
+            {"sha",QString::fromLatin1(details.at(i).sha)}});
+    }
+    return WordPublishRecovery::RememberDetails(job,parent,entries);
+}
+ReportInvoiceOutput::Detail::Detail(const QDir& root)
+    : QFile(root.filePath(".invoice-"+QUuid::createUuid().toString().mid(1,36))) {}
+bool ReportInvoiceOutput::Detail::start(const std::function<bool()>& active) {
+    tempName=QFileInfo(fileName()).fileName();
+    if(WordPackagePublish::Open(*this,active)!=WordExportDiagnostics::Ok)return false;
+    // While copying there is no completed digest to put in the journal. An
+    // unexpected process exit should release even an incomplete scratch file.
+    const auto h=reinterpret_cast<HANDLE>(_get_osfhandle(handle()));
+    // Windows may report zero hard links once a handle is delete-pending.
+    identity=WordPublishRecovery::Identity(h,false);
+    deletePending=WordPublishRecovery::Retire(h);
+    return true;
+}
+bool ReportInvoiceOutput::Detail::publish(const QString& destination,const QByteArray& sha,
+                                           const std::function<bool()>& active) {
+    // Verify the complete, flushed file against the signed-off draft and rename
+    // its exclusive handle without replacement. A second process cannot swap
+    // a different file in between this operation and retain()/rollback.
+    if(deletePending){
+        FILE_DISPOSITION_INFO info={FALSE};
+        const auto h=reinterpret_cast<HANDLE>(_get_osfhandle(handle()));
+        if(!SetFileInformationByHandle(h,FileDispositionInfo,&info,sizeof(info)))return false;
+        deletePending=false;
+    }
+    WordPackageProof proof;proof.bytes=size();proof.sha256=QByteArray::fromHex(sha);
+    return WordPackagePublish::Commit(*this,destination,proof,active,[]{return true;})==WordExportDiagnostics::Ok;
+}
+ReportInvoiceOutput::Detail::~Detail() {
+    if(!keep&&isOpen()&&handle()>=0){
+        const auto h=reinterpret_cast<HANDLE>(_get_osfhandle(handle()));
+        // Never fall back to deleting a filename if safe cleanup fails.
+        WordPublishRecovery::Retire(h);
+    }
+}
 #endif
 
 namespace {
@@ -175,6 +228,13 @@ bool Convert(const QString& html,QByteArray* package,const QString& target,QStri
     if(jsonError.error!=QJsonParseError::NoError)return false;
     }
     if(response.value("status").toString()!="ok"){
+        const auto reason=response.value("reason").toString();
+        if(reason=="snapshot_schema")failure=SnapshotSchema;
+        else if(reason=="section_limit")failure=SectionLimit;
+        else if(reason=="template_missing")failure=TemplateMissing;
+        else if(reason=="table_limit")failure=TableLimit;
+        else if(reason=="image_limit")failure=ImageLimit;
+        else if(reason=="body_limit")failure=BodyLimit;
         error=response.value("message").toString(QStringLiteral("Word内容采集失败。"));return false;
     }
     if(!active()){error=QStringLiteral("Word内容或授权已失效。");return false;}
@@ -196,9 +256,9 @@ bool Convert(const QString& html,QByteArray* package,const QString& target,QStri
     if(stage)stage(Package);
     failure=InvalidPackage;
     const bool written=package ? ReportWordWriter::Build(snapshot,*package,error)
-                               : ReportWordWriter::WriteFile(snapshot,target,error,proof,imageSource);
+                               : ReportWordWriter::WriteFile(snapshot,target,error,proof,imageSource,&failure);
     if(!written)return false;
-    if(!active()){if(package)package->clear();error=QStringLiteral("Word内容或授权已失效，未保存。");return false;}
+    if(!active()){failure=Cancelled;if(package)package->clear();error=QStringLiteral("Word内容或授权已失效，未保存。");return false;}
     if(collectedSnapshot)*collectedSnapshot=snapshot;
     if(evidence&&package)*evidence={{"browser",identity},{"htmlSha256",Digest(html.toUtf8())},{"snapshotSha256",Digest(QJsonDocument(snapshot).toJson(QJsonDocument::Compact))},
         {"packageSha256",Digest(*package)},{"audit",snapshot.value("audit")},{"milliseconds",static_cast<double>(timer.elapsed())}};
@@ -237,7 +297,7 @@ static int RunExportWorker(const QByteArray& received) {
         WordPackageProof proof;
         const bool ok=Convert(html,nullptr,job.filePath("ready.docx"),error,[]{return true;},nullptr,nullptr,
                               hasAppendix?&appendix:nullptr,progress,code,job.absolutePath(),&proof);
-        if (!ok) return code;
+        if (!ok) return code==D::Ok ? D::InvalidPackage : code;
         const QByteArray receipt='!'+QByteArray::number(proof.bytes)+':'+proof.sha256.toHex()+'\n';
         return std::fwrite(receipt.constData(),1,receipt.size(),stdout)==size_t(receipt.size()) && !std::fflush(stdout)
                ? D::Ok : D::WorkerExit;
@@ -276,17 +336,22 @@ void IntegratedWordRenderer::QueueRecovery() {
     QThreadPool::globalInstance()->start(new RecoverExports);
 #endif
 }
-// A retry is safe only before any final output is opened and only after Windows
-// explicitly reported sharing contention on the worker's private completed file.
+// One retry budget shared by a failed private workspace and the handoff.
+// Only the parent chooses trusted roots. No stage can provide an arbitrary path.
+struct WordRetry {
+    bool retry=false;
+    QString failedRoot;
+};
 static bool PublishOnce(const QString& html,const QJsonArray* appendix,const QString& destination,
                         const std::function<bool()>& active,const std::function<bool()>& mayCommit,
-                        bool* retryPrivateHandoff) {
+                        const IntegratedWordRenderer::PrepareDetails& prepareDetails,
+                        const QString& failedRoot,WordRetry* retry) {
     namespace D=WordExportDiagnostics;
     QElapsedTimer elapsed;elapsed.start();D::Stage stage=D::Prepare;
     auto fail=[&](D::Error code){D::Record(stage,elapsed.elapsed(),code);return false;};
     auto advance=[&](D::Stage next){if(next>stage){D::Record(stage,elapsed.restart(),D::Ok);stage=next;}};
     try{
-        WordRenderLocation location;
+        WordRenderLocation location(QDir::tempPath(),true,failedRoot);
         if (location.path().isEmpty()) return fail(D::Storage);
         for (const auto& previous : location.alternateCleanupRoots())
             WordExportWorkspace::Reap(QDir(previous));
@@ -324,25 +389,32 @@ static bool PublishOnce(const QString& html,const QJsonArray* appendix,const QSt
         };
         do{
             worker.waitForFinished(100);
-            if(!collect())return fail(D::InvalidPackage);
+            if(!collect())return fail(D::ReceiptInvalid);
             if(!active())return fail(D::Cancelled);
             if(total.elapsed()>300000)return fail(D::Timeout);
         }while(worker.state()!=QProcess::NotRunning);
-        if(!collect())return fail(D::InvalidPackage);
+        if(!collect())return fail(D::ReceiptInvalid);
         if(!tree.Stop()||worker.exitStatus()!=QProcess::NormalExit)return fail(D::WorkerExit);
         if(worker.exitCode()!=D::Ok){
             const int code=worker.exitCode();
             const auto reported=QRegularExpression(QStringLiteral("\\A(?:RP|R)?E([1-9][0-9]?)\\r?\\n\\z"))
                                 .match(QString::fromLatin1(control));
-            if(!reported.hasMatch()||reported.captured(1).toInt()!=code||code>D::OpenFailed
-                    ||(code==D::Browser&&stage!=D::Prepare))return fail(D::WorkerExit);
-            return fail(static_cast<D::Error>(code));
+            if(!reported.hasMatch() || reported.captured(1).toInt()!=code || code<=D::Ok
+                    || (code>D::OpenFailed && !(D::PackageFailure(code) && stage==D::Package)
+                                           && !(D::RenderFailure(code) && stage==D::Render))
+                    || (code==D::Browser && stage!=D::Prepare))return fail(D::WorkerExit);
+            const auto reason=static_cast<D::Error>(code);
+            if(retry && D::CanRestage(reason)){
+                retry->retry=true;
+                retry->failedRoot=location.path();
+            }
+            return fail(reason);
         }
         advance(D::Publish);
         // Stage bytes are followed by one size and SHA-256 from the child.
         const auto match=QRegularExpression(QStringLiteral("\\ARP!([1-9][0-9]{0,18}):([0-9a-f]{64})\\r?\\n\\z"))
                         .match(QString::fromLatin1(control));
-        if(!match.hasMatch())return fail(D::InvalidPackage);
+        if(!match.hasMatch())return fail(D::ReceiptInvalid);
         WordPackageProof proof;
         proof.bytes=match.captured(1).toLongLong();
         proof.sha256=QByteArray::fromHex(match.captured(2).toLatin1());
@@ -357,10 +429,7 @@ static bool PublishOnce(const QString& html,const QJsonArray* appendix,const QSt
         QFile output(pending.filePath("report.part"));
         const auto reading=WordPackagePublish::OpenCompleted(verified,active);
         if(reading!=D::Ok){
-            if(retryPrivateHandoff && (reading==D::SharingViolation || reading==D::LockViolation)){
-                if(!active() || !mayCommit())return fail(D::Cancelled);
-                *retryPrivateHandoff=true;
-            }
+            if(retry && (reading==D::SharingViolation || reading==D::LockViolation))retry->retry=true;
             return fail(reading);
         }
         if(proof.bytes<=0||verified.size()!=proof.bytes)return fail(D::InvalidPackage);
@@ -384,8 +453,22 @@ static bool PublishOnce(const QString& html,const QJsonArray* appendix,const QSt
             copied+=n;
         }
         if(verified.size()!=proof.bytes||verified.pos()!=proof.bytes||output.pos()!=proof.bytes)return fail(D::InvalidPackage);
-        const D::Error committed=WordPackagePublish::Commit(output,destination,proof,active,mayCommit);
-        if(committed!=D::Ok)return fail(committed);
+        ReportInvoiceOutput outputDetails;
+        const QDir* journal=nullptr;
+#ifdef Q_OS_WIN
+        if(registered==WordPublishRecovery::Registration::Recorded)journal=&job;
+#endif
+        bool detailsReady=false,detailsFailed=false;
+        const auto finalize=[&]{
+            if(!mayCommit())return false;
+            if(!prepareDetails || detailsReady)return true;
+            detailsReady=prepareDetails(outputDetails,journal);
+            detailsFailed=!detailsReady;
+            return detailsReady && mayCommit();
+        };
+        const D::Error committed=WordPackagePublish::Commit(output,destination,proof,active,finalize);
+        if(committed!=D::Ok)return fail(detailsFailed&&active()?D::Storage:committed);
+        outputDetails.retain();
         D::Record(stage,elapsed.elapsed(),D::Ok);
         return true;
     }catch(const std::bad_alloc&){return fail(D::Memory);}
@@ -393,8 +476,14 @@ static bool PublishOnce(const QString& html,const QJsonArray* appendix,const QSt
 }
 
 bool IntegratedWordRenderer::Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
-                                     const std::function<bool()>& active,const std::function<bool()>& mayCommit) {
-    bool retryPrivateHandoff=false;
-    if(PublishOnce(html,appendix,destination,active,mayCommit,&retryPrivateHandoff))return true;
-    return retryPrivateHandoff && PublishOnce(html,appendix,destination,active,mayCommit,nullptr);
+                                     const std::function<bool()>& active,const std::function<bool()>& mayCommit,
+                                     const IntegratedWordRenderer::PrepareDetails& prepareDetails) {
+    WordRetry retry;
+    if(PublishOnce(html,appendix,destination,active,mayCommit,prepareDetails,{},&retry))return true;
+    if(!retry.retry)return false;
+    if(!active() || !mayCommit()){
+        WordExportDiagnostics::Record(WordExportDiagnostics::Publish,0,WordExportDiagnostics::Cancelled);
+        return false;
+    }
+    return PublishOnce(html,appendix,destination,active,mayCommit,prepareDetails,retry.failedRoot,nullptr);
 }

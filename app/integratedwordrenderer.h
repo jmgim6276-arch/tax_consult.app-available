@@ -8,6 +8,7 @@
 #include <functional>
 #include "wordexportdiagnostics.h"
 
+class ReportInvoiceOutput;
 class IntegratedWordRenderer {
     friend class WordExportWorkerTest;
     static bool FindBrowser(const QStringList& candidates, QString& path, QJsonObject& identity, QString& error);
@@ -23,8 +24,10 @@ public:
     static void CloseSession();
 #endif
     static void QueueRecovery();
+    using PrepareDetails=std::function<bool(ReportInvoiceOutput&,const QDir*)>;
     static bool Publish(const QString& html,const QJsonArray* appendix,const QString& destination,
-                        const std::function<bool()>& active,const std::function<bool()>& mayCommit);
+                        const std::function<bool()>& active,const std::function<bool()>& mayCommit,
+                        const PrepareDetails& prepareDetails={});
     static bool Build(const QString& html, QByteArray& package, QString& error,
                       const std::function<bool()>& active, QJsonObject* evidence=nullptr,
                       QJsonObject* collectedSnapshot=nullptr,const QJsonArray* nativeAppendix=nullptr);

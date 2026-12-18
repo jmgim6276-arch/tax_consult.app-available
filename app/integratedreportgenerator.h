@@ -669,12 +669,12 @@ public:
             log(WordExportDiagnostics::Input);error=QStringLiteral("结果、文件或授权已失效，未保存报告。"); return false;
         }
         if (QFileInfo::exists(destination) || !QDir().mkpath(QFileInfo(destination).absolutePath())) { log(WordExportDiagnostics::Storage);error=QStringLiteral("报告目标已存在或目录不可写。"); return false; }
-        ReportInvoiceOutput outputDetails;
         const auto valid=[&] {return Active(request,draft,cancelled);};
         const auto mayCommit=[&] {
-            return valid() && Fingerprint(draft.checkedFiles)==draft.fingerprint
-                && outputDetails.prepare(draft.details,destination,valid)
-                && (draft.details.isEmpty() || Fingerprint(draft.checkedFiles)==draft.fingerprint) && valid();
+            return valid() && Fingerprint(draft.checkedFiles)==draft.fingerprint && valid();
+        };
+        const auto prepareDetails=[&](ReportInvoiceOutput& output,const QDir* job) {
+            return output.prepare(draft.details,destination,valid,job);
         };
         QByteArray bytes;
         if(request.format=="docx"){
@@ -682,8 +682,9 @@ public:
             bool hasSource=!request.attachments.isEmpty();for(const auto& path:request.financialFiles+request.invoiceFiles+request.purchaseFiles+request.salesFiles)hasSource=hasSource||!path.isEmpty();
             if(hasSource&&!sourceTables){log(WordExportDiagnostics::Input);error=QStringLiteral("Word附件章节缺失，未保存不完整报告。");return false;}
             const auto active=[&]{return Active(request,draft,cancelled);};
-            if(IntegratedWordRenderer::Publish(draft.document,sourceTables,destination,active,mayCommit)){
-                outputDetails.retain();return true;
+            if(IntegratedWordRenderer::Publish(draft.document,sourceTables,destination,active,mayCommit,
+                        draft.details.isEmpty()?IntegratedWordRenderer::PrepareDetails{}:IntegratedWordRenderer::PrepareDetails(prepareDetails))){
+                return true;
             }
             error=WordExportDiagnostics::RetryMessage();return false;
         }else if(request.format=="html")bytes=draft.document.toUtf8();
@@ -699,7 +700,8 @@ public:
         }
         if (!output.flush() || !Active(request,draft,cancelled) || Fingerprint(draft.checkedFiles)!=draft.fingerprint) { error=QStringLiteral("输入或授权已改变，未发布报告。"); return false; }
         output.close();
-        if (!mayCommit() || !output.rename(destination)) { error=QStringLiteral("无法保存完整报告及附件，请检查目标目录、文件占用和剩余空间。"); return false; }
+        ReportInvoiceOutput outputDetails;
+        if (!mayCommit() || !prepareDetails(outputDetails,nullptr) || (!draft.details.isEmpty() && !mayCommit()) || !output.rename(destination)) { error=QStringLiteral("无法保存完整报告及附件，请检查目标目录、文件占用和剩余空间。"); return false; }
         outputDetails.retain();
         output.setAutoRemove(false); return true;
     }

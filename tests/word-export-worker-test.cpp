@@ -10,6 +10,7 @@
 #include <QThreadPool>
 #include <QtGui/private/qzipreader_p.h>
 #include "integratedwordrenderer.h"
+#include "reportinvoicedetails.h"
 #include "wordexporthandoff.h"
 #include "wordexportworkspace.h"
 #include "wordrenderlocation.h"
@@ -38,6 +39,27 @@ class WordExportWorkerTest : public QObject {
 public:
     bool publishFixture(const QString& path,const std::function<bool()>& active=[] {return true;}) const {
         return IntegratedWordRenderer::Publish(html(),nullptr,path,active,[]{return true;});
+    }
+    bool pauseWithDetails(const QString& path)const{
+        const QDir dir=QFileInfo(path).absoluteDir();
+        return IntegratedWordRenderer::Publish(html(),nullptr,path,[]{return true;},[]{return true;},
+            [&](ReportInvoiceOutput& files,const QDir* job){
+                if(!job)return false;
+                ReportInvoiceFile detail;
+                detail.name=QStringLiteral("发票明细_0123456789012345_1.xlsx");
+                detail.rows=1;detail.path=dir.filePath("input.xlsx");
+                detail.sha=QCryptographicHash::hash(QByteArray("original"),QCryptographicHash::Sha256).toHex();
+                const bool interruptCopy=qgetenv("CASE_STOP_DETAIL_COPY")=="1";
+                auto monitor=[&]{
+                    if(interruptCopy&&!dir.entryList({".invoice-*"},QDir::Files|QDir::Hidden).isEmpty()){
+                        std::puts("copying");std::fflush(stdout);QThread::sleep(60);
+                        return false;
+                    }
+                    return true;
+                };
+                if(!files.prepare({detail},path,monitor,job))return false;
+                std::puts("ready");std::fflush(stdout);QThread::sleep(60);return false;
+            });
     }
 private:
     QJsonObject lastLog() const {
@@ -414,19 +436,80 @@ private slots:
         for(auto& p:processes){QVERIFY(p.waitForFinished());QCOMPARE(p.exitCode(),0);}
         const QString folder=output.filePath(QStringLiteral("税参谋2.0/日志/Word导出"));
         QFile f(QDir(folder).filePath(QDate::currentDate().toString("yyyy-MM-dd")+".log"));
-        QVERIFY(f.open(QIODevice::ReadOnly));QSet<int> ids;int count=0;
+        QVERIFY(f.open(QIODevice::ReadOnly));QSet<int> ids;QSet<QString> codes;int count=0;
         while(!f.atEnd()){
             const auto row=QJsonDocument::fromJson(f.readLine()).object();
             QCOMPARE(row.keys(),QStringList({"elapsed_ms","error_code","stage"}));
-            ids.insert(row["elapsed_ms"].toInt(-1));++count;
+            const auto code=row["error_code"].toString();
+            QVERIFY(QRegularExpression("^[a-z0-9_]+$").match(code).hasMatch());
+            codes.insert(code);ids.insert(row["elapsed_ms"].toInt(-1));++count;
         }
         QCOMPARE(count,4800);QCOMPARE(ids.size(),4800);
+        QCOMPARE(codes.size(),int(WordExportDiagnostics::Count));
     }
     void workerCrashLeavesMainAliveAndDirectoryUnpublished(){
         qputenv("CASE_WORKER_FAULT","crash");
         QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
         QVERIFY(!QFileInfo::exists(destination));
         QCOMPARE(lastLog()["error_code"].toString(),QString("worker_exit"));
+    }
+    void malformedTemplateStopsBeforePackaging(){
+        auto input=html();input.replace("class='cover-foot'","class='missing'");
+        QVERIFY(!IntegratedWordRenderer::Publish(input,nullptr,destination,[]{return true;},[]{return true;}));
+        QCOMPARE(lastLog()["stage"].toString(),QString("render"));
+        QCOMPARE(lastLog()["error_code"].toString(),QString("template_missing"));
+        QVERIFY(!QFileInfo::exists(destination));
+        input=html();
+        input.replace("</main>",QString("<section class='chapter'></section>").repeated(9)+"</main>");
+        QVERIFY(!IntegratedWordRenderer::Publish(input,nullptr,destination,[]{return true;},[]{return true;}));
+        QCOMPARE(lastLog()["stage"].toString(),QString("render"));
+        QCOMPARE(lastLog()["error_code"].toString(),QString("section_limit"));
+        QVERIFY(!QFileInfo::exists(destination));
+    }
+    void packageErrorsAreBoundToTheWorkerStage_data(){
+        using namespace WordExportDiagnostics;
+        QTest::addColumn<QByteArray>("tag");
+        QTest::addColumn<int>("status");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("text")<<QByteArray("RP")<<int(TextInvalid)<<QString("text_invalid");
+        QTest::newRow("xml create")<<QByteArray("RP")<<int(XmlCreate)<<QString("xml_create");
+        QTest::newRow("zip check")<<QByteArray("RP")<<int(ZipVerify)<<QString("zip_verify");
+        QTest::newRow("access")<<QByteArray("RP")<<int(PackageDenied)<<QString("package_access_denied");
+        QTest::newRow("cover text")<<QByteArray("RP")<<int(CoverTextInvalid)<<QString("cover_text_invalid");
+        QTest::newRow("context text")<<QByteArray("RP")<<int(ContextTextInvalid)<<QString("context_text_invalid");
+        QTest::newRow("missing package marker")<<QByteArray("R")<<int(TextInvalid)<<QString("worker_exit");
+        QTest::newRow("invalid code")<<QByteArray("RP")<<99<<QString("worker_exit");
+    }
+    void packageErrorsAreBoundToTheWorkerStage(){
+        QFETCH(QByteArray,tag);QFETCH(int,status);QFETCH(QString,expected);
+        qputenv("CASE_WORKER_FAULT","package-error-"+tag+'E'+QByteArray::number(status));
+        int commits=0,rechecks=0;
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},
+                 [&]{++rechecks;return true;},[&](ReportInvoiceOutput&,const QDir*){++commits;return true;}));
+        QCOMPARE(commits,0);QCOMPARE(rechecks,0);
+        QCOMPARE(lastLog()["error_code"].toString(),expected);
+        QVERIFY(!QFileInfo::exists(destination));
+    }
+    void retryDifferentPrivateRootOnlyBeforeSavingDetails(){
+#ifdef Q_OS_WIN
+        qputenv("CASE_WORKER_FAULT","retry-root");
+        int preparations=0,checks=0;
+        const bool ok=IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},
+            [&]{++checks;return true;},[&](ReportInvoiceOutput&,const QDir*){++preparations;return true;});
+        QVERIFY2(ok,qPrintable(QString::fromUtf8(QJsonDocument(lastLog()).toJson())));
+        QVERIFY(checks>=2);
+        QCOMPARE(preparations,1);
+        QZipReader zip(destination);QVERIFY(zip.fileData("word/document.xml").contains("PRIVATE-AMOUNT"));
+        zip.close();QVERIFY(QFile::remove(destination));
+        checks=0;preparations=0;
+        QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},
+            [&]{++checks;return false;},[&](ReportInvoiceOutput&,const QDir*){++preparations;return true;}));
+        QCOMPARE(checks,1);QCOMPARE(preparations,0);
+        QVERIFY(!QFileInfo::exists(destination));
+        QCOMPARE(lastLog()["error_code"].toString(),QString("cancelled"));
+#else
+        QSKIP("Windows private root fallback");
+#endif
     }
     void failureRequiresMatchingWorkerReceipt_data(){
         QTest::addColumn<QByteArray>("returned");
@@ -453,7 +536,7 @@ private slots:
         const QDir temporary=QDir::temp();
         const auto previous=temporary.entryList({"caishui-export-*"},QDir::Dirs);
         QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
-        QCOMPARE(lastLog()["error_code"].toString(),QString("invalid_package"));
+        QCOMPARE(lastLog()["error_code"].toString(),QString("receipt_invalid"));
         QFile ids(marker);QVERIFY(ids.open(QIODevice::ReadOnly));
         const auto processes=ids.readAll().trimmed().split(' ');QCOMPARE(processes.size(),2);
         for(const auto& id:processes){
@@ -646,13 +729,69 @@ private slots:
         qputenv("CASE_WORKER_FAULT","receipt-"+fault);
         QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
         QVERIFY(!QFileInfo::exists(destination));
-        QCOMPARE(lastLog()["error_code"].toString(),QString("invalid_package"));
+        QCOMPARE(lastLog()["error_code"].toString(),fault=="missing"?QString("receipt_invalid"):QString("invalid_package"));
         QFile original(destination);
         QVERIFY(original.open(QIODevice::WriteOnly));
         original.write("original");original.close();
         QVERIFY(!IntegratedWordRenderer::Publish(html(),nullptr,destination,[]{return true;},[]{return true;}));
         QVERIFY(original.open(QIODevice::ReadOnly));
         QCOMPARE(original.readAll(),QByteArray("original"));
+    }
+    void interruptedDetailCommit_data(){
+        QTest::addColumn<QString>("mode");
+        for(auto test:{"copying","pending","locked","replaced","edited","committed"})
+            QTest::newRow(test)<<QString::fromLatin1(test);
+    }
+    void interruptedDetailCommit(){
+#ifdef Q_OS_WIN
+        QFETCH(QString,mode);
+        QTemporaryDir sandbox;QVERIFY(sandbox.isValid());
+        const QDir dir(sandbox.path());QVERIFY(dir.mkdir("temp"));
+        const auto app=QCoreApplication::applicationFilePath(),doc=dir.filePath("report.docx");
+        const auto detail=dir.filePath(QStringLiteral("发票明细_0123456789012345_1.xlsx"));
+        QFile input(dir.filePath("input.xlsx"));QVERIFY(input.open(QIODevice::WriteOnly));
+        QCOMPARE(input.write("original"),qint64(8));input.close();
+        auto env=QProcessEnvironment::systemEnvironment();
+        env.insert("TEMP",dir.filePath("temp"));env.insert("TMP",dir.filePath("temp"));
+        env.insert("CASE_WORKER_FAULT","receipt-valid");
+        if(mode=="copying")env.insert("CASE_STOP_DETAIL_COPY","1");
+        QProcess child;child.setProcessEnvironment(env);child.start(app,{"--test-pause-details",doc});
+        QVERIFY(child.waitForReadyRead(15000));const auto state=child.readLine().trimmed();
+        child.kill();QVERIFY(child.waitForFinished(10000));
+        QCOMPARE(state,QByteArray(mode=="copying"?"copying":"ready"));
+        QCOMPARE(QFileInfo::exists(detail),mode!="copying");
+        QVERIFY(dir.entryList({".invoice-*"},QDir::Files|QDir::Hidden).isEmpty());
+        const auto stages=dir.entryList({".word-publish-*"},QDir::Dirs|QDir::Hidden);
+        QCOMPARE(stages.size(),1);
+        const auto stage=dir.filePath(stages.first());
+        const auto part=QDir(stage).filePath("report.part");QVERIFY(QFileInfo::exists(part));
+        if(mode=="committed")QVERIFY(QFile::rename(part,doc));
+        if(mode=="replaced")QVERIFY(QFile::rename(detail,detail+".old"));
+        QFile item(detail);
+        if(mode=="replaced"||mode=="edited"){
+            QVERIFY(item.open(QIODevice::WriteOnly));
+            QCOMPARE(item.write(mode=="edited"?"modified":"original"),qint64(8));
+            item.close();
+        }
+        auto recover=[&]{
+            QProcess next;next.setProcessEnvironment(env);next.start(app,{"--test-startup-recovery"});
+            return next.waitForFinished(15000)&&next.exitCode()==0;
+        };
+        if(mode=="locked"){
+            const auto name=WordExportWindowsPath(detail);
+            HANDLE lock=CreateFileW(reinterpret_cast<LPCWSTR>(name.utf16()),GENERIC_READ,0,nullptr,OPEN_EXISTING,0,nullptr);
+            QVERIFY(lock!=INVALID_HANDLE_VALUE);
+            const bool pass=recover()&&QFileInfo::exists(part)&&QFileInfo::exists(detail);
+            CloseHandle(lock);QVERIFY(pass);
+        }
+        QVERIFY(recover());QVERIFY(!QFileInfo::exists(stage));
+        QCOMPARE(QFileInfo::exists(doc),mode=="committed");
+        if(mode=="copying"||mode=="pending"||mode=="locked"){QVERIFY(!QFileInfo::exists(detail));}
+        else{QVERIFY(item.open(QIODevice::ReadOnly));QCOMPARE(item.readAll(),QByteArray(mode=="edited"?"modified":"original"));}
+        QVERIFY(input.open(QIODevice::ReadOnly));QCOMPARE(input.readAll(),QByteArray("original"));
+#else
+        QSKIP("Windows recovery");
+#endif
     }
     void stoppedPublisherRecovery_data() {
         QTest::addColumn<QString>("mode");
@@ -759,6 +898,10 @@ int main(int argc,char** argv){
         IntegratedWordRenderer::QueueRecovery();
         return QThreadPool::globalInstance()->waitForDone(20000)?0:1;
     }
+    if(argc==3&&app.arguments().at(1)=="--test-pause-details"){
+        WordExportWorkerTest fixture;
+        return fixture.pauseWithDetails(app.arguments().at(2))?0:1;
+    }
     if(argc==3 && app.arguments().at(1)=="--test-pause-copy"){
         const QString dest=app.arguments().at(2);
         WordExportWorkerTest fixture;
@@ -795,7 +938,7 @@ int main(int argc,char** argv){
             void run() override {
                 for(int i=0;i<300;++i)WordExportDiagnostics::Record(
                     WordExportDiagnostics::Stage(1+i%5),first+i,
-                    WordExportDiagnostics::Error(i%(int(WordExportDiagnostics::OpenFailed)+1)));
+                    WordExportDiagnostics::Error(i%int(WordExportDiagnostics::Count)));
             }
         } writers[4];
         for(int i=0;i<4;++i){writers[i].first=(app.arguments().at(2).toInt()*4+i)*300;writers[i].start();}
@@ -804,6 +947,13 @@ int main(int argc,char** argv){
     }
     if(IntegratedWordRenderer::IsWorker(argc,argv)){
         const QByteArray fault=qgetenv("CASE_WORKER_FAULT");
+        if(fault.startsWith("package-error-") || (fault=="retry-root"&&!QDir::tempPath().endsWith("WordTemp"))){
+            QFile input;if(!input.open(stdin,QIODevice::ReadOnly)||input.readLine().isEmpty())return 1;
+            const QByteArray receipt=fault=="retry-root"?QByteArray("RPE")+QByteArray::number(WordExportDiagnostics::PackageSharing)
+                                                        :fault.mid(sizeof("package-error-")-1);
+            std::fprintf(stdout,"%s\n",receipt.constData());std::fflush(stdout);
+            return receipt.mid(receipt.indexOf('E')+1).toInt();
+        }
         if(fault=="noisy-tree"){
             QFile input;if(!input.open(stdin,QIODevice::ReadOnly)||input.readLine().isEmpty())return 1;
             QProcess child;child.start(app.applicationFilePath(),{"--idle-word-test-child"});

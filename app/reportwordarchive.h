@@ -24,7 +24,8 @@ public:
 
     bool add(const QString& name, QIODevice& input) {
         const qint64 length = input.size();
-        if (length < 0 || totalSize + length > limit || !input.seek(0)) return false;
+        if (length < 0 || !input.seek(0)) return false;
+        if (length > limit-totalSize) { exceedsLimit=true; return false; }
         Entry entry;
         entry.name = name.toLatin1();
         entry.offset = quint32(output.pos());
@@ -40,7 +41,8 @@ public:
         const bool ok = writeData(input, entry, stream);
         if (entry.method) deflateEnd(&stream);
         const qint64 end = output.pos();
-        if (!ok || end > limit) return false;
+        if (end > limit) { exceedsLimit=true; return false; }
+        if (!ok) return false;
         entry.packed = quint32(end - entry.dataOffset);
         if (!output.seek(entry.offset) || !put(localHeader(entry)) || !output.seek(end)) return false;
         entries.append(entry);
@@ -62,7 +64,8 @@ public:
         const quint32 size = quint32(directory.size());
         out << quint32(0x06054b50) << quint16(0) << quint16(0)
             << quint16(entries.size()) << quint16(entries.size()) << size << start << quint16(0);
-        if (output.pos() + directory.size() > limit || !put(directory)) return false;
+        if (output.pos() + directory.size() > limit) { exceedsLimit=true; return false; }
+        if (!put(directory)) return false;
         finishedDirectory=directory;
         return true;
     }
@@ -99,7 +102,9 @@ public:
         return true;
     }
 
+    bool limited() const { return exceedsLimit; }
 private:
+    bool exceedsLimit=false;
     struct Entry {
         QByteArray name;
         quint16 method = 0;

@@ -16,6 +16,7 @@ import zipfile
 from runtime64_notices import collect
 from redist_runtime import install as install_msvc
 from wheel_compatibility import member_overrides
+from customer_payload import SITE, reviewed_exclusion
 
 ROOT = Path(__file__).resolve().parent
 LOCK = ROOT / "windows/runtime64-lock.json"
@@ -98,6 +99,8 @@ def dependency_wheel(wheel, site):
             if path.parts[0] in {"numpy", "matplotlib", "mpl_toolkits", "importlib_resources"} and "tests" in path.parts[1:-1]:
                 continue
             if path.parts[:3] == ("numpy", "core", "include"):
+                continue
+            if reviewed_exclusion(SITE + path.as_posix()):
                 continue
             write(site / path, overrides[item.filename] if item.filename in overrides else bundle.read(item))
 

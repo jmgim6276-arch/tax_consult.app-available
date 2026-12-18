@@ -29,7 +29,11 @@ GRANT = {"account_id":SENSITIVE[4],"username":SENSITIVE[0],"device_limit":2,"dev
          "entitlement":{"starts_at":None,"expires_at":None,"modules":["smart-tax"]}}
 CASES = {
     "success":("已登录",True,[200,200]), "wrong":("手机号或密码不正确",False,[401]),
-    "denied":("已达设备上限",False,[403]), "limit":("等待 2 秒",False,[429]),
+    "denied":("设备已达上限，请联系客服。",False,[403]),
+    "device_limit":("设备已达上限，请联系客服。",False,[409]),
+    "reset_pending":("客服",False,[202]), "reset_bad_expiry":("确认",False,[202]),
+    "reset_unavailable":("客服",False,[404]), "reset_busy":("稍后",False,[503]),
+    "reset_throttled":("频繁",False,[429]), "limit":("等待 2 秒",False,[429]),
     "bad_gateway":("暂时繁忙",False,[502]), "unavailable":("暂时繁忙",False,[503]),
     "drop_post":("账号服务",False,[0]), "timeout_post":("超时",False,[0]),
     "timeout_body":("超时",False,[200]), "untrusted":("安全连接",False,[]),
@@ -73,7 +77,10 @@ def trial(case,root,exe,tls):
         def log_message(self,*args):
             pass
         def do_POST(self):
-            self.rfile.read(int(self.headers.get("Content-Length","0")))
+            payload=self.rfile.read(int(self.headers.get("Content-Length","0")))
+            if case.startswith("reset_"):
+                assert self.path=="/api/v2/password-reset/request" and not self.headers.get("Authorization")
+                assert json.loads(payload)=={"phone":SENSITIVE[0],"password":SENSITIVE[1]}
             self.respond()
         def do_GET(self):
             self.respond()
@@ -90,6 +97,12 @@ def trial(case,root,exe,tls):
                 time.sleep(23)
                 return
             if case=="wrong": status,body=401,{"code":"invalid_credentials"}
+            elif case=="device_limit": status,body=409,{"code":"device_limit_reached"}
+            elif case=="reset_pending": status,body=202,{"status":"pending","expires_in":86400}
+            elif case=="reset_bad_expiry": status,body=202,{"status":"pending","expires_in":0}
+            elif case=="reset_unavailable": status,body=404,b""
+            elif case=="reset_busy": status,body=503,{"code":"retry_later"}
+            elif case=="reset_throttled": status,body=429,{"code":"rate_limited"}
             elif case=="denied": status,body=403,{"code":"device_limit_reached"}
             elif case=="proxy": status,body=407,b"proxy"
             elif case=="malformed": body=b"invalid"
@@ -127,6 +140,7 @@ def trial(case,root,exe,tls):
         message,work,expected=CASES[case]
         checks={"classified":message in row["message"],"work":row["work"]==work,
                 "requests":[e["status"] for e in events]==expected}
+        if case in ("denied","device_limit"):checks["precise"]=row["message"]==message
         if case=="slow_session":
             # The shared 15s deadline may permit fewer than two retries on a slow OS/network.
             ops=[e["op"] for e in events]

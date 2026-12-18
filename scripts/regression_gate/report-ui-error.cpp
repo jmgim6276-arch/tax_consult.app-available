@@ -2,10 +2,65 @@
 #include <QApplication>
 #include <QTemporaryDir>
 #include "reportcenterpage.h"
+#include <QtGui/private/qzipreader_p.h>
+#include <QXmlStreamReader>
 
 class ReportErrorUi : public QObject {
     Q_OBJECT
 private slots:
+    void equityOnlyWordHasDiagramAndExchangeWithoutUploads() {
+        WorkAuthorization auth(false);
+        IntegratedReportRequest r;
+        r.runtimeRoot=QString::fromLocal8Bit(qgetenv("SYY_REPORT_RUNTIME_ROOT"));
+        r.authorization=&auth;r.authorizationRevision=auth.Revision();
+        r.includeTax=r.includeFinancial=r.includeClosure=r.includeInvoices=false;
+        r.includeEquity=true;r.targetType=0;r.format="docx";
+        SmartTaxRequest::Shareholder owner;owner.share=60;r.shareholders<<owner;
+        owner.share=40;r.shareholders<<owner;
+        const auto draft=IntegratedReportGenerator::Build(r);
+        QVERIFY2(draft.error.isEmpty(),qPrintable(draft.error));
+        QCOMPARE(draft.sections.size(),2);
+        QCOMPARE(draft.sections[0].id,QString("equity"));
+        QCOMPARE(draft.sections[0].status,QString("ready"));
+        QCOMPARE(draft.sections[1].id,QString("exchange"));
+        QVERIFY(draft.details.isEmpty());
+        QTemporaryDir output;QVERIFY(output.isValid());
+        const QString path=output.filePath(QStringLiteral("股权结构 60-40.docx"));
+        QString error;
+        QVERIFY2(IntegratedReportGenerator::Publish(r,draft,path,{},error),qPrintable(error));
+        QZipReader archive(path);
+        const auto xml=archive.fileData("word/document.xml");
+        QVERIFY(xml.contains(QStringLiteral("股权结构").toUtf8()));
+        QVERIFY(xml.contains(QStringLiteral("客户日常交流").toUtf8()));
+        QVERIFY(xml.contains("<w:drawing>"));
+        QVERIFY(archive.fileData("word/media/image1.png").startsWith(QByteArray::fromHex("89504e470d0a1a0a")));
+        QXmlStreamReader reader(xml);while(!reader.atEnd())reader.readNext();QVERIFY(!reader.hasError());
+    }
+    void cancelledSidecarsRetireOnlyFilesHeldByThisExport(){
+        QTemporaryDir root;QVERIFY(root.isValid());
+        const auto doc=root.filePath("test.docx");
+        ReportInvoiceFile first;first.name=QStringLiteral("发票明细_1234567890abcdef_1.xlsx");
+        first.rows=1;first.path=root.filePath("anonymized.xlsx");
+        const QByteArray bytes="anonymous";
+        first.sha=QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex();
+        QFile input(first.path);QVERIFY(input.open(QIODevice::WriteOnly));QCOMPARE(input.write(bytes),qint64(bytes.size()));input.close();
+        const auto path=root.filePath(first.name);
+        {
+            ReportInvoiceOutput staged;
+            QVERIFY(staged.prepare({first},doc,[]{return true;}));
+#ifdef Q_OS_WIN
+            QFile outsider(path);QVERIFY(!outsider.open(QIODevice::WriteOnly|QIODevice::Truncate));
+            QVERIFY(!QFile::rename(path,root.filePath("replacement.xlsx")));
+#endif
+        }
+        QVERIFY(!QFileInfo::exists(path));
+        {
+            ReportInvoiceOutput staged;
+            QVERIFY(!staged.prepare({first,first},doc,[]{return true;})); // collision after the first rename
+        }
+        QVERIFY(!QFileInfo::exists(path));
+        QCOMPARE(QDir(root.path()).entryList(QDir::Files|QDir::Hidden),QStringList{"anonymized.xlsx"});
+    }
     void largeInvoiceKeepsReportAndDetailsTogether() {
         const QDir output(QString::fromLocal8Bit(qgetenv("SYY_APPENDIX_QA_OUT")));
         const QString path=QString::fromLocal8Bit(qgetenv("SYY_APPENDIX_QA_INPUT"));

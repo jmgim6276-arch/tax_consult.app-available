@@ -39,7 +39,13 @@ class WordRenderLocation {
         QTemporaryDir directory(QDir(path).filePath("caishui-probe-XXXXXX"));
         if (!directory.isValid()) return false;
         QTemporaryFile probe(directory.filePath("write-XXXXXX"));
-        return probe.open() && probe.write("x",1)==1 && probe.flush();
+        if (!probe.open() || probe.write("xy",2)!=2 || !probe.seek(0)
+                || probe.write("z",1)!=1 || !probe.flush()) return false;
+        QFile verification(probe.fileName());
+        if (!verification.open(QIODevice::ReadOnly) || verification.read(3)!="zy") return false;
+        verification.close();
+        probe.close();
+        return probe.rename(directory.filePath("verified.tmp"));
     }
     static bool localDrive(const QString& path) {
         if (path.size() < 3 || !path.at(0).isLetter() || path.at(1) != ':' || path.at(2) != '/')
@@ -143,22 +149,26 @@ class WordRenderLocation {
     }
 #endif
 public:
-    explicit WordRenderLocation(const QString& temp = QDir::tempPath(),bool create = true) {
+    explicit WordRenderLocation(const QString& temp = QDir::tempPath(),bool create = true, const QString& failedRoot = {}) {
 #ifdef Q_OS_WIN
         const auto env = QProcessEnvironment::systemEnvironment();
         const QString preferred = QDir::cleanPath(QDir::fromNativeSeparators(temp));
-        if (localDrive(preferred) && fitsBrowser(preferred) && (!create || canStage(preferred))) selected = preferred;
+        if (failedRoot.isEmpty() && localDrive(preferred) && fitsBrowser(preferred) && (!create || canStage(preferred))) selected = preferred;
         QByteArray sid = currentUser();
         if (sid.isEmpty()) return;
         const bool needsFallback = selected.isEmpty();
         const QString local = QDir::fromNativeSeparators(env.value("LOCALAPPDATA"));
         const QString profile = QDir::fromNativeSeparators(env.value("USERPROFILE"));
         const auto first = openPrivate(local, create && needsFallback, sid.data(), QStringLiteral("税参谋2.0-WordTemp"), localRoot);
-        const bool useFirst = needsFallback && !first.isEmpty() && (!create || canStage(first));
+        const auto available=[&](const QString& candidate){
+            return !candidate.isEmpty() && candidate.compare(failedRoot,Qt::CaseInsensitive)!=0
+                && (!create || canStage(candidate));
+        };
+        const bool useFirst = needsFallback && available(first);
         const auto second = openPrivate(profile, create && needsFallback && !useFirst, sid.data(), QStringLiteral(".税参谋2.0-WordTemp"), profileRoot);
         if (needsFallback) {
             if (useFirst) selected=first;
-            else if (!second.isEmpty() && (!create || canStage(second))) selected=second;
+            else if (available(second)) selected=second;
             redirected = !selected.isEmpty();
             if (redirected && localDrive(preferred) && ordinaryAncestors(preferred)) otherRoots << preferred;
         }
@@ -167,7 +177,7 @@ public:
         }
 #else
         Q_UNUSED(create);
-        selected = temp;
+        if(failedRoot.isEmpty())selected=temp;
 #endif
     }
     QString path() const { return selected; }

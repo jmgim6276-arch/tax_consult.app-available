@@ -1,6 +1,9 @@
 (async function () {
     'use strict';
     const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    // The outer process accepts only these predefined reasons; the display message
+    // must never determine retry policy or be copied into diagnostics.
+    const rejectSnapshot = (reason, message) => { throw Object.assign(new Error(message), {wordReason: reason}); };
     const finish = value => {
         if (window.scmWordBinary) {
             // Each PNG stays a Blob from the renderer until the native worker
@@ -9,7 +12,7 @@
             for (const section of value.snapshot?.sections || []) {
                 for (const block of section.blocks) {
                     if (block.kind !== 'image') continue;
-                    if (!block.png || !block.png.size || block.png.size > 18 * 1024 * 1024) throw new Error('图形超限');
+                    if (!block.png || !block.png.size || block.png.size > 18 * 1024 * 1024) rejectSnapshot('image_limit','图形超限');
                     block.pngPart = images.push(block.png) - 1;
                     delete block.png;
                 }
@@ -19,7 +22,7 @@
             const parts = ['SCMWP14\0', uint(json.length), uint(images.length), json];
             for (const png of images) parts.push(uint(png.size), png);
             const file = new Blob(parts, {type:'application/octet-stream'});
-            if (json.length>64*1024*1024 || file.size>128*1024*1024) throw new Error('快照超限');
+            if (json.length>64*1024*1024 || file.size>128*1024*1024) rejectSnapshot('body_limit','快照超限');
             const target = document.createElement('a'); target.download='word-parts.dat';
             target.href=URL.createObjectURL(file); document.body.appendChild(target); target.click();
             return;
@@ -49,7 +52,10 @@
             await delay(100);
         }
         const chapters=Array.from(document.querySelectorAll('section.chapter'));
-        if(!chapters.length||chapters.length>9)throw new Error('报告章节结构无效');
+        if(!chapters.length)rejectSnapshot('snapshot_schema','报告章节结构无效');
+        if(chapters.length>9)rejectSnapshot('section_limit','报告章节结构无效');
+        if(!document.querySelector('.cover .company')||!document.querySelector('.cover-foot'))
+            rejectSnapshot('template_missing','报告封面模板不完整');
         let totalCells=0,totalImages=0,totalText=0;
         const consumed=new WeakSet();
         function consumeTree(node){
@@ -124,7 +130,7 @@
             const section={id:key,title,number,status:chapter.dataset.status,statusLabel:chapter.querySelector('.chapter-head>span')?.innerText||'',notice:chapter.querySelector('.notice')?.innerText||'',context:chapter.querySelector('.context').innerText,blocks:[]};
             snapshot.sections.push(section);
             if(!doc)continue;
-            if(doc.querySelectorAll('td,th').length+totalCells>100000)throw new Error('Word表格超过10万格，未截断资料');
+            if(doc.querySelectorAll('td,th').length+totalCells>100000)rejectSnapshot('table_limit','Word表格超过10万格，未截断资料');
             doc.querySelectorAll('details').forEach(n=>n.open=true);
             await doc.fonts.ready;
             const win=frame.contentWindow,images=new Map();
@@ -221,8 +227,8 @@
                 if(block.kind==='paragraph'&&['financial','tax'].includes(key)&&/^(?:财务状况分析报告|税务风险评估报告)\s*©\s*\d{4}(?:\s*[|｜].*)?$/.test(block.text.trim()))block.role='closing';
                 // Preserve source labels and ordinals; bind them to what they introduce.
                 if(block.kind==='paragraph'&&key==='closure'&&block.text.length<=120&&(/^场景\d+$/.test(block.text.trim())||/^[①-⑳]\s/.test(block.text.trim())))block.role='lead-in';
-                if(block.kind==='image'&&++totalImages>200)throw new Error('Word图形超过200幅');
-                totalText+=(block.text||'').length;if(totalText>4000000)throw new Error('Word文字超过支持范围');
+                if(block.kind==='image'&&++totalImages>200)rejectSnapshot('image_limit','Word图形超过200幅');
+                totalText+=(block.text||'').length;if(totalText>4000000)rejectSnapshot('body_limit','Word文字超过支持范围');
                 section.blocks.push(block);
             }
             function table(node){
@@ -233,7 +239,7 @@
                     Array.from(row.cells).forEach(cell=>{
                         while(grid[r][c])c++;
                         const rs=Math.max(1,cell.rowSpan),cs=Math.max(1,cell.colSpan);
-                        if(rs>100000||cs>513||c+cs>513)throw new Error('Word表格跨度超过支持范围');
+                        if(rs>100000||cs>513||c+cs>513)rejectSnapshot('table_limit','Word表格跨度超过支持范围');
                         const text=cell.innerText.replace(/\r\n/g,'\n');
                         for(let y=r;y<r+rs;y++)for(let x=c;x<c+cs;x++){
                             grid[y]=grid[y]||[];if(grid[y][x])throw new Error('Word表格合并范围冲突');
@@ -243,7 +249,7 @@
                     });
                 });
                 const columns=Math.max(0,...grid.map(row=>row.length));totalCells+=columns*grid.length;
-                if(totalCells>100000)throw new Error('Word表格超过10万格，未截断数据');
+                if(totalCells>100000)rejectSnapshot('table_limit','Word表格超过10万格，未截断数据');
                 grid.forEach(row=>{for(let i=0;i<columns;i++)if(!row[i])row[i]={text:''};});
                 snapshot.audit.tables++;add({kind:'table',rows:grid});
             }
@@ -341,5 +347,5 @@
         }
         snapshot.audit.rootTextNodes=rootTextNodes;
         finish({status:'ok',snapshot});
-    }catch(error){finish({status:'error',message:String(error.message||error)});}
+    }catch(error){finish({status:'error',reason:error?.wordReason,message:String(error?.message||error)});}
 })();

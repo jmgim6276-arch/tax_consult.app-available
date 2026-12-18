@@ -1,3 +1,7 @@
+#if defined(_WIN32) && (!defined(_WIN32_WINNT) || _WIN32_WINNT < 0x0600)
+#undef _WIN32_WINNT
+#define _WIN32_WINNT 0x0600
+#endif
 #include <QtTest>
 #include <QBuffer>
 #include <QCryptographicHash>
@@ -15,6 +19,7 @@
 #include "wordexportopenpath.h"
 #include "reportappendixlayout.h"
 #include "wordinvoiceappendix.h"
+#include "wordpackagestaging.h"
 
 class ReportWordTest:public QObject {
     Q_OBJECT
@@ -141,6 +146,25 @@ private slots:
         QVERIFY(saved.open(QIODevice::ReadOnly));
         QCOMPARE(saved.readAll(),valid);
         QCOMPARE(QDir(dir.path()).entryList(QDir::Files|QDir::Hidden),QStringList{QFileInfo(path).fileName()});
+    }
+    void cumulativeTablesAccountForEmptyCellsAndExtraHeaders(){
+        QJsonArray row,rows;
+        for(int col=0;col<10;++col)row.append(QJsonObject{{"text",QString::number(col)}});
+        for(int i=0;i<9999;++i)rows.append(row);
+        QJsonArray header=row;header.removeLast();
+        const QJsonObject data{{"kind","table"},{"rows",rows}};
+        const QJsonObject tail{{"kind","table"},{"rows",QJsonArray{header}}};
+        QTemporaryDir root;QVERIFY(root.isValid());
+        QString error;
+        const auto file=root.filePath("exact.docx");
+        QVERIFY2(ReportWordWriter::WriteFile(Snapshot({data,tail}),file,error),qPrintable(error));
+        QZipReader reader(file);QCOMPARE(reader.fileData("word/document.xml").count("<w:tc>"),99999);
+        const QJsonObject extra{{"kind","table"},{"rows",QJsonArray{QJsonArray{QJsonObject{},QJsonObject{}}}}};
+        const auto overflow=root.filePath("overflow.docx");
+        auto failure=WordExportDiagnostics::Ok;
+        QVERIFY(!ReportWordWriter::WriteFile(Snapshot({data,tail,extra}),overflow,error,nullptr,nullptr,&failure));
+        QCOMPARE(failure,WordExportDiagnostics::TableLimit);
+        QVERIFY(!QFileInfo::exists(overflow));
     }
     void nineChaptersAndEditableEmptyWritingAreas(){
         auto snapshot=Snapshot({QJsonObject{{"kind","table"},{"writingArea",true},{"rows",QJsonArray{QJsonArray{QJsonObject{{"text",""}}}}}}});
@@ -315,6 +339,77 @@ private slots:
         QVERIFY(!xml.contains("later-mutable-state"));QVERIFY(calls>=2);
         QCOMPARE(snapshot["sections"].toArray().first().toObject()["blocks"].toArray(),frozen);
         QVERIFY(snapshot["audit"].toObject()["nativeAppendixDirect"].toBool());
+    }
+    void packageClassifiesRejectedInputAndPreservesExistingFiles(){
+        using namespace WordExportDiagnostics;
+        QTemporaryDir dir;QVERIFY(dir.isValid());
+        const auto path=dir.filePath("ready.docx");
+        auto classify=[&](const QJsonObject& data, Error expected){
+            Error status=InvalidPackage;QString message;
+            QVERIFY(!ReportWordWriter::WriteFile(data,path,message,nullptr,nullptr,&status));
+            QCOMPARE(status,expected);QVERIFY(!QFileInfo::exists(path));
+        };
+        classify(QJsonObject(),SnapshotSchema);
+        classify(Snapshot({QJsonObject{{"kind","paragraph"},{"text",QString(QChar(0))}}}),TextInvalid);
+        classify(Snapshot({QJsonObject{{"kind","image"},{"png","aW52YWxpZA=="}}}),ImageInvalid);
+        QJsonArray row;for(int i=0;i<514;++i)row.append(QJsonObject{{"text","x"}});
+        classify(Snapshot({QJsonObject{{"kind","table"},{"rows",QJsonArray{row}}}}),TableLimit);
+        auto data=Snapshot({});QJsonArray sections;
+        for(int n=0;n<9;++n)sections.append(data.value("sections").toArray().first());
+        data["sections"]=sections;
+        QByteArray bytes;QString error;QVERIFY(ReportWordWriter::Build(data,bytes,error));
+        sections.append(sections.first());data["sections"]=sections;
+        classify(data,SectionLimit);
+        auto invalid=Snapshot({});invalid["cover"]=QJsonObject{{"company",QString("id")+QChar(0xfffe)}};
+        classify(invalid,CoverTextInvalid);
+        invalid=Snapshot({});invalid["documentNotes"]=QJsonArray{QString("note")+QChar(0)};
+        classify(invalid,ContextTextInvalid);
+        classify(Snapshot({QJsonObject{{"kind","image"},{"alt",QString("alt")+QChar(11)}}}),TextInvalid);
+        QCOMPARE(QDir(dir.path()).entryList(QDir::Files|QDir::Hidden).size(),0);
+    }
+    void scratchRetriesOnlySharingWithOneBudget(){
+#ifdef Q_OS_WIN
+        using namespace WordExportDiagnostics;
+        WordPackageStaging::RetryBudget budget;
+        QElapsedTimer time;time.start();int attempts=0;
+        QCOMPARE(budget.run(XmlCreate,[&]{++attempts;SetLastError(ERROR_ACCESS_DENIED);return false;}),PackageDenied);
+        QCOMPARE(budget.run(XmlCreate,[&]{++attempts;SetLastError(ERROR_DISK_FULL);return false;}),PackageDiskFull);
+        QCOMPARE(attempts,2);
+        QCOMPARE(budget.run(XmlCreate,[&]{if(time.elapsed()>=600)return true; SetLastError(ERROR_SHARING_VIOLATION);return false;}),Ok);
+        QElapsedTimer second;second.start();
+        QCOMPARE(budget.run(ZipReopen,[&]{if(second.elapsed()>=2000)return true;SetLastError(ERROR_LOCK_VIOLATION);return false;}),Ok);
+        QCOMPARE(budget.run(ZipReopen,[]{SetLastError(ERROR_LOCK_VIOLATION);return false;}),PackageLock);
+        QVERIFY(time.elapsed()>=2900&&time.elapsed()<5000);
+        attempts=0;
+        QCOMPARE(budget.run(TempRename,[&]{++attempts;SetLastError(ERROR_SHARING_VIOLATION);return false;}),PackageSharing);
+        QCOMPARE(attempts,1);
+#else
+        QSKIP("Windows sharing modes");
+#endif
+    }
+    void displayBreaksPreserveTextWithoutChangingTheSnapshot(){
+        const QString value=QStringLiteral("股权A")+QChar(11)+QStringLiteral("甲")+QChar(12)+QStringLiteral("乙");
+        auto input=Snapshot({QJsonObject{{"kind","paragraph"},{"text",value}}});
+        const QJsonObject date{{"label","date"},{"value",QString("yyyy")+QChar(11)+"MM-dd"}};
+        input["cover"]=QJsonObject{{"title",QString("title")+QChar(11)+"B"},
+            {"company",QString("company")+QChar(12)+"A"},{"fields",QJsonArray{date}}};
+        input["globalContext"]=QString("context")+QChar(11)+"C";
+        input["documentNotes"]=QJsonArray{QString("note")+QChar(11)+"D"};
+        const auto before=QJsonDocument(input).toJson();
+        QByteArray bytes;QString error;
+        QVERIFY2(ReportWordWriter::Build(input,bytes,error),qPrintable(error));
+        QBuffer buffer(&bytes);QVERIFY(buffer.open(QIODevice::ReadOnly));
+        QZipReader archive(&buffer);
+        const auto xml=archive.fileData("word/document.xml");
+        QVERIFY(xml.contains(QStringLiteral("股权A").toUtf8()));
+        QVERIFY(xml.contains(QStringLiteral("甲").toUtf8()));
+        QVERIFY(xml.contains(QStringLiteral("乙").toUtf8()));
+        QVERIFY(xml.count("<w:br/>")>=7);
+        QVERIFY(xml.contains("company")&&xml.contains("MM-dd")&&xml.contains("context"));
+        QVERIFY(!xml.contains(char(11))&&!xml.contains(char(12)));
+        QCOMPARE(QJsonDocument(input).toJson(),before);
+        QXmlStreamReader reader(xml);while(!reader.atEnd())reader.readNext();
+        QVERIFY(!reader.hasError());
     }
     void nativePackagePreservesSpecialValues(){
         const QString text=QStringLiteral("零 0 负数 -12.50 前导零 00123 日期 2025-12-31 时间 00:00:00 <&> 引号\" 中文 😀");
