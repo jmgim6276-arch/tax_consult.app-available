@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-12-19  2.0.0.1219 离线候选
+
+[任务 #180](https://github.com/jmgim6276-arch/caishui-suiyue/issues/180) · 检查点 `checkpoint/20261219-word-account-1219`。包含桌面 #299 和 #300。源码起点及回退 a1522f035d215bc48a71fbe51b9eeee96b1e4467。仅提升打包版本，保持 1210 启动器原字节和现有更新验证。上一版正式运行包 1218，源码 6a2b52bade0f287fce57c9283d4bc0884e33c5f3。
+
+下一步核对新版本专属门禁回执，制作候选并复验。客服核实重置密码依赖账号服务 #181。原问题机 Word 和默认防护实装需另验，候选阶段不部署服务、不发布客户端。
+
 ## 2026-12-18  只复制当前版本号
 
 [任务 #180](https://github.com/jmgim6276-arch/caishui-suiyue/issues/180) · 检查点 `checkpoint/20261218-version-only`。基于 [#299](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/299) 的 `84e8ceb826c51a190219e61c541d1bc0fb2ad497`，可回退到该提交。点击“复制版本信息”只复制正在运行的完整版本号。客户剪贴板不再带显示诊断，单独的显示回归仍可读取诊断。两组模拟版本在 4 档缩放下的独立剪贴板检查已通过。
