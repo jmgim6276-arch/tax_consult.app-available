@@ -1,6 +1,7 @@
 #include "footerreading.h"
 #include <QPushButton>
 #include "analysisworkspace.h"
+#include "customererror.h"
 #include "invoiceprocessingpanel.h"
 #include "invoiceprocessingpdfpanel.h"
 #include "invoiceturnoverpanel.h"
@@ -580,7 +581,9 @@ void AnalysisWorkspace::RequestInvoiceImport()
     m_invoiceImportRevision = m_invoiceAuthorization ? m_invoiceAuthorization->Revision() : 0;
     if (!m_invoiceAuthorization || !m_invoiceAuthorization->Allows(QStringLiteral("purchase-sales-invoices"))) {
         m_activeInvoiceImportRequest = 0;
-        m_invoiceImportStatus->setText(QStringLiteral("当前账号无票据处理权限，请重新登录。")); return;
+        m_invoiceImportStatus->setText(QStringLiteral("当前账号无票据处理权限，请重新登录。"));
+        CustomerError::Show(m_invoicePanel, m_invoiceImportStatus->text());
+        return;
     }
     m_invoiceImportStatus->setText(QStringLiteral("正在读取发票 Excel…"));
     emit InvoiceImportRequested(m_activeInvoiceImportRequest, m_invoiceImportRevision, files);
@@ -598,16 +601,22 @@ void AnalysisWorkspace::SetInvoiceImportResult(quint64 requestId, quint64 revisi
             || !m_invoiceAuthorization->Allows(QStringLiteral("purchase-sales-invoices"))) {
         m_invoiceImportedPreview = InvoicePreviewData(); m_invoicePreview = m_invoiceImportedPreview;
         m_invoicePanel->SetPreview(m_invoicePreview);
-        m_invoiceImportStatus->setText(QStringLiteral("读取期间授权已变化，请重新导入。")); return;
+        m_invoiceImportStatus->setText(QStringLiteral("读取期间授权已变化，请重新导入。"));
+        if (!m_invoiceImportStatus->property("errorPrompted").toBool())
+            CustomerError::Show(m_invoicePanel, m_invoiceImportStatus->text());
+        return;
     }
     m_invoiceImportedPreview = preview; m_invoicePreview = preview;
     m_invoicePanel->SetPreview(preview);
-    m_invoiceImportStatus->setText(message);
-    m_invoiceImportStatus->setToolTip(message);
+    const auto hint = passed ? QString() : CustomerError::Safe(message, InputFeedback::Guidance(message,
+        QStringLiteral("请确认上传的是进项或销项 Excel 明细表，包含发票号码、开票日期和金额。")));
+    m_invoiceImportStatus->setText(hint);
+    m_invoiceImportStatus->setToolTip(hint);
     m_invoiceImportStatus->setProperty("state", passed ? "success" : "error");
-    if (!passed)
-        InputFeedback::Show(m_invoicePanel, InputFeedback::Guidance(message,
-            QStringLiteral("请确认上传的是进项或销项 Excel 明细表，包含发票号码、开票日期和金额。")));
+    if (!passed && !m_invoiceImportStatus->property("errorPrompted").toBool()) {
+        m_invoiceImportStatus->setProperty("errorPrompted", true);
+        CustomerError::Show(m_invoicePanel, hint);
+    }
     // A preview never grants report validation or touches its cached context.
 }
 
@@ -712,6 +721,15 @@ void AnalysisWorkspace::SetValidationResult(quint64 requestId,
                 InputFeedback::Show(m_financialDashboard, InputFeedback::Guidance(message,
                     QStringLiteral("未能读取报表。请检查文件是否能打开，并选择同一企业、同一期间的资产负债表和利润表。")));
         }
+        else if (m_invoicePanel) {
+            // The same upload can complete both validation and preview in either order.
+            SetStatus("info", QString(), QString());
+            if (!m_invoiceImportStatus->property("errorPrompted").toBool()) {
+                m_invoiceImportStatus->setProperty("errorPrompted", true);
+                CustomerError::Show(m_invoicePanel, CustomerError::Safe(message,
+                    QStringLiteral("请核对进销项发票文件，确认表头和明细完整后重新导入。")));
+            }
+        }
         else
             SetStatus("error", QStringLiteral("文件校验未通过"),
                       message.isEmpty() ? QStringLiteral("请检查文件内容后重新选择") : message);
@@ -775,14 +793,16 @@ void AnalysisWorkspace::SetReportReady(quint64 requestId, const QString& reportP
         {
             m_inlinePreview->hide();
             if (!QDesktopServices::openUrl(QUrl::fromLocalFile(m_generatedFile)))
-                SetStatus("warning", QStringLiteral("报告已生成，未能打开浏览器"),
-                          QStringLiteral("请检查默认浏览器，或手动打开：%1").arg(m_generatedFile));
+                CustomerError::Show(m_invoicePanel, QStringLiteral("报告已生成，但未能自动打开。请检查默认浏览器，或到报告保存位置手动打开。"));
         }
     }
     else
     {
         m_stepIndicator->SetStage(m_validationPassed ? 2 : 1);
-        SetStatus("error", QStringLiteral("报告文件不可用"), error);
+        if (m_invoicePanel) {
+            SetStatus("info", QString(), QString());
+            CustomerError::Show(m_invoicePanel, QStringLiteral("无法读取进销项报告，请重新生成。若仍无法打开，请联系客服。"));
+        } else SetStatus("error", QStringLiteral("报告文件不可用"), error);
     }
     RefreshGenerateButton();
 }
@@ -816,7 +836,11 @@ void AnalysisWorkspace::SetModuleError(quint64 requestId, const QString& message
     }
     m_reportReady = false;
     m_stepIndicator->SetStage(m_validationPassed ? 2 : 1);
-    SetStatus("error",
+    if (m_invoicePanel) {
+        SetStatus("info", QString(), QString());
+        CustomerError::Show(m_invoicePanel, CustomerError::Safe(message,
+            QStringLiteral("进销项报告未能生成，请重试。若仍无法生成，请联系客服。")));
+    } else SetStatus("error",
               QStringLiteral("报告生成失败"),
               message.isEmpty() ? QStringLiteral("请检查文件后重试") : message);
     RefreshGenerateButton();
@@ -845,6 +869,8 @@ void AnalysisWorkspace::HandleFileChanged()
     const bool startsNewAnalysis = m_freshParametersRequired;
     if (m_invoicePanel) {
         m_activeInvoiceImportRequest = 0;
+        m_invoiceImportStatus->setProperty("errorPrompted", false);
+        m_invoiceImportStatus->setToolTip(QString());
         if (m_fileSlots.at(0)->FilePath() != m_invoiceImportFiles.value(0)) {
             m_invoiceImportedPreview.purchaseCount = 0; m_invoiceImportedPreview.purchaseRows.clear();
         }
@@ -1028,7 +1054,7 @@ void AnalysisWorkspace::SetStatus(const QString& state,
             || state == QStringLiteral("warning") || m_generating);
     m_statusBanner->setProperty("state", state);
     m_statusTitle->setText(title);
-    m_statusDetail->setText(detail);
+    m_statusDetail->setText(state=="error" && !detail.isEmpty() ? CustomerError::Safe(detail) : detail);
 
     QStyle::StandardPixmap icon = QStyle::SP_MessageBoxInformation;
     if (state == "success")
@@ -1382,13 +1408,16 @@ void AnalysisWorkspace::OpenGeneratedReport()
     if (!m_resultPage || m_generatedFile.isEmpty() || m_generating) return;
     if (!QFileInfo::exists(m_generatedFile))
     {
-        m_resultPage->SetExportStatus(QStringLiteral("报告文件已移动或删除，请重新生成"));
+        m_resultPage->SetExportStatus(QString());
+        CustomerError::Show(m_resultPage,QStringLiteral("报告文件已移动或删除，请重新生成。"));
         return;
     }
     if (QDesktopServices::openUrl(QUrl::fromLocalFile(m_generatedFile)))
         m_resultPage->SetExportStatus(QString());
-    else
-        m_resultPage->SetExportStatus(QStringLiteral("报告已生成，未能自动打开。请在保存位置手动打开文件。\n%1").arg(QDir::toNativeSeparators(m_generatedFile)));
+    else {
+        m_resultPage->SetExportStatus(QString());
+        CustomerError::Show(m_resultPage,QStringLiteral("报告已生成，未能自动打开。请在保存位置手动打开文件。"));
+    }
 }
 
 void AnalysisWorkspace::FocusReportEntry(const QString& reportId)

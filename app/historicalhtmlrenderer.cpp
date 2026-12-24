@@ -25,11 +25,11 @@ bool HistoricalHtmlRenderer::ExpandTemplate(const QString& source,
         if (c!='{' && c!='}') { html+=c; continue; }
         if (i+1<source.size() && source[i+1]==c) { html+=c; ++i; continue; }
         if (c=='}')
-        { error=QStringLiteral("报告模板存在未配对的括号"); return false; }
+        { error=QStringLiteral("报告模板无法使用，请重新安装税参谋或联系客服。"); return false; }
         const int close=source.indexOf('}',i+1);
         const QString name=source.mid(i+1,close-i-1);
         if (close<0 || !fragments.contains(name))
-        { error=QStringLiteral("报告缺少图表内容：%1").arg(name); return false; }
+        { error=QStringLiteral("报告图表内容不完整，请重新生成报告。"); return false; }
         html+=fragments.value(name); i=close;
     }
     return true;
@@ -71,7 +71,7 @@ bool HistoricalHtmlRenderer::Build(const QString& chartSpecification, const QStr
     for (const QString& name:themes)
     {
         if (!QFile::exists(QStringLiteral(":/historical/themes/%1.js").arg(name)))
-        { error=QStringLiteral("图表主题资源缺失：%1").arg(name); return false; }
+        { error=QStringLiteral("图表样式无法加载，请重新安装税参谋或联系客服。"); return false; }
         dependencies+=QStringLiteral("<script src=\"assets/historical/themes/%1.js\"></script>\n").arg(name);
     }
     html.replace(QStringLiteral("</head>"),dependencies+QStringLiteral("</head>"));
@@ -105,7 +105,7 @@ bool HistoricalHtmlRenderer::WriteAssets(const QString& outputDirectory, QString
         const QString relative=resource.mid(QStringLiteral(":/historical/").size());
         const QString target=QDir(outputDirectory).filePath(QStringLiteral("assets/historical/")+relative);
         if (!QDir().mkpath(QFileInfo(target).absolutePath()) || !QFile::copy(resource,target))
-        { error=QStringLiteral("无法写入报告资源：%1").arg(relative); return false; }
+        { error=QStringLiteral("无法保存报告所需的文件，请检查磁盘空间和保存位置。"); return false; }
     }
     return true;
 }

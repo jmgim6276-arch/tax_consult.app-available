@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "footerreading.h"
 #pragma once
 
@@ -144,7 +145,7 @@ public:
         if(ResultHtml().isEmpty()) {if(error)*error=QStringLiteral("当前参数尚无有效计算结果。");return false;}
         QSaveFile file(path);const auto bytes=ResultHtml().toUtf8();
         if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()) {
-            if(error)*error=file.errorString();return false;
+            if(error)*error=CustomerError::Save();return false;
         }
         return true;
     }
@@ -271,7 +272,7 @@ private:
         connect(m_copy[side],&QPushButton::clicked,this,[this,side](){QTextDocument doc;doc.setHtml(m_html[side]);QApplication::clipboard()->setText(doc.toPlainText());});
         connect(m_save[side],&QPushButton::clicked,this,[this,side](){
             m_selected=side;const auto path=QFileDialog::getSaveFileName(this,QStringLiteral("保存借款利息测算单"),side==0?QStringLiteral("个人借款利息.html"):QStringLiteral("企业借款利息.html"),"HTML (*.html)");
-            if(path.isEmpty())return;QString error;if(!SaveResult(path,&error))QMessageBox::warning(this,QStringLiteral("保存失败"),error);
+            if(path.isEmpty())return;QString error;if(!SaveResult(path,&error))CustomerError::Show(this,error);
         });
     }
     void UpdateConditions()

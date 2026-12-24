@@ -1,5 +1,6 @@
 #pragma once
 #include "payslipservice.h"
+#include "customererror.h"
 #include "workauthorization.h"
 #include <QtWidgets>
 #include <QJsonArray>
@@ -134,12 +135,12 @@ private:
                 const bool noTask=action=="submit"&&result["definitiveFailure"].isBool()&&result["definitiveFailure"].toBool()
                     &&result["queryRequired"].isBool()&&!result["queryRequired"].toBool()
                     &&result["recoveryRequired"].isBool()&&!result["recoveryRequired"].toBool();
-                if(noTask){Invalidate();summary->setText(error+QStringLiteral("\n本次未创建发送任务，可修改后重新核对。"));Notify();return;}
+                if(noTask){Invalidate();summary->setText(CustomerError::Safe(error)+QStringLiteral("\n本次未创建发送任务，可修改后重新核对。"));Notify();return;}
                 valid=false;
                 if(action=="recover"&&!result["recoveryRequired"].toBool()&&id.isEmpty()&&key.isEmpty())active=false;else active=true;
                 if(action=="submit"&&(result["queryRequired"].toBool()||!result["definitiveFailure"].toBool())){
                     summary->setText(QStringLiteral("提交结果待确认，正在查询原任务，请勿重新发送。"));if(automatic)poll->start();
-                }else {StopPolling();summary->setText(error+(active?QStringLiteral("\n自动查询已停止；可稍后手动查询。结果确认前请勿重新发送。"):QString()));}
+                }else {StopPolling();summary->setText(CustomerError::Safe(error)+(active?QStringLiteral("\n自动查询已停止；可稍后手动查询。结果确认前请勿重新发送。"):QString()));}
                 Notify();return;
             }
             if(action=="close"&&result["closed"].toBool()){
@@ -166,7 +167,8 @@ private:
             const auto item=value.toObject();const int row=table->rowCount();table->insertRow(row);
             QJsonObject message;for(const auto& entry:draft.value("messages").toArray())if(entry.toObject()["sourceRow"]==item["sourceRow"])message=entry.toObject();
             const bool retryable=CanRetry()&&item["state"].toString()=="failed"&&item["retryAllowed"].toBool()&&!message.isEmpty();
-            const QStringList values{QString(),QString::number(item["sourceRow"].toInt()),message["name"].toString(),message["recipient"].toString(),PayslipTaskStateLabel(item["state"].toString()),item["errorCode"].toString()};
+            const QStringList values{QString(),QString::number(item["sourceRow"].toInt()),message["name"].toString(),message["recipient"].toString(),PayslipTaskStateLabel(item["state"].toString()),item["errorCode"].toString().isEmpty()?QString():
+                retryable?QStringLiteral("请核对收件信息后重试"):QStringLiteral("请先核对发送结果，避免重复发送")};
             for(int c=0;c<values.size();++c){auto* cell=new QTableWidgetItem(values[c]);cell->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);if(c==0&&retryable){cell->setFlags(cell->flags()|Qt::ItemIsUserCheckable);cell->setCheckState(Qt::Unchecked);}table->setItem(row,c,cell);}
         }
         table->blockSignals(false);

@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "businesscontractdialog.h"
 #include "../remarkicon.h"
 #include <QtWidgets>
@@ -159,7 +160,7 @@ BusinessContractDialog::BusinessContractDialog(const QString& kind,const QString
         QString path=QFileDialog::getSaveFileName(this,"选择保存位置",windowTitle()+".docx","Word 文档 (*.docx)");
         if(path.isEmpty())return;
         if(!path.endsWith(".docx",Qt::CaseInsensitive))path+=".docx";
-        if(!WriteDocument(path,error)){m_status->setText(error);return;}
+        if(!WriteDocument(path,error)){CustomerError::Show(this,error);return;}
         offerOpen(path);
     });
     connect(m_clients,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this](){
@@ -618,14 +619,14 @@ bool BusinessContractDialog::blankDocument(QByteArray& bytes,QString& error) con
 void BusinessContractDialog::saveBlank()
 {
     QString error;QByteArray bytes;
-    if(!blankDocument(bytes,error)){m_blank->hide();m_status->setText(error);return;}
+    if(!blankDocument(bytes,error)){m_blank->hide();CustomerError::Show(this,error);return;}
     QString path=QFileDialog::getSaveFileName(this,"另存空白模板",windowTitle()+"（空白）.docx","Word 文档 (*.docx)");
     if(path.isEmpty())return;
     if(!path.endsWith(".docx",Qt::CaseInsensitive))path+=".docx";
     if(!m_current()){m_blank->hide();m_status->setText("当前客户、权限或测算结果已变化，请重新打开。");return;}
     if(!m_template.Save(bytes,path,m_library,error)){
         if(!m_template.SourceCurrent())m_blank->hide();
-        m_status->setText(error);return;
+        CustomerError::Show(this,error);return;
     }
     m_blank->hide();m_status->clear();offerOpen(path);
 }

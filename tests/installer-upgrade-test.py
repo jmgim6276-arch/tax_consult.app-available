@@ -107,8 +107,8 @@ if args.recovery:
     damaged.write_bytes(b'X'*len(original))
     verifier = root/'build-0.4.4.1106'/'installer-verify.exe'
     check = subprocess.run([verifier, v2], capture_output=True)
-    assert check.returncode != 0 and b'caishui-ui-shell.exe' in check.stdout
-    rows.append('same-size-corruption-reports-file')
+    assert check.returncode != 0 and check.stdout == b'file-mismatch' and not check.stderr
+    rows.append('same-size-corruption-safe-category')
 # Reuse an occupied destination. The installer allocates a sibling while
 # preserving the prior registration, uninstaller and test report.
 install(new,v2)

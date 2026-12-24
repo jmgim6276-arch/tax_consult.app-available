@@ -58,7 +58,10 @@
             // A download click has no reliable completion/cancellation signal.
             // Keep the source page's unsaved-change reminder until it closes.
             status.textContent='完整报告下载已发起，请确认下载完成后再关闭本页。';
-        } catch (error) { status.textContent='另存未完成：' + error.message + '。当前填写内容仍保留。'; }
+        } catch (error) {
+            status.textContent='报告未能另存，当前填写内容仍保留。请稍后再试。';
+            window.alert(status.textContent);
+        }
         if(url)setTimeout(()=>URL.revokeObjectURL(url),30000);
     });
     window.addEventListener('beforeunload', event => { if(dirty){event.preventDefault();event.returnValue='';} });

@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "footerreading.h"
 #include "libraryworkspace.h"
 #include "dialogs/contracttemplatedialog.h"
@@ -685,7 +686,7 @@ void LibraryWorkspace::OpenEntry()
         m_reader->setSource(QUrl::fromLocalFile(path)); m_pages->setCurrentIndex(1);
         m_reader->setFocus(); m_reader->verticalScrollBar()->setValue(0);
     } else if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path))) {
-        m_note->setText(QStringLiteral("未能打开文件。请安装对应的 Office／WPS、PDF 阅读器或压缩工具后重试，也可先另存为副本。"));
+        CustomerError::Show(this, QStringLiteral("未能打开文件。请安装对应的 Office／WPS、PDF 阅读器或压缩工具后重试，也可先另存为副本。"));
     }
 }
 
@@ -706,8 +707,8 @@ void LibraryWorkspace::SaveEntry()
         entry->format + " (*." + QFileInfo(source).suffix() + ")");
     if (destination.isEmpty()) return;
     QString error;
-    if (!LibraryCatalog::SaveCopy(source, destination, &error)) m_note->setText(error);
-    else m_note->setText(QDir::toNativeSeparators(destination));
+    if (!LibraryCatalog::SaveCopy(source, destination, &error)) CustomerError::Show(this,error);
+
 }
 
 void LibraryWorkspace::ShowList()

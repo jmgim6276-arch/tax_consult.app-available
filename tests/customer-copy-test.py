@@ -42,6 +42,17 @@ class CustomerCopy(unittest.TestCase):
         self.assertEqual(sorted(issues), [])
 
 
+    def test_no_raw_diagnostics_in_exports_or_installer(self):
+        for name in ("nativereportrenderer.cpp", "nativepresentationwriter.cpp",
+                     "smarttaxtabulario.cpp", "historicalchartcompiler.cpp"):
+            text = (ROOT / "app" / name).read_text("utf-8-sig")
+            self.assertNotRegex(text, r"\.(?:errorString|what)\s*\(", name)
+        save = (ROOT / "app/report-center-exchange.js").read_text("utf-8-sig")
+        self.assertNotRegex(save, r"error\.message|String\(error\)")
+        self.assertIn("当前填写内容仍保留", save)
+        setup = (ROOT / "packaging/unified-tester.nsi").read_text("utf-8-sig")
+        self.assertNotRegex(setup, r"(?im)^\s*MessageBox[^\n]*\$(?:[0-9]|INSTDIR)")
+
     def test_no_success_only_notices(self):
         retired = {
             "analysisworkspace.cpp": ("名称显示设置已更新", "财务 HTML 已生成", "已生成并调用默认程序打开"),

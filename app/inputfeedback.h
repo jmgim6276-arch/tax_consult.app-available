@@ -1,6 +1,7 @@
 #pragma once
 
 #include "financialimportfeedback.h"
+#include "customermessage.h"
 #include <QApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -19,7 +20,7 @@ public:
     Prompt(QWidget* owner, const QString& text) : QDialog(owner)
     {
         setObjectName("inputFeedback");
-        setWindowTitle(QStringLiteral("请检查输入"));
+        setWindowTitle(QStringLiteral("提示"));
         setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
         setWindowModality(Qt::WindowModal);
         setAttribute(Qt::WA_DeleteOnClose);
@@ -59,7 +60,7 @@ inline void Show(QWidget* owner, const QString& text)
     if (modal && modal != owner->window()) return;
     for (auto* prompt : owner->window()->findChildren<QDialog*>("inputFeedback"))
         if (prompt->isVisible()) return;
-    auto* prompt = new Prompt(owner, text);
+    auto* prompt = new Prompt(owner, CustomerError::Safe(text));
     prompt->open();
 }
 
@@ -99,6 +100,9 @@ inline QString Guidance(const QString& reason, const QString& fallback)
 {
     const auto specific = FinancialImportFeedback::Guidance(reason);
     if (!specific.isEmpty()) return specific;
+    if (reason == CustomerError::Repair() || reason.contains(QStringLiteral("程序组件不完整"))
+            || reason.contains(QStringLiteral("运行组件缺失")) || reason.contains(QStringLiteral("未找到 Excel 解析组件")))
+        return CustomerError::Repair();
     if (reason.contains(QStringLiteral("文件正被其他程序占用")))
         return QStringLiteral("文件正被其他程序占用，请在 Excel、WPS 或其他程序中关闭这份文件后重试。");
     if (reason.contains(QStringLiteral("请检查读取权限")))

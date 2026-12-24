@@ -33,7 +33,7 @@ def run(request):
     spec.loader.exec_module(worker)
     files = request["files"]
     if len(files) != 2 or not any(files):
-        raise ValueError("请至少选择一侧进销项文件")
+        return dict(status="error", message="请至少选择一侧进销项文件")
     purchases, sales = [worker.read_invoices(path, request["parser"]) for path in files]
     rows = worker.grouped_rows(purchases, sales, request["dimensions"], request["purchaseOnly"], request["salesOnly"])
     return dict(status="ok", rows=len(rows), html=render(rows))
@@ -44,8 +44,8 @@ if __name__ == "__main__":
     try:
         request = json.loads(sys.stdin.buffer.readline(1024 * 1024).decode("utf-8"))
         result = run(request)
-    except Exception as error:
-        result = dict(status="error", message=str(error) if type(error) is ValueError else "商品周转分析失败，请检查组件或文件")
+    except Exception:
+        result = dict(status="error", message="商品周转分析未完成，请检查进销项文件后重试。")
     result["requestId"] = request.get("requestId", "")
     sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + "\n").encode("utf-8"))
     sys.exit(0 if result["status"] == "ok" else 1)

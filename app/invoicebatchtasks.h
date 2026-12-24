@@ -1,5 +1,6 @@
 #pragma once
 #include "pdfhelperpaths.h"
+#include "customermessage.h"
 #include "workauthorization.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -52,7 +53,7 @@ public:
         temp.reset(folder.isEmpty()?new QTemporaryDir:new QTemporaryDir(QDir(folder).filePath(".invoicebatch-XXXXXX")));
         if (!temp->isValid()) { temp.reset(); failed(QStringLiteral("无法创建临时目录，请选择可写文件夹。")); return; }
         for (const QString& file : {QString("invoicebatch_worker.py"),QString("invoicebatch_model.py"),QString("invoicebatch_export.py"),QString("invoicebatch_reimbursement.py"),QString("invoicebatch_images.py"),QString("invoicebatch_ofd.py")}) {
-            if (!QFile::copy(":/invoicebatch/"+file,temp->filePath(file))) { Cancel(); failed(QStringLiteral("票据处理脚本缺失。")); return; }
+            if (!QFile::copy(":/invoicebatch/"+file,temp->filePath(file))) { Cancel(); failed(QStringLiteral("票据处理组件缺失，请重新安装税参谋。")); return; }
         }
         if (request.value("operation").toString() == "ofd" &&
                 !QFile::copy(":/invoicebatch/ScmOfdBatch.class", temp->filePath("ScmOfdBatch.class"))) {
@@ -74,7 +75,7 @@ public:
             HANDLE handle=OpenProcess(PROCESS_SET_QUOTA|PROCESS_TERMINATE,FALSE,DWORD(child->processId()));
             const bool assigned=job && handle && SetInformationJobObject(job,JobObjectExtendedLimitInformation,&limits,sizeof(limits)) && AssignProcessToJobObject(job,handle);
             if(handle)CloseHandle(handle);
-            if(!assigned){Cancel();failed(QStringLiteral("无法建立安全任务进程，请重试。"));return;}
+            if(!assigned){Cancel();failed(QStringLiteral("无法启动票据处理，请重试。若仍无法启动，请联系客服。"));return;}
 #endif
             child->write(QJsonDocument(request).toJson(QJsonDocument::Compact));child->closeWriteChannel();
         });
@@ -85,14 +86,17 @@ public:
                 if(id!=generation || child!=process)return;
                 const QByteArray data=child->readAllStandardOutput();child->deleteLater();process=nullptr;
                 if(!CloseJob()) {
-                    const QString retained=PreserveDiagnostics();
-                    failed(QStringLiteral("未能确认后台任务已停止，未发布输出。诊断目录：%1").arg(retained));
+                    PreserveDiagnostics();
+                    failed(QStringLiteral("票据任务未能正常结束，文件未保存。请关闭税参谋后再试。"));
                     return;
                 }
                 const QJsonObject result=QJsonDocument::fromJson(data).object();
                 QString error;
                 if(!valid())error=QStringLiteral("任务或授权已变化，未发布输出。");
-                else if(status!=QProcess::NormalExit || code || !result.value("ok").toBool() || result.value("requestId").toString()!=QString::number(id))error=result.value("error").toString(QStringLiteral("票据处理失败或结果无效。"));
+                else if(status!=QProcess::NormalExit || result.value("requestId").toString()!=QString::number(id))
+                    error=QStringLiteral("票据处理未完成，请重新选择文件后重试。");
+                else if(code || !result.value("ok").toBool())
+                    error=CustomerError::Safe(result.value("error").toString(), QStringLiteral("票据处理失败，请检查文件是否完整后重试。"));
                 QString opened;
                 if(error.isEmpty() && request.value("operation").toString()!="recognize") {
                     for(const auto& value:request.value("inputs").toArray()) {
@@ -115,16 +119,14 @@ public:
             });
         auto* timer=new QTimer(child);timer->setInterval(100);
         connect(timer,&QTimer::timeout,this,[this,id,valid,failed] { if(id==generation && process && !valid()){Cancel();failed(QStringLiteral("任务或授权已变化，已取消处理。"));} });timer->start();
-        QTimer::singleShot(300000,this,[this,id,failed]{if(id==generation && process){Cancel();failed(QStringLiteral("处理超时，未发布输出。"));}});
+        QTimer::singleShot(300000,this,[this,id,failed]{if(id==generation && process){Cancel();failed(QStringLiteral("票据处理超时，请减少本次处理的文件数量后重试。"));}});
         child->start(python,QStringList()<<"-B"<<temp->filePath("invoicebatch_worker.py"));
     }
 private:
-    QString PreserveDiagnostics() {
-        const QString path=temp?temp->path():QString();
+    void PreserveDiagnostics() {
         if(temp)temp->setAutoRemove(false);
         temp.reset();
-        qWarning()<<"Invoice batch staging retained; process termination or cleanup was not confirmed:"<<path;
-        return path;
+        CustomerError::Record(CustomerError::Problem::Internal);
     }
     void Cleanup() {
         if(temp && temp->isValid()) {

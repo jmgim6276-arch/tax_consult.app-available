@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "contentcatalog.h"
 #pragma once
 #include "intermediaryrenderer.h"
@@ -86,7 +87,7 @@ public:
             if(!path.endsWith(".html",Qt::CaseInsensitive))path+=".html";
             QSaveFile file(path);const QByteArray bytes=m_html.toUtf8();
             if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit())
-                QMessageBox::warning(this,QStringLiteral("导出失败"),QStringLiteral("无法保存报告：")+file.errorString());
+                CustomerError::Show(this,CustomerError::Save());
         });
         connect(print,&QPushButton::clicked,this,[this](){
             QPrinter printer(QPrinter::HighResolution);QPrintDialog dialog(&printer,this);

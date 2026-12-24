@@ -460,13 +460,13 @@ bool WriteHtml(const QString& path, const QString& html, QString& errorMessage)
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
     {
-        errorMessage = QStringLiteral("无法写入 HTML 报告：%1").arg(file.errorString());
+        errorMessage = QStringLiteral("无法写入 HTML 报告，请检查保存位置的写入权限和可用空间。");
         return false;
     }
     file.write(html.toUtf8());
     if (!file.commit())
     {
-        errorMessage = QStringLiteral("无法保存 HTML 报告：%1").arg(file.errorString());
+        errorMessage = QStringLiteral("无法保存 HTML 报告，请关闭占用文件的程序或更换保存位置。");
         return false;
     }
     return true;
@@ -641,8 +641,7 @@ bool NativeReportRenderer::RenderReportPackage(const CWBB& report,
                     const int bodyEnd = taxHtml.indexOf('>', taxHtml.indexOf(QStringLiteral("<body")));
                     taxHtml.insert(bodyEnd + 1, QStringLiteral(
                             "<p class=\"notice\" data-report-fallback=\"historical-tax\">"
-                            "所选税务报告版式生成失败，本报告使用通用版式。原因：%1</p>")
-                            .arg(Escape(historicalError)));
+                            "所选税务报告版式生成失败，本报告使用通用版式。</p>"));
                 }
                 if (!WriteHtml(taxHtmlPath, taxHtml, errorMessage)) return false;
             }

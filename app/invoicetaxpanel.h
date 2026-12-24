@@ -4,6 +4,7 @@
 #include "dialogs/originalhelp.h"
 #include "dialogs/calculatorcontroller.h"
 #include "invoicetaxdetail.h"
+#include "customererror.h"
 #include "smarttaxtabulario.h"
 #include <QButtonGroup>
 #include <QComboBox>
@@ -242,7 +243,7 @@ public:
         if(m_html.isEmpty()){if(error)*error=QStringLiteral("当前参数尚无有效计算结果。");return false;}
         QSaveFile file(path);const auto bytes=QFileInfo(path).suffix().compare("csv",Qt::CaseInsensitive)==0?
             SmartTaxTabularIo::ResultCsv(m_html):m_html.toUtf8();
-        if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){if(error)*error=file.errorString();return false;}return true;
+        if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){if(error)*error=CustomerError::Save();return false;}return true;
     }
     void FitResult()
     {
@@ -275,7 +276,8 @@ private:
     }
     void ShowError(const QString& text,const QString& field=QString())
     {
-        m_status->setText(text);m_status->setStyleSheet("font-size:12px;color:#B4233F;");
+        m_status->setText(field.isEmpty() ? QString() : QStringLiteral("请核对输入"));
+        CustomerError::Show(this, text);
         if(QWidget* input=m_fields.value(field)){input->setProperty("inputError",true);input->style()->unpolish(input);input->style()->polish(input);input->setFocus();}
     }
     QMap<QString,QWidget*> m_fields;

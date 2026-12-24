@@ -1,6 +1,6 @@
 """Invoice-specific XLSX output using the existing packaged XlsxWriter runtime."""
 from pathlib import Path
-from invoicebatch_model import HEAD,ITEM,DIGITAL,decimal,validate_records
+from invoicebatch_model import InvoiceIssue,HEAD,ITEM,DIGITAL,decimal,validate_records
 
 def export_excel(records,path,options):
     import xlsxwriter
@@ -10,18 +10,18 @@ def export_excel(records,path,options):
     # Item amount/tax use distinct keys in the settings contract.
     legal.update('item_'+k for k,_ in ITEM)
     selected={kind:set(options.get(kind,[k for k,_ in HEAD]+['item_'+k for k,_ in ITEM] if kind=='traditional' else DIGITAL+['item_'+k for k,_ in ITEM])) for kind in selected}
-    if any(not v.issubset(legal) for v in selected.values()):raise ValueError('导出字段设置无效')
+    if any(not v.issubset(legal) for v in selected.values()):raise InvoiceIssue('导出字段设置无效')
     custom=options.get('custom',[])
-    if len(custom)>5:raise ValueError('自定义列最多5个')
+    if len(custom)>5:raise InvoiceIssue('自定义列最多5个')
     names=set()
     for col in custom:
         name=str(col.get('name','')).strip()
-        if not name or name in names:raise ValueError('自定义列名不能为空或重复')
+        if not name or name in names:raise InvoiceIssue('自定义列名不能为空或重复')
         names.add(name)
         width=col.get('width','')
-        if str(width).strip() and (decimal(width) is None or not 2<=decimal(width)<=80):raise ValueError('列宽须为2至80或留空')
+        if str(width).strip() and (decimal(width) is None or not 2<=decimal(width)<=80):raise InvoiceIssue('列宽须为2至80或留空')
     count=max([len(r.get('items',[])) for r in records]+[1]) if options.get('allItems',True) else 1
-    if count>200:raise ValueError('单条记录商品超过200项，请缩小批次')
+    if count>200:raise InvoiceIssue('单条记录商品超过200项，请缩小批次')
     columns=[('field',k,label,None) for k,label in HEAD if any(k in fields for fields in selected.values())]
     columns += [('item',k,label+'_'+str(i+1),i) for i in range(count) for k,label in ITEM if any('item_'+k in fields for fields in selected.values())]
     extras=[('custom',str(i),col['name'],None) for i,col in enumerate(custom)]

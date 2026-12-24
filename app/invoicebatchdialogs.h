@@ -1,4 +1,5 @@
 #pragma once
+#include "customererror.h"
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QVBoxLayout>
@@ -120,11 +121,11 @@ public:
         for(int r=0;r<records.size();++r){const auto record=records[r].toObject();
             for(int c=0;c<2;++c){auto* item=new QTableWidgetItem;item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);item->setCheckState(record.value(c==0?"included":"reviewed").toBool(c==0)?Qt::Checked:Qt::Unchecked);table->setItem(r,c,item);}
             auto* source=new QTableWidgetItem(QFileInfo(record.value("path").toString()).fileName());source->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);source->setToolTip(record.value("path").toString());table->setItem(r,2,source);
-            QStringList warnings;for(const auto& w:record.value("warnings").toArray())warnings<<w.toString();auto* warning=new QTableWidgetItem(warnings.join(QStringLiteral("；")));warning->setToolTip(warning->text());warning->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);table->setItem(r,3,warning);
+            QStringList warnings;for(const auto& w:record.value("warnings").toArray())warnings<<CustomerError::Safe(w.toString(),QStringLiteral("请核对原票内容。"));auto* warning=new QTableWidgetItem(warnings.join(QStringLiteral("；")));warning->setToolTip(warning->text());warning->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);table->setItem(r,3,warning);
             int c=4;for(const auto& field:InvoiceBatchFields()){auto* item=new QTableWidgetItem(record.value("fields").toObject().value(field.first).toString());const auto ev=record.value("evidence").toObject().value(field.first).toObject();item->setToolTip(QStringLiteral("来源第%1页：%2").arg(ev.value("page").toInt()).arg(ev.value("text").toString()));table->setItem(r,c++,item);}
         }
         auto* row=new QHBoxLayout;auto* source=new QPushButton(QStringLiteral("打开所选原票"));auto* items=new QPushButton(QStringLiteral("商品明细 / 原文"));row->addWidget(source);row->addWidget(items);row->addStretch();layout->addLayout(row);
-        connect(source,&QPushButton::clicked,this,[this]{int r=table->currentRow();if(r>=0){const QString path=records[r].toObject().value("path").toString();if(!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))QMessageBox::warning(this,QStringLiteral("无法打开"),path);}});
+        connect(source,&QPushButton::clicked,this,[this]{int r=table->currentRow();if(r>=0){const QString path=records[r].toObject().value("path").toString();if(!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))CustomerError::Show(this,QStringLiteral("无法打开原票，请检查文件是否已移动或删除，以及电脑能否打开 PDF。"));}});
         connect(items,&QPushButton::clicked,this,[this]{EditItems();});
         auto* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,this);buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("采用本次核对结果"));buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));layout->addWidget(buttons);
         connect(buttons,&QDialogButtonBox::accepted,this,[this]{Save();accept();});connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);

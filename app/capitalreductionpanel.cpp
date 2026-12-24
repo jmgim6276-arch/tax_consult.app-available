@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "footerreading.h"
 #include "dialogs/originalhelp.h"
 #include "capitalreductionpanel.h"
@@ -127,12 +128,12 @@ CapitalReductionPanel::CapitalReductionPanel(QWidget* parent):QWidget(parent)
         const auto action=menu.exec(m_importMenu->mapToGlobal(QPoint(0,m_importMenu->height())));
         if(action==import){const auto path=QFileDialog::getOpenFileName(this,QStringLiteral("导入股东信息"),QString(),QStringLiteral("股东表 (*.xls *.xlsx *.csv)"));if(!path.isEmpty())StartImport(path);}
         else if(action==download){QString path=QFileDialog::getSaveFileName(this,QStringLiteral("下载股东输入模板"),QStringLiteral("企业减资输入模板.csv"),QStringLiteral("CSV (*.csv)"));if(path.isEmpty())return;if(!path.endsWith(".csv",Qt::CaseInsensitive))path+=".csv";
-            QSaveFile file(path);const auto bytes=SmartTaxTabularIo::Template(Scenario());if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit())m_status->setText(QStringLiteral("模板保存失败：")+file.errorString());}
+            QSaveFile file(path);const auto bytes=SmartTaxTabularIo::Template(Scenario());if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit())CustomerError::Show(this,CustomerError::Save());}
     });
     connect(m_export,&QPushButton::clicked,this,[this](){
         if(!Authorized()||m_resultHtml.isEmpty())return;QString selected;QString path=QFileDialog::getSaveFileName(this,QStringLiteral("导出企业减资测算结果"),QStringLiteral("企业减资测算单.html"),QStringLiteral("HTML (*.html);;CSV (*.csv)"),&selected);
         if(path.isEmpty())return;if(QFileInfo(path).suffix().isEmpty())path+=selected.startsWith("CSV")?".csv":".html";QString error;
-        m_status->setText(SaveResult(path,&error)?QStringLiteral("测算结果已完整导出。"):QStringLiteral("导出失败：")+error);
+        if(!SaveResult(path,&error)) CustomerError::Show(this,error);
     });
     Invalidate(QString());Refresh();
 }
@@ -249,7 +250,12 @@ bool CapitalReductionPanel::StartImport(const QString& path)
     connect(worker,&QThread::finished,this,[this,worker,revision](){
         m_import=nullptr;worker->deleteLater();UpdateControls();if(revision!=m_revision||!m_active)return;
         if(!Authorized()){m_status->setText(QStringLiteral("权限已失效，原股东输入保留。"));return;}
-        if(!worker->ok){m_status->setText(QStringLiteral("导入失败，原股东输入保留：")+worker->error);return;}
+        if(!worker->ok){
+            const auto hint = CustomerError::Safe(worker->error,CustomerError::Read());
+            m_status->clear();
+            CustomerError::Show(this,hint + QStringLiteral("\n原股东输入已保留。"));
+            return;
+        }
         SetRecords(worker->records,worker->names);m_status->setText(QStringLiteral("已导入 %1 位股东，请核对后测算。").arg(m_records.size()));
     });worker->start();return true;
 }
@@ -259,7 +265,7 @@ bool CapitalReductionPanel::SaveResult(const QString& path,QString* error) const
     // QTextDocument turns HTML <br> into U+2028; restore the source prose's LF in CSV.
     const auto bytes=QFileInfo(path).suffix().compare("csv",Qt::CaseInsensitive)==0?
         SmartTaxTabularIo::ResultCsv(m_resultHtml).replace(QByteArray::fromHex("e280a8"),"\n"):m_resultHtml.toUtf8();
-    QSaveFile file(path);if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit()){if(error)*error=file.errorString();return false;}return true;
+    QSaveFile file(path);if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit()){if(error)*error=CustomerError::Save();return false;}return true;
 }
 void CapitalReductionPanel::FitColumns()
 {

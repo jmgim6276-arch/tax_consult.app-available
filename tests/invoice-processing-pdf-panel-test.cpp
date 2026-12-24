@@ -228,7 +228,7 @@ private slots:
         QVERIFY(panel.findChild<QLabel*>("invoicePdfStatus")->text().contains(QStringLiteral("未授权")));
         WorkAuthorization authorization(false); panel.SetAuthorization(&authorization);
         panel.SetWorkerPath("missing-worker.exe"); panel.SetFiles({"missing.pdf"});
-        QVERIFY(panel.findChild<QLabel*>("invoicePdfStatus")->text().contains(QStringLiteral("组件缺失")));
+        QCOMPARE(panel.findChild<QLabel*>("invoicePdfStatus")->text(),CustomerError::Repair());
     }
     void realWorkerLifecycle() {
         QTemporaryDir directory; QVERIFY(directory.isValid());
@@ -264,7 +264,7 @@ private slots:
         panel.SetTimeout(60000); panel.SetFiles({source}); panel.SetFiles({});
         QTest::qWait(150); QCOMPARE(panel.findChild<QTableWidget*>("invoiceBatchFilesTable")->rowCount(), 0);
         panel.SetWorkerPath(source); panel.SetFiles({source}); QTRY_VERIFY(!panel.IsBusy());
-        QVERIFY(panel.findChild<QLabel*>("invoicePdfStatus")->text().contains(QStringLiteral("无法启动")));
+        QCOMPARE(panel.findChild<QLabel*>("invoicePdfStatus")->text(),CustomerError::Repair());
     }
     void refusesChangedSourceAndAuthorizationRevision() {
         QTemporaryDir directory; QVERIFY(directory.isValid());
@@ -384,13 +384,14 @@ private slots:
         panel.SetFiles({bad,good,stamp,stamp}); QTRY_VERIFY(!panel.IsBusy());
         QCOMPARE(table->item(2,3)->text(),QString("1"));
         panel.StartMerge(directory.filePath("first.pdf")); QTRY_VERIFY(!panel.IsBusy());
-        QVERIFY2(status->text().contains(QStringLiteral("第 3 项（stamp.pdf）第 1 页")),qPrintable(status->text()));
+        QVERIFY2(status->text().contains(QStringLiteral("第 3 项第 1 页")),qPrintable(status->text()));
         table->item(1,0)->setCheckState(Qt::Unchecked); table->item(2,0)->setCheckState(Qt::Unchecked);
         panel.StartMerge(directory.filePath("second.pdf")); QTRY_VERIFY(!panel.IsBusy());
-        QVERIFY2(status->text().contains(QStringLiteral("第 4 项（stamp.pdf）第 1 页")),qPrintable(status->text()));
+        QVERIFY2(status->text().contains(QStringLiteral("第 4 项第 1 页")),qPrintable(status->text()));
         table->selectRow(3); panel.findChild<QPushButton*>("invoiceBatchUp")->click(); QTRY_VERIFY(!panel.IsBusy());
         panel.StartMerge(directory.filePath("third.pdf")); QTRY_VERIFY(!panel.IsBusy());
-        QVERIFY2(status->text().contains(QStringLiteral("第 3 项（stamp.pdf）第 1 页")),qPrintable(status->text()));
+        QVERIFY2(status->text().contains(QStringLiteral("第 3 项第 1 页")),qPrintable(status->text()));
+        QVERIFY(!status->text().contains("stamp.pdf"));
         for(const char* name:{"first.pdf","second.pdf","third.pdf"}) QVERIFY(!QFileInfo::exists(directory.filePath(name)));
     }
     void cancellationAndRevocationDuringCrop() {

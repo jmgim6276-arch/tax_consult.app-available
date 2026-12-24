@@ -55,7 +55,7 @@ else:
 with open(r['output'], 'xb') as f:
     f.write(b'fixture')
 if mode == 'workerError':
-    send('error', message='fixture-error')
+    send('error', message='Traceback: private.py (ValueError)')
     sys.exit(1)
 if mode != 'missingResult':
     send('ok', rows=1)
@@ -78,7 +78,11 @@ if mode == 'duplicateResult':
         QCOMPARE(panel.LastSucceeded(), mode == "slow");
         QCOMPARE(QFileInfo::exists(path), mode == "slow");
         if (mode == "stalled") QVERIFY(panel.LastMessage().contains(QStringLiteral("超时")));
-        if (mode == "workerError") QCOMPARE(panel.LastMessage(), QStringLiteral("fixture-error"));
+        if (mode == "workerError") {
+            QVERIFY(panel.LastMessage().contains(QStringLiteral("商品周转导出失败")));
+            QVERIFY(!panel.LastMessage().contains("private"));
+            QVERIFY(!panel.findChild<QPushButton*>("invoiceTurnoverReport")->toolTip().contains("ValueError"));
+        }
     }
     void minimizeAndSwitchPages() {
         QTemporaryDir output; WorkAuthorization auth;
