@@ -50,6 +50,10 @@ class CustomerCopy(unittest.TestCase):
         save = (ROOT / "app/report-center-exchange.js").read_text("utf-8-sig")
         self.assertNotRegex(save, r"error\.message|String\(error\)")
         self.assertIn("当前填写内容仍保留", save)
+        self.assertNotRegex(save, r"\balert\s*\(")
+        self.assertIn("showModal", save)
+        self.assertIn("report-save-error", save)
+        self.assertIn("CustomerPromptStyle::Policy", (ROOT / "app/main.cpp").read_text("utf-8-sig"))
         setup = (ROOT / "packaging/unified-tester.nsi").read_text("utf-8-sig")
         self.assertNotRegex(setup, r"(?im)^\s*MessageBox[^\n]*\$(?:[0-9]|INSTDIR)")
 

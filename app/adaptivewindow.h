@@ -127,6 +127,10 @@ protected:
         }
         if (m_adjusting || !window || !window->isWindow() ||
             (!qobject_cast<QDialog*>(window) && !qobject_cast<QMainWindow*>(window))) return false;
+        // QMessageBox recalculates its own grid during show. Moving it to a
+        // scroll area on an intermediate resize can hide every action button.
+        if (window->property("customerPrompt").toBool()
+                && (window->inherits("QMessageBox") || window->objectName()=="inputFeedback")) return false;
         // Windows owns the layout of native file/print/font/color pickers.
         for(const char* native : {"QFileDialog","QPrintDialog","QFontDialog","QColorDialog"})
             if(window->inherits(native))return false;

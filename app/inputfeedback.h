@@ -2,6 +2,7 @@
 
 #include "financialimportfeedback.h"
 #include "customermessage.h"
+#include "customerpromptstyle.h"
 #include <QApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -25,23 +26,24 @@ public:
         setWindowModality(Qt::WindowModal);
         setAttribute(Qt::WA_DeleteOnClose);
         auto* layout = new QGridLayout(this);
-        layout->setContentsMargins(20, 18, 20, 14);
-        layout->setSpacing(14);
         auto* icon = new QLabel(this);
-        icon->setPixmap(style()->standardIcon(QStyle::SP_MessageBoxWarning).pixmap(32));
-        layout->addWidget(icon, 0, 0, Qt::AlignTop);
+        icon->setObjectName("inputFeedbackIcon");
+        icon->setPixmap(CustomerPromptStyle::symbol(QMessageBox::Warning, devicePixelRatioF()));
+        layout->addWidget(icon, 0, 0, Qt::AlignTop | Qt::AlignLeft);
+        layout->setColumnStretch(1, 1);
         auto* body = new QLabel(this);
         body->setObjectName("inputFeedbackText");
         body->setTextFormat(Qt::PlainText);
         body->setWordWrap(true);
         body->setText(text);
-        body->setMinimumWidth(240);
         layout->addWidget(body, 0, 1);
         auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok, this);
         buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("知道了"));
         connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
         layout->addWidget(buttons, 1, 0, 1, 2);
         owner->installEventFilter(this);
+        CustomerPromptStyle::prepare(this);
+        CustomerPromptStyle::finish(this);
     }
 
 protected:

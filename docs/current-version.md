@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-12-24  统一弹窗样式与文字可见性
+
+[任务 #183](https://github.com/jmgim6276-arch/caishui-suiyue/issues/183) · [桌面 #303](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/303) · 检查点 `checkpoint/20261224-prompt-presentation`。起点与回退为 `dfdc646aadc1e86dbc05c38e865f2e908d95e076`。仅开发验证，线上 2.0.0.1219 未变。
+
+应用内错误、提醒、确认框和 HTML 报告另存失败提示统一白底、蓝色图标、微软雅黑 UI 正文和主次按钮。短提示按内容换行，长提示保留独立正文滚动区，确认按钮不随正文滚走。保留已有的默认操作、取消及核对详情行为。Windows 文件选择、安装器及浏览器离开页面等系统提示仍由各自环境控制。
+
+下次先核对 #302 与 #303 的源码、门禁和实际弹窗截图，另行安排候选包级装卸、升级、回滚和安全软件实测。
+
 ## 2026-12-24  全软件错误提示统一整改
 
 [任务 #183](https://github.com/jmgim6276-arch/caishui-suiyue/issues/183) · 检查点 `checkpoint/20261224-unified-user-errors`。依赖 [#302](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/302)，开发起点与回退为 `7b277ef73d106042d09e1c6c23c8e8736bc47fdc`。线上基线仍为 2.0.0.1219 的 `ecef32cac72400e46f24c85cf405b12fd9231444`。本轮不封包、不发布。

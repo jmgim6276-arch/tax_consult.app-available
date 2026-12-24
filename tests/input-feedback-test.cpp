@@ -10,6 +10,8 @@
 #include "reportbatchpanel.h"
 #include "monthlypayrollpanel.h"
 #include <QtTest>
+#include <QScrollBar>
+#include "adaptivewindow.h"
 
 namespace {
 FileRequirement financial() {
@@ -26,6 +28,74 @@ QDialog* popup(QWidget& panel) {
 class InputFeedbackTest : public QObject {
     Q_OBJECT
 private slots:
+    void sharedPromptPresentation() {
+        CustomerPromptStyle::Policy policy(qApp);
+        QWidget panel;
+        panel.setStyleSheet("QPushButton { background: red; padding: 12px; } QLabel { font-size: 24px; }");
+        panel.show();
+        InputFeedback::Show(&panel, QStringLiteral("请重新尝试"));
+        QTRY_VERIFY(popup(panel));
+        auto* prompt = popup(panel);
+        const auto promptStyle = prompt->styleSheet();
+        auto* body = prompt->findChild<QLabel*>("inputFeedbackText");
+        auto* action = prompt->findChild<QPushButton*>();
+        QVERIFY(body && action && prompt->property("customerPrompt").toBool());
+        QCOMPARE(body->font().pixelSize(), 14);
+        QCOMPARE(body->textFormat(), Qt::PlainText);
+        QCOMPARE(action->text(), QStringLiteral("知道了"));
+        QVERIFY(action->property("primaryPromptAction").toBool());
+        QTest::mouseClick(action, Qt::LeftButton);
+        QVERIFY(!popup(panel));
+
+        QMessageBox update(QMessageBox::Information, QStringLiteral("更新已准备好"),
+                           QStringLiteral("是否立即重启？"), QMessageBox::NoButton, &panel);
+        auto* now = update.addButton(QStringLiteral("立即重启"), QMessageBox::AcceptRole);
+        auto* later = update.addButton(QStringLiteral("稍后"), QMessageBox::RejectRole);
+        update.setDefaultButton(later);
+        update.setEscapeButton(later);
+        update.ensurePolished();
+        QVERIFY(update.property("customerPrompt").toBool());
+        CustomerPromptStyle::finish(&update);
+        QCOMPARE(update.styleSheet(), promptStyle);
+        QCOMPARE(update.icon(), QMessageBox::Information);
+        QVERIFY(now->property("primaryPromptAction").toBool());
+        QVERIFY(!later->property("primaryPromptAction").toBool());
+        QVERIFY(update.defaultButton()==later && update.escapeButton()==later);
+        QCOMPARE(later->text(), QStringLiteral("稍后"));
+        QDialog form;
+        form.ensurePolished();
+        QVERIFY(!form.property("customerPrompt").toBool());
+    }
+    void promptTextAndButtonsFit() {
+        AdaptiveWindow::Policy adapt(qApp);
+        CustomerPromptStyle::Policy policy(qApp);
+        QWidget panel;
+        panel.show();
+        const QString longText = QStringLiteral("请核对资产负债表与利润表的报告期间。\n").repeated(70)
+            + QStringLiteral("最后一行");
+        InputFeedback::Show(&panel, longText);
+        QTRY_VERIFY(popup(panel));
+        auto* box=popup(panel);
+        auto* body=box->findChild<QPlainTextEdit*>("promptTextViewport");
+        auto* button=box->findChild<QPushButton*>();
+        QVERIFY(body && button && body->isReadOnly());
+        QTRY_VERIFY(body->verticalScrollBar()->maximum()>0);
+        QCOMPARE(body->toPlainText(), longText);
+        QCOMPARE(body->horizontalScrollBar()->maximum(), 0);
+        QVERIFY(!box->property("adaptiveDialog").toBool());
+        const auto geometry=[box](QWidget* widget) {
+            return QRect(widget->mapTo(box,QPoint()), widget->size());
+        };
+        QVERIFY(box->rect().contains(geometry(body)));
+        QVERIFY(box->rect().contains(geometry(button)));
+        QVERIFY(!geometry(body).intersects(geometry(button)));
+        QVERIFY(button->width() >= button->fontMetrics().size(Qt::TextShowMnemonic, button->text()).width()+24);
+        body->moveCursor(QTextCursor::End);
+        body->ensureCursorVisible();
+        QTRY_VERIFY(body->cursorRect().bottom()<body->viewport()->height());
+        QTest::mouseClick(button,Qt::LeftButton);
+        QVERIFY(!popup(panel));
+    }
     void wrongFileKeepsSelection() {
         FileSlotWidget slot(financial());
         slot.show();
