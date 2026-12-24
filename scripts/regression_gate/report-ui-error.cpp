@@ -85,7 +85,14 @@ private slots:
             QVERIFY(!draft.missingAttachments);
             QCOMPARE(draft.details.size(),1);
             QVERIFY(draft.details.first().rows>=50000);
-            QVERIFY(draft.confirmationReasons.join(" ").contains(QStringLiteral("未参与计算")));
+            const auto reminder=QStringLiteral("未参与计算");
+            QVERIFY(!draft.confirmationReasons.join(" ").contains(reminder));
+            QVERIFY(draft.confirmationReasons.join(" ").contains(QStringLiteral("另存 Excel")));
+            for (const auto& section:draft.sections) {
+                QVERIFY(!section.html.contains(reminder));
+                for (const auto& block:section.nativeWordBlocks)
+                    QVERIFY(!block.toObject().value("text").toString().contains(reminder));
+            }
             bool invoices=false;
             for(const auto& section:draft.sections)
                 if(section.id=="invoices")invoices=section.status=="ready";

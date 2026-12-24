@@ -513,15 +513,6 @@ public:
         const bool word=request.format=="docx";
         WordInvoiceAppendix::Budget invoiceBudget(word?50000:200000);
         const auto detailId=QUuid::createUuid().toString().remove('-').mid(1,16);
-        if (hasInvoiceChapter && request.includeInvoices) {
-            for (const auto& item : request.invoiceTableNotices) {
-                const auto reason=item.toObject().value("reason").toString();
-                if (reason.isEmpty()) continue;
-                draft.confirmationReasons<<reason;
-                attachment+="<p>"+reason.toHtmlEscaped()+"</p>";
-                if (word) appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",reason}});
-            }
-        }
         std::unique_ptr<WordRenderLocation> wordLocation;
         std::unique_ptr<WordExportWorkspace> wordWorkspace;
         QProcessEnvironment wordEnvironment;

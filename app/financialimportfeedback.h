@@ -69,6 +69,23 @@ inline QString Guidance(const QString& reason)
     return QString();
 }
 
+// Never relay free-form Python output, file paths or exception text.
+inline QString ReportFailure(const QString& reason, bool ppt)
+{
+    if (reason == QStringLiteral("此模块当前无有效权限，请重新连接账号服务。"))
+        return QStringLiteral("当前无法使用此功能，请重新连接账号服务。");
+    if (reason.startsWith(QStringLiteral("分析结果已失效")))
+        return QStringLiteral("请返回财税体检页面，重新分析后再生成报告。");
+    if (reason.startsWith(QStringLiteral("无法保存")) || reason.startsWith(QStringLiteral("无法写入"))
+            || reason.startsWith(QStringLiteral("无法创建")))
+        return QStringLiteral("报告未能保存。请检查磁盘空间和文件夹写入权限后重试。");
+    if (reason == QStringLiteral("PPT 运行环境文件缺失，请重新运行安装包修复")
+            || reason == QStringLiteral("PPT 模板目录不存在，请重新运行安装包修复"))
+        return QStringLiteral("PPT 组件不完整，请重新安装税参谋或联系客服。");
+    return ppt ? QStringLiteral("PPT 报告未能生成，请重试。若仍无法生成，请联系客服。")
+               : QStringLiteral("报告未能生成，请重试。若仍无法生成，请联系客服。");
+}
+
 inline QString MissingStatement(const QString& reason)
 {
     if (reason == Message(Issue::MissingBalance)) return QStringLiteral("资产负债表");

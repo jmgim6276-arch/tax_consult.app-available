@@ -612,8 +612,9 @@ bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm_png(CWBB &cwbb, vector<ZCFZB_Item>& vec
 
     bool bYuan = (cwbb.zcfzb.strDW=="元");
     QString strCategories = "    categories = [";
-    QString strQCData = "    " + CWTJ_Base::GetZCFZB_SQName(cwbb.zcfzb.strQCName) + " = [";
-    QString strQMData = "    " + CWTJ_Base::GetZCFZB_SQName(cwbb.zcfzb.strQMName) + " = [";
+    // Worksheet headings are labels, never Python identifiers.
+    QString strQCData = "    opening_values = [";
+    QString strQMData = "    closing_values = [";
     vector<ZCFZB_Item> veczcChange2 = veczc_change;
     std::reverse(veczcChange2.begin(), veczcChange2.end());
     for (size_t i=0; i<veczcChange2.size(); ++i)
@@ -647,9 +648,9 @@ bool CWTJ_DC_CW_ppt::GenZCFZB_zzcbh_gjxm_png(CWBB &cwbb, vector<ZCFZB_Item>& vec
                           "    ax.patch.set_alpha(0)\n"
                           "    bar_width = 0.35\n"
                           "    y_pos = np.arange(len(categories))\n"
-                          "    bars1 = ax.barh(y_pos + bar_width/2, " + CWTJ_Base::GetZCFZB_SQName(cwbb.zcfzb.strQCName) + ", bar_width, label='"
+                          "    bars1 = ax.barh(y_pos + bar_width/2, opening_values, bar_width, label='"
                           + CWTJ_Base::GetZCFZB_SQName(cwbb.zcfzb.strQCName) + "', color='" + strColor1 + "', zorder=3)\n"
-                          "    bars2 = ax.barh(y_pos - bar_width/2, " + CWTJ_Base::GetZCFZB_SQName(cwbb.zcfzb.strQMName) + ", bar_width, label='"
+                          "    bars2 = ax.barh(y_pos - bar_width/2, closing_values, bar_width, label='"
                           + CWTJ_Base::GetZCFZB_SQName(cwbb.zcfzb.strQMName) + "', color='" + strColor2 + "', zorder=3)\n"
                           "    for bar in bars1:\n"
                           "        width = bar.get_width()\n"

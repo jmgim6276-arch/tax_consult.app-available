@@ -2,6 +2,8 @@
 #include "financialimportfeedback.h"
 #include "inputfeedback.h"
 #include "analysisworkspace.h"
+#include "analysisresultwidget.h"
+#include <QComboBox>
 #include "invoiceprocessingpdfpanel.h"
 #include "payslippanel.h"
 #include "reportbatchpanel.h"
@@ -101,7 +103,14 @@ private slots:
         QVERIFY(!generate->isEnabled());
         QVERIFY(add->isVisible() && add->text()==QStringLiteral("补充利润表"));
         QVERIFY(panel.findChild<QFrame*>("statusBanner")->isHidden());
-        QVERIFY(!popup(panel));
+        QVERIFY(popup(panel));
+        QCOMPARE(popup(panel)->findChild<QLabel*>("inputFeedbackText")->text(),
+                 FinancialImportFeedback::Message(FinancialImportFeedback::Issue::MissingIncome));
+        if (qEnvironmentVariableIsSet("SYY_CAPTURE_PROMPTS")) {
+            QTest::qWait(50);
+            QVERIFY(popup(panel)->grab().save(QString::fromLocal8Bit(qgetenv("SYY_CAPTURE_PROMPTS"))+"/missing.png"));
+        }
+        popup(panel)->accept();
         const auto first=id;
         QVERIFY(choose({},true));
         QCOMPARE(id,first);
@@ -129,7 +138,10 @@ private slots:
         QCOMPARE(picked,QStringList({"b.pdf"}));
         panel.SetValidationResult(id,false,FinancialImportFeedback::Message(FinancialImportFeedback::Issue::MissingBalance));
         QCOMPARE(add->text(),QStringLiteral("补充资产负债表"));
-        QVERIFY(!popup(panel));
+        QVERIFY(popup(panel));
+        QCOMPARE(popup(panel)->findChild<QLabel*>("inputFeedbackText")->text(),
+                 FinancialImportFeedback::Message(FinancialImportFeedback::Issue::MissingBalance));
+        popup(panel)->accept();
         QVERIFY(choose({"a.pdf"},true));
         QCOMPARE(picked,QStringList({"b.pdf","a.pdf"}));
         panel.SetValidationResult(id,true,QString());
@@ -139,6 +151,60 @@ private slots:
         panel.SetValidationResult(id,true,QString());
         QVERIFY(generate->isEnabled() && add->isHidden());
         QVERIFY(!popup(panel));
+    }
+    void financialFailureUsesOnlyPlainGuidance() {
+        AnalysisWorkspace panel(AnalysisModuleDefinition("financial-statements",QStringLiteral("财税体检"),{}, {financial()}));
+        quint64 validation=0, review=0, job=0;
+        connect(&panel,&AnalysisWorkspace::ValidationRequested,this,[&](const QString&,quint64 id){validation=id;});
+        connect(&panel,&AnalysisWorkspace::ReviewRequested,this,[&](const QString&,quint64 id){review=id;});
+        connect(&panel,&AnalysisWorkspace::ExportRequested,this,[&](const QString&,quint64 id){job=id;});
+        panel.show();
+        auto* slot=panel.findChild<FileSlotWidget*>();
+        QVERIFY(slot);
+        const auto raw=QStringLiteral("PPT 生成失败：{\"error\":\"SyntaxError\",\"file\":\"<frozen runpy>\",\"line\":259}");
+        slot->SetFilePath("first.xlsx");
+        panel.SetValidationResult(validation,false,raw);
+        QVERIFY(popup(panel));
+        QVERIFY(panel.findChild<QFrame*>("statusBanner")->isHidden());
+        popup(panel)->accept();
+        slot->SetFilePath("second.xlsx");
+        panel.SetValidationResult(validation,true,QString());
+        auto* analyze=panel.findChild<QPushButton*>("primaryButton");
+        QVERIFY(analyze && analyze->isEnabled());
+        analyze->click();
+        QVERIFY(review);
+        AnalysisSummary summary;
+        summary.analysisId="anonymous";
+        panel.SetAnalysisReady(review,summary);
+        auto* result=panel.findChild<AnalysisResultWidget*>();
+        QVERIFY(result && result->isVisible());
+        auto* format=result->findChild<QComboBox*>("reportFormatSelect");
+        auto* status=result->findChild<QLabel*>("financialExportStatus");
+        QVERIFY(format && status);
+        for (auto name: {"exportReportButton","exportTaxReportButton"}) {
+            format->setCurrentIndex(format->findData("pptx"));
+            auto* generate=result->findChild<QPushButton*>(name);
+            QVERIFY(generate && generate->isEnabled());
+            generate->click();
+            QVERIFY(job && !generate->isEnabled());
+            panel.SetModuleError(job+1,raw);
+            QVERIFY(!popup(panel));
+            panel.SetModuleError(job,raw);
+            QVERIFY(generate->isEnabled() && popup(panel));
+            QVERIFY(status->text().isEmpty());
+            auto* body=popup(panel)->findChild<QLabel*>("inputFeedbackText");
+            QVERIFY(body && body->textFormat()==Qt::PlainText);
+            QVERIFY(body->text().contains("PPT") && body->text().contains(QStringLiteral("重试")));
+            for (auto* label:panel.findChildren<QLabel*>())
+                QVERIFY(!label->text().contains("SyntaxError") && !label->text().contains("runpy"));
+            if (qEnvironmentVariableIsSet("SYY_CAPTURE_PROMPTS")) {
+                QTest::qWait(50);
+                QVERIFY(popup(panel)->grab().save(QString::fromLocal8Bit(qgetenv("SYY_CAPTURE_PROMPTS"))+"/"+name+".png"));
+            }
+            popup(panel)->accept();
+            panel.SetModuleError(job,raw);
+            QVERIFY(!popup(panel));
+        }
     }
     void reportCancelAndFailure() {
         WorkAuthorization auth(false);

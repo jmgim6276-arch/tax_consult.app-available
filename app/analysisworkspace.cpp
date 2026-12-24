@@ -704,19 +704,17 @@ void AnalysisWorkspace::SetValidationResult(quint64 requestId,
     else
     {
         m_stepIndicator->SetStage(AllFilesSelected() ? 1 : 0);
-        // A single valid statement is a normal step. The supplement button
-        // already names the missing sheet, so do not show another warning.
-        if (m_supplement && !m_missingStatement.isEmpty() && SelectedFiles().size() == 1)
-            SetStatus("info", QString(), QString());
-        else
+        if (m_financialDashboard)
         {
+            // A single file can hold both statements. Only the parser knows what is missing.
+            SetStatus("info", QString(), QString());
+            if (AllFilesSelected())
+                InputFeedback::Show(m_financialDashboard, InputFeedback::Guidance(message,
+                    QStringLiteral("未能读取报表。请检查文件是否能打开，并选择同一企业、同一期间的资产负债表和利润表。")));
+        }
+        else
             SetStatus("error", QStringLiteral("文件校验未通过"),
                       message.isEmpty() ? QStringLiteral("请检查文件内容后重新选择") : message);
-            // Invoice preview handles its own warning once on import.
-            if (m_financialDashboard && AllFilesSelected())
-                InputFeedback::Show(m_financialDashboard, InputFeedback::Guidance(message,
-                    QStringLiteral("该文件加载失败，请检查格式和内容。请导入同一期间的资产负债表和利润表。")));
-        }
     }
 
     RefreshGenerateButton();
@@ -796,19 +794,24 @@ void AnalysisWorkspace::SetModuleError(quint64 requestId, const QString& message
 
     m_activeGenerationRequest = 0;
     m_generating = false;
-    if (m_exporting && m_resultPage)
+    if (m_financialDashboard)
     {
-        m_exporting = false;
-        m_resultPage->SetBusy(false);
-        m_resultPage->SetExportStatus(message.isEmpty() ? QStringLiteral("报告生成失败，请重试") : message);
-        if (m_inlineExport)
-        {
-            m_inlineExport = false;
-            m_reportReady = false;
-            SetStatus("error", QStringLiteral("报告预览生成失败"),
-                      message.isEmpty() ? QStringLiteral("请点击生成报告重试。") : message);
+        const bool exporting = m_exporting;
+        const bool preview = m_inlineExport;
+        m_exporting = m_inlineExport = false;
+        if (exporting) {
+            m_resultPage->SetBusy(false);
+            m_resultPage->SetExportStatus(QString());
         }
+        if (!exporting || preview) {
+            m_reportReady = false;
+            m_stepIndicator->SetStage(m_validationPassed ? 2 : 1);
+        }
+        SetStatus("info", QString(), QString());
         RefreshGenerateButton();
+        const auto hint = FinancialImportFeedback::ReportFailure(message,
+            exporting && m_pendingFormat == QStringLiteral("pptx"));
+        InputFeedback::Show(exporting && !preview ? static_cast<QWidget*>(m_resultPage) : m_uploadPage, hint);
         return;
     }
     m_reportReady = false;
