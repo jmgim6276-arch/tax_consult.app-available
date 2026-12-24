@@ -35,6 +35,10 @@ int main(int argc, char** argv) {
     report.zcfzb.dateSSQEnd = QDate(2026, 6, 30);
     report.zcfzb.strQCName = QStringLiteral("期初金额");
     report.zcfzb.strQMName = QStringLiteral("期末金额");
+    if (mode==QStringLiteral("unit-headings")) {
+        report.zcfzb.strQCName = QStringLiteral("年初余额（元）");
+        report.zcfzb.strQMName = QStringLiteral("期末余额（元）");
+    }
     report.zcfzb.strDW = QStringLiteral("元");
     AddBalanceRow(report, QStringLiteral("货币资金"), 200000.0, 260000.0);
     AddBalanceRow(report, QStringLiteral("应收账款"), 120000.0, 150000.0);

@@ -155,8 +155,8 @@ bool LegacyPptRuntime::Execute(const QString& python, const QString& presentatio
     if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0
             || !output.contains("LEGACY_PPT_OK"))
     {
-        // Driver diagnostics contain exception class, basename and line only.
-        error = QStringLiteral("PPT 生成失败：%1").arg(QString::fromUtf8(output.left(2048)).trimmed());
+        // Worker output must never become a user-facing error.
+        error = QStringLiteral("PPT 报告生成失败，请重试。");
         return false;
     }
     return true;

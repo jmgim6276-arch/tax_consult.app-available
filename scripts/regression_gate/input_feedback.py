@@ -9,7 +9,7 @@ import time
 
 REQUIRED = {
     "wrongFileKeepsSelection", "multipleDropsDoNotUseFirstFile",
-    "financialValidationOnlyCurrent", "separateStatementsKeepFirstFile", "preciseGuidanceDoesNotQuoteInput", "invoiceImportOnlyCurrent",
+    "financialFailureUsesOnlyPlainGuidance", "financialValidationOnlyCurrent", "separateStatementsKeepFirstFile", "preciseGuidanceDoesNotQuoteInput", "invoiceImportOnlyCurrent",
     "reportCancelAndFailure", "noPayrollOrWrongFile",
     "payrollCalculateWithoutInput", "pdfQueueGuard", "pdfDropRejectsMixedFormats",
 }

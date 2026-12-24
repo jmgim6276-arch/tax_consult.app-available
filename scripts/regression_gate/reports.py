@@ -119,7 +119,18 @@ def run(ctx):
         cases = python_tests(["report-center-batch-test.py", "report-batch-reader-test.py",
                               "report-inspection-cache-test.py"])
         require("pdf-layout")
-        return {"detail": "通过逐表分类、批量选择、候选歧义、有效本期利润表及读取缓存回归", "cases": cases}
+        # Headings with full-width parentheses must remain labels in both PPT exports.
+        runtime = Path(runtime)
+        with tempfile.TemporaryDirectory(prefix="headings-", dir=t.work) as dest:
+            t.execute([build("tests/legacy-ppt-reuse.pro"), runtime / "runtime/python/python.exe",
+                       runtime / "templates/ppt", dest, "8", "unit-headings"], env=t.environment(32)[0])
+            for kind in ("financial", "tax"):
+                with ZipFile(Path(dest) / (kind + ".pptx")) as archive:
+                    if archive.testzip() is not None or "ppt/slides/slide1.xml" not in archive.namelist():
+                        raise AssertionError("Incomplete PPT export for unit headings: " + kind)
+                    ET.fromstring(archive.read("ppt/presentation.xml"))
+                    cases[kind + "PptUnitHeadings"] = True
+        return {"detail": "通过逐表分类、批量选择、候选歧义、有效本期利润表、读取缓存和含单位表头的两种 PPT 导出回归", "cases": cases}
 
     gate("pdf-selection", selection)
 

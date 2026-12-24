@@ -301,8 +301,6 @@ class ReportBatchPanel : public QWidget {
             table->setColumnHidden(2,true);table->setVisible(visibleRows>0);
         };connect(showAll,&QCheckBox::toggled,dialog,[visibility]{visibility();});visibility();
         QStringList issues;
-        for (const auto& item : selection.value("invoiceTableNotices").toArray())
-            issues << item.toObject().value("reason").toString();
         for(const auto& warning:selection.value("identityWarnings").toArray())issues<<warning.toString();
         for(const auto& value:selection.value("problems").toArray()){
             const auto problem=value.toObject();QStringList related;
