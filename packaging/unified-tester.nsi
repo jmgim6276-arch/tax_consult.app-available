@@ -116,6 +116,9 @@ Var OriginalPrevious
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "SimpChinese"
+; NSIS otherwise includes the full output path in its file-write error dialogs.
+LangString ^FileError ${LANG_SIMPCHINESE} "无法写入安装文件。请关闭可能占用文件的程序，检查安装位置的写入权限后选择“重试”。如仍失败，请选择“中止”并联系客服，请勿忽略。"
+LangString ^FileError_NoIgnore ${LANG_SIMPCHINESE} "无法写入安装文件。请关闭可能占用文件的程序，检查安装位置的写入权限后选择“重试”。如仍失败，请选择“取消”并联系客服。"
 
 Function .onInit
   SetShellVarContext current
@@ -317,11 +320,10 @@ Function un.RepairShortcuts
     Return
   ${EndIf}
   ${GetFileName} "$CopyKey" $R2
-  nsExec::ExecToStack '"$PLUGINSDIR\shortcut-reader.exe" --repair-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel"'
+  nsExec::Exec '"$PLUGINSDIR\shortcut-reader.exe" --repair-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel"'
   Pop $0
-  Pop $1
   ${If} $0 != "0"
-    MessageBox MB_ICONSTOP "未能修复快捷方式。$\r$\n$1" /SD IDOK
+    MessageBox MB_ICONSTOP "未能修复快捷方式。请关闭税参谋后重试，仍有问题请联系客服。" /SD IDOK
     SetErrorLevel 20
     Return
   ${EndIf}
@@ -333,7 +335,7 @@ Section "统一运行环境" Main
   Call ChooseEmptyDirectory
   StrLen $0 $INSTDIR
   ${If} $0 > ${MaxInstallDirLength}
-    MessageBox MB_ICONSTOP "安装路径过长，请选择较短的目录，例如 D:\CaishuiTest。未修改该目录。" /SD IDOK
+    MessageBox MB_ICONSTOP "安装路径过长，请选择位置更靠近磁盘根目录的空文件夹。原文件夹未修改。" /SD IDOK
     SetErrorLevel 17
     Abort
   ${EndIf}
@@ -349,24 +351,34 @@ Section "统一运行环境" Main
   Pop $0
   Pop $1
   ${If} $0 == "error"
-    MessageBox MB_ICONSTOP "安装文件已解压，但未能运行安装校验工具 installer-verify.exe。请将此提示和同一时间的安全软件记录交给客服。" /SD IDOK
+    MessageBox MB_ICONSTOP "未能运行安装校验工具。请检查安全软件的拦截记录，并联系客服。" /SD IDOK
     SetErrorLevel 21
     Abort
   ${ElseIf} $0 != "0"
-    MessageBox MB_ICONSTOP "安装文件校验失败（$0）。$1$\r$\n安装位置：$INSTDIR" /SD IDOK
+    ; Match only fixed categories, never display untrusted child output.
+    ${If} $1 == "file-missing"
+      MessageBox MB_ICONSTOP "安装文件缺失。请检查安全软件的拦截记录，重新下载安装包后重试。" /SD IDOK
+    ${ElseIf} $1 == "file-locked"
+      MessageBox MB_ICONSTOP "安装文件正在使用中。请保存工作并关闭占用文件的程序后重试。" /SD IDOK
+    ${ElseIf} $1 == "file-access"
+      MessageBox MB_ICONSTOP "无法访问安装文件。请选择有读写权限的空文件夹后重试。" /SD IDOK
+    ${ElseIf} $1 == "file-mismatch"
+      MessageBox MB_ICONSTOP "安装文件不完整或已发生变化。请重新下载完整安装包后重试。" /SD IDOK
+    ${Else}
+      MessageBox MB_ICONSTOP "未能完成安装文件校验。请重新运行完整安装包，仍有问题请联系客服。" /SD IDOK
+    ${EndIf}
     SetErrorLevel 21
     Abort
   ${EndIf}
   !ifdef ManagedReleaseId
-    nsExec::ExecToStack '"$INSTDIR\税参谋2.0.exe" init-install "${ManagedReleaseId}"'
+    nsExec::Exec '"$INSTDIR\税参谋2.0.exe" init-install "${ManagedReleaseId}"'
     Pop $0
-    Pop $1
     ${If} $0 == "error"
-      MessageBox MB_ICONSTOP "安装文件已校验，但未能运行税参谋启动器完成初始化。请将此提示和同一时间的安全软件记录交给客服。" /SD IDOK
+      MessageBox MB_ICONSTOP "未能运行税参谋启动器。请检查安全软件的拦截记录，并联系客服。" /SD IDOK
       SetErrorLevel 24
       Abort
     ${ElseIf} $0 != "0"
-      MessageBox MB_ICONSTOP "安装文件签名、完整性或启动测试未通过。请保留当前版本并联系客服。$\r$\n$1" /SD IDOK
+      MessageBox MB_ICONSTOP "安装后的启动检查未通过。请保留已有版本，重新下载完整安装包后重试，仍有问题请联系客服。" /SD IDOK
       SetErrorLevel 24
       Abort
     ${EndIf}
@@ -448,15 +460,14 @@ Section "统一运行环境" Main
   ${EndIf}
   ; The verifier journals each real, per-user Shell link before taking ownership.
   ${GetFileName} "$CopyKey" $R2
-  nsExec::ExecToStack '"$PLUGINSDIR\installer-verify.exe" --install-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel"'
+  nsExec::Exec '"$PLUGINSDIR\installer-verify.exe" --install-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel"'
   Pop $R4
-  Pop $R5
   ${If} $R4 != "0"
     WriteRegStr HKCU "$CopyKey" "DisplayName" "${AppName}${AppEdition}（安装未完成，可卸载）"
     DeleteRegValue HKCU "$CopyKey" "ModifyPath"
     WriteRegDWORD HKCU "$CopyKey" "NoModify" 1
     DeleteRegKey /ifempty HKCU "${APPSTATE}"
-    MessageBox MB_ICONSTOP "本次安装未完成。可从 Windows 应用列表卸载该副本后重试。$\r$\n$R5" /SD IDOK
+    MessageBox MB_ICONSTOP "未能创建快捷方式，本次安装未完成。请在系统应用列表中卸载本次未完成的安装后重试。" /SD IDOK
     SetErrorLevel 20
     Quit
   ${EndIf}
@@ -471,11 +482,10 @@ Section "Uninstall"
   ${EndIf}
   StrCpy $R9 "0"
   !ifdef ManagedReleaseId
-    nsExec::ExecToStack '"$INSTDIR\税参谋2.0.exe" uninstall'
+    nsExec::Exec '"$INSTDIR\税参谋2.0.exe" uninstall'
     Pop $0
-    Pop $1
     ${If} $0 != "0"
-      MessageBox MB_ICONSTOP "请关闭本安装的窗口后重试卸载。$\r$\n$1" /SD IDOK
+      MessageBox MB_ICONSTOP "卸载未完成。请先保存工作并关闭税参谋的所有窗口，再重试卸载。" /SD IDOK
       SetErrorLevel 15
       Abort
     ${EndIf}
@@ -678,11 +688,10 @@ Section "Uninstall"
     ${EndIf}
   !endif
   ${GetFileName} "$CopyKey" $R2
-  nsExec::ExecToStack '"$PLUGINSDIR\shortcut-reader.exe" --remove-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel" "$PLUGINSDIR\unavailable.ini" "$RecoveredRoot" "$7"'
+  nsExec::Exec '"$PLUGINSDIR\shortcut-reader.exe" --remove-links "$R2" "${ProductId}" "${AppName}" "$INSTDIR" "$DESKTOP" "$SMPROGRAMS" "$CopyLabel" "$PLUGINSDIR\unavailable.ini" "$RecoveredRoot" "$7"'
   Pop $R4
-  Pop $R5
   ${If} $R4 != "0"
-    MessageBox MB_ICONSTOP "未能恢复安装前的快捷方式。$\r$\n$R5" /SD IDOK
+    MessageBox MB_ICONSTOP "未能恢复原有快捷方式。请关闭税参谋后重试卸载，仍有问题请联系客服。" /SD IDOK
     SetErrorLevel 20
     Abort
   ${EndIf}

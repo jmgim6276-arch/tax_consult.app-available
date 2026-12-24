@@ -1,3 +1,4 @@
+#include "customermessage.h"
 #include "footerreading.h"
 #ifndef VEHICLETRADEPANEL_H
 #define VEHICLETRADEPANEL_H
@@ -129,7 +130,7 @@ public:
         const QByteArray bytes=ResultHtml().toUtf8();
         if(bytes.isEmpty()){if(error)*error=QStringLiteral("当前参数尚无有效计算结果。");return false;}
         QSaveFile file(path);if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit()){
-            if(error)*error=file.errorString();return false;
+            if(error)*error=CustomerError::Save();return false;
         }return true;
     }
     void Calculate(int side) {

@@ -44,12 +44,12 @@ public:
         const auto fail=[error](const QString& message){if(error)*error=message;return false;};
         if(bytes.isEmpty() || bytes.size()>MaximumBytes)return fail(QStringLiteral("地区数据文件大小无效。"));
         QJsonParseError parseError;const auto envelope=QJsonDocument::fromJson(bytes,&parseError);
-        if(parseError.error!=QJsonParseError::NoError || !envelope.isObject())return fail(QStringLiteral("地区数据不是有效JSON。"));
+        if(parseError.error!=QJsonParseError::NoError || !envelope.isObject())return fail(QStringLiteral("地区数据无法读取，请重新获取或联系客服。"));
         const auto object=envelope.object();const auto payload=object.value("payload").toString().toUtf8();const QString sha=object.value("sha256").toString();
         if(sha.size()!=64 || QString::fromLatin1(QCryptographicHash::hash(payload,QCryptographicHash::Sha256).toHex())!=sha)
-            return fail(QStringLiteral("地区数据内容指纹不匹配。"));
+            return fail(QStringLiteral("地区数据校验失败，请重新获取或联系客服。"));
         const auto document=QJsonDocument::fromJson(payload,&parseError);
-        if(parseError.error!=QJsonParseError::NoError || !document.isObject())return fail(QStringLiteral("地区数据快照格式无效。"));
+        if(parseError.error!=QJsonParseError::NoError || !document.isObject())return fail(QStringLiteral("地区数据格式有误，请重新获取或联系客服。"));
         const auto data=document.object();const double version=data.value("version").toDouble(-1);
         if(data.value("schemaVersion")!=QJsonValue(1) || data.value("dataset").toString()!="pension-calculation-base" || data.value("unit").toString()!="CNY/month" ||
             !std::isfinite(version) || version<0 || version>2147483647 || version!=std::floor(version))return fail(QStringLiteral("地区数据版本或金额单位不支持。"));

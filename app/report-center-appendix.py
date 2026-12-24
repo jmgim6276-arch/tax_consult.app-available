@@ -8,6 +8,10 @@ import zipfile
 import posixpath
 import xml.etree.ElementTree as ET
 
+class AppendixInputError(ValueError):
+    """Only messages authored here may be shown to the user."""
+
+
 NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 BUILTIN_FORMATS = {"0":"General", "1":"0", "2":"0.00", "3":"#,##0", "4":"#,##0.00",
     "9":"0%", "10":"0.00%", "11":"0.00E+00", "12":"# ?/?", "13":"# ??/??",
@@ -55,7 +59,7 @@ def xlsx_metadata(path):
             target = targets.get(sheet.attrib.get(REL), "")
             target = target.lstrip("/") if target.startswith("/") else posixpath.normpath("xl/" + target)
             if not target.startswith("xl/"):
-                raise ValueError("工作表路径无效")
+                raise AppendixInputError("工作表路径无效")
             root = ET.fromstring(archive.read(target))
             cells = {}
             for cell in root.findall("s:sheetData/s:row/s:c", NS):
@@ -83,7 +87,7 @@ def column_name(number):
 def coordinate(reference):
     match = re.fullmatch(r"([A-Z]+)([0-9]+)", reference)
     if not match:
-        raise ValueError("单元格坐标无效")
+        raise AppendixInputError("单元格坐标无效")
     column = 0
     for letter in match[1]:
         column = column * 26 + ord(letter) - 64
@@ -141,7 +145,7 @@ def render(workbook, metadata, company="", hide=False, native=None, invoice=Fals
         nonlocal length
         length += len(value.encode("utf-8"))
         if length > MAX_OUTPUT:
-            raise ValueError("附件超过80MB支持范围，请缩小明细范围；本文件未截断展示")
+            raise AppendixInputError("附件超过80MB支持范围，请缩小明细范围；本文件未截断展示")
         parts.append(value)
     count = 0
     for index, sheet in enumerate(workbook["sheets"]):
@@ -154,7 +158,7 @@ def render(workbook, metadata, company="", hide=False, native=None, invoice=Fals
         for row, col in set(formula_cells) | set(extra):
             rows, columns = max(rows, row), max(columns, col)
         if rows > 200000 or columns > 512 or rows * columns > 2000000:
-            raise ValueError("工作表行列范围超过支持上限，本文件未截断展示")
+            raise AppendixInputError("工作表行列范围超过支持上限，本文件未截断展示")
         count += len(cells)
         add("<section class='source-sheet'><h2>" + clean(sheet["name"]) + "</h2>")
         header, selected = invoice_columns(cells) if invoice else (0, [])
@@ -282,7 +286,7 @@ def invoice_preview(request):
                             continue
                         height, width = row_no, max(width, len(row))
                         if ordinary_cells + (width+1)*(height+1) > 30000:
-                            raise ValueError("同一文件中的其他工作表过大，请将发票与财务资料分别导出后再添加。")
+                            raise AppendixInputError("同一文件中的其他工作表过大，请将发票与财务资料分别导出后再添加。")
                         plain.extend(dict(row=row_no, column=n, text=v)
                                      for n, v in enumerate(row, 1) if v)
                     ordinary_cells += (width+1)*(height+1)
@@ -304,13 +308,13 @@ def invoice_preview(request):
                         val = row[pos-1] if pos and pos <= len(row) else ""
                         val = visible(val, company, hide)
                         if len(val) > 32767:
-                            raise ValueError("发票单元格内容过长，请核对后再生成。")
+                            raise AppendixInputError("发票单元格内容过长，请核对后再生成。")
                         values.append(val)
                     if not any(values):
                         continue
                     count += 1
                     if count >= 1048576:
-                        raise ValueError("单张发票表超过 Excel 容量，请分表后再导入。")
+                        raise AppendixInputError("单张发票表超过 Excel 容量，请分表后再导入。")
                     if len(sample) < limit:
                         sample.append(values)
                     # Explicit string cells preserve leading zeroes and ensure
@@ -348,7 +352,7 @@ def invoice_preview(request):
                                            rows=[[dict(text=v, header=(r==0)) for v in row]
                                                  for r, row in enumerate(table)]))
             if not sum(counts):
-                raise ValueError("未找到可展示的发票明细，请核对表头和内容。")
+                raise AppendixInputError("未找到可展示的发票明细，请核对表头和内容。")
             with output.open("xb") as dest:
                 created = True
                 book.save(dest)
@@ -369,8 +373,8 @@ def invoice_preview(request):
         if created:
             output.unlink(missing_ok=True)
         if isinstance(exc, batch.ImportFailure):
-            raise ValueError(str(exc)) from None
-        if type(exc) is ValueError and str(exc).startswith(("同一文件中", "发票单元格", "未找到可", "单张发票表")):
+            raise AppendixInputError(str(exc)) from None
+        if isinstance(exc, AppendixInputError):
             raise
         raise AppendixComponentError("发票明细生成失败，请检查资料和可用磁盘空间。") from None
 
@@ -390,7 +394,7 @@ def run(request):
     if response.get("requestId") != request["requestId"] or response.get("status") not in ("ok", "error"):
         raise AppendixComponentError("附件读取响应无效")
     if response["status"] == "error":
-        raise ValueError(response.get("error", {}).get("message", "附件读取响应无效"))
+        raise AppendixInputError("附件无法读取，请在 Excel 或 WPS 中检查并另存后再导入。")
     metadata = xlsx_metadata(request["path"]) if request["path"].lower().endswith(".xlsx") else {}
     native = [] if request.get("includeNative", False) else None
     body, cells = render(response["workbook"], metadata, request.get("company", ""), request.get("hideCompany", False), native, request.get("invoiceProjection", False))
@@ -408,7 +412,7 @@ if __name__ == "__main__":
     except Exception as error:
         source_error = isinstance(error, (ValueError, zipfile.BadZipFile))
         result = dict(status="error", failureKind="source" if source_error else "component",
-                      message=str(error) if isinstance(error, (ValueError, AppendixComponentError)) else "附件无法完整读取，请检查文件或组件")
+                      message=str(error) if isinstance(error, (AppendixInputError, AppendixComponentError)) else "附件无法完整读取，请检查文件后重试。")
     result["requestId"] = request.get("requestId", "")
     sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + "\n").encode("utf-8"))
     sys.exit(0 if result["status"] == "ok" else 1)

@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "footerreading.h"
 #include "dialogs/originalhelp.h"
 #include "contentcatalog.h"
@@ -153,7 +154,7 @@ public:
             });
             connect(save,&QPushButton::clicked,this,[this,i](){
                 const QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存个体户测算结果"),QStringLiteral("个体户测算.html"),"HTML (*.html)");
-                if(path.isEmpty())return;QString error;if(!SaveResult(path,&error,i))Fail(error);
+                if(path.isEmpty())return;QString error;if(!SaveResult(path,&error,i)) CustomerError::Show(this,error);
             });
         }
         auto footer=new FooterReading::Row;footer->setSpacing(9);
@@ -216,7 +217,7 @@ public:
         if(html.isEmpty()){if(error)*error=QStringLiteral("结果已失效或当前账号无权限。");return false;}
         if(index>=0)html=QStringLiteral("<!doctype html><html lang='zh-CN'><meta charset='utf-8'><body style='background:white;color:#24313E'>")+html+"</body></html>";
         QSaveFile file(path);const QByteArray bytes=html.toUtf8();if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){
-            if(error)*error=file.errorString();return false;}return true;
+            if(error)*error=CustomerError::Save();return false;}return true;
     }
     void Calculate(int i){
         if(!m_active || m_controller[i]->IsBusy())return;Invalidate(i);if(!Allowed()){Fail(QStringLiteral("当前账号无算税权限。"));return;}

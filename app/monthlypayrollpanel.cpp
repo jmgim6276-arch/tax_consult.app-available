@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "monthlypayrollpanel.h"
 #include "inputfeedback.h"
 #include <QTableWidget>
@@ -114,7 +115,7 @@ MonthlyPayrollPanel::MonthlyPayrollPanel(MonthlyEmployeePayroll::BasicMode mode,
         QString path=QFileDialog::getSaveFileName(this,QStringLiteral("导出逐月工资测算结果"),
             QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QStringLiteral("逐月工资测算_%1.xlsx").arg(QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss"))),QStringLiteral("Excel 工作簿 (*.xlsx)"));
         if(path.isEmpty())return;if(!path.endsWith(".xlsx",Qt::CaseInsensitive))path+=".xlsx";
-        QString error;if(!SaveResult(path,&error))m_status->setText(error);else m_status->clear();
+        QString error;if(!SaveResult(path,&error)) CustomerError::Show(this,error);else m_status->clear();
     });
     connect(m_table,&QTableWidget::customContextMenuRequested,this,[this](const QPoint& point){
         QMenu menu(this);auto add=menu.addAction(QStringLiteral("添加员工（Ctrl+Insert）"));auto remove=menu.addAction(QStringLiteral("删除当前员工"));
@@ -124,7 +125,7 @@ MonthlyPayrollPanel::MonthlyPayrollPanel(MonthlyEmployeePayroll::BasicMode mode,
         if(action==add)AddEmployee();
         else if(action==remove){const int row=m_page*m_pageSize+m_table->currentRow();if(row>=0 && row<m_cells.size()){m_cells.removeAt(row);m_netInput.removeAt(row);Invalidate();Refresh();}}
         else if(action==download){QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存逐月输入模板"),QStringLiteral("逐月工资输入模板.xlsx"),QStringLiteral("Excel 工作簿 (*.xlsx)"));
-            if(!path.isEmpty()){if(!path.endsWith(".xlsx",Qt::CaseInsensitive))path+=".xlsx";QSaveFile file(path);const QByteArray bytes=MonthlyEmployeeIo::Workbook({},nullptr,m_mode);if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit())m_status->setText(QStringLiteral("模板保存失败。"));}}
+            if(!path.isEmpty()){if(!path.endsWith(".xlsx",Qt::CaseInsensitive))path+=".xlsx";QSaveFile file(path);const QByteArray bytes=MonthlyEmployeeIo::Workbook({},nullptr,m_mode);if(bytes.isEmpty() || !file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()) CustomerError::Show(this,CustomerError::Save());}}
     });
     Invalidate(QStringLiteral("请导入前期申报数据；也可右键表格添加员工，填写本期工资后测算。"));Refresh();
 }
@@ -207,7 +208,7 @@ bool MonthlyPayrollPanel::SaveResult(const QString& path,QString* error) const
     QList<MonthlyEmployeePayroll::Input> inputs;for(const auto& row:m_result.rows)inputs<<row.input;
     const QByteArray bytes=path.endsWith(".xlsx",Qt::CaseInsensitive)?MonthlyEmployeeIo::Workbook(inputs,&m_result,m_mode,error):ResultHtml().toUtf8();
     if(bytes.isEmpty())return false;
-    QSaveFile file(path);if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){if(error)*error=file.errorString();return false;}return true;
+    QSaveFile file(path);if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){if(error)*error=CustomerError::Save();return false;}return true;
 }
 bool MonthlyPayrollPanel::StartImport(const QString& path)
 {
@@ -220,12 +221,12 @@ bool MonthlyPayrollPanel::StartImport(const QString& path)
         if(revision!=m_revision || !m_active || !Authorized()){m_export->setEnabled(m_result.ok && Authorized());worker->deleteLater();return;}
         if(worker->ok)SetInputs(worker->inputs);
         else {
-            m_status->setText(QStringLiteral("导入失败，原数据保留：")+worker->error);
+            m_status->clear();
             m_export->setEnabled(m_result.ok);
             auto hint = InputFeedback::PayrollGuidance(worker->error);
-            if (hint.isEmpty()) hint = InputFeedback::Guidance(worker->error,
+            if (hint.isEmpty()) hint = CustomerError::Safe(worker->error,
                 QStringLiteral("请核对综合所得申报表的表头和行列格式。"));
-            InputFeedback::Show(this, hint + QStringLiteral("原数据已保留。"));
+            CustomerError::Show(this, hint + QStringLiteral("\n原数据已保留。"));
         }
         worker->deleteLater();
     });worker->start();return true;

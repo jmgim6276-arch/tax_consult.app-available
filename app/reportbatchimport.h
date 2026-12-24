@@ -2,6 +2,7 @@
 #define REPORTBATCHIMPORT_H
 
 #include "wordrenderjob.h"
+#include "customermessage.h"
 #include "invoiceheaderpolicy.h"
 #include <QDir>
 #include <QFile>
@@ -33,7 +34,8 @@ public:
         const QString id=QUuid::createUuid().toString().mid(1,36);
         QFile script(storage->filePath("batch-"+id+".py"));
         if(!QFileInfo::exists(python)||!source.open(QIODevice::ReadOnly)||!script.open(QIODevice::WriteOnly)){
-            error=QStringLiteral("资料导入组件缺失，请使用配套完整测试包。");return false;
+            CustomerError::Record(CustomerError::Problem::MissingComponent);
+            error=CustomerError::Repair();return false;
         }
         const QByteArray code=source.readAll();
         if(script.write(code)!=code.size()){
@@ -77,7 +79,7 @@ public:
         }
         const auto response=document.object();
         if(!exited||codeValue!=0||response.value("status").toString()!="ok"){
-            error=response.value("message").toString(QStringLiteral("资料导入失败，请重新选择。"));return false;
+            error=CustomerError::Safe(response.value("message").toString(),QStringLiteral("资料导入失败，请重新选择。"));return false;
         }
         if(request.value("action").toString()!="select"){
             const QString parent=QFileInfo(storage->path()).canonicalFilePath()+"/";

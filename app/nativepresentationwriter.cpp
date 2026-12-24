@@ -368,8 +368,8 @@ bool NativePresentationWriter::Write(const QString& path, const QString& html,
     files[QStringLiteral("ppt/_rels/presentation.xml.rels")] = Rel(relationships).toUtf8();
     files[QStringLiteral("[Content_Types].xml")] = Types(types).toUtf8();
     QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly)) { error = QStringLiteral("无法写入 PPTX：%1").arg(file.errorString()); return false; }
+    if (!file.open(QIODevice::WriteOnly)) { error = QStringLiteral("无法写入 PPT 报告，请检查保存位置的写入权限和可用空间。"); return false; }
     const QByteArray data = Zip(files);
-    if (file.write(data) != data.size() || !file.commit()) { error = QStringLiteral("无法保存 PPTX：%1").arg(file.errorString()); return false; }
+    if (file.write(data) != data.size() || !file.commit()) { error = QStringLiteral("无法保存 PPT 报告，请关闭占用文件的程序或更换保存位置。"); return false; }
     return true;
 }

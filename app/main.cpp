@@ -11,6 +11,7 @@
 #include "caishui-version.h"
 #include "startupappearance.h"
 #include "adaptivewindow.h"
+#include "customerpromptstyle.h"
 #include "desktopdisplaypolicy.h"
 #include "desktopactivation.h"
 #ifdef CAISHUI_REPORT_TEST_ENTRY
@@ -75,6 +76,7 @@ int main(int argc, char* argv[])
     DesktopDisplayPolicy::AfterApplication();
     DesktopDisplayPolicy::MonitorChanges monitorChanges(&application);
     AdaptiveWindow::Policy displayPolicy(&application);
+    CustomerPromptStyle::Policy promptStyle(&application);
     qRegisterMetaType<AnalysisParameters>("AnalysisParameters");
     application.setApplicationName(QStringLiteral("财税分析工具"));
     application.setApplicationDisplayName(QStringLiteral("税参谋2.0"));

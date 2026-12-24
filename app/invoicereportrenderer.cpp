@@ -1,5 +1,6 @@
 #include "invoicereportrenderer.h"
 #include "nativepresentationwriter.h"
+#include "customermessage.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -141,13 +142,13 @@ bool WriteHtml(const QString& path, const QString& html, QString& errorMessage)
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
     {
-        errorMessage = QStringLiteral("无法写入发票 HTML 报告：%1").arg(file.errorString());
+        errorMessage = CustomerError::Save();
         return false;
     }
     file.write(html.toUtf8());
     if (!file.commit())
     {
-        errorMessage = QStringLiteral("无法保存发票 HTML 报告：%1").arg(file.errorString());
+        errorMessage = CustomerError::Save();
         return false;
     }
     return true;
@@ -171,7 +172,7 @@ bool InvoiceReportRenderer::Render(const InvoiceAnalysisResult& result,
     QDir root(documents);
     if (!root.mkpath(QStringLiteral("财税分析报告")) || !root.cd(QStringLiteral("财税分析报告")))
     {
-        errorMessage = QStringLiteral("无法创建报告目录：%1").arg(documents);
+        errorMessage = CustomerError::Save();
         return false;
     }
     const QString prefix = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss_zzz"));
@@ -181,7 +182,7 @@ bool InvoiceReportRenderer::Render(const InvoiceAnalysisResult& result,
         folder = prefix + QStringLiteral("_%1").arg(suffix++);
     if (!root.mkdir(folder) || !root.cd(folder))
     {
-        errorMessage = QStringLiteral("无法创建本次发票报告目录");
+        errorMessage = CustomerError::Save();
         return false;
     }
 

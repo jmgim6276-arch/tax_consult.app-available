@@ -35,6 +35,34 @@ class PayslipTest(unittest.TestCase):
         self.book.close()
         self.tmp.cleanup()
 
+    def test_worker_only_returns_authored_messages(self):
+        import json
+        import subprocess
+        import zipfile
+
+        def read_failure(path):
+            data = json.dumps(dict(operation='load', path=str(path), runtime=str(self.path.parent))).encode()
+            cp = subprocess.run([sys.executable, '-B', m.__file__], input=data, capture_output=True,
+                                timeout=30, check=True)
+            self.assertNotIn(str(path).encode(), cp.stderr)
+            result = json.loads(cp.stdout)
+            self.assertFalse(result['ok'])
+            return result['error']
+
+        # Force a real openpyxl ValueError at the workbook boundary. Its text includes a path.
+        bad = self.path.with_name('anonymous-invalid.xlsx')
+        with zipfile.ZipFile(self.path) as source, zipfile.ZipFile(bad, 'w') as output:
+            for name in source.namelist():
+                data = source.read(name)
+                if name == 'xl/worksheets/sheet1.xml':
+                    self.assertIn(b'<v>1234.5</v>', data)
+                    data = data.replace(b'<v>1234.5</v>', b'<v>not-a-number</v>')
+                output.writestr(name, data)
+        self.assertEqual(read_failure(bad), '工资表无法读取或生成，请核对文件格式及密码后重试。')
+        self.sheet.merge_cells('A4:C4')
+        self.save()
+        self.assertIn('合并单元格', read_failure(self.path))
+
     def request(self):
         return dict(path=str(self.path), sha256=m.digest(self.path), sheet=0, nameColumn=0, emailColumn=1,
                     columns=[0, 2, 3, 4], selected=[2], company='合成公司', month='2026年11月',

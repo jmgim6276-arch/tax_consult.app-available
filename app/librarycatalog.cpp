@@ -1,3 +1,4 @@
+#include "customermessage.h"
 #include "librarycatalog.h"
 #include "contentcatalog.h"
 
@@ -26,7 +27,7 @@ bool LibraryCatalog::Load(QString* error)
     m_entries.clear(); m_relations = QJsonObject();
     QFile file(QDir(m_directory).filePath("index.json"));
     if (!file.open(QIODevice::ReadOnly)) {
-        if (error) *error = QStringLiteral("未找到资料库。请将交付包的 library 文件夹与程序放在同一目录。");
+        if (error) *error = QStringLiteral("未找到资料库，请重新安装税参谋或联系客服。");
         return false;
     }
     QJsonParseError parse;
@@ -163,7 +164,7 @@ bool LibraryCatalog::SaveCopy(const QString& source, const QString& destination,
         }
     }
     if (!output.commit()) {
-        if (error) *error = output.errorString();
+        if (error) *error = CustomerError::Save();
         return false;
     }
     return true;

@@ -66,7 +66,7 @@ int wmain(int argc, wchar_t** argv) {
         if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) return 1;
         int rc=1;
         try {rc=shell_entries::process(argc,argv);}
-        catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());}
+        catch(const std::exception&){std::fputs("shortcut-failed",stderr);}
         CoUninitialize();return rc;
     }
     if (argc == 4 && std::wstring(argv[1]) == L"--shortcut-points") return shortcutPointsTo(argv[2], argv[3], false);
@@ -83,7 +83,12 @@ int wmain(int argc, wchar_t** argv) {
             if (file != INVALID_HANDLE_VALUE) break;
             const DWORD error = GetLastError();
             if (attempt == 3 || (error != ERROR_SHARING_VIOLATION && error != ERROR_LOCK_VIOLATION)) {
-                std::wprintf(L"%ls (open: Win32 %lu)", entry.path, error);
+                // Emit only a fixed category. Never include file names, paths or OS errors.
+                const char* reason = "file-read";
+                if (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND) reason = "file-missing";
+                else if (error == ERROR_SHARING_VIOLATION || error == ERROR_LOCK_VIOLATION) reason = "file-locked";
+                else if (error == ERROR_ACCESS_DENIED) reason = "file-access";
+                std::fputs(reason, stdout);
                 CryptReleaseContext(provider,0);
                 return 1;
             }
@@ -91,36 +96,32 @@ int wmain(int argc, wchar_t** argv) {
         }
         LARGE_INTEGER size;
         HCRYPTHASH hash = 0;
-        const wchar_t* failure = nullptr;
-        DWORD error = ERROR_SUCCESS;
-        if (!GetFileSizeEx(file, &size)) failure = L"size read";
-        else if (static_cast<unsigned long long>(size.QuadPart) != entry.bytes) failure = L"size mismatch";
-        else if (!CryptCreateHash(provider, CALG_SHA_256, 0, 0, &hash)) failure = L"hash init";
+        const char* failure = nullptr;
+        if (!GetFileSizeEx(file, &size)) failure = "file-read";
+        else if (static_cast<unsigned long long>(size.QuadPart) != entry.bytes) failure = "file-mismatch";
+        else if (!CryptCreateHash(provider, CALG_SHA_256, 0, 0, &hash)) failure = "verify-failed";
         BYTE buffer[65536], digest[32];
         DWORD count = 0, length = sizeof(digest);
         while (!failure) {
-            if (!ReadFile(file, buffer, sizeof(buffer), &count, nullptr)) failure = L"read";
+            if (!ReadFile(file, buffer, sizeof(buffer), &count, nullptr)) failure = "file-read";
             else if (!count) break;
-            else if (!CryptHashData(hash, buffer, count, 0)) failure = L"hash read";
+            else if (!CryptHashData(hash, buffer, count, 0)) failure = "verify-failed";
         }
         if (!failure && (!CryptGetHashParam(hash, HP_HASHVAL, digest, &length, 0) || length != sizeof(digest)))
-            failure = L"hash finish";
-        if (failure) error = GetLastError();
+            failure = "verify-failed";
         if (hash) CryptDestroyHash(hash);
         CloseHandle(file);
         if (!failure) {
             const char* hex = "0123456789abcdef";
             for (unsigned i = 0; i < sizeof(digest); ++i) {
                 if (hex[digest[i] >> 4] != entry.sha[i * 2] || hex[digest[i] & 15] != entry.sha[i * 2 + 1]) {
-                    failure = L"SHA256 mismatch";
+                    failure = "file-mismatch";
                     break;
                 }
             }
         }
         if (failure) {
-            std::wprintf(L"%ls (%ls", entry.path, failure);
-            if (error && std::wstring(failure) != L"size mismatch") std::wprintf(L", Win32 %lu", error);
-            std::wprintf(L")");
+            std::fputs(failure, stdout);
             CryptReleaseContext(provider,0);
             return 1;
         }

@@ -633,9 +633,9 @@ bool HistoricalChartCompiler::Compile(const QString& specification, const QByteA
             if (it.key().endsWith("_html") && it.value().type() == QVariant::String) fragments[it.key()] = it.value().toString();
         return true;
     }
-    catch (const std::exception& failure)
+    catch (const std::exception&)
     {
-        error = QStringLiteral("报告图表转换失败：%1").arg(QString::fromUtf8(failure.what()));
+        error = QStringLiteral("报告图表未能生成，请重试。若仍无法生成，请联系客服。");
         charts.clear(); fragments.clear();
         return false;
     }

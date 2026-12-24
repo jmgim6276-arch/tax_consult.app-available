@@ -1,3 +1,4 @@
+#include "customermessage.h"
 #include "smarttaxtabulario.h"
 #include "calamineprocessworkbookreader.h"
 #include <QFile>
@@ -74,7 +75,7 @@ void WriteTables(QTextFrame* frame,QString& csv)
 bool SmartTaxTabularIo::Read(const QString& path,const SmartTaxScenario& scenario,QList<QMap<QString,double>>& records,QStringList& names,QString& error)
 {
     if(scenario.recordColumns.isEmpty()){error=QStringLiteral("此场景没有可导入的人员或股东表。");return false;}
-    if(QFileInfo(path).suffix().compare("csv",Qt::CaseInsensitive)==0){QFile file(path);if(!file.open(QIODevice::ReadOnly)){error=file.errorString();return false;}if(file.size()>5*1024*1024){error=QStringLiteral("CSV 文件超过 5 MB。");return false;}QList<QStringList> rows;if(!Csv(file.readAll(),rows,error))return false;return Convert(rows,scenario,records,names,error);}
+    if(QFileInfo(path).suffix().compare("csv",Qt::CaseInsensitive)==0){QFile file(path);if(!file.open(QIODevice::ReadOnly)){error=CustomerError::Read();return false;}if(file.size()>5*1024*1024){error=QStringLiteral("CSV 文件超过 5 MB。");return false;}QList<QStringList> rows;if(!Csv(file.readAll(),rows,error))return false;return Convert(rows,scenario,records,names,error);}
     FinancialWorkbook book;CalamineProcessWorkbookReader reader;if(!reader.Read(path,book,error))return false;
     QList<QMap<QString,double>> selected;QStringList selectedNames;int matched=0;
     for(int s=0;s<book.SheetCount();++s){const auto sheet=book.SheetAt(s);

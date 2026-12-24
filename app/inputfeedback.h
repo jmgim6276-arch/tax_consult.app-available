@@ -1,6 +1,8 @@
 #pragma once
 
 #include "financialimportfeedback.h"
+#include "customermessage.h"
+#include "customerpromptstyle.h"
 #include <QApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -19,28 +21,29 @@ public:
     Prompt(QWidget* owner, const QString& text) : QDialog(owner)
     {
         setObjectName("inputFeedback");
-        setWindowTitle(QStringLiteral("请检查输入"));
+        setWindowTitle(QStringLiteral("提示"));
         setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
         setWindowModality(Qt::WindowModal);
         setAttribute(Qt::WA_DeleteOnClose);
         auto* layout = new QGridLayout(this);
-        layout->setContentsMargins(20, 18, 20, 14);
-        layout->setSpacing(14);
         auto* icon = new QLabel(this);
-        icon->setPixmap(style()->standardIcon(QStyle::SP_MessageBoxWarning).pixmap(32));
-        layout->addWidget(icon, 0, 0, Qt::AlignTop);
+        icon->setObjectName("inputFeedbackIcon");
+        icon->setPixmap(CustomerPromptStyle::symbol(QMessageBox::Warning, devicePixelRatioF()));
+        layout->addWidget(icon, 0, 0, Qt::AlignTop | Qt::AlignLeft);
+        layout->setColumnStretch(1, 1);
         auto* body = new QLabel(this);
         body->setObjectName("inputFeedbackText");
         body->setTextFormat(Qt::PlainText);
         body->setWordWrap(true);
         body->setText(text);
-        body->setMinimumWidth(240);
         layout->addWidget(body, 0, 1);
         auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok, this);
         buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("知道了"));
         connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
         layout->addWidget(buttons, 1, 0, 1, 2);
         owner->installEventFilter(this);
+        CustomerPromptStyle::prepare(this);
+        CustomerPromptStyle::finish(this);
     }
 
 protected:
@@ -59,7 +62,7 @@ inline void Show(QWidget* owner, const QString& text)
     if (modal && modal != owner->window()) return;
     for (auto* prompt : owner->window()->findChildren<QDialog*>("inputFeedback"))
         if (prompt->isVisible()) return;
-    auto* prompt = new Prompt(owner, text);
+    auto* prompt = new Prompt(owner, CustomerError::Safe(text));
     prompt->open();
 }
 
@@ -99,6 +102,9 @@ inline QString Guidance(const QString& reason, const QString& fallback)
 {
     const auto specific = FinancialImportFeedback::Guidance(reason);
     if (!specific.isEmpty()) return specific;
+    if (reason == CustomerError::Repair() || reason.contains(QStringLiteral("程序组件不完整"))
+            || reason.contains(QStringLiteral("运行组件缺失")) || reason.contains(QStringLiteral("未找到 Excel 解析组件")))
+        return CustomerError::Repair();
     if (reason.contains(QStringLiteral("文件正被其他程序占用")))
         return QStringLiteral("文件正被其他程序占用，请在 Excel、WPS 或其他程序中关闭这份文件后重试。");
     if (reason.contains(QStringLiteral("请检查读取权限")))

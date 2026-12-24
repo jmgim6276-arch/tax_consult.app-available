@@ -3,28 +3,27 @@ import json,os,subprocess,math,unicodedata
 from pathlib import Path
 from decimal import Decimal
 from xml.sax.saxutils import escape
-from invoicebatch_model import decimal,validate_records
+from invoicebatch_model import InvoiceIssue,decimal,validate_records
 
 def prepare(records,options):
     validate_records(records)
     for index,r in enumerate(records,1):
         value=decimal(r['fields'].get('total',''))
         if r.get('requiresSplit') or value is None or value!=value.quantize(Decimal('.01')):
-            source=Path(r.get('path','')).name
-            if r.get('requiresSplit'):raise ValueError('第%d项（%s）包含多个票号，请拆分后重新导入。'%(index,source))
-            raise ValueError('第%d项（%s）缺少有效的两位小数价税合计，请在“修正识别信息”中填写该金额后重新生成。'%(index,source))
+            if r.get('requiresSplit'):raise InvoiceIssue('第%d项包含多个票号，请拆分后重新导入。'%index)
+            raise InvoiceIssue('第%d项缺少有效的两位小数价税合计，请在“修正识别信息”中填写该金额后重新生成。'%index)
     total=sum((decimal(r['fields']['total']) for r in records),Decimal(0))
-    if abs(total)>=Decimal('1e12'):raise ValueError('报销金额超过本次导出范围')
+    if abs(total)>=Decimal('1e12'):raise InvoiceIssue('报销金额超过本次导出范围')
     approved=str(options.get('approved','')).strip()
-    if approved and (decimal(approved) is None or decimal(approved)!=decimal(approved).quantize(Decimal('.01'))):raise ValueError('核定金额须为两位小数金额或留空')
-    if any(len(str(v))>500 for v in options.values()):raise ValueError('报销信息过长，请限制每项500字以内')
-    if len(str(options.get('company','')))>32:raise ValueError('公司名称超过32字，请使用可显示的公司简称')
+    if approved and (decimal(approved) is None or decimal(approved)!=decimal(approved).quantize(Decimal('.01'))):raise InvoiceIssue('核定金额须为两位小数金额或留空')
+    if any(len(str(v))>500 for v in options.values()):raise InvoiceIssue('报销信息过长，请限制每项500字以内')
+    if len(str(options.get('company','')))>32:raise InvoiceIssue('公司名称超过32字，请使用可显示的公司简称')
     return total
 
 def export_reimbursement(records,root,options,request):
     total=prepare(records,options);root=Path(root)
     output_format=options.get('format','xlsx')
-    if output_format not in ('xlsx','pdf'):raise ValueError('报销单格式无效')
+    if output_format not in ('xlsx','pdf'):raise InvoiceIssue('报销单格式无效')
     if output_format=='xlsx':
         target=root/'费用报销单.xlsx'
         export_cover_excel(records,target,options,total)
@@ -37,7 +36,7 @@ def export_reimbursement(records,root,options,request):
     from reportlab.lib import colors
     from pypdf import PdfReader,PdfWriter
     font=Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts/simsun.ttc'
-    if not font.is_file():raise ValueError('缺少宋体字体，无法生成完整中文报销单')
+    if not font.is_file():raise InvoiceIssue('缺少宋体字体，无法生成完整中文报销单')
     pdfmetrics.registerFont(TTFont('InvoiceSong',str(font),subfontIndex=0))
     width,height=(842,595) if options.get('landscape') else (595,842)
     blue=colors.HexColor('#0755BB');line=colors.HexColor('#86B9EE')
@@ -47,7 +46,7 @@ def export_reimbursement(records,root,options,request):
         t=Table([[p(v) for v in row] for row in data],colWidths=widths,rowHeights=heights)
         commands=[('GRID',(0,0),(-1,-1),.5,line),('VALIGN',(0,0),(-1,-1),'MIDDLE'),('LEFTPADDING',(0,0),(-1,-1),5),('RIGHTPADDING',(0,0),(-1,-1),5),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),5)]
         commands.extend(('SPAN',a,b) for a,b in spans);t.setStyle(TableStyle(commands));_,h=t.wrap(width-70,height)
-        if h>top-25:raise ValueError('报销文字超出版面，请缩短事由或项目名称')
+        if h>top-25:raise InvoiceIssue('报销文字超出版面，请缩短事由或项目名称')
         t.drawOn(c,x,top-h);return top-h
     cover=root/'cover.tmp.pdf';c=canvas.Canvas(str(cover),pagesize=(width,height));c.setTitle('费用报销单')
     per_page=10 if height>width else 4;groups=[records[i:i+per_page] for i in range(0,len(records),per_page)]
@@ -55,7 +54,7 @@ def export_reimbursement(records,root,options,request):
     attachment_pages=0
     for r in records:
         reader=PdfReader(r['path']);attachment_pages+=len(reader.pages)
-        if reader.is_encrypted or attachment_pages>200:raise ValueError('附件加密或超过200页')
+        if reader.is_encrypted or attachment_pages>200:raise InvoiceIssue('附件加密或超过200页')
     for page,group in enumerate(groups,1):
         c.setFillColor(blue);c.setFont('InvoiceSong',16);c.drawCentredString(width/2,height-36,str(options.get('company','')))
         c.setFillColor(colors.black);c.setFont('InvoiceSong',13);c.drawCentredString(width/2,height-60,'费 用 报 销 单')
@@ -77,11 +76,11 @@ def export_reimbursement(records,root,options,request):
     call=dict(schemaVersion=1,requestId=request['requestId'],operation='merge',inputs=[r['path'] for r in records],expectedHashes=[r['sha256'] for r in records],output=str(attached),pagesPerSheet=4,landscape=bool(options.get('landscape')),allowDuplicates=True,smartCrop=bool(options.get('smartCrop',True)))
     result=subprocess.run([request['pdfWorker']],input=json.dumps(call,ensure_ascii=False).encode('utf8'),capture_output=True,timeout=90,creationflags=0x08000000 if os.name=='nt' else 0)
     answer=json.loads(result.stdout)
-    if result.returncode or not answer.get('ok'):raise ValueError('附票合成失败，未发布报销单')
+    if result.returncode or not answer.get('ok'):raise InvoiceIssue('附票合成失败，未发布报销单')
     target=root/'费用报销单.pdf';writer=PdfWriter()
     writer.append(str(cover));writer.append(str(attached));writer.write(str(target));writer.close()
     check=PdfReader(str(target))
-    if len(check.pages)!=len(groups)+(attachment_pages+3)//4:raise ValueError('报销单页数校验失败')
+    if len(check.pages)!=len(groups)+(attachment_pages+3)//4:raise InvoiceIssue('报销单页数校验失败')
     cover.unlink();attached.unlink();outputs=[target.name]
     if options.get('excelCover'):
         export_cover_excel(records,root/'报销封面.xlsx',options,total);outputs.append('报销封面.xlsx')
@@ -104,11 +103,11 @@ def export_cover_excel(records,path,options,total):
     for row,left,right,value in [(2,5,6,options.get('person','')),(2,8,10,options.get('department','')),(3,5,6,options.get('bank','')),(3,8,10,options.get('account','')),(3,15,20,options.get('reason',''))]:
         base_heights[row]=max(base_heights[row],text_height(value,left,right))
     groups=[];page_heights=[];group=[];current=list(base_heights)
-    if sum(current)>540:raise ValueError('报销信息超出版面，请缩短报销事由、部门或银行名称后重新生成。')
+    if sum(current)>540:raise InvoiceIssue('报销信息超出版面，请缩短报销事由、部门或银行名称后重新生成。')
     for index in range(0,len(records),2):
         pair=records[index:index+2]
         needed=max([33]+[text_height('、'.join(i.get('name','') for i in r.get('items',[])),1,4,11) for r in pair]) if options.get('summaries',True) else 33
-        if sum(base_heights)+needed-33>540:raise ValueError('第%d项附近的发票概要过长，请取消“显示每张发票概要”后重新生成；票据和金额仍全部计入。'%(index+1))
+        if sum(base_heights)+needed-33>540:raise InvoiceIssue('第%d项附近的发票概要过长，请取消“显示每张发票概要”后重新生成；票据和金额仍全部计入。'%(index+1))
         if len(group)==10 or sum(current)+needed-33>540:
             groups.append(group);page_heights.append(current);group=[];current=list(base_heights)
         current[6+len(group)//2]=needed;group.extend(pair)
@@ -175,7 +174,7 @@ def export_portrait_excel(records,path,options,total):
     for row,left,right,key in [(2,5,6,'person'),(2,8,12,'department'),(4,5,6,'bank'),(4,8,12,'account'),(5,5,12,'reason')]:base[row]=max(base[row],height(options.get(key,''),left,right))
     limit=800
     fixed_height=sum(base)-sum(base[8:18])
-    if fixed_height+33>limit:raise ValueError('报销信息超出版面，请缩短报销事由、部门或银行名称后重新生成。')
+    if fixed_height+33>limit:raise InvoiceIssue('报销信息超出版面，请缩短报销事由、部门或银行名称后重新生成。')
     groups=[];heights=[];group=[];row_heights=[]
     def finish_page():
         current=list(base)
@@ -189,7 +188,7 @@ def export_portrait_excel(records,path,options,total):
     for index,r in enumerate(records):
         summary='、'.join(i.get('name','') for i in r.get('items',[])) if options.get('summaries',True) else ''
         needed=max(33,height(summary,1,4,11))
-        if fixed_height+needed>limit:raise ValueError('第%d项的发票概要过长，请取消“显示每张发票概要”后重新生成；票据和金额仍全部计入。'%(index+1))
+        if fixed_height+needed>limit:raise InvoiceIssue('第%d项的发票概要过长，请取消“显示每张发票概要”后重新生成；票据和金额仍全部计入。'%(index+1))
         if len(group)==10 or fixed_height+sum(row_heights)+needed>limit:
             finish_page();group=[];row_heights=[]
         row_heights.append(needed);group.append(r)

@@ -2,12 +2,17 @@
 import re
 from decimal import Decimal, InvalidOperation
 
+class InvoiceIssue(ValueError):
+    """An authored user message. Never build it from library errors or source paths."""
+
+
 HEAD = [
  ('code','发票代码'),('number','发票号码'),('date','开票日期'),('check','校验码'),('machine','机器编号'),
  ('buyer','购买方名称'),('buyerId','购买方税号'),('buyerAddress','购买方地址电话'),('buyerBank','购买方开户行及账号'),
  ('seller','销售方名称'),('sellerId','销售方税号'),('sellerAddress','销售方地址电话'),('sellerBank','销售方开户行及账号'),
  ('password','密码区'),('remarks','备注'),('payee','收款人'),('reviewer','复核'),('issuer','开票人'),
  ('amount','合计金额'),('tax','合计税额'),('total','价税合计')]
+FIELD_LABELS = dict(HEAD)
 ITEM = [('name','项目名称'),('spec','规格型号'),('unit','单位'),('quantity','数量'),('price','单价'),('amount','金额'),('rate','税率'),('tax','税额')]
 DIGITAL = ['number','date','buyer','buyerId','seller','sellerId','remarks','issuer','amount','tax','total']
 MONEY = re.compile(r'[-+]?\d+(?:\.\d+)?')
@@ -55,7 +60,8 @@ def parse_document(document):
         value=str(value).strip()
         if not value:return
         if fields[key] and fields[key]!=value:
-            if '字段跨页冲突：'+key not in notes: notes.append('字段跨页冲突：'+key)
+            message = '字段跨页冲突：' + FIELD_LABELS[key]
+            if message not in notes: notes.append(message)
             return
         fields[key]=value; evidence[key]={'page':page,'y':row['y'],'text':row['text']}
     for page in pages:
@@ -180,7 +186,7 @@ def validate_records(records):
         money=[decimal(fields.get(k,'')) for k in ('amount','tax','total')]
         if all(v is not None for v in money) and money[0]+money[1]!=money[2]:warnings.append('金额加税额不等于价税合计')
         for key in ('amount','tax','total'):
-            if fields.get(key) and decimal(fields[key]) is None:warnings.append('金额格式异常：'+key)
+            if fields.get(key) and decimal(fields[key]) is None:warnings.append('金额格式异常：'+FIELD_LABELS[key])
         number=fields.get('number',''); identity=(fields.get('code',''),number)
         if number and identity in seen:warnings.append('与第%d条票号重复，默认计入'%(seen[identity]+1))
         elif number:seen[identity]=index

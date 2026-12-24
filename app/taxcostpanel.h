@@ -1,3 +1,4 @@
+#include "customermessage.h"
 #include "footerreading.h"
 #pragma once
 #include "dialogs/originalhelp.h"
@@ -123,7 +124,7 @@ public:
     void Invalidate(int s){++m_generation[s];m_html[s].clear();m_lines[s].clear();if(m_timer[s])m_timer[s]->stop();if(m_result[s])m_result[s]->clear();if(m_finish[s])m_finish[s]->setEnabled(false);if(changed)changed();}
     void Finish(int s){if(m_timer[s])m_timer[s]->stop();if(m_result[s] && !m_html[s].isEmpty())m_result[s]->setHtml(m_html[s]);if(m_finish[s])m_finish[s]->setEnabled(false);}
     QString ResultHtml() const{return m_html[m_last];}
-    bool SaveResult(const QString& path,QString* error) const {QSaveFile file(path);if(ResultHtml().isEmpty()){if(error)*error=QStringLiteral("暂无可保存的结果。");return false;}if(!file.open(QIODevice::WriteOnly)){if(error)*error=file.errorString();return false;}const auto bytes=ResultHtml().toUtf8();if(file.write(bytes)!=bytes.size() || !file.commit()){if(error)*error=file.errorString();return false;}return true;}
+    bool SaveResult(const QString& path,QString* error) const {QSaveFile file(path);if(ResultHtml().isEmpty()){if(error)*error=QStringLiteral("暂无可保存的结果。");return false;}if(!file.open(QIODevice::WriteOnly)){if(error)*error=CustomerError::Save();return false;}const auto bytes=ResultHtml().toUtf8();if(file.write(bytes)!=bytes.size() || !file.commit()){if(error)*error=CustomerError::Save();return false;}return true;}
 protected:
     void hideEvent(QHideEvent* event) override {SetActive(false);QWidget::hideEvent(event);}
     void showEvent(QShowEvent* event) override {m_active=true;QWidget::showEvent(event);}

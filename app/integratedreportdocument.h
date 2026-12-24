@@ -2,6 +2,7 @@
 #define INTEGRATEDREPORTDOCUMENT_H
 
 #include "analysisparameters.h"
+#include "customermessage.h"
 #include "reportinvoicedetails.h"
 #include "analysisreview.h"
 #include "smarttaxengine.h"
@@ -100,7 +101,7 @@ class IntegratedReportDocument {
         const QString path = Resource(url, base);
         QFile file(path);
         if (path.isEmpty() || !file.open(QIODevice::ReadOnly)) {
-            error = QStringLiteral("报告依赖资源不可用：%1").arg(url.left(160)); return false;
+            error = QStringLiteral("报告所需的图片或样式无法加载，请重新生成报告。"); return false;
         }
         QByteArray bytes = file.readAll();
         if (path.endsWith(".css")) {
@@ -174,7 +175,7 @@ public:
             section.html=AudienceCopy(section.id,section.html,&draft.presentationChanges);
             QString resourceError;
             if (!EmbedAssets(section.html, resourceError)) {
-                section.status = "error"; section.message = resourceError; section.html.clear();
+                section.status = "error"; section.message = CustomerError::Safe(resourceError); section.html.clear();
             }
         }
         bool hasTemplate=false;for(const auto& section:draft.sections)hasTemplate=hasTemplate||section.status=="template";

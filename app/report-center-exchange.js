@@ -28,10 +28,54 @@
         });
     }
     frame.addEventListener('load', prepare); prepare();
+    function showSaveError() {
+        const existing = document.querySelector('.report-save-error');
+        if (existing) { existing.querySelector('button').focus(); return; }
+        const dialog = document.createElement('dialog');
+        dialog.className = 'report-save-error';
+        dialog.setAttribute('role', 'alertdialog');
+        dialog.setAttribute('aria-modal', 'true');
+        dialog.setAttribute('aria-label', '提示');
+        dialog.setAttribute('aria-describedby', 'report-save-reason');
+        const icon = document.createElement('span');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = '!';
+        const reason = document.createElement('div');
+        reason.id = 'report-save-reason';
+        reason.textContent = status.textContent;
+        const ok = document.createElement('button');
+        ok.type = 'button';
+        ok.textContent = '知道了';
+        dialog.append(icon, reason, ok);
+        const native = typeof dialog.showModal === 'function';
+        const dismiss = () => {
+            document.removeEventListener('keydown', onKey, true);
+            if (native) dialog.close();
+            else dialog.removeAttribute('open');
+            dialog.remove();
+            button.focus({preventScroll:true});
+        };
+        ok.addEventListener('click', dismiss);
+        dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+        // Print preview can move focus to the page while the dialog is hidden.
+        function onKey(event) {
+            if (event.key === 'Tab') { event.preventDefault(); ok.focus(); }
+            if (!native && event.key === 'Escape') { event.preventDefault(); dismiss(); }
+        }
+        document.addEventListener('keydown', onKey, true);
+        document.body.append(dialog);
+        if (native) dialog.showModal();
+        else {
+            dialog.classList.add('report-save-fallback');
+            dialog.setAttribute('open', '');
+        }
+        ok.focus();
+    }
     function completeCopy() {
         const doc = frame.contentDocument;
         if (!doc || doc.querySelectorAll('[data-exchange-field]').length !== 2) throw new Error('交流区域尚未就绪');
         const copy = document.documentElement.cloneNode(true);
+        copy.querySelectorAll('.report-save-error').forEach(node => node.remove());
         const original = new DOMParser().parseFromString(frame.getAttribute('srcdoc'), 'text/html');
         for (const field of doc.querySelectorAll('[data-exchange-field]')) {
             const target = original.querySelector('[data-exchange-field="' + field.dataset.exchangeField + '"]');
@@ -58,7 +102,10 @@
             // A download click has no reliable completion/cancellation signal.
             // Keep the source page's unsaved-change reminder until it closes.
             status.textContent='完整报告下载已发起，请确认下载完成后再关闭本页。';
-        } catch (error) { status.textContent='另存未完成：' + error.message + '。当前填写内容仍保留。'; }
+        } catch (error) {
+            status.textContent='报告未能另存，当前填写内容仍保留。请稍后再试。';
+            showSaveError();
+        }
         if(url)setTimeout(()=>URL.revokeObjectURL(url),30000);
     });
     window.addEventListener('beforeunload', event => { if(dirty){event.preventDefault();event.returnValue='';} });

@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "calculatordialogsession.h"
 #include "calculatorcontroller.h"
 #include "stepplaintext.h"
@@ -101,8 +102,8 @@ CalculatorDialogSession::CalculatorDialogSession(QTabWidget* tabs,const QStringL
             if(page->html.isEmpty() || !AllowsSmartTax())return;
             const QString path=QFileDialog::getSaveFileName(widget,QStringLiteral("另存测算结果"),page->scenario.id+".html","HTML (*.html)");if(path.isEmpty())return;
             QString error;
-            if(!SaveResult(page->scenario.id,path,error))page->status->setText(QStringLiteral("保存失败：")+error);
-            else page->status->setText(QStringLiteral("已保存：")+path);
+            if(!SaveResult(page->scenario.id,path,error)) CustomerError::Show(widget,error);
+
         });
         tabs->addTab(widget,scenario.title);
     }
@@ -149,7 +150,7 @@ bool CalculatorDialogSession::SaveResult(const QString& id,const QString& path,Q
     error.clear();const auto html=ResultHtml(id);
     if(html.isEmpty() || !AllowsSmartTax()){error=QStringLiteral("结果已失效或当前账号无权限。");return false;}
     QSaveFile file(path);const auto bytes=html.toUtf8();
-    if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){error=file.errorString();return false;}return true;
+    if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){error=CustomerError::Save();return false;}return true;
 }
 void CalculatorDialogSession::Calculate(Page* page){
     if(page->controller->IsBusy())return;

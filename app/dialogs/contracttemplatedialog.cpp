@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "contracttemplatedialog.h"
 #include "workauthorization.h"
 #include <QFileDialog>
@@ -69,7 +70,7 @@ ContractTemplateDialog::ContractTemplateDialog(const QString& path,const QString
         if(!Allowed())return;
         const auto path=QFileDialog::getSaveFileName(this,QStringLiteral("另存已填写的工作副本"),m_template.Title()+QStringLiteral("_已填写.docx"),"Word (*.docx)");
         if(path.isEmpty())return;
-        QString error;if(!SaveTo(path,error))m_status->setText(error);else m_status->setText(QStringLiteral("工作副本已保存，原模板保留。请在 Word／WPS 中核对分页与完整条款。"));
+        QString error;if(!SaveTo(path,error)) CustomerError::Show(this,error);
     });
     SetAuthorization(authorization);
     m_fields->setCurrentCell(0,1);
@@ -104,7 +105,7 @@ bool ContractTemplateDialog::Preview()
         values[m_template.Fields()[row].id]=blank?QString():text;
     }
     QStringList paragraphs;QString error;
-    if(!m_template.Fill(values,m_package,paragraphs,error)){m_status->setText(error);return false;}
+    if(!m_template.Fill(values,m_package,paragraphs,error)){CustomerError::Show(this,error);return false;}
     m_preview->setPlainText(paragraphs.join("\n\n"));m_save->setEnabled(true);
     m_status->setText(QStringLiteral("请核对已填写正文。原模板条款及格式保留；此处不展示 Word 分页，填写内容仅保留在本次运行中。"));return true;
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "customermessage.h"
 #include "workauthorization.h"
 #include "inputfeedback.h"
 #include "payslipservice.h"
@@ -121,7 +122,11 @@ private:
             QStringLiteral("发送服务可用。");
         sendHint->setText(reason);send->setToolTip(reason);
     }
-    void Error(const QString& text){status->setText(text);auto* box=new QMessageBox(QMessageBox::Warning,QStringLiteral("工资条处理未完成"),text,QMessageBox::Ok,this);box->setTextFormat(Qt::PlainText);box->setAttribute(Qt::WA_DeleteOnClose);box->open();dialog=box;}
+    void Error(const QString& message){
+        const auto text=CustomerError::Safe(message);
+        status->clear();
+        auto* box=new QMessageBox(QMessageBox::Warning,QStringLiteral("工资条处理未完成"),text,QMessageBox::Ok,this);
+        box->button(QMessageBox::Ok)->setText(QStringLiteral("知道了"));box->setTextFormat(Qt::PlainText);box->setAttribute(Qt::WA_DeleteOnClose);box->open();dialog=box;}
     void Run(QJsonObject request,const std::function<void(const QJsonObject&)>& done){RunFrozen(request,Capture(),done);}
     void RunFrozen(QJsonObject request,const Snapshot& frozen,const std::function<void(const QJsonObject&)>& done){
         if(OperationBusy()||!Current(frozen)){status->setText(QStringLiteral("任务或授权已变化，请重新导入后操作。"));return;}if(rebuilding)task->PauseQueries();const QString base=runtime.isEmpty()?QCoreApplication::applicationDirPath():runtime;
@@ -135,7 +140,7 @@ private:
             child->write(QJsonDocument(request).toJson(QJsonDocument::Compact));child->closeWriteChannel();});
         connect(child,static_cast<void(QProcess::*)(int,QProcess::ExitStatus)>(&QProcess::finished),this,[this,child,expected,done](int code,QProcess::ExitStatus state){
             const QByteArray bytes=child->readAllStandardOutput();child->readAllStandardError();if(process!=child)return;process=nullptr;child->deleteLater();const bool stopped=CloseJob();Refresh();if(!Current(expected))return;if(!stopped){Error(QStringLiteral("未能确认后台任务停止，未发布输出。"));return;}
-            const auto r=QJsonDocument::fromJson(bytes).object();if(code||state!=QProcess::NormalExit||!r["ok"].toBool()){Error(r["error"].toString(QStringLiteral("工资条组件执行失败，请检查完整运行包。")));return;}status->clear();done(r["result"].toObject());Refresh();});
+            const auto r=QJsonDocument::fromJson(bytes).object();if(code||state!=QProcess::NormalExit||!r["ok"].toBool()){Error(r["error"].toString(QStringLiteral("工资条处理未完成，请重新尝试。")));return;}status->clear();done(r["result"].toObject());Refresh();});
         connect(child,&QProcess::errorOccurred,this,[this,child](QProcess::ProcessError e){if(e==QProcess::FailedToStart&&process==child){process=nullptr;child->deleteLater();Refresh();Error(QStringLiteral("工资条组件无法启动，请使用完整运行包。"));}});
         QTimer::singleShot(60000,child,[this,child]{if(process==child){child->kill();status->setText(QStringLiteral("处理超过60秒，已停止。"));}});
         child->start(base+"/runtime/python/python.exe",{"-B",script});status->setText(QStringLiteral("正在读取或生成工资条……"));Refresh();

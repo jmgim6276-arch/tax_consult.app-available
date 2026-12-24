@@ -1,6 +1,7 @@
 #pragma once
 
 #include "retirementregions.h"
+#include "customererror.h"
 #include "pensiondatatransport.h"
 #include "smarttaxengine.h"
 #include "dialogs/socialcontributiondialog.h"
@@ -170,7 +171,7 @@ public:
             QFile source(QCoreApplication::applicationDirPath()+"/pension-data/source.json");
             if(source.open(QIODevice::ReadOnly))m_updateOrigin=QUrl(QJsonDocument::fromJson(source.read(2048)).object().value("origin").toString());
         }
-        UpdateYear();ApplyRegionBase();ClearResult();if(!dataError.isEmpty())m_dataStatus->setText(dataError);
+        UpdateYear();ApplyRegionBase();ClearResult();if(!dataError.isEmpty())m_dataStatus->setText(CustomerError::Safe(dataError));
     }
     ~Panel() override
     {
@@ -252,7 +253,7 @@ public:
     }
     void ShowError(const QString& error,const QString& field)
     {
-        ClearResult();m_notice->setText(error);m_notice->setStyleSheet("color:#B4233F;font-size:13px;");
+        ClearResult();m_notice->setText(CustomerError::Safe(error));m_notice->setStyleSheet("color:#B4233F;font-size:13px;");
         QWidget* input=field=="_retirementRegion"?static_cast<QWidget*>(m_region):m_fields.value(field);
         if(input){input->setProperty("inputError",true);input->style()->unpolish(input);input->style()->polish(input);input->setFocus();}
     }
@@ -331,7 +332,11 @@ private:
             if(!Allowed() || revision!=m_dataRevision){if(m_active)m_dataStatus->setText(QStringLiteral("输入或页面已变化，本次更新未应用；请重新更新。"));return;}
             QString error=worker->error;
             if(error.isEmpty() && m_catalog.Apply(worker->bytes,BaseCatalog::CachePath(),&error)) {ApplyRegionBase();Changed();}
-            else m_dataStatus->setText(error);
+            else {
+                const auto hint=CustomerError::Safe(error,QStringLiteral("地区数据更新失败，请稍后重试。"));
+                m_dataStatus->setText(hint);
+                CustomerError::Show(this,hint);
+            }
         });worker->start();
     }
     void UpdateYear() {m_basisYear=m_date->date().year()-1;m_baseLabel->setText(QStringLiteral("%1 年养老金计发基数").arg(m_basisYear));}

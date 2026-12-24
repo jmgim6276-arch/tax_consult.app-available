@@ -1,6 +1,7 @@
 #include "fileslotwidget.h"
 #include "financialimportfeedback.h"
 #include "inputfeedback.h"
+#include "customererror.h"
 #include "analysisworkspace.h"
 #include "analysisresultwidget.h"
 #include <QComboBox>
@@ -9,6 +10,8 @@
 #include "reportbatchpanel.h"
 #include "monthlypayrollpanel.h"
 #include <QtTest>
+#include <QScrollBar>
+#include "adaptivewindow.h"
 
 namespace {
 FileRequirement financial() {
@@ -25,6 +28,74 @@ QDialog* popup(QWidget& panel) {
 class InputFeedbackTest : public QObject {
     Q_OBJECT
 private slots:
+    void sharedPromptPresentation() {
+        CustomerPromptStyle::Policy policy(qApp);
+        QWidget panel;
+        panel.setStyleSheet("QPushButton { background: red; padding: 12px; } QLabel { font-size: 24px; }");
+        panel.show();
+        InputFeedback::Show(&panel, QStringLiteral("请重新尝试"));
+        QTRY_VERIFY(popup(panel));
+        auto* prompt = popup(panel);
+        const auto promptStyle = prompt->styleSheet();
+        auto* body = prompt->findChild<QLabel*>("inputFeedbackText");
+        auto* action = prompt->findChild<QPushButton*>();
+        QVERIFY(body && action && prompt->property("customerPrompt").toBool());
+        QCOMPARE(body->font().pixelSize(), 14);
+        QCOMPARE(body->textFormat(), Qt::PlainText);
+        QCOMPARE(action->text(), QStringLiteral("知道了"));
+        QVERIFY(action->property("primaryPromptAction").toBool());
+        QTest::mouseClick(action, Qt::LeftButton);
+        QVERIFY(!popup(panel));
+
+        QMessageBox update(QMessageBox::Information, QStringLiteral("更新已准备好"),
+                           QStringLiteral("是否立即重启？"), QMessageBox::NoButton, &panel);
+        auto* now = update.addButton(QStringLiteral("立即重启"), QMessageBox::AcceptRole);
+        auto* later = update.addButton(QStringLiteral("稍后"), QMessageBox::RejectRole);
+        update.setDefaultButton(later);
+        update.setEscapeButton(later);
+        update.ensurePolished();
+        QVERIFY(update.property("customerPrompt").toBool());
+        CustomerPromptStyle::finish(&update);
+        QCOMPARE(update.styleSheet(), promptStyle);
+        QCOMPARE(update.icon(), QMessageBox::Information);
+        QVERIFY(now->property("primaryPromptAction").toBool());
+        QVERIFY(!later->property("primaryPromptAction").toBool());
+        QVERIFY(update.defaultButton()==later && update.escapeButton()==later);
+        QCOMPARE(later->text(), QStringLiteral("稍后"));
+        QDialog form;
+        form.ensurePolished();
+        QVERIFY(!form.property("customerPrompt").toBool());
+    }
+    void promptTextAndButtonsFit() {
+        AdaptiveWindow::Policy adapt(qApp);
+        CustomerPromptStyle::Policy policy(qApp);
+        QWidget panel;
+        panel.show();
+        const QString longText = QStringLiteral("请核对资产负债表与利润表的报告期间。\n").repeated(70)
+            + QStringLiteral("最后一行");
+        InputFeedback::Show(&panel, longText);
+        QTRY_VERIFY(popup(panel));
+        auto* box=popup(panel);
+        auto* body=box->findChild<QPlainTextEdit*>("promptTextViewport");
+        auto* button=box->findChild<QPushButton*>();
+        QVERIFY(body && button && body->isReadOnly());
+        QTRY_VERIFY(body->verticalScrollBar()->maximum()>0);
+        QCOMPARE(body->toPlainText(), longText);
+        QCOMPARE(body->horizontalScrollBar()->maximum(), 0);
+        QVERIFY(!box->property("adaptiveDialog").toBool());
+        const auto geometry=[box](QWidget* widget) {
+            return QRect(widget->mapTo(box,QPoint()), widget->size());
+        };
+        QVERIFY(box->rect().contains(geometry(body)));
+        QVERIFY(box->rect().contains(geometry(button)));
+        QVERIFY(!geometry(body).intersects(geometry(button)));
+        QVERIFY(button->width() >= button->fontMetrics().size(Qt::TextShowMnemonic, button->text()).width()+24);
+        body->moveCursor(QTextCursor::End);
+        body->ensureCursorVisible();
+        QTRY_VERIFY(body->cursorRect().bottom()<body->viewport()->height());
+        QTest::mouseClick(button,Qt::LeftButton);
+        QVERIFY(!popup(panel));
+    }
     void wrongFileKeepsSelection() {
         FileSlotWidget slot(financial());
         slot.show();
@@ -206,6 +277,59 @@ private slots:
             QVERIFY(!popup(panel));
         }
     }
+    void payrollParserMissing() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto var="SYY_EXCEL_PARSER_PATH";
+        const auto previous=qgetenv(var);
+        qputenv(var,dir.filePath("missing/excel-parser.exe").toLocal8Bit());
+        MonthlyPayrollPanel panel(MonthlyEmployeePayroll::PriorPeriodBasic, true);
+        panel.show();
+        panel.SetActive(true);
+        const bool started=panel.StartImport(dir.filePath("demo.xlsx"));
+        QElapsedTimer timer;
+        timer.start();
+        while(panel.ImportRunning() && timer.elapsed()<5000) QTest::qWait(10);
+        if(previous.isNull()) qunsetenv(var); else qputenv(var,previous);
+        QVERIFY(started && !panel.ImportRunning());
+        auto* status=panel.findChild<QLabel*>("monthlyStatus");
+        QVERIFY(status && status->text().isEmpty() && popup(panel));
+        auto* hint=popup(panel)->findChild<QLabel*>("inputFeedbackText");
+        QVERIFY(hint && hint->text().contains(QStringLiteral("重新安装税参谋")));
+        QVERIFY(!hint->text().contains(".exe") && !hint->text().contains("demo"));
+    }
+    void customerDiagnosticBoundary() {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        const auto old=qgetenv("LOCALAPPDATA");
+        qputenv("LOCALAPPDATA",temp.path().toLocal8Bit());
+        const QStringList failures{
+            QStringLiteral("Unable to read workbook: D:\\anonymous\\hidden.xlsx"),
+            QStringLiteral("请检查：{\"error\":\"SyntaxError\",\"line\":259}"),
+            QStringLiteral("无法保存：Permission denied"), QStringLiteral("No such file or directory"),
+            QStringLiteral("运行失败，Win32 2"), QStringLiteral("无法写入报告资源：assets/historical/example.js"),
+            QStringLiteral("报告图表转换失败：unknown chart variable: hidden"),
+            QStringLiteral("无法导出：<frozen runpy>"),QStringLiteral("启动失败：QProcess"),
+            QStringLiteral("导入失败：hidden@example.invalid")};
+        for(const auto& text:failures) {
+            const auto safe=CustomerError::Safe(text);
+            QVERIFY(safe==CustomerError::Retry() || safe==CustomerError::Read() ||
+                    safe==QStringLiteral("没有权限访问文件。请检查文件夹权限，或更换位置后重试。"));
+        }
+        QCOMPARE(CustomerError::Safe(QStringLiteral("未找到 Excel 解析组件 excel-parser.exe")),CustomerError::Repair());
+        const auto guidance=QStringLiteral("第 3 行金额格式有误，请检查后重新导入。");
+        QCOMPARE(CustomerError::Safe(guidance),guidance);
+        if (old.isNull()) qunsetenv("LOCALAPPDATA"); else qputenv("LOCALAPPDATA",old);
+        QDir logs(temp.filePath(QStringLiteral("税参谋2.0/日志/操作异常")));
+        const auto entries=logs.entryList({"*.log"},QDir::Files);
+        QVERIFY(!entries.isEmpty());
+        for (const auto& name:entries) {
+            QFile log(logs.filePath(name)); QVERIFY(log.open(QIODevice::ReadOnly));
+            for(const auto& line:log.readAll().split('\n'))if(!line.isEmpty())
+                QVERIFY(QRegularExpression("^[0-9]{2} [0-9]{2}:[0-9]{2} (component|read|save|busy|timeout|internal)$")
+                        .match(QString::fromLatin1(line)).hasMatch());
+        }
+    }
     void reportCancelAndFailure() {
         WorkAuthorization auth(false);
         ReportBatchPanel panel;
@@ -223,6 +347,10 @@ private slots:
         QTRY_VERIFY(!panel.Busy());
         QVERIFY(popup(panel));
         QVERIFY(!popup(panel)->findChild<QLabel*>("inputFeedbackText")->text().contains("missing.pdf"));
+        auto* status=panel.findChild<QLabel*>("reportImportStatus");
+        QVERIFY(status);
+        QCOMPARE(status->text(),CustomerError::Repair());
+        QCOMPARE(popup(panel)->findChild<QLabel*>("inputFeedbackText")->text(),status->text());
         QVERIFY(!panel.HasFiles());
     }
     void noPayrollOrWrongFile() {
@@ -268,6 +396,13 @@ private slots:
         const auto text=popup(panel)->findChild<QLabel*>("inputFeedbackText")->text();
         QVERIFY(text.contains(QStringLiteral("开票日期")));
         QVERIFY(!text.contains("anonymous"));
+        popup(panel)->accept();
+        slot->SetFilePath("third.xlsx");
+        panel.SetInvoiceImportResult(id,revision,false,QStringLiteral("进项：未找到 Excel 解析组件 excel-parser.exe"),InvoicePreviewData());
+        auto* status=panel.findChild<QLabel*>("invoiceImportStatus");
+        QVERIFY(status && popup(panel));
+        QVERIFY(!status->text().contains(".exe") && !status->toolTip().contains(".exe"));
+        QVERIFY(popup(panel)->findChild<QLabel*>("inputFeedbackText")->text().contains(QStringLiteral("重新安装")));
         panel.findChild<QTabWidget*>("invoiceWorkflowTabs")->setCurrentIndex(0);
         QVERIFY(!popup(panel));
     }

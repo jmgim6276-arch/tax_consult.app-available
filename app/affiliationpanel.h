@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "contentcatalog.h"
 #pragma once
 
@@ -167,7 +168,7 @@ public:
             if(path.isEmpty())return;
             QSaveFile file(path);const QByteArray bytes=snapshot.toUtf8();
             if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit())
-                m_status->setText(QStringLiteral("保存失败：")+file.errorString());
+                CustomerError::Show(this,CustomerError::Save());
         });
         m_animation=new QTimer(this);m_animation->setInterval(45);
         connect(m_animation,&QTimer::timeout,this,[this](){

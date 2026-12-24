@@ -117,8 +117,14 @@ def run(ctx):
         if not runtime or not (Path(runtime) / "excel-parser.exe").is_file():
             raise MissingTool("Configure the archived product runtime containing the Excel worker")
         cases = python_tests(["report-center-batch-test.py", "report-batch-reader-test.py",
-                              "report-inspection-cache-test.py"])
+                              "report-inspection-cache-test.py", "invoicebatch-feedback-test.py"])
         require("pdf-layout")
+        # A damaged workbook used to place its absolute path in the payroll dialog.
+        salary = t.execute([py, "-B", t.repo / "tests/payslip-worker-test.py",
+                            "PayslipTest.test_worker_only_returns_authored_messages"], cwd=t.repo)
+        if not re.search(r"^OK\s*$", salary, re.M):
+            raise AssertionError("Missing damaged payroll workbook proof")
+        cases["payrollWorkerPrivacy"] = True
         # Headings with full-width parentheses must remain labels in both PPT exports.
         runtime = Path(runtime)
         with tempfile.TemporaryDirectory(prefix="headings-", dir=t.work) as dest:

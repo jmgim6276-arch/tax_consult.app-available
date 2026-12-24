@@ -76,7 +76,7 @@ private slots:
         workspace->SetAuthorization(&authorization);QString permissionMessage;
         QTimer::singleShot(30,[&](){if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget())){permissionMessage=box->text();box->accept();}});
         panel->materialRequested(QStringLiteral("签订销售合同"));workspace->SetAuthorization(nullptr);
-        QCOMPARE(permissionMessage,QStringLiteral("合同资料尚未开通或权限已失效，请在“账号与设备”中查看。"));
+        QCOMPARE(permissionMessage,QStringLiteral("合同资料尚未开通或权限已失效，请在“我的”中查看。"));
     }
     void validationHelpAndExpiry() {
         InvoiceTaxPanel panel;panel.resize(1000,700);panel.SetActive(true);panel.show();

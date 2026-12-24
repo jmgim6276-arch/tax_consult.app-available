@@ -2,6 +2,7 @@
 #define INVOICETURNOVERPANEL_H
 
 #include "workauthorization.h"
+#include "customererror.h"
 #include <QWidget>
 #include <QPushButton>
 #include <QHBoxLayout>
@@ -40,7 +41,7 @@ public:
         cancel = new QPushButton(QStringLiteral("取消"), this); cancel->hide();
         row->addWidget(generate); row->addWidget(settings); row->addWidget(cancel);
         connect(generate, &QPushButton::clicked, this, [this] { Start(); });
-        connect(cancel, &QPushButton::clicked, this, [this] { Cancel(QStringLiteral("已取消，未保存文件。")); });
+        connect(cancel, &QPushButton::clicked, this, [this] { Cancel(QString()); });
         connect(settings, &QPushButton::clicked, this, [this] { ShowSettings(); });
         timer = new QTimer(this); timer->setInterval(100);
         connect(timer, &QTimer::timeout, this, [this] {
@@ -161,7 +162,7 @@ private:
         if (destination.isEmpty()) destination = QFileDialog::getSaveFileName(this, QStringLiteral("保存商品周转 Excel（请使用新文件名）"),
             QStringLiteral("商品转售进销存结果导出_%1.xlsx").arg(QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss")), QStringLiteral("Excel (*.xlsx)"));
         if (!guard || id != sequence) return;
-        if (destination.isEmpty()) { Cancel(QStringLiteral("已取消保存。")); return; }
+        if (destination.isEmpty()) { Cancel(QString()); return; }
         if (!destination.endsWith(".xlsx", Qt::CaseInsensitive)) destination += ".xlsx";
         if (!Publish(pendingOutput, destination)) {
             if (!Current()) Fail(QStringLiteral("源文件或授权已改变，请重新生成。"));
@@ -169,9 +170,8 @@ private:
             else Fail(QStringLiteral("保存失败，请检查磁盘空间或换到可写目录后重试。"));
             return;
         }
-        Cancel(QStringLiteral("已生成商品周转 Excel：%1").arg(destination));
+        Cancel(QString());
         succeeded = true;
-        if (interactive) QMessageBox::information(this, QStringLiteral("商品周转分析"), message);
     }
     // Progress lines can arrive split between reads or together with the final
     // result. Only a single terminal message belonging to this request is valid.
@@ -249,13 +249,8 @@ private:
         staging.reset();
     }
     void Fail(const QString& text) {
-        Cancel(text);
-        if (interactive) {
-            auto* alert = new QMessageBox(QMessageBox::Information, QStringLiteral("商品周转分析"), text, QMessageBox::Ok, this);
-            alert->setAttribute(Qt::WA_DeleteOnClose);
-            alert->setTextFormat(Qt::PlainText);
-            alert->open();
-        }
+        Cancel(CustomerError::Safe(text, QStringLiteral("商品周转导出失败，请检查文件后重试。")));
+        if (interactive) CustomerError::Show(this, message);
     }
     void Refresh() {
         generate->setEnabled(!process && files.size() == 2 && (!files[0].isEmpty() || !files[1].isEmpty()));

@@ -4,6 +4,7 @@
 #include "wordinvoiceappendix.h"
 #include "invoicenotice.h"
 #include "inputfeedback.h"
+#include "customererror.h"
 #include "wordexportopenpath.h"
 #include "fileslotwidget.h"
 #include "analysisparameterswidget.h"
@@ -152,7 +153,7 @@ public:
         m_shareholders->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);m_shareholders->horizontalHeader()->setFixedHeight(26);m_shareholders->verticalHeader()->setDefaultSectionSize(30);m_shareholders->setMinimumHeight(90);m_shareholders->setMaximumHeight(126);m_shareholders->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);equityLayout->addWidget(m_shareholders);
         auto* ownerButtons=new QHBoxLayout;auto* add=new QPushButton(QStringLiteral("添加股东"),m_equity);add->setObjectName("integratedAddOwner");auto* remove=new QPushButton(QStringLiteral("删除所选股东"),m_equity);remove->setObjectName("integratedRemoveOwner");ownerButtons->addWidget(add);ownerButtons->addWidget(remove);ownerButtons->addStretch();auto* shareHint=new QLabel(QStringLiteral("1–10位，持股比例合计须为100%"),m_equity);shareHint->setProperty("workspaceTextRole","hint");shareHint->setStyleSheet("color:#596572");ownerButtons->addWidget(shareHint);equityLayout->addLayout(ownerButtons);
         AddOwner();AddOwner();inputs->addWidget(m_equity);layout->addStretch(1);
-        m_message=new QLabel(QStringLiteral("先上传资料，再生成报告。"),this);m_message->setObjectName("integratedReportStatus");m_message->setWordWrap(true);m_message->setTextInteractionFlags(Qt::TextSelectableByMouse);layout->addWidget(m_message);
+        m_message=new QLabel(QStringLiteral("先上传资料，再生成报告。"),this);m_message->setObjectName("integratedReportStatus");m_message->setTextFormat(Qt::PlainText);m_message->setWordWrap(true);m_message->setTextInteractionFlags(Qt::TextSelectableByMouse);layout->addWidget(m_message);
         auto* actions=new QHBoxLayout;m_controls=new QWidget(this);auto* controlLayout=new QHBoxLayout(m_controls);controlLayout->setContentsMargins(0,0,0,0);
         m_hideCompany=new QCheckBox(QStringLiteral("隐藏公司名称"),m_controls);m_hideCompany->setChecked(true);controlLayout->addWidget(m_hideCompany);
         m_theme=new QComboBox(m_controls);m_theme->setObjectName("integratedTheme");for(const auto& theme:FinancialHtmlThemeOptions())m_theme->addItem(theme.label,theme.value);const int random=m_theme->findData("random");if(random>=0)m_theme->setCurrentIndex(random);controlLayout->addWidget(new QLabel(QStringLiteral("图文主题"),m_controls));controlLayout->addWidget(m_theme);controlLayout->addStretch();
@@ -237,7 +238,9 @@ private:
         m_readiness=task;m_readinessKey=key;setProperty("reportReadinessBusy",true);ApplyAvailability();
         connect(task,&QThread::finished,this,[this,task]{
             const bool accepted=task->Active();m_readiness=nullptr;setProperty("reportReadinessBusy",false);
-            if(accepted){m_ready=task->ready;m_reasons=task->reasons;m_invoiceWarning=task->invoiceWarning;}else m_readinessKey.clear();
+            if(accepted){m_ready=task->ready;m_reasons=task->reasons;
+                for(auto& reason:m_reasons)if(!reason.isEmpty())reason=CustomerError::Safe(reason);
+                m_invoiceWarning=task->invoiceWarning.isEmpty()?QString():CustomerError::Safe(task->invoiceWarning);}else m_readinessKey.clear();
             task->deleteLater();RefreshReadiness();Changed();
         });task->start();
     }
@@ -346,6 +349,11 @@ private:
         task->preflightRoot=m_outputDirectory.isEmpty()?QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QStringLiteral("财税分析报告")):m_outputDirectory;
         Run(task,sequence);
     }
+    void ShowFailure(const QString& reason,bool word){
+        const auto text=word?WordExportDiagnostics::RetryMessage():CustomerError::Safe(reason);
+        m_message->setText(text);
+        CustomerError::Show(this,text);
+    }
     void Run(IntegratedReportTask* task,quint64 sequence){
         m_job=task;if(isVisible())m_progress->start();m_lastFailure=false;m_saveFailure=false;UpdateActions();setProperty("reportCenterBusy",true);
         connect(task,&QThread::finished,this,[this,task,sequence]{
@@ -357,7 +365,7 @@ private:
                 if (!task->published) {
                     m_lastFailure=true;
                     m_saveFailure=true;
-                    m_message->setText(task->request.format=="docx"?WordExportDiagnostics::RetryMessage():task->error);
+                    ShowFailure(task->error,task->request.format=="docx");
                     UpdateActions();
                     return;
                 }
@@ -374,7 +382,7 @@ private:
                 OpenReport();
                 return;
             }
-            if(!task->draft.error.isEmpty()){m_lastFailure=true;m_saveFailure=task->savePreflightFailure;m_message->setText(task->request.format=="docx"?WordExportDiagnostics::RetryMessage():task->draft.error);UpdateActions();return;}
+            if(!task->draft.error.isEmpty()){m_lastFailure=true;m_saveFailure=task->savePreflightFailure;ShowFailure(task->draft.error,task->request.format=="docx");UpdateActions();return;}
             if(!task->draft.confirmationReasons.isEmpty()){
                 const auto request=task->request;const auto draft=task->draft;
                 auto* confirmation=new QMessageBox(QMessageBox::Question,QStringLiteral("核对报告资料"),draft.confirmationReasons.join("\n\n")+QStringLiteral("\n\n确认继续生成报告吗？"),QMessageBox::Yes|QMessageBox::Cancel,this);
@@ -401,10 +409,10 @@ private:
         const bool opened=QDesktopServices::openUrl(QUrl::fromLocalFile(path));
         if(word){
             WordExportDiagnostics::Record(WordExportDiagnostics::Open,elapsed.elapsed(),opened?WordExportDiagnostics::Ok:WordExportDiagnostics::OpenFailed);
-            if(!opened)m_message->setText(WordExportDiagnostics::RetryMessage());
+            if(!opened)ShowFailure(QString(),true);
             m_saveFailure=!opened || offerShorterLocation;
             UpdateActions();
-        }else if(!opened)m_message->setText(QStringLiteral("报告已保存，默认应用未能打开，请从此位置打开：\\n%1").arg(m_reportPath));
+        }else if(!opened)ShowFailure(QStringLiteral("报告已保存，未能自动打开。请在保存的文件夹中用浏览器打开报告。"),false);
     }
     WorkAuthorization m_developmentAuthorization{false};WorkAuthorization* m_authorization;
     ReportBatchPanel* m_batch;AnalysisParametersWidget* m_parameters;QComboBox *m_theme,*m_target;QCheckBox* m_hideCompany;QString m_requestedFormat="html";

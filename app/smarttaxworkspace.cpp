@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include <QScopedValueRollback>
 #include "footerreading.h"
 #include "dialogs/originalhelp.h"
@@ -998,7 +999,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
             }
             const LibraryEntry* entry = m_materialCatalog.Find(id);
             if (!entry || !m_materialCatalog.IsAvailable(*entry)) {
-                ShowError(QStringLiteral("未找到所选模板，请核对资料包。"));
+                CustomerError::Show(diagram,QStringLiteral("未找到所选模板，请重新安装税参谋或联系客服。"));
                 return;
             }
             const QString source = m_materialCatalog.FilePath(entry->path);
@@ -1011,7 +1012,7 @@ SmartTaxWorkspace::SmartTaxWorkspace(QWidget* parent)
             if (m_authorization && !m_authorization->Allows("contract-library")) return;
             const QString dest = picker.selectedFiles().first();
             QString error;
-            if (!LibraryCatalog::SaveCopy(source,dest,&error)) ShowError(error);
+            if (!LibraryCatalog::SaveCopy(source,dest,&error)) CustomerError::Show(diagram,error);
         });
     m_detail=new QWidget(this); m_detail->setObjectName("smartTaxDetail");
     auto sourceHover = new SourceHover(m_detail);
@@ -3283,7 +3284,7 @@ void SmartTaxWorkspace::ChangeScenario()
             if(dialog.exec()!=QDialog::Accepted){
                 if(revision==m_revision && CurrentScenario().id=="company-closure" &&
                     (!m_authorization || m_authorization->Allows("smart-tax")) && !dialog.Error().isEmpty()) {
-                    m_status->setText(dialog.Error());m_status->show();
+                    CustomerError::Show(this,CustomerError::Safe(dialog.Error(),CustomerError::Read()));
                 }
                 return;
             }
@@ -3506,7 +3507,7 @@ void SmartTaxWorkspace::ChangeScenario()
         m_recordImport->setToolTip(scenario.id=="monthly-payroll"?
             QStringLiteral("导入金额固定为元；按本页模板填写同一员工的连续月份（最多 12 行）。无金额请填 0，月份不能缺失或重复。前期累计金额在上方填写。"):
             QStringLiteral("导入金额固定为元；支持本页模板及批量工资、减资模板。"));
-        connect(download,&QPushButton::clicked,this,[this](){const QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存输入模板（元）"),CurrentScenario().title+QStringLiteral("_模板_元.csv"),"CSV (*.csv)");if(path.isEmpty())return;QSaveFile file(path);const auto bytes=SmartTaxTabularIo::Template(CurrentScenario());if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit())ShowError(QStringLiteral("模板保存失败：")+file.errorString());});
+        connect(download,&QPushButton::clicked,this,[this](){const QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存输入模板（元）"),CurrentScenario().title+QStringLiteral("_模板_元.csv"),"CSV (*.csv)");if(path.isEmpty())return;QSaveFile file(path);const auto bytes=SmartTaxTabularIo::Template(CurrentScenario());if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit())CustomerError::Show(this,CustomerError::Save());});
         connect(m_recordImport,&QPushButton::clicked,this,[this](){const QString path=QFileDialog::getOpenFileName(this,QStringLiteral("导入输入表（金额单位：元）"),QString(),"Excel / CSV (*.xlsx *.xls *.csv)");if(!path.isEmpty())StartRecordImport(path);});
     }
     if(scenario.id=="equity-structure") {
@@ -3942,7 +3943,7 @@ void SmartTaxWorkspace::UpdateMaterialLinks()
             }
             const QString file = m_materialCatalog.FilePath(entry.path);
             if (file.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(file)))
-                ShowError(QStringLiteral("文件未能打开，请从“合同下载”另存为副本，或检查对应的文档软件。"));
+                CustomerError::Show(this,QStringLiteral("文件未能打开，请从“合同下载”另存为副本，或检查对应的文档软件。"));
         });
         m_materialGrid->addWidget(link, 1 + index / 2, index % 2, Qt::AlignLeft); ++index;
         const auto path=m_materialCatalog.FilePath(entry.path);
@@ -5606,7 +5607,7 @@ void SmartTaxWorkspace::BuildBatchPlanningPanel()
         QString error;const QByteArray bytes=BatchPlanningWorkbook::Template(&error);
         QSaveFile file(path);
         if(bytes.isEmpty() || !file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit())
-            ShowError(QStringLiteral("模板保存失败：")+(error.isEmpty()?file.errorString():error));
+            CustomerError::Show(this,CustomerError::Safe(error,CustomerError::Save()));
         else m_status->setText(QStringLiteral("请填写前 5 列后导入。"));
     });
     connect(m_recordImport,&QPushButton::clicked,this,[this](){
@@ -5737,7 +5738,13 @@ bool SmartTaxWorkspace::StartRecordImport(const QString& path)
         SmartTaxRecordImportThread* worker=m_importWorker;m_importWorker=nullptr;if(m_recordImport)m_recordImport->setEnabled(true);
         if(CurrentScenario().id=="batch-planning")m_calculate->setEnabled(!m_worker && m_records && m_records->rowCount()>0);
         if(revision!=m_revision || scenario.id!=CurrentScenario().id){worker->deleteLater();return;}
-        if(!worker->ok){ShowError(worker->error);worker->deleteLater();return;}
+        if(!worker->ok){
+            const QString hint=CustomerError::Safe(worker->error,CustomerError::Read());
+            worker->deleteLater();
+            m_status->clear();
+            CustomerError::Show(this,hint);
+            return;
+        }
         if(scenario.id=="batch-planning") {
             {const QSignalBlocker blocker(m_records);m_records->setUpdatesEnabled(false);m_records->setRowCount(0);
                 for(int row=0;row<worker->records.size();++row) {
@@ -6148,8 +6155,10 @@ void SmartTaxWorkspace::InvalidateResult()
     if(IsSampleScenario(CurrentScenario().id) || CurrentScenario().id=="company-closure") UpdateBodyLayout();
 }
 
-void SmartTaxWorkspace::ShowError(const QString& message, const QString& field)
+void SmartTaxWorkspace::ShowError(const QString& raw, const QString& field)
 {
+    const auto message=CustomerError::Safe(raw);
+    if (message!=raw) CustomerError::Show(this,message);
     if(RetirementUi::IsScenario(CurrentScenario().id) && m_retirementPanel) {m_retirementPanel->ShowError(message,field);return;}
     if(CurrentScenario().id=="capital-assessment" && m_capitalPanel) {
         m_capitalPanel->SetError(message,field=="capitalValue");return;
@@ -7372,7 +7381,7 @@ bool SmartTaxWorkspace::SaveResult(const QString& path, QString* error) const
         bytes=BatchPlanningWorkbook::Result(m_batchResult,error);if(bytes.isEmpty())return false;
     } else bytes=QFileInfo(path).suffix().compare("csv",Qt::CaseInsensitive)==0?SmartTaxTabularIo::ResultCsv(m_resultHtml):m_resultHtml.toUtf8();
     if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()) {
-        if(error) *error=file.errorString();
+        if(error) *error=CustomerError::Save();
         return false;
     }
     return true;
@@ -7393,9 +7402,9 @@ void SmartTaxWorkspace::Export()
     }
     QString error;
     if(!SaveResult(path,&error)) {
-        m_status->setText(QStringLiteral("测算单保存失败：")+error); return;
+        CustomerError::Show(this,CustomerError::Safe(error,CustomerError::Save())); return;
     }
-    m_status->setText(QDir::toNativeSeparators(path));
+    m_status->clear();
 }
 
 void SmartTaxWorkspace::OpenReport()
@@ -7410,16 +7419,20 @@ void SmartTaxWorkspace::OpenReport()
     }
     if(!m_previewDirectory) m_previewDirectory=new QTemporaryDir(QDir::tempPath()+"/caishui-smart-tax-XXXXXX");
     const bool closure=CurrentScenario().id=="company-closure";
-    if(!m_previewDirectory->isValid()) { m_status->setText(closure?
-        QStringLiteral("无法创建临时报告目录，请检查系统临时目录权限和磁盘空间，重启程序后重试。"):
-        QStringLiteral("无法创建本地预览目录，请使用保存报告。")); return; }
+    if(!m_previewDirectory->isValid()) {
+        CustomerError::Show(this,QStringLiteral("暂时无法预览报告。请检查磁盘空间和文件夹写入权限后重试。"));
+        return;
+    }
     const QString path=m_previewDirectory->filePath(QUuid::createUuid().toString()+".html");
     QString error;
-    if(!SaveResult(path,&error)) { m_status->setText(QStringLiteral("报告预览失败：")+error+
-        (closure?QStringLiteral("；请检查磁盘空间和目录权限后重新出具报告。"):QString())); return; }
+    if(!SaveResult(path,&error)) {
+        CustomerError::Show(this,CustomerError::Safe(error,CustomerError::Save()));
+        return;
+    }
     if(!QDesktopServices::openUrl(QUrl::fromLocalFile(path))) {
-        m_status->setText(closure?QStringLiteral("无法打开默认浏览器。请在关闭程序前复制此临时文件路径到浏览器打开：%1").arg(QDir::toNativeSeparators(path)):
-            QStringLiteral("无法打开默认浏览器，请保存 HTML 报告后双击查看。")); return;
+        CustomerError::Show(this,closure ? QStringLiteral("无法打开报告。请设置默认浏览器后重新打开。")
+                                        : QStringLiteral("无法打开默认浏览器，请保存 HTML 报告后双击查看。"));
+        return;
     }
     m_status->setText(closure?QStringLiteral("已在浏览器打开注销算税报告；需要留存时请在浏览器中另存为，关闭程序后临时文件将移除。"):
         QStringLiteral("已在浏览器打开本次完整报告；需要留存时请保存 HTML 报告。"));

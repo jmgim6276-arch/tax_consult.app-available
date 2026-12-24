@@ -1,6 +1,7 @@
 #include "footerreading.h"
 #pragma once
 #include "sourcehovertext.h"
+#include "customererror.h"
 
 #include "smarttaxengine.h"
 #include "historicaltaxcalculations.h"
@@ -131,8 +132,8 @@ public:
             connect(m_jobs[i],&CalculatorController::BusyChanged,this,[this,area](bool busy){m_calculate[area]->setEnabled(!busy && Allowed());});
             connect(m_jobs[i],&CalculatorController::Completed,this,[this,area](const SmartTaxResult& result){
                 if(!m_active || !Allowed())return;
-                if(!result.ok){m_errors[area]->setText(result.error);m_errors[area]->show();return;}
-                if(!render){m_errors[area]->setText(QStringLiteral("完整结果渲染接口未接入。"));m_errors[area]->show();return;}
+                if(!result.ok){ShowError(area,result.error);return;}
+                if(!render){ShowError(area,CustomerError::Repair());return;}
                 m_html[area]=render(result,m_requests[area].scenarioId);
                 m_previews[PreviewKey(area)]=CompactResult(result,m_requests[area]);ShowHtml(area);
                 if(area==Business)m_businessHtml[m_businessNet->isChecked()?1:0]=m_html[area];
@@ -289,7 +290,7 @@ public:
         if(!Allowed() || m_html[area].isEmpty()){if(error)*error=QStringLiteral("当前区域尚无有效结果。");return false;}
         QSaveFile file(path);const QByteArray bytes=m_html[area].toUtf8();
         if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()) {
-            if(error)*error=file.errorString();return false;
+            if(error)*error=CustomerError::Save();return false;
         }
         return true;
     }
@@ -424,8 +425,13 @@ private:
         connect(calculate,&QPushButton::clicked,this,[this,area](){Calculate(area);});connect(clear,&QPushButton::clicked,this,[this,area](){Clear(area);});
         connect(save,&QPushButton::clicked,this,[this,area](){
             if(!Allowed())return;const QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存测算单"),QString(),QStringLiteral("HTML测算单 (*.html)"));
-            if(path.isEmpty())return;QString error;if(!SaveResult(area,path,&error)){m_errors[area]->setText(error);m_errors[area]->show();}
+            if(path.isEmpty())return;QString error;if(!SaveResult(area,path,&error))ShowError(area,error);
         });
+    }
+    void ShowError(Area area, const QString& raw)
+    {
+        m_errors[area]->hide();
+        CustomerError::Show(m_errors[area]->parentWidget(), CustomerError::Safe(raw, QStringLiteral("测算未完成，请核对输入后重试。")));
     }
     QToolButton* EditButton(const QString& title)
     {

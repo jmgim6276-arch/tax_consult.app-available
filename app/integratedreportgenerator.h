@@ -36,7 +36,7 @@
 
 class IntegratedReportGenerator {
     static void Fail(IntegratedReportSection& section, const QString& message, const QString& status = "error") {
-        section.status = status; section.message = message; section.html.clear();
+        section.status = status; section.message = CustomerError::Safe(message); section.html.clear();
     }
     static void Ready(IntegratedReportSection& section, const QString& html, const QString& company, const QString& period) {
         section.status = "ready"; section.html = html; section.company = company; section.period = period; section.message.clear();
@@ -193,7 +193,7 @@ class IntegratedReportGenerator {
             if (process.exitStatus()==QProcess::NormalExit && process.exitCode()==1 &&
                     result.value("requestId").toString()==id && result.value("failureKind").toString()=="source")
                 infrastructureFailure=false;
-            error = result.value("message").toString(QStringLiteral("附件生成失败。")); return false;
+            error = CustomerError::Safe(result.value("message").toString(),QStringLiteral("附件未能生成，请检查文件能否正常打开。")); return false;
         }
         if (detail) {
             detail->rows=qint64(result.value("detailRows").toDouble());
@@ -204,7 +204,7 @@ class IntegratedReportGenerator {
         }
         html = result.value("html").toString();
         if(request.format=="docx"){
-            if(result.value("nativeBlocks").toArray().isEmpty()){error=QStringLiteral("附件原表模型缺失，未使用HTML转写替代。");return false;}
+            if(result.value("nativeBlocks").toArray().isEmpty()){error=QStringLiteral("无法生成完整的附件表格，请检查文件后重试。");return false;}
             nativeBlocks=result.value("nativeBlocks").toArray();
         }
         if (!html.isEmpty()) infrastructureFailure=false;
@@ -618,7 +618,8 @@ public:
                 return draft;
             }
             if(ok){attachment+=content;++goodFiles;if(request.format=="docx")for(const auto& block:nativeContent)appendix.nativeWordBlocks.append(block);}
-            else{attachment+="<p class='source-error'>"+error.toHtmlEscaped()+"</p>";++failedFiles;if(request.format=="docx")appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",error}});}
+            else{error=CustomerError::Safe(error,QStringLiteral("该附件无法读取，请检查文件后重试。"));
+                attachment+="<p class='source-error'>"+error.toHtmlEscaped()+"</p>";++failedFiles;if(request.format=="docx")appendix.nativeWordBlocks.append(QJsonObject{{"kind","paragraph"},{"text",error}});}
             attachment+="</section>";
             if(attachment.size()>60*1024*1024){draft.error=QStringLiteral("完整附件超过支持范围，请缩小明细范围后重试。");return draft;}
         }

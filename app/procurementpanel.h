@@ -1,5 +1,6 @@
 #pragma once
 
+#include "customererror.h"
 #include "smarttaxengine.h"
 #include <QApplication>
 #include <QButtonGroup>
@@ -129,7 +130,7 @@ public:
             const QString path=QFileDialog::getSaveFileName(this,QStringLiteral("保存测算单"),QStringLiteral("采购比价.html"),QStringLiteral("HTML 测算单 (*.html)"));
             if(path.isEmpty())return;
             if(snapshot!=ResultHtml()){m_errors[1]->setText(QStringLiteral("参数已更改，请核对结果后保存。"));m_errors[1]->show();return;}
-            QString error;if(!SaveResult(path,&error)){m_errors[1]->setText(QStringLiteral("保存失败：")+error);m_errors[1]->show();}
+            QString error;if(!SaveResult(path,&error)) CustomerError::Show(this,error);
         });
     }
 
@@ -160,7 +161,7 @@ public:
     bool SaveResult(const QString& path,QString* error=nullptr) const
     {
         const QByteArray bytes=ResultHtml().toUtf8();if(bytes.isEmpty()){if(error)*error=QStringLiteral("当前参数尚无有效计算结果。");return false;}
-        QSaveFile file(path);if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit()){if(error)*error=file.errorString();return false;}return true;
+        QSaveFile file(path);if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit()){if(error)*error=CustomerError::Save();return false;}return true;
     }
 
 protected:

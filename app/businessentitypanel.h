@@ -1,3 +1,4 @@
+#include "customererror.h"
 #include "footerreading.h"
 #pragma once
 
@@ -254,7 +255,7 @@ public:
         });
         connect(m_save,&QPushButton::clicked,this,[this](){
             const auto path=QFileDialog::getSaveFileName(this,QStringLiteral("保存测算单"),QStringLiteral("开公司类型选择.html"),QStringLiteral("HTML (*.html);;CSV (*.csv)"));
-            if(path.isEmpty())return;QString error;if(!SaveResult(path,&error))QMessageBox::warning(this,QStringLiteral("保存失败"),error);
+            if(path.isEmpty())return;QString error;if(!SaveResult(path,&error))CustomerError::Show(this,error);
         });
         Clear();
     }
@@ -283,7 +284,7 @@ public:
         if(m_html.isEmpty()){if(error)*error=QStringLiteral("当前参数尚无有效计算结果。");return false;}
         const QByteArray bytes=QFileInfo(path).suffix().compare("csv",Qt::CaseInsensitive)==0?SmartTaxTabularIo::ResultCsv(m_html):m_html.toUtf8();
         QSaveFile file(path);
-        if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit()){if(error)*error=file.errorString();return false;}
+        if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit()){if(error)*error=CustomerError::Save();return false;}
         return true;
     }
     void Calculate()

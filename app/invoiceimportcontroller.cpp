@@ -293,8 +293,7 @@ bool LoadInvoiceFile(const QString& path,
     const LocatedSheet located = FindInvoiceSheet(workbook);
     if (!located.sheet || located.score < InvoiceHeaderPolicy::MinimumScore())
     {
-        errorMessage = QStringLiteral("%1 未找到包含发票号码、开票日期和金额的明细表")
-                .arg(QFileInfo(path).fileName());
+        errorMessage = QStringLiteral("未找到发票明细表，请检查是否包含发票号码、开票日期和金额。");
         return false;
     }
 
@@ -307,7 +306,7 @@ bool LoadInvoiceFile(const QString& path,
     }
     if (records.isEmpty())
     {
-        errorMessage = QStringLiteral("%1 未读取到有效发票明细").arg(QFileInfo(path).fileName());
+        errorMessage = QStringLiteral("未读取到有效发票明细，请检查工作表是否只有表头或合计行。");
         return false;
     }
     return true;
