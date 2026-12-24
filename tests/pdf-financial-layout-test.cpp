@@ -189,6 +189,9 @@ FinancialWorkbook MetadataVariant(const FinancialWorkbook& source, const QString
         {
             metadata.text = "编制单位：合成测试有限公司单位：元"; sheet.SetCell(1, 0, metadata);
             metadata.text = n == 0 ? "2026年08月31日" : "2026年08月"; sheet.SetCell(1, 2, metadata);
+            // Currency metadata and an empty label must not replace the issuer.
+            metadata.text = "核算单位：元"; sheet.SetCell(1, 3, metadata);
+            metadata.text = "核算单位："; sheet.SetCell(1, 4, metadata);
         }
         result.AddSheet(sheet);
     }
@@ -266,7 +269,7 @@ FinancialWorksheet EditedSheet(const FinancialWorksheet& source, const QString& 
             QString compact = cell.text;
             compact.remove(QRegExp("\\s"));
             if (removed.contains(compact)) continue;
-            if (compact.startsWith("编制单位")) cell.text = issuer.startsWith("账套名称：") ? issuer : "编制单位：" + issuer;
+            if (compact.startsWith("编制单位")) cell.text = (issuer.startsWith("账套名称：") || issuer.startsWith("核算单位：")) ? issuer : "编制单位：" + issuer;
             copy.SetCell(r, c, cell);
         }
     }
@@ -325,6 +328,8 @@ bool TestImportFeedback(const QString& path, BusinessWorkbookReader& reader)
             || !check("匿名会小企01表研究有限公司", "匿名会小企02表研究有限公司", {}, paths, "企业名称不一致")
             || !check(issuer, "合成B测试有限公司", {}, paths, "企业名称不一致")
             || !check("合成甲商行", "合成乙商行", {}, paths, "企业名称不一致")
+            || !check("核算单位：合成甲商行", "核算单位：合成乙商行", {}, paths, "企业名称不一致")
+            || !check("核算单位：合成甲商行", "合成甲商行", {}, paths, "")
             || !check(issuer, issuer, {"流动资产："}, paths, "流动资产")
             || !check(issuer, issuer, {"流动负债："}, paths, "流动负债")
             || !check(issuer, issuer, {"期末余额"}, paths, "期末余额")

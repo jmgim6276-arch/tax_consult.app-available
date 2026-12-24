@@ -105,4 +105,55 @@ def physical_cases(runner, folder, fixture_worker, probe):
         if state["pages"] != len(names) or state["parsed"] != ok or (ok and
                 not (state.get("incomeOracle") and state.get("balanceOracle"))):
             raise AssertionError(f"Split PDF selection mismatch: {names} {state}")
+    # Compact monthly export: pages and income columns reversed, equity
+    # captions stacked on up to three baselines, and a later print date.
+    compact = compact_monthly(main)
+    path = folder / 'compact-monthly.pdf'
+    write_pdf(path, compact)
+    state = json.loads(runner.execute([probe,path],env=env))
+    data = batch.inspect_staged(batch.stage([str(path)], folder), runtime)
+    info = data['files'][0]['inspection']
+    plan = batch.selection_plan(data['files'], analysis_roles=['balance', 'profit'])
+    state['periodOnly'] = info.get('period') == '2031-03-31'
+    state['issuer'] = info.get('companies') == ['合成测试有限公司']
+    state['planReady'] = plan['ready'] and all(plan['selected'].get(k) == [0] for k in ('balance','profit'))
+    result['compact-monthly'] = state
+    if state['pages'] != 2 or not all(state.get(k) for k in (
+            'parsed','incomeOracle','balanceOracle','compactColumns','equityOracle','periodOnly','issuer','planReady')):
+        raise AssertionError(f'Compact monthly fixture mismatch: {state}')
     return result
+
+
+def compact_monthly(main):
+    def cell(text, x, y):
+        return dict(text=text, left=x, right=x+8*len(text), bottom=y, top=y+8)
+    pages = []
+    for idx in (1, 0):
+        page = [cell('利润表' if idx else '资产负债表', 240, 815),
+                cell('2031-03' if idx else '2031-03-31', 230, 798),
+                cell('核算单位：合成测试有限公司', 55, 780),cell('单位：元', 500, 780)]
+        for item in main[idx]:
+            text, x, y = item['text'], item['left'], item['bottom']
+            if y > 760:
+                continue
+            if not idx and y == 740 - 16 * 12:
+                y -= 10  # The final printed row is taller than the single-line rows.
+                item = dict(item, bottom=y, top=y+8)
+            if idx and text in ('本月金额','本年累计金额'):
+                page.append(dict(item, text='本年累计金额' if x < 510 else '本月金额'))
+            elif idx and 448 < x < 510 and text == '-100.00':
+                page.append(dict(item, text='-250.00'))
+            elif not idx and text == '实收资本':
+                page.extend([cell('实收资本（或股本', 320, y+5), cell('）', 315, y-5)])
+            elif not idx and text == '所有者权益（或股东权益）合计':
+                page.extend([cell('所有者权益', 328, y+5), cell('（或股东权益）合计', 315, y-5)])
+            elif not idx and text == '负债和所有者权益（或股东权益）总':
+                page.extend([cell('负债和所', 344, y+10),cell('有者权益（或股东权', 314, y),
+                             cell('益）总计', 314, y-10)])
+            elif not idx and text == '计':
+                continue
+            else:
+                page.append(item)
+        page.append(cell('打印日期：2031-04-03', 450, 480))
+        pages.append(page)
+    return pages

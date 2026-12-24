@@ -65,6 +65,36 @@ class BatchStagingTest(unittest.TestCase):
             selected = batch.selection_plan(result['files'])['selected']
             self.assertEqual((selected['balance'], selected['profit']), ([0], [0]))
 
+    def test_compact_pdf_issuer_and_period_exclude_footer(self):
+        def page(title, stamp, label='核算单位：', name='合成甲商行'):
+            segments = [title, stamp, '纳税人识别号：TEST', label + name, '单位：元',
+                        '项目', '行次', '打印日期：', '2031-04-03']
+            return {'segments': [{'text': text} for text in segments]}
+        def inspect(pages):
+            with tempfile.TemporaryDirectory() as work:
+                base = Path(work)
+                (base/'pdf-parser.exe').write_bytes(b'fixture')
+                item = {'extension':'.pdf', 'path':'fixture.pdf', 'sha256':'fixture', 'sources':['fixture']}
+                payload = {'requestId':'batch-inspect', 'status':'ok', 'document':{'pages':pages}}
+                with patch.object(batch.subprocess, 'run') as run:
+                    run.return_value.returncode = 0
+                    run.return_value.stdout = json.dumps(payload).encode()
+                    return batch.inspect_staged({'directory':work,'files':[item]},base)['files']
+        income = page('利润表','2031-03')
+        balance = page('资产负债表','2031-03-31','核算单位:')
+        for pages in ([income,balance], [balance,income]):
+            files = inspect(pages)
+            info = files[0]['inspection']
+            self.assertEqual(info['companies'], ['合成甲商行'])
+            self.assertEqual(info['period'], '2031-03-31')
+            self.assertEqual(len(info['companySources']), 2)
+            self.assertTrue(batch.selection_plan(files, analysis_roles=['balance','profit'])['ready'])
+        conflict = inspect([balance, page('利润表','2031-03',name='合成乙商行')])
+        self.assertFalse(batch.selection_plan(conflict, analysis_roles=['balance','profit'])['ready'])
+        blank = inspect([page('利润表','',name='')])[0]['inspection']
+        self.assertFalse(blank['companies'])
+        self.assertFalse(blank.get('period'))
+
     def test_progress_file_only_contains_counters_and_phase(self):
         from types import SimpleNamespace
         with tempfile.TemporaryDirectory() as folder:

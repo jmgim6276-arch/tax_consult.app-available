@@ -327,6 +327,78 @@ bool IsAmountHeader(const QString& text)
         .exactMatch(text);
 }
 
+// A compact balance sheet can wrap the right-hand equity caption around
+// the baseline of its row number. Reassemble the *printed caption* before
+// expanding amount runs: a lone closing parenthesis must not be assigned to
+// the preceding opening-balance column. Never concatenate amounts or guess
+// a missing part from the row number or the values.
+void JoinWrappedEquityCaptions(QVector<PdfSegment>& segments,
+                              const QVector<PdfSegment>& headers, double headerMiddle)
+{
+    int column = -1;
+    for (int i = 1; i + 1 < headers.size(); ++i) {
+        const auto title = HeaderText(headers[i].text);
+        if (IsSubjectHeader(title) && title.startsWith(QStringLiteral("负债"))
+                && IsAmountHeader(HeaderText(headers[i-1].text))
+                && HeaderText(headers[i+1].text) == QStringLiteral("行次")) {
+            column = i;
+            break;
+        }
+    }
+    if (column < 0) return;
+
+    const auto& subject = headers[column];
+    const double em = qMax(1.0, subject.top - subject.bottom);
+    const double left = qMax(headers[column-1].right, subject.left - 2*em);
+    const double right = headers[column+1].left;
+    const QRegExp caption(QStringLiteral(
+        "^(?:实收资本[(]或股本[)]|(?:负债[和及])?所有者权益[(]或股东权益[)](?:合计|总计|[:：])?)$"));
+    QVector<int> order;
+    for (int i = 0; i < segments.size(); ++i) {
+        const auto& s = segments[i];
+        if (s.top < headerMiddle && s.left >= left && s.right <= right)
+            order.append(i);
+    }
+    const auto middle = [](const PdfSegment& s) { return (s.top + s.bottom) / 2; };
+    std::sort(order.begin(), order.end(), [&](int i, int j) {
+        return middle(segments[i]) > middle(segments[j]);
+    });
+    QVector<bool> used(segments.size(), false);
+    for (int i = 0; i + 1 < order.size(); ++i) {
+        auto& head = segments[order[i]];
+        QString text = HeaderText(head.text);
+        int last = i;
+        for (int j = i+1; j < order.size() && j <= i+2; ++j) {
+            const auto& next = segments[order[j]];
+            const double step = middle(segments[order[j-1]]) - middle(next);
+            if (step < em * .55 || step > em * 1.6) break;
+            text += HeaderText(next.text);
+            QString normalized = text;
+            normalized.replace("（", "(").replace("）", ")");
+            if (caption.exactMatch(normalized)) last = j;
+        }
+        if (last == i) continue;
+        const double y = (middle(head) + middle(segments[order[last]])) / 2;
+        head.text = HeaderText(head.text);
+        for (int j = i+1; j <= last; ++j) {
+            const auto& piece = segments[order[j]];
+            head.text += HeaderText(piece.text);
+            head.left = qMin(head.left, piece.left);
+            head.right = qMax(head.right, piece.right);
+            used[order[j]] = true;
+        }
+        head.parts.clear();
+        head.top = y + em/2;
+        head.bottom = y - em/2;
+        i = last;
+    }
+    QVector<PdfSegment> remaining;
+    remaining.reserve(segments.size());
+    for (int i = 0; i < segments.size(); ++i)
+        if (!used[i]) remaining.append(segments[i]);
+    segments.swap(remaining);
+}
+
 // Use the financial table's physical header columns, rather than treating each
 // different subject-label width as a new column. Generic pages retain V1 layout.
 FinancialWorksheet BuildWorksheet(const QString& pageText, int pageNumber,
@@ -424,6 +496,7 @@ FinancialWorksheet BuildWorksheet(const QString& pageText, int pageNumber,
     FinancialWorksheet generic = BuildGenericWorksheet(pageText, pageNumber, layoutSegments);
     if (headers.isEmpty()) return generic;
 
+    JoinWrappedEquityCaptions(layoutSegments, headers, headerMiddle);
     QVector<PdfSegment> expanded;
     for (const PdfSegment& s : layoutSegments)
     {
