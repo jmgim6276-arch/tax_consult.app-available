@@ -81,7 +81,7 @@ def sheet_companies(row_cells, first_rows):
     for row,column,text in ((row,column,text) for row in first_rows[:8]
                             for column,text in row_cells[row]):
         # 账套名称 may contain an internal code/year and is not a legal issuer.
-        for match in re.finditer(r'(?:编制单位|^\s*(?:企业名称|单位名称))\s*[:：]\s*([^\r\n]*)',text,re.MULTILINE):
+        for match in re.finditer(r'(?:编制单位|^\s*(?:企业名称|单位名称|核算单位))\s*[:：]\s*([^\r\n]*)',text,re.MULTILINE):
             value=match[1].strip()
             if not value:
                 value=next((v.strip() for c,v in row_cells[row] if c>column and v.strip()),'')
@@ -453,7 +453,12 @@ def pdf_classification_text(page):
             title = titles.get(''.join(line.split()))
             if title and title not in recognized:
                 recognized.append(title)
-    return '\n'.join(segments + recognized)
+    # The PDF classifier models each page as one cell, including the footer.
+    # A print stamp can occupy its own segment or split across the next line.
+    # Remove it only from the classification copy, never from the source table.
+    text = '\n'.join(segments + recognized)
+    return re.sub(r'打\s*印\s*日\s*期\s*[:：]?\s*(?:19|20)\d{2}\s*[年/.-]\s*\d{1,2}'
+                  r'\s*[月/.-]\s*\d{1,2}(?!\d)(?:[ \t]*日)?', '', text)
 
 
 def name_evidence(rows, side):

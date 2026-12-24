@@ -234,7 +234,7 @@ QString GetReportPeriodText(const ReportPeriodValue& period)
 // identities, using the same normalization as report-center-batch.py.
 QString HeaderIssuer(const FinancialWorksheet* sheet)
 {
-    const QRegExp label(QStringLiteral("^(?:编制单位|企业名称|单位名称)[:：]"));
+    const QRegExp label(QStringLiteral("^(?:编制单位|核算单位|企业名称|单位名称)[:：]"));
     const QRegExp accountSet(QStringLiteral("^账套名称[:：]"));
     const QRegExp metadata(QStringLiteral("(?:会小企|小企会|会企|企会)\\d+表$|(?:金额单位|单位|日期|期间|会计期间|编制日期|报表日期|币种|表号|纳税人识别号|统一社会信用代码)[:：]"));
     QString bareName;
