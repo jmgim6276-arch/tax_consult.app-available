@@ -64,6 +64,8 @@ python -B scripts/shuicanmou_regression_gate.py run --config D:\CaishuiDev\regre
 
 ### 商品周转 Excel 大表及扩行
 
+`finance/input-pipeline` 用随包合同和匿名值重放登录后 9 份模板替换。合同下载的列表、顺序、分类和搜索应与同步前一致，普通发布资料仍可下载。核对 9 份模板在智能算税的关联和填写生成，防止误删资料或按分类名称过滤。回执见 `input-feedback.json`。
+
 `finance/input-pipeline` 用实际待测目录的 Python、解析器、签名范围内的导出程序、大表读取脚本和模板。脚本或模板与当前源码不一致时阻断。进销项各 50,000 个不同发票号码、各 55,000 条明细，包含负数、同品多行、规格中特殊字符。独立读取 100,000 组，逐单元格与两侧数量、金额、价税合计对照。重点包括模板第 904、905、906 组，单侧空值不能串入第一组。另测同名保护、授权或来源变更、变化进度与空转、空结果和异常数值。
 
 可用 `python -B tests/invoice-turnover-volume-test.py --python <运行目录>/runtime/python/python.exe --parser <运行目录>/excel-parser.exe --worker <运行目录>/invoice-turnover-worker.py --template <运行目录>/invoice-turnover-template.xlsx --out <D盘新目录>` 重放。用 `--small` 快速检查扩行，或用 `--rows 250000` 复核每侧 25 万张。仅用合成数据，不能把体积或票数当成无限处理能力。保留 XLSX 安全解压预算、首选单张明细表规则和 Excel 单表行数保护。

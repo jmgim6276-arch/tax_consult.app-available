@@ -11,6 +11,7 @@ struct LibraryEntry
 {
     QString id, title, collection, group, category, path, preview, format, status, note;
     QStringList scenarios;
+    bool replacesInternalTemplate = false; // Visibility in contract downloads only.
 };
 
 // The catalog contains document metadata only. It never reads the legacy account database.

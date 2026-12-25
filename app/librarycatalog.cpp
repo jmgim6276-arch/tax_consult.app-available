@@ -37,7 +37,7 @@ bool LibraryCatalog::Load(QString* error)
         if (error) *error = QStringLiteral("资料目录无法读取，请重新复制完整的资料包。");
         return false;
     }
-    QSet<QString> ids;
+    QSet<QString> ids, internalTemplateIds;
     for (const QJsonValue& value : entries) {
         const QJsonObject row = value.toObject();
         LibraryEntry entry;
@@ -49,6 +49,7 @@ bool LibraryCatalog::Load(QString* error)
         // The internal template folder in older catalogues has historical
         // category labels. Keep file paths and document identity unchanged.
         if (entry.collection == "contracts" && entry.path.startsWith("templates/")) {
+            internalTemplateIds.insert(entry.id);
             entry.group = QStringLiteral("内置模板");
             entry.category = QStringLiteral("合同与报表模板");
             entry.note.clear();
@@ -73,6 +74,9 @@ bool LibraryCatalog::Load(QString* error)
         LibraryEntry entry;entry.id="published-"+it.key();entry.title=metadata.value("title").toString();
         entry.collection="contracts";entry.group=catalog.value("group").toString(QStringLiteral("后台发布模板"));
         entry.category=catalog.value("category").toString(QStringLiteral("合同与收据"));
+        // Sync changes both the path and category. Preserve the bundled download boundary
+        // without removing the document from lookup, scenario bindings or form generation.
+        entry.replacesInternalTemplate = internalTemplateIds.contains(id);
         entry.path="@content/"+it.key()+".docx";entry.format="docx";
         entry.status=ContentCatalog::Available(metadata)?"ready":"withdrawn";
         entry.note=metadata.value("source").toString();

@@ -1,4 +1,7 @@
 #include "librarycatalog.h"
+#include "contentcatalog.h"
+#include "contracttemplate.h"
+#include <QScopedValueRollback>
 #include "libraryworkspace.h"
 
 #include <QtTest>
@@ -47,6 +50,7 @@ private slots:
     void readableArticleNavigation();
     void pdfArticleOpenAndCopy();
     void browseSearchAndOpen();
+    void syncedTemplatesStayInternal();
     void otherMaterialPreviews();
 };
 
@@ -354,6 +358,100 @@ void LibraryTest::otherMaterialPreviews()
         next->click();
     } while (true);
     QCOMPARE(index, order.size());
+}
+
+void LibraryTest::syncedTemplatesStayInternal()
+{
+    QScopedValueRollback<ContentCatalog::Snapshot> restore(ContentCatalog::Current());
+    ContentCatalog::Reset();
+    QTemporaryDir cache;
+    QVERIFY(cache.isValid());
+    auto visibleIds = [](LibraryWorkspace& view) {
+        QStringList ids;
+        auto files = view.findChild<QTreeWidget*>("libraryFiles");
+        if (files) for (int i = 0; i < files->topLevelItemCount(); ++i)
+            ids << files->topLevelItem(i)->data(0, Qt::UserRole).toString();
+        return ids;
+    };
+    LibraryWorkspace local("contracts");
+    const auto expected = visibleIds(local);
+    QCOMPARE(expected.size(), 1358);
+
+    // Match the post-login replacements by document ID, not by a translated category name.
+    LibraryCatalog bundled;
+    QVERIFY(bundled.Load());
+    QFile definitions(":/contracts/templates.json");
+    QVERIFY(definitions.open(QIODevice::ReadOnly));
+    QMap<QString,QJsonObject> forms;
+    for (const auto& value : QJsonDocument::fromJson(definitions.readAll()).array())
+        forms.insert(value.toObject().value("sha256").toString(), value.toObject());
+    auto& snapshot = ContentCatalog::Current();
+    snapshot.directory = cache.path();
+    for (const auto& file : bundled.Entries()) {
+        if (!file.path.startsWith("templates/") || !file.path.endsWith(".docx")) continue;
+        QFile source(bundled.FilePath(file.path));
+        QVERIFY(source.open(QIODevice::ReadOnly));
+        const auto bytes = source.readAll();
+        const QString hash = QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex());
+        if (!forms.contains(hash)) continue;
+        const auto form = forms.value(hash);
+        const QString key = "template-" + form.value("id").toString();
+        const QJsonObject catalog{{"replacesId",file.id},{"group",QStringLiteral("原版模板")},
+            {"category",QStringLiteral("原版合同与报表模板")},{"fields",form.value("fields")},
+            {"scenarios",QJsonArray::fromStringList(file.scenarios)}};
+        const QJsonObject item{{"kind","contract"},{"state","published"},{"sha256",hash},
+            {"title",file.title},{"bytes",bytes.size()},{"catalog",catalog}};
+        QVERIFY(ContentCatalog::SavePayload(snapshot.directory, item, bytes));
+        snapshot.entries.insert(key, item);
+    }
+    QCOMPARE(snapshot.entries.size(), 9);
+    LibraryWorkspace synced("contracts", nullptr, true);
+    synced.resize(1120, 800);
+    synced.show();
+    QTest::qWait(50);
+    if (qEnvironmentVariableIntValue("SYY_CAPTURE"))
+        QVERIFY(synced.grab().save("contract-download.png"));
+    QCOMPARE(synced.VisibleEntryCount(), expected.size());
+    QCOMPARE(visibleIds(synced), expected);
+    auto categories = synced.findChild<QTreeWidget*>("libraryCategories");
+    auto search = synced.findChild<QLineEdit*>("librarySearch");
+    QVERIFY(categories && search);
+    QVERIFY(categories->findItems(QStringLiteral("原版"), Qt::MatchContains | Qt::MatchRecursive).isEmpty());
+    search->setText(QStringLiteral("原版合同与报表模板"));
+    QCOMPARE(synced.VisibleEntryCount(), 0);
+    search->clear();
+    QCOMPARE(visibleIds(synced), expected);
+
+    // Keep the synced payload, bindings and filled output available to the business flows.
+    LibraryCatalog active;
+    QVERIFY(active.Load());
+    for (auto it = snapshot.entries.cbegin(); it != snapshot.entries.cend(); ++it) {
+        const auto entry = active.Find("published-" + it.key());
+        QVERIFY(entry && active.IsAvailable(*entry));
+        QVERIFY(!entry->scenarios.isEmpty());
+        for (const auto& scenario : entry->scenarios) {
+            bool found = false;
+            for (const auto& link : active.Related(scenario)) if (link.id == entry->id) found = true;
+            QVERIFY(found);
+        }
+        ContractTemplate document;
+        QString error;
+        QVERIFY(document.Load(active.FilePath(entry->path), error));
+        QMap<QString,QString> values;
+        for (const auto& field : document.Fields()) values.insert(field.id, QStringLiteral("示例"));
+        QByteArray output;
+        QStringList text;
+        QVERIFY(document.Fill(values, output, text, error));
+        QVERIFY(output.startsWith("PK") && text.join("").contains(QStringLiteral("示例")));
+    }
+    // An unrelated, newly published download remains visible, even if it also uses @content/.
+    QJsonObject other = snapshot.entries.first();
+    other.insert("catalog", QJsonObject{{"group","public"},{"category","examples"}});
+    snapshot.entries.insert("public-example", other);
+    LibraryWorkspace extended("contracts");
+    const auto extra = visibleIds(extended);
+    QCOMPARE(extra.size(), expected.size() + 1);
+    QVERIFY(extra.contains("published-public-example"));
 }
 
 void LibraryTest::browseSearchAndOpen()

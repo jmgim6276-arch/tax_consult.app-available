@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-12-25  仅在合同下载隐藏同步后的 9 份内部模板
+
+[任务 #187](https://github.com/jmgim6276-arch/caishui-suiyue/issues/187) · 起点和回退为 [桌面 #305](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/305) 的 015de0df80ecb152c4efccaa703270b3f9b9cb87，检查点 checkpoint/20261225-contract-download-visibility。正式运行源码仍为 ba24bf33dd6db5b72026f1fadde2075c522b769a，沿用 1220 的正式发布记录。
+
+合同下载依据目录中的替换关系继承内部模板的可见性，保留全部业务资料、关联、填写与生成。仅改下载页的显示范围。同步后从 1367 项恢复为 1358 项，逐项核对顺序与身份。开发证据在 D:/CaishuiDev/contract-view-1220/results 和 work/gates。下一步核验 PR 与后续候选，不改线上。
+
 ## 2026-12-25  财税体检税务 PPT 多段说明修复
 
 [任务 #186](https://github.com/jmgim6276-arch/caishui-suiyue/issues/186) · 源码检查点 checkpoint/20261225-tax-ppt-paragraphs，起点、回退及当前线上运行源码为 ba24bf33dd6db5b72026f1fadde2075c522b769a（[桌面 #304](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/304)）。[1220 正式发布回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/185#issuecomment-8040694297)已登记。正式版继续使用 stable-1220，清单 SHA-256 为 b46eb01278625155ac8fc2e377b1b2b485a22bc64f47cde140fb8e5864239fad，文件池与冻结启动器同该发布记录。
