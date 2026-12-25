@@ -157,57 +157,59 @@ QString CWTJ_Base_ppt::InsertPng(QString strSlideName, QString strPngParaName, d
 
 QStringList CWTJ_Base_ppt::SplitFX(QString &strMS)
 {
-    QStringList lstReturn;
-    QString strTemp = strMS;
-    QString strFind = "</p>\n                <p class=\"text-gray-600 text-lg\">";
-    int nIndex = strTemp.indexOf(strFind);
-    while (nIndex > 0)
-    {
-        lstReturn.append(strTemp.left(nIndex));
-        strTemp = strTemp.right(strTemp.length()-nIndex-strFind.length());
-        nIndex = strTemp.indexOf(strFind);
-    }
-    if (!strTemp.isEmpty())
-        lstReturn.append(strTemp);
+    // The same rule emits adjacent paragraphs or indented HTML. Keep the last
+    // paragraph as the recommendation for both fixed and continuation slides.
+    static const QRegularExpression boundary(QStringLiteral(
+        "</p\\s*>\\s*<p\\s+class\\s*=\\s*[\"']text-gray-600\\s+text-lg[\"']\\s*>"));
+    return strMS.split(boundary, QString::SkipEmptyParts);
+}
 
-    return lstReturn;
+namespace {
+// The template supplies the double quotes. Encode just the string contents,
+// after choosing the template from the original (visible) text lengths.
+QString RiskLiteralBody(const QString& text)
+{
+    const QByteArray json = QJsonDocument(QJsonArray{text}).toJson(QJsonDocument::Compact);
+    return QString::fromUtf8(json.constData() + 2, json.size() - 4);
+}
 }
 
 void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, int nFirstPageIndex, vector<QString> &vecAllLine, vector<int> &vecDeletePage, bool bHaveTwoNoFX)
 {
-    const QStringList overflow=SplitFX(strFx);
-    if((efxdj==efx_dfx || efxdj==efx_gfx) && overflow.size()>5)
+    const QStringList paragraphs = SplitFX(strFx);
+    if ((efxdj == efx_dfx || efxdj == efx_gfx) && paragraphs.size() > 5)
     {
-        const QString values=QString::fromUtf8(QJsonDocument(QJsonArray::fromStringList(overflow)).toJson(QJsonDocument::Compact));
+        const QString values=QString::fromUtf8(QJsonDocument(QJsonArray::fromStringList(paragraphs)).toJson(QJsonDocument::Compact));
         vecAllLine.push_back(QStringLiteral("    queue_tax_risk_pages(prs, input_ppt, %1, %2, %3, %4)")
                             .arg(nFirstPageIndex).arg(int(efxdj)).arg(bHaveTwoNoFX?"True":"False").arg(values));
         const int selected=(bHaveTwoNoFX?2:1)+(efxdj==efx_gfx?4:0)+3;
         for(int i=0;i<(bHaveTwoNoFX?10:9);++i)if(i!=selected)vecDeletePage.push_back(nFirstPageIndex+i);
         return;
     }
+    const QString summary = paragraphs.join(QString());
+    const bool longSummary = bHaveTwoNoFX && summary.length() > 250;
+    strFx = RiskLiteralBody(longSummary ? paragraphs.join(QLatin1Char('\n')) : summary);
     QStringList lstFX;
-    QString strPage, strTemp;
+    for (const QString& paragraph : paragraphs)
+        lstFX.append(RiskLiteralBody(paragraph));
+    QString strPage;
     switch (efxdj)
     {
     case efx_nofx:
         if (bHaveTwoNoFX)
         {
-            strTemp = strFx;
-            strTemp.remove("</p>\n                <p class=\"text-gray-600 text-lg\">");
-            if (strTemp.length() > 250) // 需要用到多的一页
+            if (longSummary) // 需要用到多的一页
             {
-                strFx.replace("</p>\n                <p class=\"text-gray-600 text-lg\">", "\\n");
                 strPage.sprintf("%d", nFirstPageIndex+1);
             }
             else
             {
-                strFx.remove("</p>\n                <p class=\"text-gray-600 text-lg\">");
                 strPage.sprintf("%d", nFirstPageIndex);
             }
             vecAllLine.push_back("    slide" + strPage + " = prs.slides[" + strPage + "]");
             vecAllLine.push_back("    " + strMapName + " = {\"suggest\": \"" + strFx + "。\"}");
             vecAllLine.push_back(CWTJ_Base_ppt::ReplaceText("slide" + strPage, strMapName));
-            vecDeletePage.push_back(strPage.toInt()+((strTemp.length()>250)?-1:1));
+            vecDeletePage.push_back(strPage.toInt()+(longSummary ? -1 : 1));
             vecDeletePage.push_back(nFirstPageIndex+2);
             vecDeletePage.push_back(nFirstPageIndex+3);
             vecDeletePage.push_back(nFirstPageIndex+4);
@@ -219,7 +221,6 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
         }
         else
         {
-            strFx.remove("</p>\n                <p class=\"text-gray-600 text-lg\">");
             strPage.sprintf("%d", nFirstPageIndex);
             vecAllLine.push_back("    slide" + strPage + " = prs.slides[" + strPage + "]");
             vecAllLine.push_back("    " + strMapName + " = {\"suggest\": \"" + strFx + "。\"}");
@@ -235,7 +236,6 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
         }
         break;
     case efx_dfx:
-        lstFX = CWTJ_Base_ppt::SplitFX(strFx);
         switch (lstFX.count())
         {
         case 2:
@@ -244,7 +244,7 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
             else
                 strPage.sprintf("%d", nFirstPageIndex+1);
             vecAllLine.push_back("    slide" + strPage + " = prs.slides[" + strPage + "]");
-            if (lstFX.at(1).length() <= 150)
+            if (paragraphs.at(1).length() <= 150)
             {
                 vecAllLine.push_back("    " + strMapName + " = {\"1\": \"" + lstFX.at(0) + "\", \"suggest\": \"" + lstFX.at(1) + "。\"}");
                 vecAllLine.push_back(CWTJ_Base_ppt::ReplaceText("slide" + strPage, strMapName));
@@ -353,22 +353,18 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
         {
             if (bHaveTwoNoFX)
             {
-                strTemp = strFx;
-                strTemp.remove("</p>\n                <p class=\"text-gray-600 text-lg\">");
-                if (strTemp.length() > 250) // 需要用到多的一页
+                if (longSummary) // 需要用到多的一页
                 {
-                    strFx.replace("</p>\n                <p class=\"text-gray-600 text-lg\">", "\\n");
                     strPage.sprintf("%d", nFirstPageIndex+1);
                 }
                 else
                 {
-                    strFx.remove("</p>\n                <p class=\"text-gray-600 text-lg\">");
                     strPage.sprintf("%d", nFirstPageIndex);
                 }
                 vecAllLine.push_back("    slide" + strPage + " = prs.slides[" + strPage + "]");
                 vecAllLine.push_back("    " + strMapName + " = {\"suggest\": \"" + strFx + "。\"}");
                 vecAllLine.push_back(CWTJ_Base_ppt::ReplaceText("slide" + strPage, strMapName));
-                vecDeletePage.push_back(strPage.toInt()+((strTemp.length()>250)?-1:1));
+                vecDeletePage.push_back(strPage.toInt()+(longSummary ? -1 : 1));
                 vecDeletePage.push_back(nFirstPageIndex+2);
                 vecDeletePage.push_back(nFirstPageIndex+3);
                 vecDeletePage.push_back(nFirstPageIndex+4);
@@ -380,7 +376,6 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
             }
             else
             {
-                strFx.remove("</p>\n                <p class=\"text-gray-600 text-lg\">");
                 strPage.sprintf("%d", nFirstPageIndex);
                 vecAllLine.push_back("    slide" + strPage + " = prs.slides[" + strPage + "]");
                 vecAllLine.push_back("    " + strMapName + " = {\"suggest\": \"" + strFx + "。\"}");
@@ -397,7 +392,6 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
         }
         break;
     case efx_gfx:
-        lstFX = CWTJ_Base_ppt::SplitFX(strFx);
         switch (lstFX.count())
         {
         case 2:
@@ -406,7 +400,7 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
             else
                 strPage.sprintf("%d", nFirstPageIndex+5);
             vecAllLine.push_back("    slide" + strPage + " = prs.slides[" + strPage + "]");
-            if (lstFX.at(1).length() <= 150)
+            if (paragraphs.at(1).length() <= 150)
             {
                 vecAllLine.push_back("    " + strMapName + " = {\"1\": \"" + lstFX.at(0) + "\", \"suggest\": \"" + lstFX.at(1) + "。\"}");
                 vecAllLine.push_back(CWTJ_Base_ppt::ReplaceText("slide" + strPage, strMapName));
@@ -515,22 +509,18 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
         {
             if (bHaveTwoNoFX)
             {
-                strTemp = strFx;
-                strTemp.remove("</p>\n                <p class=\"text-gray-600 text-lg\">");
-                if (strTemp.length() > 250) // 需要用到多的一页
+                if (longSummary) // 需要用到多的一页
                 {
-                    strFx.replace("</p>\n                <p class=\"text-gray-600 text-lg\">", "\\n");
                     strPage.sprintf("%d", nFirstPageIndex+1);
                 }
                 else
                 {
-                    strFx.remove("</p>\n                <p class=\"text-gray-600 text-lg\">");
                     strPage.sprintf("%d", nFirstPageIndex);
                 }
                 vecAllLine.push_back("    slide" + strPage + " = prs.slides[" + strPage + "]");
                 vecAllLine.push_back("    " + strMapName + " = {\"suggest\": \"" + strFx + "。\"}");
                 vecAllLine.push_back(CWTJ_Base_ppt::ReplaceText("slide" + strPage, strMapName));
-                vecDeletePage.push_back(strPage.toInt()+((strTemp.length()>250)?-1:1));
+                vecDeletePage.push_back(strPage.toInt()+(longSummary ? -1 : 1));
                 vecDeletePage.push_back(nFirstPageIndex+2);
                 vecDeletePage.push_back(nFirstPageIndex+3);
                 vecDeletePage.push_back(nFirstPageIndex+4);
@@ -542,7 +532,6 @@ void CWTJ_Base_ppt::FXCL(QString strMapName, QString strFx, ENUM_SW_FXDJ efxdj, 
             }
             else
             {
-                strFx.remove("</p>\n                <p class=\"text-gray-600 text-lg\">");
                 strPage.sprintf("%d", nFirstPageIndex);
                 vecAllLine.push_back("    slide" + strPage + " = prs.slides[" + strPage + "]");
                 vecAllLine.push_back("    " + strMapName + " = {\"suggest\": \"" + strFx + "。\"}");

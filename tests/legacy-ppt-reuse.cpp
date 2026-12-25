@@ -7,6 +7,42 @@
 #include <QFileInfo>
 #include <QFile>
 #include <QTemporaryDir>
+#include "legacy-ppt/cwtjbaseppt.h"
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+
+// Exercise the actual replacement map. Embedded punctuation must stay text.
+static bool RiskParagraphs()
+{
+    const QString risk = QStringLiteral("检查\"项目\"及反斜杠\\路径");
+    const QString advice = QStringLiteral("第一步\n第二步");
+    for (const QString& gap : QStringList{QString(), QStringLiteral("\n                "), QStringLiteral("\r\n\t")}) {
+        const QString separator = QStringLiteral("</p>") + gap + QStringLiteral("<p class=\"text-gray-600 text-lg\">");
+        for (const auto level : {efx_nofx, efx_dfx, efx_gfx}) {
+            std::vector<QString> lines;
+            std::vector<int> removed;
+            CWTJ_Base_ppt::FXCL("risk_map", risk + separator + advice, level, 23, lines, removed);
+            if (lines.size() < 2 || !lines[1].startsWith("    risk_map = ")) return false;
+            const auto map = QJsonDocument::fromJson(lines[1].mid(lines[1].indexOf('{')).toUtf8()).object();
+            if (level != efx_nofx && map["1"].toString() != risk) return false;
+            const QString expected = (level == efx_nofx ? risk : QString()) + advice + QStringLiteral("。");
+            if (map["suggest"].toString() != expected) return false;
+        }
+        QStringList many;
+        for (int i = 0; i < 6; ++i) many << risk + QString::number(i);
+        many << advice;
+        std::vector<QString> lines;
+        std::vector<int> removed;
+        CWTJ_Base_ppt::FXCL("risk_map", many.join(separator), efx_gfx, 23, lines, removed);
+        if (lines.size() != 1 || !lines[0].contains("queue_tax_risk_pages")) return false;
+        const int at = lines[0].indexOf('[');
+        if (at < 0 || QJsonDocument::fromJson(lines[0].mid(at, lines[0].lastIndexOf(']') - at + 1).toUtf8())
+                .array() != QJsonArray::fromStringList(many)) return false;
+    }
+    return true;
+}
+
 QDateTime g_timeStart = QDateTime::currentDateTime();
 void AddBalanceRow(CWBB& report, const QString& name, double opening, double closing)
 {
@@ -50,9 +86,12 @@ int main(int argc, char** argv) {
     AddBalanceRow(report, QStringLiteral("非流动资产合计"), 330000.0, 300000.0);
     AddBalanceRow(report, QStringLiteral("资产合计"), 750000.0, 800000.0);
     AddBalanceRow(report, QStringLiteral("短期借款"), 100000.0, 90000.0);
-    AddBalanceRow(report, QStringLiteral("应付账款"), 70000.0, 88000.0);
+    // Offset the debit balance with a payable. Keep both statements balanced.
+    const bool compactRisk = mode == QStringLiteral("compact-risk");
+    if (compactRisk && !RiskParagraphs()) return 7;
+    AddBalanceRow(report, QStringLiteral("应付账款"), 70000.0, compactRisk ? 597000.0 : 88000.0);
     AddBalanceRow(report, QStringLiteral("应交税费"), 18000.0, 21000.0);
-    AddBalanceRow(report, QStringLiteral("其他应付款"), 12000.0, 9000.0);
+    AddBalanceRow(report, QStringLiteral("其他应付款"), 12000.0, compactRisk ? -500000.0 : 9000.0);
     AddBalanceRow(report, QStringLiteral("流动负债合计"), 240000.0, 250000.0);
     AddBalanceRow(report, QStringLiteral("非流动负债合计"), 60000.0, 50000.0);
     AddBalanceRow(report, QStringLiteral("负债合计"), 300000.0, 300000.0);
@@ -144,7 +183,7 @@ int main(int argc, char** argv) {
  if(mode==QStringLiteral("timeout"))options.timeoutMs=1;
  const QString cw=QDir(output).filePath(QStringLiteral("financial.pptx"));
  const QString sw=QDir(output).filePath(QStringLiteral("tax.pptx"));
- bool ok=LegacyPresentationRenderer::Render(report,financial,tax,ehy_QT,eqylx_ybnsr,eqysx_ybqy,edq_sq,options,cw,sw,error);
+ bool ok=LegacyPresentationRenderer::Render(report,financial,tax,ehy_QT,eqylx_ybnsr,eqysx_ybqy,edq_sq,options,compactRisk ? QString() : cw,sw,error);
  bool expectedFailure=mode.startsWith(QStringLiteral("missing-"))||mode==QStringLiteral("timeout");
  if(expectedFailure) {
   if(ok||error.isEmpty()||QFileInfo::exists(cw)||QFileInfo::exists(sw))return 4;
