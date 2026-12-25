@@ -49,7 +49,8 @@ QList<LibraryEntry> DownloadListing(const LibraryCatalog& catalog, const QString
     for (const LibraryEntry& entry : catalog.Entries()) {
         if (entry.collection != collection) continue;
         if (collection == "contracts" && (entry.group == QStringLiteral("补充资料")
-                || entry.group == QStringLiteral("内置模板") || entry.path.startsWith(QStringLiteral("templates/")))) continue;
+                || entry.group == QStringLiteral("内置模板") || entry.path.startsWith(QStringLiteral("templates/"))
+                || entry.replacesInternalTemplate)) continue;
         if (collection == "contracts" && entry.group == QStringLiteral("资料其他")) {
             otherPositions.append(listing.size());
             const QString path = catalog.FilePath(entry.preview);

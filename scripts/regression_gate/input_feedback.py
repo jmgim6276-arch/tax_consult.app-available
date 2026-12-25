@@ -57,7 +57,22 @@ def run(ctx, qt, compiler, build, env, rows):
         contract_passed = set(re.findall(rb"PASS\s*:\s*BusinessContractFeedbackTest::(\w+)\(", run_contracts.stdout))
         result["contractExit"] = run_contracts.returncode
         result["contracts"] = sorted(contract_required.intersection(n.decode("ascii") for n in contract_passed))
+        downloads = build / "downloads"
+        downloads.mkdir(parents=True, exist_ok=True)
+        for phase, cmd in (
+                ("qmake", [qt / "bin/qmake.exe", ctx.repo / "tests/library-test.pro", "CONFIG+=release"]),
+                ("compile", [compiler / "bin/mingw32-make.exe", "-j3"])):
+            with (downloads / (phase + ".log")).open("wb") as log:
+                subprocess.run(cmd, cwd=downloads, env=contract_env, stdout=log, stderr=subprocess.STDOUT,
+                               timeout=600, check=True)
+        checks = ["syncedTemplatesStayInternal", "safePathsAndCopy", "deferredListingLoadsOnFirstShow"]
+        tested_library = subprocess.run([downloads / "release/library-test.exe", *checks], cwd=downloads,
+                                        env=contract_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
+        library_passed = set(re.findall(rb"PASS\s*:\s*LibraryTest::(\w+)\(", tested_library.stdout))
+        result["downloadExit"] = tested_library.returncode
+        result["downloads"] = [name for name in checks if name.encode("ascii") in library_passed]
         if (copy_check.returncode == 0 and tested.returncode == 0 and REQUIRED <= passed and run_contracts.returncode == 0
+                and tested_library.returncode == 0 and result["downloads"] == checks
                 and len(result["contracts"]) == len(contract_required)):
             status = "passed"
     except (OSError, subprocess.SubprocessError) as exc:
