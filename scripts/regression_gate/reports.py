@@ -136,7 +136,33 @@ def run(ctx):
                         raise AssertionError("Incomplete PPT export for unit headings: " + kind)
                     ET.fromstring(archive.read("ppt/presentation.xml"))
                     cases[kind + "PptUnitHeadings"] = True
-        return {"detail": "通过逐表分类、批量选择、候选歧义、有效本期利润表、读取缓存和含单位表头的两种 PPT 导出回归", "cases": cases}
+        # Inspect only visible slides. An unused template slide must never satisfy the check.
+        with tempfile.TemporaryDirectory(prefix="counterparty-", dir=t.work) as dest:
+            t.execute([build("tests/legacy-ppt-reuse.pro"), runtime / "runtime/python/python.exe",
+                       runtime / "templates/ppt", dest, "8", "compact-risk"], env=t.environment(32)[0])
+            with ZipFile(Path(dest) / "tax.pptx") as archive:
+                if archive.testzip() is not None:
+                    raise AssertionError("Damaged counterparty PPT")
+                ns = {"p": "http://schemas.openxmlformats.org/presentationml/2006/main",
+                      "a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
+                rid = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+                rels = {r.get("Id"): r.get("Target") for r in
+                        ET.fromstring(archive.read("ppt/_rels/presentation.xml.rels"))}
+                deck = ET.fromstring(archive.read("ppt/presentation.xml"))
+                found = False
+                for slide in deck.findall("./p:sldIdLst/p:sldId", ns):
+                    target = rels[slide.attrib[rid]]
+                    part = target[1:] if target.startswith("/") else "ppt/" + target
+                    page = ET.fromstring(archive.read(part))
+                    texts = [n.text or "" for n in page.findall(".//a:t", ns)]
+                    if any("</p>" in text or "text-gray-600" in text or text.strip() == "suggest" for text in texts):
+                        raise AssertionError("Unresolved risk markup on a visible slide")
+                    if any("其他应付款" in text and "25%" in text for text in texts):
+                        found |= any(text.startswith("企业") and "核查" in text for text in texts)
+                if not found:
+                    raise AssertionError("Missing payable risk or separate recommendation")
+                cases["taxPptCompactRisk"] = True
+        return {"detail": "通过逐表分类、批量选择、候选歧义、有效本期利润表、读取缓存和含单位表头的两种 PPT 与多段往来风险 PPT 导出回归", "cases": cases}
 
     gate("pdf-selection", selection)
 

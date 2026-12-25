@@ -1,5 +1,13 @@
 # 当前版本与下次续做
 
+## 2026-12-25  财税体检税务 PPT 多段说明修复
+
+[任务 #186](https://github.com/jmgim6276-arch/caishui-suiyue/issues/186) · 源码检查点 checkpoint/20261225-tax-ppt-paragraphs，起点、回退及当前线上运行源码为 ba24bf33dd6db5b72026f1fadde2075c522b769a（[桌面 #304](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/304)）。[1220 正式发布回执](https://github.com/jmgim6276-arch/caishui-suiyue/issues/185#issuecomment-8040694297)已登记。正式版继续使用 stable-1220，清单 SHA-256 为 b46eb01278625155ac8fc2e377b1b2b485a22bc64f47cde140fb8e5864239fad，文件池与冻结启动器同该发布记录。
+
+修改范围为税务 PPT 对多段风险及建议的分段与文本编码。匿名场景在修复前导出失败，修复后校验真实生成的演示页，不能只验证导入和金额。开发构建采用 32 位 Qt 业务程序与 64 位 Word 工作程序。未改风险规则、HTML 和线上版本。核验记录在 D:/CaishuiDev/tax-ppt-1220/results 与 work/gates。
+
+下一步先检查开发回归和 PR 状态，后续候选须独立验证含 1220 的七个发布起点及安装环境。没有新版本的封包或客户推送授权。
+
 ## 2026-12-24  2.0.0.1220 紧凑月报适配与提示整合
 
 [任务 #185](https://github.com/jmgim6276-arch/caishui-suiyue/issues/185) · 依赖桌面 #302、#303。开发起点与回退为 a471820c6d03678c15506e69e15d543352a147a7。附注标签 checkpoint/20261224-compact-pdf-1220。线上对照 1219，安装器和运行文件摘要以独立验签回执为准。

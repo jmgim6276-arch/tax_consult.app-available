@@ -34,5 +34,11 @@
     "installer_sha256": "13af0d5cf2e37eeaffa56f68f077d78bd203bd7ad12a28d9adb1574937df907d",
     "manifest_sha256": "70cb60b2b25939c1357371b9b25a251c0db1a6f33664b9e7dbfdc13fcae11565",
     "entry_sha256": "558342977e8db06a01cd421babc1f30ffb23f4f5f9f8988c0efff3db5708d55b"
+  },
+  "1220": {
+    "source": "ba24bf33dd6db5b72026f1fadde2075c522b769a",
+    "installer_sha256": "12a48b9435878c22d655bf3c0fbb9eb8fd01706220d1ce46edd3f7a13e567514",
+    "manifest_sha256": "b46eb01278625155ac8fc2e377b1b2b485a22bc64f47cde140fb8e5864239fad",
+    "entry_sha256": "558342977e8db06a01cd421babc1f30ffb23f4f5f9f8988c0efff3db5708d55b"
   }
 }
