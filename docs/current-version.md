@@ -1,5 +1,11 @@
 # 当前版本与下次续做
 
+## 2026-12-25  2.0.0.1221 正式渠道候选
+
+[协调任务 #188](https://github.com/jmgim6276-arch/caishui-suiyue/issues/188) · 起点 [桌面 #306](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/306) 98fa25da6f05414022b9b516befcbfa9a9bbe3da，含 [税务 PPT 修复 #305](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/305)。检查点 checkpoint/20261225-stable-1221，签发标识 stable-1221。当前正式对照为 1220 ba24bf33dd6db5b72026f1fadde2075c522b769a，保留整包和 1209 中转。
+
+修复财税体检部分税务风险评估 PPT 导出失败，仅在合同下载中隐藏同步后出现的 9 份内部模板。冻结启动器不变。此次用户仅豁免 1221 的 360 默认防护实装，其余校验通过后授权上线。封包、验签、七个起点升级与回退和公网复核分别留存于 D:/CaishuiDev/release-1221。以任务中的最终回执核对是否已发布，不能从候选推定已上线。异常时停止发布或撤回暂停，保留 1220 和客户数据。
+
 ## 2026-12-25  仅在合同下载隐藏同步后的 9 份内部模板
 
 [任务 #187](https://github.com/jmgim6276-arch/caishui-suiyue/issues/187) · 起点和回退为 [桌面 #305](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/305) 的 015de0df80ecb152c4efccaa703270b3f9b9cb87，检查点 checkpoint/20261225-contract-download-visibility。正式运行源码仍为 ba24bf33dd6db5b72026f1fadde2075c522b769a，沿用 1220 的正式发布记录。
