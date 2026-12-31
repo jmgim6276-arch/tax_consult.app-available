@@ -250,14 +250,22 @@ void AccountClient::Register(const QString& phone, const QString& password)
     Send("register", "/api/v2/register", {{"phone", phone}, {"password", password}});
 }
 
-void AccountClient::RequestPasswordReset(const QString& phone, const QString& password)
+void AccountClient::RequestPasswordReset(const QString& phone, const QString& password, ResetMethod method)
 {
     if (!m_started || Busy() || m_loggedOut || HasSession() || HasSupport()
             || m_verificationPending || m_localWork || !m_runUsername.isEmpty()) return;
     if (!Phone(phone)) { Fail("invalid_phone"); return; }
     if (password.isEmpty()) { Fail("invalid_password"); return; }
-    // Unauthenticated, single POST. Do not save the replacement password in account state.
-    Send("password-reset", "/api/v2/password-reset/request", {{"phone",phone},{"password",password}});
+    // Never save the new password or repeat a write. Only an explicit second
+    // action can send the legacy request, and that request carries no device secret.
+    if (method==ResetMethod::CustomerService) {
+        Send("password-reset", "/api/v2/password-reset/request", {{"phone",phone},{"password",password}});
+        return;
+    }
+    m_resetPhone=phone;
+    Send("device-reset", "/api/v2/password-reset/device", {{"phone",phone},{"password",password},
+        {"installation_id",m_state.value("installation_id")},{"device_secret",m_state.value("device_secret")}});
+    if (!Busy()) m_resetPhone.clear();
 }
 
 void AccountClient::Send(const QString& action, const QString& path, const QJsonObject& data, bool get)
@@ -394,16 +402,38 @@ void AccountClient::Finished(const QString& action)
     RecordRequest(action, reply);
     const QJsonDocument document = QJsonDocument::fromJson(reply.body);
     const QJsonObject data = document.object();
-    if (action == "password-reset") {
-        if (reply.error.isEmpty() && reply.status==202 && data.value("status").toString()=="pending"
-                && data.value("expires_in").toInt()==86400) {
+    if (action=="device-reset" || action=="password-reset") {
+        const bool device=action=="device-reset";
+        const QString phone=m_resetPhone;
+        m_resetPhone.clear();
+        const auto status=data.value("status").toString();
+        ResetResult result=ResetResult::Unconfirmed;
+        if (device && reply.error.isEmpty() && reply.status==200 && status=="reset") {
+            // "Remember password" stores a revocable refresh token, not the
+            // password. Do not change other users, window slots or device keys.
+            const bool forget=!phone.isEmpty() && RememberedPhone()==phone &&
+                    m_state.contains("refresh_token");
+            if (forget) m_state.remove("refresh_token");
+            if (forget && !Save()) {
+                m_message=QStringLiteral("密码已重置。本机凭证未能更新，请重新打开软件，用新密码登录。");
+            } else {
+                m_message=QStringLiteral("密码已重置，请使用新密码登录。");
+            }
+            result=ResetResult::Reset;
+        } else if (device && reply.error.isEmpty() &&
+                   ((reply.status==202 && status=="review_required") || reply.status==404 || reply.status==405)) {
+            m_message=QStringLiteral("本机暂不能自助重置，提交客服审核通过后新密码生效。");
+            result=ResetResult::OfferReview;
+        } else if (!device && reply.error.isEmpty() && reply.status==202 && status=="pending"
+                   && data.value("expires_in").toInt()==86400) {
             m_message=QStringLiteral("客服核实通过后，新密码才会生效。");
-            emit Changed();
-            emit PasswordResetPending();
+            result=ResetResult::Pending;
+        } else if (reply.status==429) {
+            ApplyRetryAfter(reply.retryAfter);
+            Fail("rate_limited");
+            emit PasswordResetFinished(result);
             return;
-        }
-        if (reply.status==429) { ApplyRetryAfter(reply.retryAfter); Fail("rate_limited"); return; }
-        if (reply.status==404 || reply.status==405)
+        } else if (!device && (reply.status==404 || reply.status==405))
             m_message=QStringLiteral("暂时无法在线申请，请联系客服。");
         else if (reply.status>=500)
             m_message=QStringLiteral("账号服务暂时繁忙，请稍后再试或联系客服。");
@@ -411,9 +441,12 @@ void AccountClient::Finished(const QString& action)
             m_message=QStringLiteral("请输入 11 位中国大陆手机号。");
         else if (reply.status==413)
             m_message=QStringLiteral("输入内容过长，请缩短新密码后再提交。");
+        else if (device)
+            m_message=QStringLiteral("未能确认重置结果，请先尝试用新密码登录，仍有问题请联系客服。");
         else
             m_message=QStringLiteral("未能确认申请结果，请联系客服核实。");
         emit Changed();
+        emit PasswordResetFinished(result);
         return;
     }
     if (action == "logout" || action == "support-logout") {

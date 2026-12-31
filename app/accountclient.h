@@ -44,7 +44,9 @@ public:
     QString DeviceId() const { return m_state.value("device_id").toString(); }
     void Login(const QString& username, const QString& password, const QString& deviceName);
     void Register(const QString& phone, const QString& password);
-    void RequestPasswordReset(const QString& phone, const QString& password);
+    enum class ResetMethod { Device, CustomerService };
+    enum class ResetResult { Reset, OfferReview, Pending, Unconfirmed };
+    void RequestPasswordReset(const QString& phone, const QString& password, ResetMethod method);
     void Check();
     void RetryVerification();
     void Logout();
@@ -58,7 +60,7 @@ public:
 signals:
     void Changed();
     void Registered(const QString& phone);
-    void PasswordResetPending();
+    void PasswordResetFinished(ResetResult result);
     void FeedbackFinished(bool success, const QString& message);
 private:
     void Send(const QString& action, const QString& path, const QJsonObject& data = QJsonObject(), bool get = false);
@@ -88,6 +90,7 @@ private:
     QString m_diagnosticPath;
     QString m_runUsername;
     QString m_registerPhone;
+    QString m_resetPhone;
     QString m_expectedPhone;
     QString m_pendingPassword;
     AccountTransport* m_transport = nullptr;

@@ -48,8 +48,10 @@ OutFile "${InstallerOutput}"
 !ifndef DefaultInstallDir
   !define DefaultInstallDir "$LOCALAPPDATA\Programs\Caishui\Test\${AppVersion}"
 !endif
-InstallDir "${DefaultInstallDir}"
-SetCompressor /SOLID lzma
+; Keep /D= distinguishable from the default until the previous root has been verified.
+InstallDir ""
+; Solid NSIS streams spool the entire decompressed payload to the Windows temp drive.
+SetCompressor lzma
 SetCompressorDictSize 32
 ShowInstDetails show
 ShowUninstDetails show
@@ -155,6 +157,7 @@ Function .onInit
       ${EndIf}
     ${EndIf}
   !endif
+  StrCpy $PreviousOperation 0
   StrCpy $AutomaticUpdate "0"
   ClearErrors
   ${GetOptions} $0 "/AUTOUPDATE" $1
@@ -190,6 +193,28 @@ Function .onInit
       Quit
     ${EndIf}
   ${EndIf}
+  ${If} $INSTDIR == ""
+    StrCpy $INSTDIR "${DefaultInstallDir}"
+    !ifdef ManagedBootstrapFile
+      ${If} $AutomaticUpdate == "1"
+      ${AndIf} ${Silent}
+        ; Only inherit the registered parent after a locked, signed installed-version read.
+        ; Missing or invalid state cannot silently redirect a full update to the system drive.
+        GetFullPathName $0 "$PreviousLocation"
+        StrCpy $1 "$0" 2 1
+        StrCpy $2 "$0" 1 3
+        ${If} $PreviousOperation == 0
+        ${OrIf} $0 != "$PreviousLocation"
+        ${OrIf} $1 != ":\"
+        ${OrIf} $2 == ""
+          SetErrorLevel 25
+          Quit
+        ${EndIf}
+        ${GetParent} "$0" $1
+        StrCpy $INSTDIR "$1\${AppVersion}"
+      ${EndIf}
+    !endif
+  ${EndIf}
   StrCpy $CopyIndex 1
   StrCpy $CopyKey "${APPKEY}"
   StrCpy $CopyLabel "${AppVersion}"
@@ -214,7 +239,10 @@ Function ChooseEmptyDirectory
   StrCpy $1 "$INSTDIR"
   StrCpy $2 1
   directory_check:
-    IfFileExists "$INSTDIR\*.*" 0 directory_ready
+    ; A sibling named after the version may also be a file. Never write through it.
+    IfFileExists "$INSTDIR\*.*" directory_taken 0
+    IfFileExists "$INSTDIR" 0 directory_ready
+  directory_taken:
     IntOp $2 $2 + 1
     StrCpy $INSTDIR "$1-copy-$2"
     Goto directory_check

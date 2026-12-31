@@ -1,5 +1,12 @@
 # 当前版本与下次续做
 
+## 2026-12-31  设备自助改密与安装临时空间（内部开发）
+
+[账号任务 #189](https://github.com/jmgim6276-arch/caishui-suiyue/issues/189) 与 [安装任务 #190](https://github.com/jmgim6276-arch/caishui-suiyue/issues/190)。开发起点及回退为 [桌面 #307](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/307) 的 1221 `d24587121e6c4f922956c4b52120ad0ec18bf226`。检查点 `checkpoint/20261231-desktop-device-storage`。继续使用 1221 正式安装包作为升级起点，未改变产品版本号、渠道、签名或冻结启动器。本轮开发程序不得分发。
+
+忘记密码优先提交登记电脑凭据，不回放写请求。核验不足或旧服务缺少接口，允许另行点击提交既有客服申请。安装包改用逐文件压缩，静默整包自动升级按已验证安装位置分配同盘新空目录。正常增量更新仍按安装目录下载。浏览器初次下载、历史整包桥接缓存和少量系统插件不受此安装器控制。交付前另需后端联调、新版本封包、实装和回退验证。
+
+
 ## 2026-12-25  2.0.0.1221 正式渠道候选
 
 [协调任务 #188](https://github.com/jmgim6276-arch/caishui-suiyue/issues/188) · 起点 [桌面 #306](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/306) 98fa25da6f05414022b9b516befcbfa9a9bbe3da，含 [税务 PPT 修复 #305](https://github.com/jmgim6276-arch/tax_consult.app-available/pull/305)。检查点 checkpoint/20261225-stable-1221，签发标识 stable-1221。当前正式对照为 1220 ba24bf33dd6db5b72026f1fadde2075c522b769a，保留整包和 1209 中转。

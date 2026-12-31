@@ -168,15 +168,18 @@ AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) :
     m_resetForm=new QWidget(m_resetPage);
     auto* fields=new QVBoxLayout(m_resetForm);
     fields->setContentsMargins(0,0,0,0); fields->setSpacing(14);
-    fields->addWidget(AccountPresentation::Text(QStringLiteral("提交后请联系客服核实身份。审核通过前，原密码仍然有效。"),"accountDescription",m_resetForm));
+    fields->addWidget(AccountPresentation::Text(QStringLiteral("在已登记的电脑上验证通过后，新密码立即生效。"),"accountDescription",m_resetForm));
     auto* form=new QFormLayout();
     form->setRowWrapPolicy(QFormLayout::WrapAllRows); form->setVerticalSpacing(8);
     m_resetPhone=Field(m_resetForm,form,QStringLiteral("注册手机号（+86）"),"accountResetPhone",false);
     m_resetPassword=Field(m_resetForm,form,QStringLiteral("新密码"),"accountResetPassword",true);
     m_resetConfirm=Field(m_resetForm,form,QStringLiteral("确认新密码"),"accountResetConfirm",true);
     fields->addLayout(form);
-    m_resetSubmit=new QPushButton(QStringLiteral("提交重置申请"),m_resetForm);
+    m_resetSubmit=new QPushButton(QStringLiteral("确认重置密码"),m_resetForm);
     m_resetSubmit->setObjectName("accountResetSubmit"); fields->addWidget(m_resetSubmit);
+    m_resetReview=new QPushButton(QStringLiteral("提交客服审核"),m_resetForm);
+    m_resetReview->setObjectName("accountResetReview"); m_resetReview->setAutoDefault(false);
+    m_resetReview->hide(); fields->addWidget(m_resetReview);
     resetLayout->addWidget(m_resetForm);
     m_resetNotice=AccountPresentation::Text(QString(),"accountResetNotice",m_resetPage);
     m_resetNotice->hide(); resetLayout->addWidget(m_resetNotice);
@@ -199,8 +202,19 @@ AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) :
         m_password->setFocus();
     });
     connect(m_resetConfirm,&QLineEdit::returnPressed,m_resetSubmit,&QPushButton::click);
-    connect(m_resetSubmit,&QPushButton::clicked,this,[this]{
+    // Never turn the device button or a pending Return key into an approval
+    // request. Review can be chosen only for the exact form which was checked.
+    for (auto* input : {m_resetPhone,m_resetPassword,m_resetConfirm}) {
+        connect(input,&QLineEdit::textChanged,this,[this]{
+            if (m_resetReview->isHidden()) return;
+            m_resetReview->hide(); m_resetSubmit->setEnabled(true);
+            m_status->clear();
+        });
+    }
+    const auto submitReset=[this](AccountClient::ResetMethod method){
         if (m_client->Busy() || m_pages->currentIndex()!=3 || m_resetForm->isHidden()) return;
+        const bool reviewOffered=!m_resetReview->isHidden();
+        if ((method==AccountClient::ResetMethod::CustomerService)!=reviewOffered) return;
         if (!m_resetPhone->hasAcceptableInput()) {
             m_status->setText(QStringLiteral("请输入 11 位中国大陆手机号。")); m_resetPhone->setFocus(); return;
         }
@@ -210,11 +224,32 @@ AccountLoginDialog::AccountLoginDialog(AccountClient* client, QWidget* parent) :
         if (m_resetPassword->text()!=m_resetConfirm->text()) {
             m_status->setText(QStringLiteral("两次密码不一致，请重新确认。")); m_resetConfirm->setFocus(); return;
         }
-        m_client->RequestPasswordReset(m_resetPhone->text(),m_resetPassword->text());
-        if (m_client->Busy()) {m_resetPassword->clear(); m_resetConfirm->clear();}
-    });
-    connect(client,&AccountClient::PasswordResetPending,this,[this]{
-        if(m_pages->currentIndex()!=3) return;
+        m_client->RequestPasswordReset(m_resetPhone->text(),m_resetPassword->text(),method);
+    };
+    connect(m_resetSubmit,&QPushButton::clicked,this,[submitReset]{submitReset(AccountClient::ResetMethod::Device);});
+    connect(m_resetReview,&QPushButton::clicked,this,[submitReset]{submitReset(AccountClient::ResetMethod::CustomerService);});
+    connect(client,&AccountClient::PasswordResetFinished,this,[this](AccountClient::ResetResult result){
+        if (m_pages->currentIndex()!=3) return;
+        // At high DPI the message can be below the fold. Let the stack
+        // settle after switching forms before bringing the outcome into view.
+        QTimer::singleShot(0,this,[this,result] {
+            QWidget* target=result==AccountClient::ResetResult::Pending ? m_resetNotice : m_status;
+            auto* view=findChild<QScrollArea*>("accountFormViewport");
+            if (view && target->isVisible()) view->ensureWidgetVisible(target,0,12);
+        });
+        if (result==AccountClient::ResetResult::OfferReview) {
+            m_resetSubmit->setEnabled(false);
+            m_resetReview->show();
+            return;
+        }
+        m_resetReview->hide(); m_resetSubmit->setEnabled(true);
+        m_resetPassword->clear(); m_resetConfirm->clear();
+        if (result==AccountClient::ResetResult::Reset) {
+            m_phone->setText(m_resetPhone->text()); m_resetPhone->clear();
+            ShowForm(0); m_password->setFocus();
+            return;
+        }
+        if (result!=AccountClient::ResetResult::Pending) return;
         m_resetForm->hide(); m_resetSubmit->setDefault(false);
         m_resetNotice->setText(QStringLiteral("申请已提交，24 小时内有效。\n\n请把注册手机号发给客服核实。请勿提供密码。"));
         m_resetNotice->show();
@@ -252,6 +287,7 @@ void AccountLoginDialog::ShowForm(int index)
     findChild<QWidget*>("accountFormContent")->layout()->setContentsMargins(index==2 ? 16 : 32,index==2 ? 12 : 24,index==2 ? 16 : 32,index==2 ? 12 : 20);
     m_status->setVisible(index!=2);
     m_password->clear(); m_registerPassword->clear(); m_confirm->clear(); m_pages->setCurrentIndex(index);
+    m_resetReview->hide(); m_resetSubmit->setEnabled(true);
     m_resetPassword->clear(); m_resetConfirm->clear(); m_resetNotice->clear();
     m_resetNotice->hide(); m_resetForm->show(); m_resetSubmit->setDefault(index==3);
     if(index==3) m_status->clear();

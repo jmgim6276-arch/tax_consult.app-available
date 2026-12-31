@@ -116,6 +116,16 @@ class Field:
 def ownership(field, key):
     checks = {}
     icons = {}
+    storage = field.work / "install-storage"
+    field.command(key, "install-storage", [sys.executable, "-B", field.repo/"tests/installer-storage-test.py",
+                  "--compiler", field.path("makensis"), "--gxx", field.path("gxx"), "--evidence", storage],
+                  timeout=240, private=True)
+    paths = json.loads((storage/"result.json").read_bytes())
+    assert {"verified-sibling", "occupied-sibling", "occupied-file", "explicit-path", "missing-state",
+            "unverified", "already-current", "manual-default", "explicit-default"} <= paths.keys()
+    assert all(row["destination_ok"] and row["peak_temp_file"] < 4*1024*1024 for row in paths.values())
+    shutil.copyfile(storage/"result.json", field.log/(key+"-storage.json"))
+    checks["install-storage"] = len(paths)
     # The test NSIS and its verifier both redirect HKCU to a private hive, and override shell folders.
     for case in ("branded","old-first","new-first","failed-install","branded-seven","branded-seven-custom"):
         dest = field.work / ("ownership-"+case)
