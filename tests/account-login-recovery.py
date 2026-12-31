@@ -21,7 +21,8 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
-SENSITIVE = ("13900000000", "only-local-fixture-password", "a"*48, "b"*48, "synthetic-account")
+SENSITIVE = ("13900000000", "only-local-fixture-password", "a"*48, "b"*48, "synthetic-account",
+             "8cbcb941-7fa4-4360-8612-e383c8e43992", "z"*48)
 TOKEN = {"status":"active", "can_use":True, "access_token":SENSITIVE[2], "refresh_token":SENSITIVE[3],
          "token_type":"Bearer", "device_id":"0161f143-a4b3-4b1f-8652-88328dcb4248", "expires_in":600}
 GRANT = {"account_id":SENSITIVE[4],"username":SENSITIVE[0],"device_limit":2,"devices":[],
@@ -31,8 +32,13 @@ CASES = {
     "success":("已登录",True,[200,200]), "wrong":("手机号或密码不正确",False,[401]),
     "denied":("设备已达上限，请联系客服。",False,[403]),
     "device_limit":("设备已达上限，请联系客服。",False,[409]),
-    "reset_pending":("客服",False,[202]), "reset_bad_expiry":("确认",False,[202]),
-    "reset_unavailable":("客服",False,[404]), "reset_busy":("稍后",False,[503]),
+    "reset_change_password":("客服",False,[202]), "reset_no_service":("客服",False,[405,404]),
+    "reset_direct":("新密码",False,[200]), "reset_decline":("客服",False,[202]),
+    "reset_change":("客服",False,[202]), "reset_pending":("客服",False,[202,202]),
+    "reset_bad_expiry":("确认",False,[202,202]), "reset_drop":("确认",False,[0]),
+    "reset_malformed":("确认",False,[200]), "reset_redirect":("确认",False,[307]),
+    "reset_mismatch":("确认",False,[202]), "reset_timeout":("确认",False,[0]),
+    "reset_unavailable":("客服",False,[404,202]), "reset_busy":("稍后",False,[503]),
     "reset_throttled":("频繁",False,[429]), "limit":("等待 2 秒",False,[429]),
     "bad_gateway":("暂时繁忙",False,[502]), "unavailable":("暂时繁忙",False,[503]),
     "drop_post":("账号服务",False,[0]), "timeout_post":("超时",False,[0]),
@@ -79,8 +85,13 @@ def trial(case,root,exe,tls):
         def do_POST(self):
             payload=self.rfile.read(int(self.headers.get("Content-Length","0")))
             if case.startswith("reset_"):
-                assert self.path=="/api/v2/password-reset/request" and not self.headers.get("Authorization")
-                assert json.loads(payload)=={"phone":SENSITIVE[0],"password":SENSITIVE[1]}
+                expected={"phone":SENSITIVE[0],"password":SENSITIVE[1]}
+                if not events:
+                    assert self.path=="/api/v2/password-reset/device"
+                    expected.update(installation_id=SENSITIVE[5],device_secret=SENSITIVE[6])
+                else:
+                    assert self.path=="/api/v2/password-reset/request"
+                assert not self.headers.get("Authorization") and json.loads(payload)==expected
             self.respond()
         def do_GET(self):
             self.respond()
@@ -90,16 +101,23 @@ def trial(case,root,exe,tls):
             event={"id":self.headers.get("X-Request-ID"),"op":op,"status":0}
             events.append(event)
             status,body=200,(TOKEN if op in ("login","refresh") else GRANT)
-            if case=="drop_post" or (case=="refresh_drop" and op=="refresh"):
+            if case in ("reset_drop","drop_post") or (case=="refresh_drop" and op=="refresh"):
                 self.close_connection=True
                 return
-            if case=="timeout_post" or (case=="slow_session" and op=="session"):
+            if case in ("reset_timeout","timeout_post") or (case=="slow_session" and op=="session"):
                 time.sleep(23)
                 return
             if case=="wrong": status,body=401,{"code":"invalid_credentials"}
             elif case=="device_limit": status,body=409,{"code":"device_limit_reached"}
-            elif case=="reset_pending": status,body=202,{"status":"pending","expires_in":86400}
-            elif case=="reset_bad_expiry": status,body=202,{"status":"pending","expires_in":0}
+            elif case=="reset_direct": status,body=200,{"status":"reset"}
+            elif case=="reset_no_service": status,body=(405 if op=="device" else 404),b""
+            elif case.startswith("reset_") and op=="request":
+                status,body=202,{"status":"pending","expires_in":0 if case=="reset_bad_expiry" else 86400}
+            elif case in ("reset_pending","reset_bad_expiry","reset_decline","reset_change","reset_change_password"):
+                status,body=202,{"status":"review_required"}
+            elif case=="reset_malformed": status,body=200,{"status":"pending"}
+            elif case=="reset_mismatch": status,body=202,{"status":"reset"}
+            elif case=="reset_redirect": status,body=307,b""
             elif case=="reset_unavailable": status,body=404,b""
             elif case=="reset_busy": status,body=503,{"code":"retry_later"}
             elif case=="reset_throttled": status,body=429,{"code":"rate_limited"}
@@ -117,6 +135,7 @@ def trial(case,root,exe,tls):
             raw=body if isinstance(body,bytes) else json.dumps(body).encode()
             event["status"]=status
             self.send_response(status)
+            if status==307:self.send_header("Location","/api/v2/password-reset/request")
             if status==429:self.send_header("Retry-After","1" if op=="session" else "2")
             self.send_header("Content-Length",str(len(raw)))
             self.end_headers()
@@ -156,6 +175,8 @@ def trial(case,root,exe,tls):
         raw=(profile/"account-requests.jsonl").read_text(encoding="utf8")
         records=[json.loads(line) for line in raw.splitlines()]
         checks["noSensitive"]=not any(s in raw for s in SENSITIVE)
+        if case.startswith("reset_"):
+            checks["explicitReviewOnly"]=[e["op"] for e in events]==["device"]+["request"]*(len(expected)-1)
         checks["allowlist"]=all(set(r)=={"utc","operation","request_id","stage","http","win32","elapsed_ms"} for r in records)
         ids=[r["request_id"] for r in records]
         checks["uniqueIds"]=all(re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}",i) for i in ids) and len(set(ids))==len(ids)
